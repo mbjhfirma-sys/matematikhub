@@ -5,9 +5,14 @@ import {
   timestamp,
   integer,
   primaryKey,
+  pgEnum,
 } from "drizzle-orm/pg-core";
 import type { AdapterAccountType } from "next-auth/adapters";
-import { gradeLevels } from "./curriculum";
+import { tracks } from "./curriculum";
+
+// Kept independent per the brief: a school year does not imply a level
+// (a student's STX B year could be 2.g or 3.g depending on their school).
+export const schoolYearEnum = pgEnum("school_year", ["1g", "2g", "3g"]);
 
 export const users = pgTable("user", {
   id: uuid("id").primaryKey().defaultRandom(),
@@ -16,9 +21,10 @@ export const users = pgTable("user", {
   emailVerified: timestamp("email_verified", { mode: "date" }),
   image: text("image"),
   passwordHash: text("password_hash"),
-  gradeLevelId: uuid("grade_level_id").references(() => gradeLevels.id, {
+  trackId: uuid("track_id").references(() => tracks.id, {
     onDelete: "set null",
   }),
+  schoolYear: schoolYearEnum("school_year"),
 });
 
 export const accounts = pgTable(

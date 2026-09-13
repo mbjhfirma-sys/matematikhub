@@ -3,106 +3,153 @@ import {
   uuid,
   text,
   integer,
-  boolean,
+  date,
   timestamp,
+  jsonb,
+  pgEnum,
   unique,
 } from "drizzle-orm/pg-core";
-import { subjects, gradeLevels } from "./curriculum";
-import { users } from "./auth";
+import { tracks } from "./curriculum";
 
-export const topics = pgTable(
-  "topics",
-  {
-    id: uuid("id").primaryKey().defaultRandom(),
-    subjectId: uuid("subject_id")
-      .notNull()
-      .references(() => subjects.id),
-    gradeLevelId: uuid("grade_level_id")
-      .notNull()
-      .references(() => gradeLevels.id),
-    slug: text("slug").notNull(),
-    titleDa: text("title_da").notNull(),
-    descriptionDa: text("description_da"),
-    sortOrder: integer("sort_order").notNull().default(0),
-    difficultyLevel: integer("difficulty_level").notNull().default(1),
-  },
-  (table) => [
-    unique("topics_subject_grade_slug_unique").on(
-      table.subjectId,
-      table.gradeLevelId,
-      table.slug,
-    ),
-  ],
-);
+export const lessonStatusEnum = pgEnum("lesson_status", [
+  "draft_requires_educator_review",
+  "review",
+  "published",
+  "unpublished",
+]);
+export const activityKeyEnum = pgEnum("activity_key", [
+  "W",
+  "G",
+  "D",
+  "M",
+  "E",
+  "N",
+]);
+export const mappingCategoryEnum = pgEnum("mapping_category", [
+  "core_area_decomposition",
+  "guidance_elaboration",
+  "support",
+  "supplementary",
+]);
+export const examScopeStatusEnum = pgEnum("exam_scope_status", [
+  "examinable",
+  "excluded",
+  "unverified",
+]);
+export const publicationStatusEnum = pgEnum("publication_status", [
+  "draft",
+  "published",
+  "unpublished",
+]);
+export const reviewTargetTypeEnum = pgEnum("review_target_type", [
+  "lesson",
+  "track_lesson_mapping",
+  "question_version",
+]);
+export const reviewDecisionEnum = pgEnum("review_decision", [
+  "approved",
+  "rejected",
+  "needs_changes",
+]);
+
+export type ExploreGeoGebraConfig = {
+  appName: string;
+  setupCommands: string[];
+};
 
 export const lessons = pgTable("lessons", {
   id: uuid("id").primaryKey().defaultRandom(),
-  topicId: uuid("topic_id")
-    .notNull()
-    .references(() => topics.id, { onDelete: "cascade" }),
+  catalogueCode: text("catalogue_code").notNull().unique(),
   titleDa: text("title_da").notNull(),
-  descriptionDa: text("description_da"),
-  sortOrder: integer("sort_order").notNull().default(0),
-  published: boolean("published").notNull().default(true),
+  objectiveDa: text("objective_da").notNull(),
+  category: text("category").notNull(),
+  activityKey: activityKeyEnum("activity_key").notNull(),
+  status: lessonStatusEnum("status")
+    .notNull()
+    .default("draft_requires_educator_review"),
+  // Video is optional for a long while — a null videoUrl renders the
+  // "Videoforklaring kommer snart" placeholder, never a fake player.
+  videoUrl: text("video_url"),
+  explanationDa: text("explanation_da"),
+  workedExampleDa: text("worked_example_da"),
+  exploreGeogebraConfig: jsonb("explore_geogebra_config").$type<ExploreGeoGebraConfig>(),
 });
 
-export const lessonVideos = pgTable("lesson_videos", {
+export const skills = pgTable("skills", {
   id: uuid("id").primaryKey().defaultRandom(),
   lessonId: uuid("lesson_id")
     .notNull()
     .unique()
     .references(() => lessons.id, { onDelete: "cascade" }),
-  videoUrl: text("video_url").notNull(),
-  durationSeconds: integer("duration_seconds"),
-  posterImageUrl: text("poster_image_url"),
-  captionsUrl: text("captions_url"),
+  code: text("code").notNull().unique(),
+  descriptionDa: text("description_da").notNull(),
 });
 
-export const lessonProgress = pgTable(
-  "lesson_progress",
+export const prerequisiteEdges = pgTable(
+  "prerequisite_edges",
   {
     id: uuid("id").primaryKey().defaultRandom(),
-    userId: uuid("user_id")
+    skillId: uuid("skill_id")
       .notNull()
-      .references(() => users.id, { onDelete: "cascade" }),
-    lessonVideoId: uuid("lesson_video_id")
+      .references(() => skills.id, { onDelete: "cascade" }),
+    prerequisiteSkillId: uuid("prerequisite_skill_id")
       .notNull()
-      .references(() => lessonVideos.id, { onDelete: "cascade" }),
-    lastPositionSeconds: integer("last_position_seconds").notNull().default(0),
-    furthestPositionSeconds: integer("furthest_position_seconds")
-      .notNull()
-      .default(0),
-    completedAt: timestamp("completed_at", { mode: "date" }),
-    updatedAt: timestamp("updated_at", { mode: "date" })
-      .notNull()
-      .defaultNow(),
+      .references(() => skills.id, { onDelete: "cascade" }),
   },
   (table) => [
-    unique("lesson_progress_user_video_unique").on(
-      table.userId,
-      table.lessonVideoId,
+    unique("prerequisite_edges_unique").on(
+      table.skillId,
+      table.prerequisiteSkillId,
     ),
   ],
 );
 
-export const lessonFeedback = pgTable(
-  "lesson_feedback",
+export const sourceRecords = pgTable("source_records", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  code: text("code").notNull().unique(),
+  title: text("title").notNull(),
+  url: text("url").notNull(),
+  sectionRef: text("section_ref"),
+  checkedAt: date("checked_at", { mode: "date" }),
+});
+
+export const trackLessonMappings = pgTable(
+  "track_lesson_mappings",
   {
     id: uuid("id").primaryKey().defaultRandom(),
-    userId: uuid("user_id")
+    trackId: uuid("track_id")
       .notNull()
-      .references(() => users.id, { onDelete: "cascade" }),
-    lessonVideoId: uuid("lesson_video_id")
+      .references(() => tracks.id, { onDelete: "cascade" }),
+    lessonId: uuid("lesson_id")
       .notNull()
-      .references(() => lessonVideos.id, { onDelete: "cascade" }),
-    rating: integer("rating").notNull(),
-    comment: text("comment"),
-    createdAt: timestamp("created_at", { mode: "date" }).notNull().defaultNow(),
+      .references(() => lessons.id, { onDelete: "cascade" }),
+    category: mappingCategoryEnum("category").notNull(),
+    scopeNote: text("scope_note"),
+    sourceRecordId: uuid("source_record_id").references(() => sourceRecords.id),
+    writtenExamStatus: examScopeStatusEnum("written_exam_status")
+      .notNull()
+      .default("unverified"),
+    oralScopeStatus: examScopeStatusEnum("oral_scope_status")
+      .notNull()
+      .default("unverified"),
+    reviewer: text("reviewer"),
+    reviewedAt: timestamp("reviewed_at", { mode: "date" }),
+    publicationStatus: publicationStatusEnum("publication_status")
+      .notNull()
+      .default("draft"),
+    sortOrder: integer("sort_order").notNull().default(0),
   },
   (table) => [
-    unique("lesson_feedback_user_video_unique").on(
-      table.userId,
-      table.lessonVideoId,
-    ),
+    unique("track_lesson_mappings_unique").on(table.trackId, table.lessonId),
   ],
 );
+
+export const reviewDecisions = pgTable("review_decisions", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  targetType: reviewTargetTypeEnum("target_type").notNull(),
+  targetId: uuid("target_id").notNull(),
+  decision: reviewDecisionEnum("decision").notNull(),
+  reviewer: text("reviewer").notNull(),
+  decidedAt: timestamp("decided_at", { mode: "date" }).notNull().defaultNow(),
+  notes: text("notes"),
+});

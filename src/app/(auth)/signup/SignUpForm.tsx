@@ -6,17 +6,18 @@ import { signIn } from "next-auth/react";
 import Link from "next/link";
 
 export function SignUpForm({
-  gradeKey,
-  gradeDisplayName,
+  trackId,
+  trackDisplayName,
 }: {
-  gradeKey: string | null;
-  gradeDisplayName: string | null;
+  trackId: string | null;
+  trackDisplayName: string | null;
 }) {
   const router = useRouter();
 
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [schoolYear, setSchoolYear] = useState<"1g" | "2g" | "3g" | "">("");
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -28,7 +29,13 @@ export function SignUpForm({
     const response = await fetch("/api/auth/signup", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name, email, password, gradeKey: gradeKey ?? undefined }),
+      body: JSON.stringify({
+        name,
+        email,
+        password,
+        trackId: trackId ?? undefined,
+        schoolYear: schoolYear || undefined,
+      }),
     });
 
     const data = await response.json().catch(() => ({ ok: false }));
@@ -64,9 +71,9 @@ export function SignUpForm({
         <p className="mt-1 text-sm text-neutral-500">
           Kom i gang med din matematiktræning.
         </p>
-        {gradeDisplayName && (
+        {trackDisplayName && (
           <p className="mt-2 inline-block rounded-full bg-neutral-100 px-3 py-1 text-xs font-medium dark:bg-neutral-800">
-            Klassetrin: {gradeDisplayName}
+            Spor: {trackDisplayName}
           </p>
         )}
       </div>
@@ -120,6 +127,23 @@ export function SignUpForm({
             className="rounded-md border border-neutral-300 px-3 py-2 dark:border-neutral-700 dark:bg-neutral-900"
           />
           <span className="text-xs text-neutral-500">Mindst 8 tegn.</span>
+        </div>
+
+        <div className="flex flex-col gap-1">
+          <label htmlFor="schoolYear" className="text-sm font-medium">
+            Årgang
+          </label>
+          <select
+            id="schoolYear"
+            value={schoolYear}
+            onChange={(e) => setSchoolYear(e.target.value as typeof schoolYear)}
+            className="rounded-md border border-neutral-300 px-3 py-2 dark:border-neutral-700 dark:bg-neutral-900"
+          >
+            <option value="">Vælg årgang (valgfrit)</option>
+            <option value="1g">1.g</option>
+            <option value="2g">2.g</option>
+            <option value="3g">3.g</option>
+          </select>
         </div>
 
         {error && (

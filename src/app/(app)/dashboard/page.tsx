@@ -1,51 +1,55 @@
 import Link from "next/link";
 import { eq, and } from "drizzle-orm";
 import { db } from "@/lib/db";
-import { lessons, topics, topicMastery, users } from "@/lib/db/schema";
+import { lessons, trackLessonMappings, tracks, users, skillEvidence, skills } from "@/lib/db/schema";
 import { requireUser } from "@/lib/auth/session";
-import { getOrRefreshExamReadiness, applyRetentionDecay } from "@/lib/mastery/recompute";
-import { ReadinessDashboard } from "@/components/mastery/ReadinessDashboard";
+
+const STATE_LABELS: Record<string, string> = {
+  not_assessed: "Ikke vurderet",
+  needs_practice: "Trænger til øvelse",
+  demonstrated_supported: "Vist med støtte",
+  demonstrated_independent: "Vist selvstændigt",
+  retained: "Fastholdt",
+};
 
 export default async function DashboardPage() {
   const user = await requireUser();
 
   const [fullUser] = await db.select().from(users).where(eq(users.id, user.id)).limit(1);
 
-  // Scope lessons to the user's own grade once they have one set; otherwise
-  // show everything (e.g. accounts created before grade selection existed).
+  const [track] = fullUser?.trackId
+    ? await db.select().from(tracks).where(eq(tracks.id, fullUser.trackId)).limit(1)
+    : [undefined];
+
   const availableLessons = await db
     .select({
       id: lessons.id,
       titleDa: lessons.titleDa,
-      topicTitleDa: topics.titleDa,
+      category: lessons.category,
+      sortOrder: trackLessonMappings.sortOrder,
     })
-    .from(lessons)
-    .innerJoin(topics, eq(lessons.topicId, topics.id))
+    .from(trackLessonMappings)
+    .innerJoin(lessons, eq(trackLessonMappings.lessonId, lessons.id))
     .where(
-      fullUser?.gradeLevelId
-        ? and(eq(lessons.published, true), eq(topics.gradeLevelId, fullUser.gradeLevelId))
-        : eq(lessons.published, true),
-    );
+      fullUser?.trackId
+        ? and(
+            eq(trackLessonMappings.trackId, fullUser.trackId),
+            eq(trackLessonMappings.publicationStatus, "published"),
+          )
+        : eq(trackLessonMappings.publicationStatus, "published"),
+    )
+    .orderBy(trackLessonMappings.sortOrder);
 
-  const masteryRows = await db
+  const evidenceRows = await db
     .select({
-      topicTitle: topics.titleDa,
-      masteryScore: topicMastery.masteryScore,
-      lastPracticedAt: topicMastery.lastPracticedAt,
+      lessonId: skills.lessonId,
+      state: skillEvidence.state,
     })
-    .from(topicMastery)
-    .innerJoin(topics, eq(topics.id, topicMastery.topicId))
-    .where(eq(topicMastery.userId, user.id));
+    .from(skillEvidence)
+    .innerJoin(skills, eq(skills.id, skillEvidence.skillId))
+    .where(eq(skillEvidence.userId, user.id));
 
-  // A brand-new user has no topic_mastery rows at all (they're only created on
-  // quiz completion) — show an honest empty state rather than a fabricated 0%.
-  const hasAnyActivity = masteryRows.length > 0;
-  const readiness = hasAnyActivity ? await getOrRefreshExamReadiness(user.id) : null;
-
-  const displayMastery = masteryRows.map((r) => ({
-    topicTitle: r.topicTitle,
-    displayScore: Math.round(applyRetentionDecay(r.masteryScore, r.lastPracticedAt)),
-  }));
+  const evidenceByLesson = new Map(evidenceRows.map((r) => [r.lessonId, r.state]));
 
   return (
     <div className="flex flex-col gap-8">
@@ -53,25 +57,25 @@ export default async function DashboardPage() {
         <h1 className="text-2xl font-semibold">
           Velkommen, {user.name ?? user.email}
         </h1>
-        <p className="mt-2 text-neutral-500">Fortsæt hvor du slap.</p>
+        <p className="mt-2 text-neutral-500">
+          {track ? `Dit spor: ${track.displayName}` : "Fortsæt hvor du slap."}
+        </p>
       </div>
-
-      <ReadinessDashboard
-        overallScore={readiness?.overallScore ?? null}
-        topicMastery={displayMastery}
-      />
 
       <div className="flex flex-col gap-3">
         {availableLessons.map((lesson) => (
           <Link
             key={lesson.id}
             href={`/lessons/${lesson.id}`}
-            className="rounded-md border border-neutral-200 p-4 hover:bg-neutral-50 dark:border-neutral-800 dark:hover:bg-neutral-900"
+            className="flex items-center justify-between rounded-md border border-neutral-200 p-4 hover:bg-neutral-50 dark:border-neutral-800 dark:hover:bg-neutral-900"
           >
-            <span className="text-xs uppercase text-neutral-400">
-              {lesson.topicTitleDa}
+            <div>
+              <span className="text-xs uppercase text-neutral-400">{lesson.category}</span>
+              <p className="font-medium">{lesson.titleDa}</p>
+            </div>
+            <span className="text-sm text-neutral-500">
+              {STATE_LABELS[evidenceByLesson.get(lesson.id) ?? "not_assessed"]}
             </span>
-            <p className="font-medium">{lesson.titleDa}</p>
           </Link>
         ))}
         {availableLessons.length === 0 && (

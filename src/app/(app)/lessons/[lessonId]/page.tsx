@@ -2,18 +2,19 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { eq, and } from "drizzle-orm";
 import { db } from "@/lib/db";
-import {
-  lessons,
-  lessonVideos,
-  lessonProgress,
-  lessonFeedback,
-  quizzes,
-} from "@/lib/db/schema";
+import { lessons, skills, skillEvidence } from "@/lib/db/schema";
 import { requireUser } from "@/lib/auth/session";
 import { getOrCreateNote } from "@/lib/notes/actions";
-import { VideoPlayer } from "@/components/lessons/VideoPlayer";
-import { FeedbackWidget } from "@/components/lessons/FeedbackWidget";
+import { VideoOrPlaceholder } from "@/components/lessons/VideoOrPlaceholder";
 import { NotesEditor } from "@/components/notes/NotesEditor";
+
+const STATE_LABELS: Record<string, string> = {
+  not_assessed: "Ikke vurderet endnu",
+  needs_practice: "Trænger til mere øvelse",
+  demonstrated_supported: "Vist med støtte",
+  demonstrated_independent: "Vist selvstændigt",
+  retained: "Fastholdt over tid",
+};
 
 export default async function LessonPage({
   params,
@@ -23,93 +24,55 @@ export default async function LessonPage({
   const { lessonId } = await params;
   const user = await requireUser();
 
-  const [lesson] = await db
-    .select()
-    .from(lessons)
-    .where(eq(lessons.id, lessonId))
-    .limit(1);
+  const [lesson] = await db.select().from(lessons).where(eq(lessons.id, lessonId)).limit(1);
   if (!lesson) notFound();
 
-  const [video] = await db
-    .select()
-    .from(lessonVideos)
-    .where(eq(lessonVideos.lessonId, lesson.id))
-    .limit(1);
+  const [skill] = await db.select().from(skills).where(eq(skills.lessonId, lesson.id)).limit(1);
 
-  const [progress] = video
+  const [evidence] = skill
     ? await db
         .select()
-        .from(lessonProgress)
-        .where(
-          and(
-            eq(lessonProgress.userId, user.id),
-            eq(lessonProgress.lessonVideoId, video.id),
-          ),
-        )
-        .limit(1)
-    : [undefined];
-
-  const [feedback] = video
-    ? await db
-        .select()
-        .from(lessonFeedback)
-        .where(
-          and(
-            eq(lessonFeedback.userId, user.id),
-            eq(lessonFeedback.lessonVideoId, video.id),
-          ),
-        )
+        .from(skillEvidence)
+        .where(and(eq(skillEvidence.userId, user.id), eq(skillEvidence.skillId, skill.id)))
         .limit(1)
     : [undefined];
 
   const note = await getOrCreateNote(lesson.id);
 
-  const [quiz] = await db
-    .select()
-    .from(quizzes)
-    .where(eq(quizzes.topicId, lesson.topicId))
-    .limit(1);
-
   return (
     <div className="mx-auto flex max-w-5xl flex-col gap-8">
       <div>
         <h1 className="text-2xl font-semibold">{lesson.titleDa}</h1>
-        {lesson.descriptionDa && (
-          <p className="mt-1 text-neutral-500">{lesson.descriptionDa}</p>
-        )}
+        <p className="mt-1 text-neutral-500">{lesson.objectiveDa}</p>
+        <p className="mt-2 text-sm text-neutral-400">
+          Status: {STATE_LABELS[evidence?.state ?? "not_assessed"]}
+        </p>
       </div>
 
       <div className="grid gap-8 md:grid-cols-[2fr_1fr]">
         <div className="flex flex-col gap-6">
-          {video ? (
-            <VideoPlayer
-              lessonVideoId={video.id}
-              videoUrl={video.videoUrl}
-              posterImageUrl={video.posterImageUrl}
-              initialPositionSeconds={progress?.lastPositionSeconds ?? 0}
-            />
-          ) : (
-            <p className="text-neutral-500">
-              Der er endnu ikke uploadet en video til denne lektion.
-            </p>
-          )}
+          <VideoOrPlaceholder videoUrl={lesson.videoUrl} titleDa={lesson.titleDa} />
 
-          {video && (
-            <FeedbackWidget
-              lessonVideoId={video.id}
-              initialRating={feedback?.rating}
-              initialComment={feedback?.comment}
-            />
-          )}
-
-          {quiz && (
+          <div className="flex flex-wrap gap-3">
             <Link
-              href={`/quizzes/${quiz.id}/attempt`}
-              className="self-start rounded-md bg-neutral-900 px-4 py-2 font-medium text-white dark:bg-white dark:text-neutral-900"
+              href={`/lessons/${lesson.id}/explore`}
+              className="rounded-md border border-neutral-300 px-4 py-2 font-medium dark:border-neutral-700"
             >
-              Tag quiz: {quiz.titleDa}
+              Udforsk
             </Link>
-          )}
+            <Link
+              href={`/lessons/${lesson.id}/practise`}
+              className="rounded-md bg-neutral-900 px-4 py-2 font-medium text-white dark:bg-white dark:text-neutral-900"
+            >
+              Øv dig
+            </Link>
+            <Link
+              href={`/lessons/${lesson.id}/demonstrate`}
+              className="rounded-md border border-neutral-300 px-4 py-2 font-medium dark:border-neutral-700"
+            >
+              Vis hvad du kan
+            </Link>
+          </div>
         </div>
 
         <NotesEditor lessonId={lesson.id} initialContent={note.content} />

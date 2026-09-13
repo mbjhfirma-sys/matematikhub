@@ -1,17 +1,32 @@
-import { pgTable, uuid, text, integer, pgEnum } from "drizzle-orm/pg-core";
+import { pgTable, uuid, text, date, pgEnum, unique } from "drizzle-orm/pg-core";
 
-export const gradeStageEnum = pgEnum("grade_stage", ["folkeskole", "gymnasium"]);
+export const programmeEnum = pgEnum("programme", ["stx", "hhx", "htx"]);
+export const levelEnum = pgEnum("level", ["c", "b", "a"]);
 
-export const gradeLevels = pgTable("grade_levels", {
+export const curriculumVersions = pgTable("curriculum_versions", {
   id: uuid("id").primaryKey().defaultRandom(),
-  key: text("key").notNull().unique(),
-  stage: gradeStageEnum("stage").notNull(),
-  displayNameDa: text("display_name_da").notNull(),
-  sortOrder: integer("sort_order").notNull(),
+  label: text("label").notNull().unique(),
+  effectiveFrom: date("effective_from", { mode: "date" }).notNull(),
 });
 
-export const subjects = pgTable("subjects", {
-  id: uuid("id").primaryKey().defaultRandom(),
-  slug: text("slug").notNull().unique(),
-  displayNameDa: text("display_name_da").notNull(),
-});
+export const tracks = pgTable(
+  "tracks",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    programme: programmeEnum("programme").notNull(),
+    level: levelEnum("level").notNull(),
+    curriculumVersionId: uuid("curriculum_version_id")
+      .notNull()
+      .references(() => curriculumVersions.id),
+    displayName: text("display_name").notNull(),
+    sourceUrl: text("source_url"),
+    sourceSection: text("source_section"),
+  },
+  (table) => [
+    unique("tracks_programme_level_version_unique").on(
+      table.programme,
+      table.level,
+      table.curriculumVersionId,
+    ),
+  ],
+);

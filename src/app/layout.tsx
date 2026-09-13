@@ -18,8 +18,8 @@ const spaceGrotesk = Space_Grotesk({
 });
 
 export const metadata: Metadata = {
-  title: "MatematikHub",
-  description: "Interaktiv matematiklæring for folkeskole og gymnasium.",
+  title: "LearnMath",
+  description: "Interaktiv matematiklæring for gymnasiet — STX, HHX og HTX.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

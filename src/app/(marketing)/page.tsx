@@ -1,49 +1,42 @@
 import Link from "next/link";
 import { eq } from "drizzle-orm";
 import { db } from "@/lib/db";
-import { gradeLevels, topics, subjects, lessons } from "@/lib/db/schema";
+import { tracks, trackLessonMappings, lessons } from "@/lib/db/schema";
 import { HeroDemo } from "@/components/marketing/HeroDemo";
 
 const STEPS = [
   {
-    title: "Vælg dit klassetrin",
-    body: "Fra 0. klasse til 3.g — du ser kun det, der er relevant for dig.",
+    title: "Vælg dit spor",
+    body: "STX, HHX eller HTX, C, B eller A — du ser kun det, der er relevant for dig.",
   },
   {
-    title: "Se videoen og skriv dine noter",
-    body: "Dine noter følger med, så du kan slå op i dem senere — også til quizzen.",
+    title: "Forstå metoden",
+    body: "En kort forklaring og et løst eksempel, der viser hvorfor — ikke kun hvordan.",
   },
   {
-    title: "Tag quizzen",
-    body: "Svarer du forkert, får du en ny opgave — ikke den samme igen. Kvizzen er først færdig, når du har svaret rigtigt på det hele.",
+    title: "Øv dig med rigtig matematik",
+    body: "Du opstiller, omskriver og beregner selv — svarer du forkert, får du en ny opgave, der tester det samme.",
   },
   {
-    title: "Følg din eksamensparathed",
-    body: "Se præcis hvilke emner du er sikker i, og hvilke der trænger til mere øvelse.",
+    title: "Vis hvad du kan selvstændigt",
+    body: "Friske opgaver uden hjælpemidler, så systemet ved med sikkerhed hvad du mestrer.",
   },
 ] as const;
 
 export default async function HomePage() {
-  const grades = await db
-    .select()
-    .from(gradeLevels)
-    .orderBy(gradeLevels.sortOrder);
+  const trackRows = await db.select().from(tracks).orderBy(tracks.displayName);
 
-  const topicRows = await db
+  const lessonRows = await db
     .select({
-      topicTitle: topics.titleDa,
-      gradeTitle: gradeLevels.displayNameDa,
-      gradeSortOrder: gradeLevels.sortOrder,
-      subjectTitle: subjects.displayNameDa,
+      lessonTitle: lessons.titleDa,
+      category: lessons.category,
     })
-    .from(topics)
-    .innerJoin(gradeLevels, eq(topics.gradeLevelId, gradeLevels.id))
-    .innerJoin(subjects, eq(topics.subjectId, subjects.id))
-    .innerJoin(lessons, eq(lessons.topicId, topics.id))
-    .orderBy(gradeLevels.sortOrder);
+    .from(trackLessonMappings)
+    .innerJoin(lessons, eq(trackLessonMappings.lessonId, lessons.id))
+    .where(eq(trackLessonMappings.publicationStatus, "published"));
 
-  const uniqueTopics = Array.from(
-    new Map(topicRows.map((t) => [t.topicTitle + t.gradeTitle, t])).values(),
+  const uniqueLessons = Array.from(
+    new Map(lessonRows.map((l) => [l.lessonTitle, l])).values(),
   );
 
   return (
@@ -55,8 +48,8 @@ export default async function HomePage() {
             Matematik du forstår, ikke bare husker.
           </h1>
           <p className="max-w-[42ch] text-lg text-[var(--mkt-ink-soft)]">
-            Se en kort video, skriv dine noter, og løs opgaver der tilpasser
-            sig, indtil du er klar til eksamen.
+            For 1.g, 2.g og 3.g på STX, HHX og HTX. Opstil, omskriv og beregn
+            selv — få hjælp når du sidder fast, og vis hvad du kan uden den.
           </p>
           <div className="flex flex-wrap gap-4">
             <Link
@@ -104,51 +97,48 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* Grade-level picker, styled as a number line */}
+      {/* Track picker */}
       <section className="border-t border-[var(--mkt-grid)]">
         <div className="mx-auto max-w-6xl px-6 py-16 sm:py-20">
           <h2 className="font-[family-name:var(--font-display)] text-2xl font-medium">
-            Find dit klassetrin
+            Find dit spor
           </h2>
           <p className="mt-2 max-w-[52ch] text-[var(--mkt-ink-soft)]">
-            Fra børnehaveklasse til 3.g — vælg dit klassetrin for at oprette
-            en konto tilpasset dig.
+            Programme og niveau er ikke det samme som dit årgang — vælg
+            begge, så du får det rigtige indhold.
           </p>
 
-          <div className="mt-10 flex flex-wrap border-t border-[var(--mkt-grid)] pt-6">
-            {grades.map((grade) => (
+          <div className="mt-10 flex flex-wrap gap-3 border-t border-[var(--mkt-grid)] pt-6">
+            {trackRows.map((track) => (
               <Link
-                key={grade.id}
-                href={`/signup?grade=${grade.key}`}
-                className="group flex flex-col items-center gap-2 px-4 py-2 first:pl-0"
+                key={track.id}
+                href={`/signup?track=${track.id}`}
+                className="rounded-sm border border-[var(--mkt-grid)] px-4 py-2 text-sm font-medium transition-colors hover:border-[var(--mkt-teal)] hover:text-[var(--mkt-teal)]"
               >
-                <span className="h-3 w-px bg-[var(--mkt-grid)] transition-colors group-hover:bg-[var(--mkt-teal)]" />
-                <span className="text-sm text-[var(--mkt-ink-soft)] transition-colors group-hover:text-[var(--mkt-teal)]">
-                  {grade.displayNameDa}
-                </span>
+                {track.displayName}
               </Link>
             ))}
+            {trackRows.length === 0 && (
+              <p className="text-sm text-[var(--mkt-ink-soft)]">
+                Sporene bliver tilføjet snart.
+              </p>
+            )}
           </div>
         </div>
       </section>
 
-      {/* Available topics */}
-      {uniqueTopics.length > 0 && (
+      {/* Available lessons */}
+      {uniqueLessons.length > 0 && (
         <section className="border-t border-[var(--mkt-grid)]">
           <div className="mx-auto max-w-6xl px-6 py-16 sm:py-20">
             <h2 className="font-[family-name:var(--font-display)] text-2xl font-medium">
               Det kan du øve lige nu
             </h2>
             <ul className="mt-8 flex flex-col divide-y divide-[var(--mkt-grid)] border-y border-[var(--mkt-grid)]">
-              {uniqueTopics.map((t) => (
-                <li
-                  key={t.topicTitle + t.gradeTitle}
-                  className="flex items-center justify-between py-3"
-                >
-                  <span className="font-medium">{t.topicTitle}</span>
-                  <span className="text-sm text-[var(--mkt-ink-soft)]">
-                    {t.subjectTitle} · {t.gradeTitle}
-                  </span>
+              {uniqueLessons.map((l) => (
+                <li key={l.lessonTitle} className="flex items-center justify-between py-3">
+                  <span className="font-medium">{l.lessonTitle}</span>
+                  <span className="text-sm text-[var(--mkt-ink-soft)]">{l.category}</span>
                 </li>
               ))}
             </ul>
@@ -167,8 +157,8 @@ export default async function HomePage() {
             <div>
               <h3 className="font-medium">Dine noter, samlet ét sted</h3>
               <p className="mt-2 text-sm text-[var(--mkt-ink-soft)]">
-                Noter fra hver video følger med til quizzen og kan udskrives
-                op til eksamen.
+                Noter fra hver lektion følger med, når du øver dig, og kan
+                udskrives op til eksamen.
               </p>
             </div>
             <div>
@@ -181,8 +171,8 @@ export default async function HomePage() {
             <div>
               <h3 className="font-medium">Se hvor du står</h3>
               <p className="mt-2 text-sm text-[var(--mkt-ink-soft)]">
-                En eksamensparathedsscore, der viser præcis hvilke emner du
-                mestrer, og hvilke der mangler mere øvelse.
+                Vi viser hvilke emner du har vist selvstændigt, hvilke du
+                stadig øver med støtte, og hvilke der endnu ikke er vurderet.
               </p>
             </div>
           </div>
@@ -205,7 +195,7 @@ export default async function HomePage() {
       </section>
 
       <footer className="border-t border-[var(--mkt-grid)] px-6 py-8 text-sm text-[var(--mkt-ink-soft)]">
-        <div className="mx-auto max-w-6xl">MatematikHub</div>
+        <div className="mx-auto max-w-6xl">LearnMath</div>
       </footer>
     </main>
   );

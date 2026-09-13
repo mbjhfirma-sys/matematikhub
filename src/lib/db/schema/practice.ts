@@ -1,0 +1,141 @@
+import {
+  pgTable,
+  uuid,
+  text,
+  integer,
+  timestamp,
+  jsonb,
+  boolean,
+  pgEnum,
+  unique,
+  uniqueIndex,
+} from "drizzle-orm/pg-core";
+import { sql } from "drizzle-orm";
+import { skills } from "./lessons";
+import { users } from "./auth";
+
+// Single reliable subset for Phase 1 — the extension point for later
+// interaction types (step repair, graph construction, matching, ...).
+export const activityTypeEnum = pgEnum("activity_type", ["equation_transform"]);
+export const questionVersionStatusEnum = pgEnum("question_version_status", [
+  "draft",
+  "published",
+  "retired",
+]);
+export const hintTierEnum = pgEnum("hint_tier", [
+  "concept",
+  "next_step",
+  "similar_example",
+]);
+// Explore has no session/question-bank mechanics (static content + one
+// GeoGebra activity, rendered directly from the lesson) so it's never a
+// practice_sessions.mode value — only these two ever create a session.
+export const practiceModeEnum = pgEnum("practice_mode", ["practise", "demonstrate"]);
+export const practiceSessionStatusEnum = pgEnum("practice_session_status", [
+  "in_progress",
+  "completed",
+]);
+export const practiceQuestionStatusEnum = pgEnum("practice_question_status", [
+  "pending",
+  "answered_correct",
+  "answered_incorrect",
+]);
+export const validationResultEnum = pgEnum("validation_result", [
+  "correct",
+  "valid_incomplete",
+  "arithmetic_slip",
+  "invalid_transformation",
+  "uncertain",
+]);
+
+export type EquationTransformConfig = {
+  initialEquation: string;
+};
+export type EquationTransformAnswerKey = {
+  solutionX: number;
+};
+
+export const questionVersions = pgTable("question_versions", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  skillId: uuid("skill_id")
+    .notNull()
+    .references(() => skills.id, { onDelete: "cascade" }),
+  promptDa: text("prompt_da").notNull(),
+  activityType: activityTypeEnum("activity_type")
+    .notNull()
+    .default("equation_transform"),
+  config: jsonb("config").$type<EquationTransformConfig>().notNull(),
+  answerKey: jsonb("answer_key").$type<EquationTransformAnswerKey>().notNull(),
+  status: questionVersionStatusEnum("status").notNull().default("draft"),
+  isAiGenerated: boolean("is_ai_generated").notNull().default(false),
+});
+
+export const hints = pgTable(
+  "hints",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    questionVersionId: uuid("question_version_id")
+      .notNull()
+      .references(() => questionVersions.id, { onDelete: "cascade" }),
+    tier: hintTierEnum("tier").notNull(),
+    contentDa: text("content_da").notNull(),
+    reviewedBy: text("reviewed_by"),
+    reviewedAt: timestamp("reviewed_at", { mode: "date" }),
+  },
+  (table) => [
+    unique("hints_question_tier_unique").on(table.questionVersionId, table.tier),
+  ],
+);
+
+export const practiceSessions = pgTable("practice_sessions", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  userId: uuid("user_id")
+    .notNull()
+    .references(() => users.id, { onDelete: "cascade" }),
+  skillId: uuid("skill_id")
+    .notNull()
+    .references(() => skills.id, { onDelete: "cascade" }),
+  mode: practiceModeEnum("mode").notNull(),
+  targetCorrectCount: integer("target_correct_count").notNull(),
+  status: practiceSessionStatusEnum("status").notNull().default("in_progress"),
+  startedAt: timestamp("started_at", { mode: "date" }).notNull().defaultNow(),
+  completedAt: timestamp("completed_at", { mode: "date" }),
+});
+
+export const practiceSessionQuestions = pgTable(
+  "practice_session_questions",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    practiceSessionId: uuid("practice_session_id")
+      .notNull()
+      .references(() => practiceSessions.id, { onDelete: "cascade" }),
+    questionVersionId: uuid("question_version_id")
+      .notNull()
+      .references(() => questionVersions.id, { onDelete: "cascade" }),
+    sequenceNumber: integer("sequence_number").notNull(),
+    status: practiceQuestionStatusEnum("status").notNull().default("pending"),
+    // 0 = no hint used, 1-3 = highest tier revealed for this question.
+    hintTierUsed: integer("hint_tier_used").notNull().default(0),
+    answeredAt: timestamp("answered_at", { mode: "date" }),
+  },
+  (table) => [
+    uniqueIndex("practice_session_questions_unique").on(
+      table.practiceSessionId,
+      table.questionVersionId,
+    ),
+    uniqueIndex("practice_session_questions_pending_unique")
+      .on(table.practiceSessionId)
+      .where(sql`${table.status} = 'pending'`),
+  ],
+);
+
+export const exerciseAttemptSteps = pgTable("exercise_attempt_steps", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  practiceSessionQuestionId: uuid("practice_session_question_id")
+    .notNull()
+    .references(() => practiceSessionQuestions.id, { onDelete: "cascade" }),
+  stepNumber: integer("step_number").notNull(),
+  content: jsonb("content").$type<{ latex: string }>().notNull(),
+  validationResult: validationResultEnum("validation_result").notNull(),
+  createdAt: timestamp("created_at", { mode: "date" }).notNull().defaultNow(),
+});

@@ -11,7 +11,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
       <header className="flex items-center justify-between border-b border-neutral-200 px-6 py-4 print:hidden dark:border-neutral-800">
         <div className="flex items-center gap-6">
           <Link href="/dashboard" className="font-semibold">
-            MatematikHub
+            LearnMath
           </Link>
           <Link href="/notes" className="text-sm text-neutral-500 hover:underline">
             Mine noter

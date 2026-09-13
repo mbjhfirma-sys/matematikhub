@@ -3,13 +3,14 @@ import { eq } from "drizzle-orm";
 import bcrypt from "bcryptjs";
 import { z } from "zod";
 import { db } from "@/lib/db";
-import { users, gradeLevels } from "@/lib/db/schema";
+import { users, tracks } from "@/lib/db/schema";
 
 const signupSchema = z.object({
   name: z.string().trim().min(1).max(100),
   email: z.string().trim().email(),
   password: z.string().min(8).max(72),
-  gradeKey: z.string().trim().max(20).optional(),
+  trackId: z.string().uuid().optional(),
+  schoolYear: z.enum(["1g", "2g", "3g"]).optional(),
 });
 
 export async function POST(request: Request) {
@@ -23,7 +24,7 @@ export async function POST(request: Request) {
     );
   }
 
-  const { name, email, password, gradeKey } = parsed.data;
+  const { name, email, password, trackId, schoolYear } = parsed.data;
   const normalizedEmail = email.toLowerCase();
 
   const [existing] = await db
@@ -39,14 +40,10 @@ export async function POST(request: Request) {
     );
   }
 
-  let gradeLevelId: string | null = null;
-  if (gradeKey) {
-    const [grade] = await db
-      .select({ id: gradeLevels.id })
-      .from(gradeLevels)
-      .where(eq(gradeLevels.key, gradeKey))
-      .limit(1);
-    gradeLevelId = grade?.id ?? null;
+  let resolvedTrackId: string | null = null;
+  if (trackId) {
+    const [track] = await db.select({ id: tracks.id }).from(tracks).where(eq(tracks.id, trackId)).limit(1);
+    resolvedTrackId = track?.id ?? null;
   }
 
   const passwordHash = await bcrypt.hash(password, 12);
@@ -55,7 +52,8 @@ export async function POST(request: Request) {
     name,
     email: normalizedEmail,
     passwordHash,
-    gradeLevelId,
+    trackId: resolvedTrackId,
+    schoolYear: schoolYear ?? null,
   });
 
   return NextResponse.json({ ok: true });

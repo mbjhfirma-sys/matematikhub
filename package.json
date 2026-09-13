@@ -9,17 +9,17 @@
     "lint": "eslint",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
-    "db:seed": "node --env-file=.env --import tsx tools/seed-curriculum.ts",
-    "db:seed:phase2": "node --env-file=.env --import tsx tools/seed-phase2-content.ts",
-    "db:seed:phase4": "node --env-file=.env --import tsx tools/seed-phase4-geogebra.ts",
-    "db:seed:phase8": "node --env-file=.env --import tsx tools/seed-phase8-content.ts"
+    "db:seed:catalogue": "node --env-file=.env --import tsx tools/seed-curriculum-catalogue.ts",
+    "db:seed:a06": "node --env-file=.env --import tsx tools/seed-a06-lesson.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.125.0",
     "@auth/drizzle-adapter": "^1.11.3",
+    "@cortex-js/compute-engine": "^0.128.9",
     "@neondatabase/serverless": "^1.1.0",
     "bcryptjs": "^3.0.3",
     "drizzle-orm": "^0.45.2",
+    "mathlive": "^0.110.0",
     "next": "16.3.5",
     "next-auth": "^5.0.0-beta.32",
     "react": "19.2.8",

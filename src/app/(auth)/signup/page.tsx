@@ -1,24 +1,24 @@
 import { eq } from "drizzle-orm";
 import { db } from "@/lib/db";
-import { gradeLevels } from "@/lib/db/schema";
+import { tracks } from "@/lib/db/schema";
 import { SignUpForm } from "./SignUpForm";
 
 export default async function SignUpPage({
   searchParams,
 }: {
-  searchParams: Promise<{ grade?: string }>;
+  searchParams: Promise<{ track?: string }>;
 }) {
-  const { grade } = await searchParams;
+  const { track: trackId } = await searchParams;
 
-  let gradeDisplayName: string | null = null;
-  if (grade) {
+  let trackDisplayName: string | null = null;
+  if (trackId) {
     const [row] = await db
-      .select({ displayNameDa: gradeLevels.displayNameDa })
-      .from(gradeLevels)
-      .where(eq(gradeLevels.key, grade))
+      .select({ displayName: tracks.displayName })
+      .from(tracks)
+      .where(eq(tracks.id, trackId))
       .limit(1);
-    gradeDisplayName = row?.displayNameDa ?? null;
+    trackDisplayName = row?.displayName ?? null;
   }
 
-  return <SignUpForm gradeKey={grade ?? null} gradeDisplayName={gradeDisplayName} />;
+  return <SignUpForm trackId={trackId ?? null} trackDisplayName={trackDisplayName} />;
 }
