@@ -19,7 +19,11 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
 
   return (
     <div className="flex min-h-screen bg-neutral-50 dark:bg-neutral-950">
-      <aside className="flex w-64 flex-shrink-0 flex-col border-r border-neutral-200 bg-white print:hidden dark:border-neutral-800 dark:bg-neutral-900">
+      {/* Pinned to the viewport (not stretched to the page's full scroll
+          height) — without sticky+h-screen, a tall page like the dashboard
+          stretches this to match, leaving a large empty gap before the
+          profile block and letting it scroll out of view. */}
+      <aside className="sticky top-0 flex h-screen w-64 flex-shrink-0 flex-col overflow-y-auto border-r border-neutral-200 bg-white print:hidden dark:border-neutral-800 dark:bg-neutral-900">
         <Link href="/dashboard" className="flex items-center gap-2 px-5 py-5">
           <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-600 font-display text-base font-bold text-white">
             m
