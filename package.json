@@ -10,7 +10,8 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "db:seed:catalogue": "node --env-file=.env --import tsx tools/seed-curriculum-catalogue.ts",
-    "db:seed:a06": "node --env-file=.env --import tsx tools/seed-a06-lesson.ts"
+    "db:seed:a06": "node --env-file=.env --import tsx tools/seed-a06-lesson.ts",
+    "db:seed:q01-q03": "node --env-file=.env --import tsx tools/seed-q01-q03-lessons.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.125.0",

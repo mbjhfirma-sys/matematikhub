@@ -50,6 +50,13 @@
       "when": 1789336800000,
       "tag": "0006_add_error_correction_activity_type",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1789337900000,
+      "tag": "0007_written_practice",
+      "breakpoints": true
     }
   ]
 }

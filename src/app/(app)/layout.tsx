@@ -13,6 +13,9 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
           <Link href="/dashboard" className="font-semibold">
             LearnMath
           </Link>
+          <Link href="/progress" className="text-sm text-neutral-500 hover:underline">
+            Fremskridt
+          </Link>
           <Link href="/notes" className="text-sm text-neutral-500 hover:underline">
             Mine noter
           </Link>

@@ -57,6 +57,25 @@ export type ExploreGeoGebraConfig = {
   setupCommands: string[];
 };
 
+// For activityKey "E" lessons (written/oral communication practice, e.g.
+// Q01/Q03) — there's no bank of interchangeable questions to draw from like
+// A06's practise/demonstrate, just one composed response per student. The
+// "equation" field kind reuses MathWorkspace/validateLinearEquationStep for
+// objective grading of that one part; the rest is self-assessed (see
+// written_practice_responses / brief §4 — self-checked work stays "supported").
+// solutionX is server-only, same rule as EquationTransformAnswerKey — the
+// page component strips it before this reaches the client (see
+// toClientWrittenPracticeConfig in src/lib/written-practice/actions.ts).
+export type WrittenPracticeField =
+  | { key: string; labelDa: string; kind: "text" }
+  | { key: string; labelDa: string; kind: "equation"; equationLatex: string; solutionX: number };
+
+export type WrittenPracticeConfig = {
+  promptDa: string;
+  fields: WrittenPracticeField[];
+  selfCheckItemsDa: string[];
+};
+
 export const lessons = pgTable("lessons", {
   id: uuid("id").primaryKey().defaultRandom(),
   catalogueCode: text("catalogue_code").notNull().unique(),
@@ -73,6 +92,7 @@ export const lessons = pgTable("lessons", {
   explanationDa: text("explanation_da"),
   workedExampleDa: text("worked_example_da"),
   exploreGeogebraConfig: jsonb("explore_geogebra_config").$type<ExploreGeoGebraConfig>(),
+  writtenPracticeConfig: jsonb("written_practice_config").$type<WrittenPracticeConfig>(),
 });
 
 export const skills = pgTable("skills", {

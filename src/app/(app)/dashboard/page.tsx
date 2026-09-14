@@ -3,14 +3,7 @@ import { eq, and } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { lessons, trackLessonMappings, tracks, users, skillEvidence, skills } from "@/lib/db/schema";
 import { requireUser } from "@/lib/auth/session";
-
-const STATE_LABELS: Record<string, string> = {
-  not_assessed: "Ikke vurderet",
-  needs_practice: "Trænger til øvelse",
-  demonstrated_supported: "Vist med støtte",
-  demonstrated_independent: "Vist selvstændigt",
-  retained: "Fastholdt",
-};
+import { STATE_LABELS } from "@/lib/evidence/labels";
 
 export default async function DashboardPage() {
   const user = await requireUser();
