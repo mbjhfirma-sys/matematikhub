@@ -17,10 +17,12 @@ import { users } from "./auth";
 // "equation_transform" was the single reliable subset for Phase 1.
 // "error_correction" (Phase 2) reuses its exact grading contract — see
 // ErrorCorrectionConfig below — it only changes what's displayed, not how
-// an answer is validated.
+// an answer is validated. "expression_simplify" (Phase 4, skill A02) is a
+// second, independent reliable subset — see validateExpressionSimplification.
 export const activityTypeEnum = pgEnum("activity_type", [
   "equation_transform",
   "error_correction",
+  "expression_simplify",
 ]);
 export const questionVersionStatusEnum = pgEnum("question_version_status", [
   "draft",
@@ -66,6 +68,16 @@ export type ErrorCorrectionConfig = {
 export type EquationTransformAnswerKey = {
   solutionX: number;
 };
+// A02-style "reduce/rearrange this expression" question. No public config
+// beyond promptDa (the starting expression is written directly into the
+// prompt, same as equation_transform does for its equation) — this type
+// exists mainly to make "no config needed" explicit rather than reusing an
+// unrelated shape.
+// eslint-disable-next-line @typescript-eslint/no-empty-object-type -- intentionally empty; see comment above
+export type ExpressionSimplifyConfig = {};
+export type ExpressionSimplifyAnswerKey = {
+  targetSimplifiedLatex: string;
+};
 
 export const questionVersions = pgTable("question_versions", {
   id: uuid("id").primaryKey().defaultRandom(),
@@ -76,8 +88,12 @@ export const questionVersions = pgTable("question_versions", {
   activityType: activityTypeEnum("activity_type")
     .notNull()
     .default("equation_transform"),
-  config: jsonb("config").$type<EquationTransformConfig | ErrorCorrectionConfig>().notNull(),
-  answerKey: jsonb("answer_key").$type<EquationTransformAnswerKey>().notNull(),
+  config: jsonb("config")
+    .$type<EquationTransformConfig | ErrorCorrectionConfig | ExpressionSimplifyConfig>()
+    .notNull(),
+  answerKey: jsonb("answer_key")
+    .$type<EquationTransformAnswerKey | ExpressionSimplifyAnswerKey>()
+    .notNull(),
   status: questionVersionStatusEnum("status").notNull().default("draft"),
   isAiGenerated: boolean("is_ai_generated").notNull().default(false),
 });

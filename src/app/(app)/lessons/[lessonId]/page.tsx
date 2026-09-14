@@ -6,6 +6,7 @@ import { lessons, skills, skillEvidence } from "@/lib/db/schema";
 import { requireUser } from "@/lib/auth/session";
 import { getOrCreateNote } from "@/lib/notes/actions";
 import { getPublishedPrerequisites } from "@/lib/curriculum/prerequisites";
+import { getRelatedCalculators } from "@/lib/calculators/related";
 import { VideoOrPlaceholder } from "@/components/lessons/VideoOrPlaceholder";
 import { NotesEditor } from "@/components/notes/NotesEditor";
 import { STATE_LABELS } from "@/lib/evidence/labels";
@@ -33,6 +34,7 @@ export default async function LessonPage({
 
   const note = await getOrCreateNote(lesson.id);
   const prerequisites = skill ? await getPublishedPrerequisites(skill.id, user.id) : [];
+  const relatedCalculators = getRelatedCalculators(lesson.catalogueCode);
 
   return (
     <div className="mx-auto flex max-w-5xl flex-col gap-8">
@@ -97,6 +99,20 @@ export default async function LessonPage({
               </>
             )}
           </div>
+
+          {relatedCalculators.length > 0 && (
+            <div className="text-sm">
+              <span className="text-neutral-500">Tjek dine svar med: </span>
+              {relatedCalculators.map((calc, i) => (
+                <span key={calc.slug}>
+                  {i > 0 && ", "}
+                  <Link href={`/calculators/${calc.slug}`} className="underline">
+                    {calc.titleDa}
+                  </Link>
+                </span>
+              ))}
+            </div>
+          )}
         </div>
 
         <NotesEditor lessonId={lesson.id} initialContent={note.content} />

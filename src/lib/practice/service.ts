@@ -6,31 +6,38 @@ import {
   practiceSessionQuestions,
   type EquationTransformConfig,
   type ErrorCorrectionConfig,
+  type ExpressionSimplifyConfig,
 } from "@/lib/db/schema";
 
-export type ActivityType = "equation_transform" | "error_correction";
+export type ActivityType = "equation_transform" | "error_correction" | "expression_simplify";
 
 // A real discriminated union (not a flat type with a unioned config field)
 // so `question.activityType === "error_correction"` narrows `question.config`
 // to ErrorCorrectionConfig without a cast at the call site.
 export type ClientQuestion =
   | { id: string; promptDa: string; activityType: "equation_transform"; config: EquationTransformConfig }
-  | { id: string; promptDa: string; activityType: "error_correction"; config: ErrorCorrectionConfig };
+  | { id: string; promptDa: string; activityType: "error_correction"; config: ErrorCorrectionConfig }
+  | { id: string; promptDa: string; activityType: "expression_simplify"; config: ExpressionSimplifyConfig };
 
 export function toClientQuestion(q: {
   id: string;
   promptDa: string;
-  activityType: "equation_transform" | "error_correction";
-  config: EquationTransformConfig | ErrorCorrectionConfig;
+  activityType: ActivityType;
+  config: EquationTransformConfig | ErrorCorrectionConfig | ExpressionSimplifyConfig;
 }): ClientQuestion {
   return { id: q.id, promptDa: q.promptDa, activityType: q.activityType, config: q.config } as ClientQuestion;
 }
 
-// Demonstrate must stay a pure "solve a fresh equation independently" check
-// — error_correction is a Practise-only, support-flavored exercise. Exported
-// so practice/actions.ts's mid-session advance uses the same restriction as
-// session start, not a second copy of the literal.
-export const DEMONSTRATE_ACTIVITY_TYPES: readonly ActivityType[] = ["equation_transform"];
+// Demonstrate must stay a pure, independently-gradable check — error_correction
+// is Practise-only (inherently scaffolded, shows the flawed solution).
+// equation_transform and expression_simplify are both fully self-contained
+// (fresh prompt in, objective grade out), so both are fair game for Demonstrate.
+// Exported so practice/actions.ts's mid-session advance uses the same
+// restriction as session start, not a second copy of the literal.
+export const DEMONSTRATE_ACTIVITY_TYPES: readonly ActivityType[] = [
+  "equation_transform",
+  "expression_simplify",
+];
 
 const PRACTISE_TARGET = 5;
 // Matches the independent-evidence threshold in src/lib/evidence/recompute.ts

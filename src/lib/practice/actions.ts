@@ -8,13 +8,31 @@ import {
   questionVersions,
   exerciseAttemptSteps,
   hints,
+  type EquationTransformAnswerKey,
+  type ExpressionSimplifyAnswerKey,
 } from "@/lib/db/schema";
 import { requireUser } from "@/lib/auth/session";
 import { validateLinearEquationStep } from "@/lib/validation/linear-equations";
+import { validateExpressionSimplification } from "@/lib/validation/expression-simplify";
 import { pickNextQuestion, toClientQuestion, exclusionSetFor, DEMONSTRATE_ACTIVITY_TYPES } from "./service";
 import { recordPractiseResult, recordDemonstrateResult } from "@/lib/evidence/recompute";
 
 const HINT_TIER_RANK = { concept: 1, next_step: 2, similar_example: 3 } as const;
+
+/** Dispatches to the right "reliable subset" validator for this question's
+ * activityType. error_correction reuses equation_transform's grading
+ * (only its display differs — see ErrorCorrectionConfig). */
+function gradeSubmission(question: typeof questionVersions.$inferSelect, latex: string) {
+  if (question.activityType === "expression_simplify") {
+    const answerKey = question.answerKey as ExpressionSimplifyAnswerKey;
+    return validateExpressionSimplification({
+      studentExpressionLatex: latex,
+      targetSimplifiedLatex: answerKey.targetSimplifiedLatex,
+    });
+  }
+  const answerKey = question.answerKey as EquationTransformAnswerKey;
+  return validateLinearEquationStep({ studentStepLatex: latex, correctSolutionX: answerKey.solutionX });
+}
 
 async function getPendingContext(practiceSessionQuestionId: string, userId: string) {
   const [row] = await db
@@ -139,10 +157,7 @@ export async function checkStep(input: {
     throw new Error("Trin-for-trin tjek er kun tilgængeligt i øvetilstand.");
   }
 
-  const { result, detailDa } = validateLinearEquationStep({
-    studentStepLatex: input.latex,
-    correctSolutionX: question.answerKey.solutionX,
-  });
+  const { result, detailDa } = gradeSubmission(question, input.latex);
 
   await db.insert(exerciseAttemptSteps).values({
     practiceSessionQuestionId: row.id,
@@ -197,10 +212,7 @@ export async function submitAnswer(input: {
     user.id,
   );
 
-  const { result, detailDa } = validateLinearEquationStep({
-    studentStepLatex: input.latex,
-    correctSolutionX: question.answerKey.solutionX,
-  });
+  const { result, detailDa } = gradeSubmission(question, input.latex);
 
   await db.insert(exerciseAttemptSteps).values({
     practiceSessionQuestionId: row.id,
