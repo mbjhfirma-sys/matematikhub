@@ -2,33 +2,36 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { LayoutGrid, BookOpen, PenLine, GraduationCap, TrendingUp, NotebookText } from "lucide-react";
 
 const NAV_ITEMS = [
-  { href: "/dashboard", label: "Dashboard" },
-  { href: "/courses", label: "Mine kurser" },
-  { href: "/practice", label: "Øv dig" },
-  { href: "/exam-center", label: "Eksamen" },
-  { href: "/progress", label: "Fremskridt" },
-  { href: "/notes", label: "Mine noter" },
+  { href: "/dashboard", label: "Overblik", icon: LayoutGrid },
+  { href: "/courses", label: "Mine kurser", icon: BookOpen },
+  { href: "/practice", label: "Øvelser", icon: PenLine },
+  { href: "/exam-center", label: "Eksamenscenter", icon: GraduationCap },
+  { href: "/progress", label: "Min udvikling", icon: TrendingUp },
+  { href: "/notes", label: "Noter", icon: NotebookText },
 ] as const;
 
 export function SidebarNav() {
   const pathname = usePathname();
 
   return (
-    <nav className="flex flex-col gap-1 px-3">
+    <nav className="flex flex-col gap-0.5 px-3">
       {NAV_ITEMS.map((item) => {
         const isActive = pathname === item.href || pathname.startsWith(`${item.href}/`);
+        const Icon = item.icon;
         return (
           <Link
             key={item.href}
             href={item.href}
             className={
               isActive
-                ? "rounded-md bg-neutral-900 px-3 py-2 text-sm font-medium text-white dark:bg-white dark:text-neutral-900"
-                : "rounded-md px-3 py-2 text-sm text-neutral-600 hover:bg-neutral-100 dark:text-neutral-400 dark:hover:bg-neutral-900"
+                ? "flex items-center gap-2.5 rounded-lg bg-brand-50 px-3 py-2 text-sm font-medium text-brand-700 dark:bg-brand-900/40 dark:text-brand-200"
+                : "flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-neutral-600 hover:bg-neutral-100 dark:text-neutral-400 dark:hover:bg-neutral-900"
             }
           >
+            <Icon size={17} strokeWidth={2} className="shrink-0" />
             {item.label}
           </Link>
         );

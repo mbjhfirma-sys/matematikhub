@@ -10,6 +10,7 @@ export const config = {
     "/practice/:path*",
     "/exam-center/:path*",
     "/progress/:path*",
+    "/settings/:path*",
     "/lessons/:path*",
     "/notes/:path*",
     "/calculators/:path*",

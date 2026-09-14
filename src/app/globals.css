@@ -13,6 +13,22 @@
   --font-display: var(--font-space-grotesk);
 }
 
+/* App shell (logged-in product) palette — separate from .marketing's own
+   scope below. One brand hue, named steps so bg-brand-50/text-brand-600/
+   etc. are available as ordinary Tailwind utilities. */
+@theme {
+  --color-brand-50: #f3f2fd;
+  --color-brand-100: #e7e4fb;
+  --color-brand-200: #cdc7f6;
+  --color-brand-300: #aca1ef;
+  --color-brand-400: #8b7ae7;
+  --color-brand-500: #6d5ce4;
+  --color-brand-600: #5a48d6;
+  --color-brand-700: #4a3ab4;
+  --color-brand-800: #3c2f8e;
+  --color-brand-900: #2a2166;
+}
+
 /* Marketing homepage palette — deliberately fixed/light, not dark-mode aware.
    Grid-line motif echoes coordinate-plane paper rather than decorative use. */
 .marketing {
@@ -36,7 +52,7 @@
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans), Arial, Helvetica, sans-serif;
 }
 
 @media print {
