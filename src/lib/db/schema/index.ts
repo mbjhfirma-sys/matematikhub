@@ -5,3 +5,5 @@ export * from "./notes";
 export * from "./practice";
 export * from "./evidence";
 export * from "./written-practice";
+export * from "./streaks";
+export * from "./ai-explanations";

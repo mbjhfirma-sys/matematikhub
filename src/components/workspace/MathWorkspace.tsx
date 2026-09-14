@@ -56,6 +56,7 @@ export function MathWorkspace({
   shownSolutionSteps,
   onCheckStep,
   onSubmit,
+  onExplainStep,
 }: {
   mode: "practise" | "demonstrate";
   // Read-only worked solution to display above the input, for error-correction
@@ -69,11 +70,16 @@ export function MathWorkspace({
     latex: string,
     stepNumber: number,
   ) => Promise<{ validationResult: ValidationResult; detailDa: string; canRetry: boolean }>;
+  // Undefined when the AI explainer isn't configured — the button simply
+  // doesn't render rather than existing and failing.
+  onExplainStep?: (latex: string) => Promise<{ explanation: string | null }>;
 }) {
   const fieldRef = useRef<MathfieldElement>(null);
   const [steps, setSteps] = useState<StepFeedback[]>([]);
   const [isChecking, setIsChecking] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [explanations, setExplanations] = useState<Record<number, string>>({});
+  const [explainingStep, setExplainingStep] = useState<number | null>(null);
 
   function currentLatex(): string {
     return fieldRef.current?.getValue("latex")?.trim() ?? "";
@@ -92,6 +98,19 @@ export function MathWorkspace({
   function handleAddStep() {
     fieldRef.current?.setValue("");
     fieldRef.current?.focus();
+  }
+
+  async function handleExplainStep(step: StepFeedback) {
+    if (!onExplainStep) return;
+    setExplainingStep(step.stepNumber);
+    try {
+      const { explanation } = await onExplainStep(step.latex);
+      if (explanation) {
+        setExplanations((prev) => ({ ...prev, [step.stepNumber]: explanation }));
+      }
+    } finally {
+      setExplainingStep(null);
+    }
   }
 
   async function handleSubmit() {
@@ -123,7 +142,7 @@ export function MathWorkspace({
       )}
 
       {mode === "practise" && steps.length > 0 && (
-        <ol className="flex flex-col gap-1 text-sm">
+        <ol className="flex flex-col gap-1.5 text-sm">
           {steps.map((s) => (
             <li key={s.stepNumber} className="flex flex-col gap-0.5">
               <div className="flex items-baseline gap-2">
@@ -133,6 +152,24 @@ export function MathWorkspace({
                 </span>
               </div>
               <span className="text-xs text-neutral-500">{s.detailDa}</span>
+              {onExplainStep && s.validationResult !== "correct" && (
+                <>
+                  {explanations[s.stepNumber] ? (
+                    <p className="mt-1 rounded-md bg-neutral-50 p-2 text-xs text-neutral-600 dark:bg-neutral-900 dark:text-neutral-400">
+                      {explanations[s.stepNumber]}
+                    </p>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => handleExplainStep(s)}
+                      disabled={explainingStep === s.stepNumber}
+                      className="mt-0.5 self-start text-xs underline text-neutral-500 disabled:opacity-50"
+                    >
+                      {explainingStep === s.stepNumber ? "Spørger…" : "Forklar hvorfor"}
+                    </button>
+                  )}
+                </>
+              )}
             </li>
           ))}
         </ol>

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { MathWorkspace, type ValidationResult } from "@/components/workspace/MathWorkspace";
 import { HintPanel } from "@/components/hints/HintPanel";
 import { checkStep, submitAnswer, skipQuestion } from "@/lib/practice/actions";
+import { explainStep } from "@/lib/practice/ai-explain";
 import type { ClientQuestion } from "@/lib/practice/service";
 
 type AdvanceResult = {
@@ -24,6 +25,7 @@ export function PracticeRunner({
   targetCount,
   initialExhausted,
   initialCompleted,
+  aiExplainAvailable = false,
 }: {
   mode: "practise" | "demonstrate";
   lessonId: string;
@@ -33,6 +35,7 @@ export function PracticeRunner({
   targetCount: number;
   initialExhausted: boolean;
   initialCompleted: boolean;
+  aiExplainAvailable?: boolean;
 }) {
   const [practiceSessionQuestionId, setPracticeSessionQuestionId] = useState(
     initialPracticeSessionQuestionId,
@@ -46,10 +49,12 @@ export function PracticeRunner({
   // student to revise the same question, rather than having already moved on.
   const [canRetry, setCanRetry] = useState(false);
   const [isSkipping, setIsSkipping] = useState(false);
+  const [suggestedHintTier, setSuggestedHintTier] = useState<"concept" | "next_step" | null>(null);
 
   function applyAdvance(res: AdvanceResult) {
     setCorrectCount(res.correctCount);
     setCanRetry(false);
+    setSuggestedHintTier(null);
     if (res.sessionCompleted) {
       setCompleted(true);
       setQuestion(null);
@@ -76,6 +81,7 @@ export function PracticeRunner({
 
     if (res.canRetry) {
       setCanRetry(true);
+      setSuggestedHintTier(res.suggestedHintTier);
       setLastFeedback(null);
       return { validationResult: res.validationResult, detailDa: res.detailDa, canRetry: true };
     }
@@ -98,6 +104,12 @@ export function PracticeRunner({
     }, 1200);
 
     return { validationResult: res.validationResult, detailDa: res.detailDa, canRetry: false };
+  }
+
+  async function handleExplainStep(latex: string) {
+    if (!practiceSessionQuestionId) return { explanation: null };
+    const res = await explainStep({ practiceSessionQuestionId, latex });
+    return res;
   }
 
   async function handleSkip() {
@@ -165,6 +177,7 @@ export function PracticeRunner({
         shownSolutionSteps={shownSolutionSteps}
         onCheckStep={handleCheckStep}
         onSubmit={handleSubmit}
+        onExplainStep={aiExplainAvailable ? handleExplainStep : undefined}
       />
 
       {lastFeedback && (
@@ -201,7 +214,10 @@ export function PracticeRunner({
           scaffolding — no hints are authored for it, so skip a button that
           would silently do nothing (HintPanel swallows a missing-hint error). */}
       {mode === "practise" && question.activityType !== "error_correction" && (
-        <HintPanel practiceSessionQuestionId={practiceSessionQuestionId} />
+        <HintPanel
+          practiceSessionQuestionId={practiceSessionQuestionId}
+          suggestedTier={suggestedHintTier}
+        />
       )}
     </div>
   );

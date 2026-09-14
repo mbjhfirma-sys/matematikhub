@@ -15,6 +15,7 @@ import {
   type EquationTransformConfig,
   type ErrorCorrectionConfig,
   type EquationTransformAnswerKey,
+  type LinearEquationGeneratorConfig,
 } from "../src/lib/db/schema";
 
 const EXPLANATION_DA = `En ligning fortæller os, at to udtryk er lige store — de er i balance, ligesom en vægt.
@@ -42,7 +43,21 @@ Begge sider giver 11, så x = 4 er den korrekte løsning.`;
 
 const EXPLORE_GEOGEBRA_CONFIG = {
   appName: "graphing",
-  setupCommands: ["f(x)=2x+3", "g(x)=11", "A=Intersect(f,g)"],
+  // "a" is a real draggable slider, not a fixed coefficient — dragging it
+  // redefines f live and the intersection point moves with it.
+  setupCommands: ["a=Slider(1,5,1)", "f(x)=a*x+3", "g(x)=11", "A=Intersect(f,g)"],
+  promptDa: "Træk i tallet a, og se hvordan skæringspunktet — og dermed løsningen — flytter sig.",
+};
+
+// Practise/Demonstrate draw from the curated pool above; a Demonstrate
+// session generates a fresh instance from this once that pool is exhausted
+// (src/lib/practice/generate.ts). status stays "draft" so pickNextQuestion's
+// status='published' filter never serves the template row itself.
+const GENERATOR_TEMPLATE_PROMPT = "[Skabelon] Lineær ligning ax+b=c";
+const GENERATOR_TEMPLATE: LinearEquationGeneratorConfig = {
+  kind: "linear_equation",
+  aRange: [2, 9],
+  solutionRange: [2, 12],
 };
 
 type QuestionSeed = {
@@ -243,6 +258,20 @@ async function main() {
     errorCorrectionAdded++;
   }
 
+  let templateAdded = false;
+  if (!existingByPrompt.has(GENERATOR_TEMPLATE_PROMPT)) {
+    await db.insert(questionVersions).values({
+      skillId: skill.id,
+      promptDa: GENERATOR_TEMPLATE_PROMPT,
+      activityType: "equation_transform",
+      config: { initialEquation: "" } satisfies EquationTransformConfig,
+      answerKey: { solutionX: 0 } satisfies EquationTransformAnswerKey,
+      status: "draft",
+      generatorConfig: GENERATOR_TEMPLATE,
+    });
+    templateAdded = true;
+  }
+
   // Publish A06 across every track that includes it (all 8, per the blueprint).
   const allTracks = await db.select().from(tracks);
   let publishedCount = 0;
@@ -265,6 +294,7 @@ async function main() {
   console.log(
     `A06 published: lesson content; added ${practiseAdded} practise, ${demonstrateAdded} demonstrate, ${errorCorrectionAdded} error-correction question(s) this run ` +
       `(bank now: ${PRACTISE_QUESTIONS.length} practise + ${DEMONSTRATE_QUESTIONS.length} demonstrate + ${ERROR_CORRECTION_QUESTIONS.length} error-correction); ` +
+      `generator template ${templateAdded ? "added" : "already present"}; ` +
       `mappings published across ${publishedCount}/${allTracks.length} tracks.`,
   );
 }

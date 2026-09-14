@@ -13,6 +13,16 @@ const TALLY_ORDER = [
 
 const DATE_FORMAT = new Intl.DateTimeFormat("da-DK", { day: "numeric", month: "short", year: "numeric" });
 
+// Color encodes state; the label text is always shown too (never color
+// alone), so the tile stays meaningful printed in grayscale.
+const TILE_STYLE: Record<string, string> = {
+  not_assessed: "bg-neutral-100 border-neutral-200 text-neutral-500 dark:bg-neutral-900 dark:border-neutral-800",
+  needs_practice: "bg-orange-50 border-orange-200 text-orange-800 dark:bg-orange-950 dark:border-orange-900 dark:text-orange-300",
+  demonstrated_supported: "bg-blue-50 border-blue-200 text-blue-800 dark:bg-blue-950 dark:border-blue-900 dark:text-blue-300",
+  demonstrated_independent: "bg-green-50 border-green-200 text-green-800 dark:bg-green-950 dark:border-green-900 dark:text-green-300",
+  retained: "bg-emerald-50 border-emerald-300 text-emerald-900 dark:bg-emerald-950 dark:border-emerald-800 dark:text-emerald-300",
+};
+
 export default async function ProgressPage() {
   const user = await requireUser();
   const rows = await getReadinessReport(user.id);
@@ -73,42 +83,33 @@ export default async function ProgressPage() {
       </div>
 
       {rows.length > 0 && (
-        <table className="w-full border-collapse text-sm">
-          <thead>
-            <tr className="border-b border-neutral-200 text-left text-neutral-500 dark:border-neutral-800">
-              <th className="py-2 pr-4 font-medium">Emne</th>
-              <th className="py-2 pr-4 font-medium">Kategori</th>
-              <th className="py-2 pr-4 font-medium">Status</th>
-              <th className="py-2 pr-4 font-medium">Senest opdateret</th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((row) => {
-              const dueForReview = !!row.retainedCheckAt && row.retainedCheckAt <= now;
-              return (
-                <tr key={row.lessonId} className="border-b border-neutral-100 dark:border-neutral-900">
-                  <td className="py-2 pr-4">{row.lessonTitleDa}</td>
-                  <td className="py-2 pr-4 text-neutral-500">{row.category}</td>
-                  <td className="py-2 pr-4">
-                    {dueForReview ? (
-                      <span className="rounded-full bg-amber-100 px-2 py-0.5 text-amber-800 dark:bg-amber-950 dark:text-amber-300">
-                        Klar til repetition
-                      </span>
-                    ) : (
-                      <>
-                        {STATE_LABELS[row.state] ?? row.state}
-                        {row.hintUsedFlag && (
-                          <span className="ml-1 text-xs text-neutral-400">(med hjælp)</span>
-                        )}
-                      </>
-                    )}
-                  </td>
-                  <td className="py-2 pr-4 text-neutral-500">{DATE_FORMAT.format(row.updatedAt)}</td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
+          {rows.map((row) => {
+            const dueForReview = !!row.retainedCheckAt && row.retainedCheckAt <= now;
+            return (
+              <div
+                key={row.lessonId}
+                className={`flex flex-col gap-1 rounded-md border p-3 ${TILE_STYLE[row.state] ?? TILE_STYLE.not_assessed}`}
+              >
+                <span className="text-[11px] uppercase tracking-wide opacity-70">{row.category}</span>
+                <span className="text-sm font-medium leading-snug">{row.lessonTitleDa}</span>
+                <span className="mt-auto pt-2 text-xs">
+                  {dueForReview ? (
+                    <span className="rounded-full bg-amber-100 px-2 py-0.5 font-medium text-amber-800 dark:bg-amber-900 dark:text-amber-200">
+                      Klar til repetition
+                    </span>
+                  ) : (
+                    <>
+                      {STATE_LABELS[row.state] ?? row.state}
+                      {row.hintUsedFlag && <span className="opacity-70"> · med hjælp</span>}
+                    </>
+                  )}
+                </span>
+                <span className="text-[11px] opacity-60">{DATE_FORMAT.format(row.updatedAt)}</span>
+              </div>
+            );
+          })}
+        </div>
       )}
     </div>
   );

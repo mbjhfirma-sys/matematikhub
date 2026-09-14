@@ -4,6 +4,7 @@ import { db } from "@/lib/db";
 import { lessons, trackLessonMappings, tracks, users, skillEvidence, skills } from "@/lib/db/schema";
 import { requireUser } from "@/lib/auth/session";
 import { STATE_LABELS } from "@/lib/evidence/labels";
+import { getStreak } from "@/lib/streaks/recompute";
 
 export default async function DashboardPage() {
   const user = await requireUser();
@@ -45,16 +46,29 @@ export default async function DashboardPage() {
 
   const evidenceByLesson = new Map(evidenceRows.map((r) => [r.lessonId, r]));
   const now = new Date();
+  const streak = await getStreak(user.id);
 
   return (
     <div className="flex flex-col gap-8">
-      <div>
-        <h1 className="text-2xl font-semibold">
-          Velkommen, {user.name ?? user.email}
-        </h1>
-        <p className="mt-2 text-neutral-500">
-          {track ? `Dit spor: ${track.displayName}` : "Fortsæt hvor du slap."}
-        </p>
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-semibold">
+            Velkommen, {user.name ?? user.email}
+          </h1>
+          <p className="mt-2 text-neutral-500">
+            {track ? `Dit spor: ${track.displayName}` : "Fortsæt hvor du slap."}
+          </p>
+        </div>
+        {streak && streak.currentStreak > 0 && (
+          <div className="rounded-md border border-neutral-200 px-4 py-2 text-right dark:border-neutral-800">
+            <p className="text-xl font-semibold tabular-nums">{streak.currentStreak}</p>
+            <p className="text-xs text-neutral-500">
+              {streak.currentStreak === 1 ? "dag i træk" : "dage i træk"}
+              {streak.freezesAvailable > 0 &&
+                ` · ${streak.freezesAvailable} ${streak.freezesAvailable === 1 ? "frysning" : "frysninger"} tilbage`}
+            </p>
+          </div>
+        )}
       </div>
 
       <div className="flex flex-col gap-3">

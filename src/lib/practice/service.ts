@@ -1,4 +1,4 @@
-import { eq, and, notInArray, inArray } from "drizzle-orm";
+import { eq, and, notInArray, inArray, isNotNull } from "drizzle-orm";
 import { db } from "@/lib/db";
 import {
   questionVersions,
@@ -8,6 +8,7 @@ import {
   type ErrorCorrectionConfig,
   type ExpressionSimplifyConfig,
 } from "@/lib/db/schema";
+import { generateInstance, countGeneratedInstances, MAX_GENERATED_PER_TEMPLATE } from "./generate";
 
 export type ActivityType = "equation_transform" | "error_correction" | "expression_simplify";
 
@@ -98,6 +99,37 @@ export async function pickNextQuestion(
   return candidates[Math.floor(Math.random() * candidates.length)];
 }
 
+/**
+ * Demonstrate mode only: if the hand-authored pool is exhausted and a
+ * template exists for this skill, generate a fresh concrete instance rather
+ * than reporting exhausted — extends the existing "never repeats" guarantee
+ * indefinitely instead of bounding it by how many questions were hand-
+ * written. Practise mode never generates — it wants the curated pool its
+ * hints are actually written against.
+ */
+export async function pickOrGenerateForDemonstrate(skillId: string, excludeIds: string[]) {
+  const picked = await pickNextQuestion(skillId, excludeIds, DEMONSTRATE_ACTIVITY_TYPES);
+  if (picked) return picked;
+
+  const templates = await db
+    .select()
+    .from(questionVersions)
+    .where(
+      and(
+        eq(questionVersions.skillId, skillId),
+        isNotNull(questionVersions.generatorConfig),
+        inArray(questionVersions.activityType, DEMONSTRATE_ACTIVITY_TYPES),
+      ),
+    );
+  for (const template of templates) {
+    const count = await countGeneratedInstances(template.id);
+    if (count < MAX_GENERATED_PER_TEMPLATE) {
+      return generateInstance(template);
+    }
+  }
+  return null;
+}
+
 export type SessionState = {
   session: typeof practiceSessions.$inferSelect;
   practiceSessionQuestionId: string | null;
@@ -169,11 +201,10 @@ export async function getOrStartPracticeSession(
   if (!pendingRow && session.status === "in_progress") {
     const withinSessionIds = answeredRows.map((r) => r.questionVersionId);
     const excludeIds = await exclusionSetFor(mode, userId, skillId, withinSessionIds);
-    const next = await pickNextQuestion(
-      skillId,
-      excludeIds,
-      mode === "demonstrate" ? DEMONSTRATE_ACTIVITY_TYPES : undefined,
-    );
+    const next =
+      mode === "demonstrate"
+        ? await pickOrGenerateForDemonstrate(skillId, excludeIds)
+        : await pickNextQuestion(skillId, excludeIds);
 
     if (next) {
       [pendingRow] = await db

@@ -18,6 +18,7 @@ import {
   hints,
   type ExpressionSimplifyConfig,
   type ExpressionSimplifyAnswerKey,
+  type ExpressionSimplifyGeneratorConfig,
 } from "../src/lib/db/schema";
 
 const EXPLANATION_DA = `At reducere et udtryk betyder at skrive det så enkelt som muligt, uden at ændre dets værdi.
@@ -46,7 +47,24 @@ Udtrykket er nu reduceret: 7x − 4. Der er ingen parenteser tilbage, og x-ledde
 
 const EXPLORE_GEOGEBRA_CONFIG = {
   appName: "graphing",
-  setupCommands: ["f(x)=4*(x-1)+3*x", "g(x)=7*x-4"],
+  // a is draggable: f (unreduced) and g (reduced) redefine together and stay
+  // coincident for every value of a — a live demonstration that reducing
+  // doesn't change the value, not just true for the one worked example.
+  setupCommands: ["a=Slider(2,6,1)", "f(x)=a*(x-1)+3*x", "g(x)=(a+3)*x-a"],
+  promptDa:
+    "Træk i tallet a. De to grafer ligger altid oveni hinanden — reduktionen ændrer aldrig værdien, uanset hvad a er.",
+};
+
+// Practise/Demonstrate draw from the curated pool above; a Demonstrate
+// session generates a fresh instance from this once that pool is exhausted
+// (src/lib/practice/generate.ts). status stays "draft" so pickNextQuestion's
+// status='published' filter never serves the template row itself.
+const GENERATOR_TEMPLATE_PROMPT = "[Skabelon] Reduktion outer(x+inner)+extra*x";
+const GENERATOR_TEMPLATE: ExpressionSimplifyGeneratorConfig = {
+  kind: "expression_simplify",
+  outerRange: [2, 6],
+  innerRange: [-9, 9],
+  extraRange: [-6, 6],
 };
 
 type QuestionSeed = {
@@ -197,6 +215,20 @@ async function main() {
     demonstrateAdded++;
   }
 
+  let templateAdded = false;
+  if (!existingByPrompt.has(GENERATOR_TEMPLATE_PROMPT)) {
+    await db.insert(questionVersions).values({
+      skillId: skill.id,
+      promptDa: GENERATOR_TEMPLATE_PROMPT,
+      activityType: "expression_simplify",
+      config: {} satisfies ExpressionSimplifyConfig,
+      answerKey: { targetSimplifiedLatex: "" } satisfies ExpressionSimplifyAnswerKey,
+      status: "draft",
+      generatorConfig: GENERATOR_TEMPLATE,
+    });
+    templateAdded = true;
+  }
+
   const allTracks = await db.select().from(tracks);
   const mappings = await db
     .select()
@@ -217,6 +249,7 @@ async function main() {
   console.log(
     `A02 published: lesson content; added ${practiseAdded} practise, ${demonstrateAdded} demonstrate question(s) this run ` +
       `(bank now: ${PRACTISE_QUESTIONS.length} practise + ${DEMONSTRATE_QUESTIONS.length} demonstrate); ` +
+      `generator template ${templateAdded ? "added" : "already present"}; ` +
       `mappings published across ${publishedCount}/${allTracks.length} tracks.`,
   );
 }

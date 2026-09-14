@@ -14,8 +14,15 @@ import {
 import { requireUser } from "@/lib/auth/session";
 import { validateLinearEquationStep } from "@/lib/validation/linear-equations";
 import { validateExpressionSimplification } from "@/lib/validation/expression-simplify";
-import { pickNextQuestion, toClientQuestion, exclusionSetFor, DEMONSTRATE_ACTIVITY_TYPES } from "./service";
+import {
+  pickNextQuestion,
+  pickOrGenerateForDemonstrate,
+  toClientQuestion,
+  exclusionSetFor,
+} from "./service";
 import { recordPractiseResult, recordDemonstrateResult } from "@/lib/evidence/recompute";
+import { getSuggestedHintTier } from "./failure-patterns";
+import { recordActivity } from "@/lib/streaks/recompute";
 
 const HINT_TIER_RANK = { concept: 1, next_step: 2, similar_example: 3 } as const;
 
@@ -106,11 +113,10 @@ async function finalizeAndAdvance(params: {
 
   const withinSessionIds = answeredRows.map((r) => r.questionVersionId);
   const excludeIds = await exclusionSetFor(session.mode, userId, session.skillId, withinSessionIds);
-  const next = await pickNextQuestion(
-    session.skillId,
-    excludeIds,
-    session.mode === "demonstrate" ? DEMONSTRATE_ACTIVITY_TYPES : undefined,
-  );
+  const next =
+    session.mode === "demonstrate"
+      ? await pickOrGenerateForDemonstrate(session.skillId, excludeIds)
+      : await pickNextQuestion(session.skillId, excludeIds);
 
   if (!next) {
     return {
@@ -222,6 +228,10 @@ export async function submitAnswer(input: {
   });
 
   const isCorrect = result === "correct";
+  // Streak counts showing up (any submitted answer), not being right —
+  // matches the "graceful streak" pattern (Duolingo/Brilliant/Khan) over
+  // a perfection-gated one.
+  await recordActivity(user.id);
 
   // Mistake Clinic: a wrong Practise answer stays on the same question so
   // the student can act on the feedback, instead of being moved straight to
@@ -229,7 +239,14 @@ export async function submitAnswer(input: {
   // advances immediately either way, matching its "independent evidence,
   // feedback only after submission" contract.
   if (!isCorrect && session.mode === "practise") {
-    return { validationResult: result, detailDa, isCorrect: false as const, canRetry: true as const };
+    const suggestedHintTier = await getSuggestedHintTier(user.id, session.skillId);
+    return {
+      validationResult: result,
+      detailDa,
+      isCorrect: false as const,
+      canRetry: true as const,
+      suggestedHintTier,
+    };
   }
 
   const advance = await finalizeAndAdvance({
@@ -240,7 +257,14 @@ export async function submitAnswer(input: {
     questionId: question.id,
   });
 
-  return { validationResult: result, detailDa, isCorrect, canRetry: false as const, ...advance };
+  return {
+    validationResult: result,
+    detailDa,
+    isCorrect,
+    canRetry: false as const,
+    suggestedHintTier: null,
+    ...advance,
+  };
 }
 
 /** The Mistake Clinic escape hatch: give up on the current Practise question

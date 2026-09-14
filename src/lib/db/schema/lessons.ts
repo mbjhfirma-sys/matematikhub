@@ -55,6 +55,10 @@ export const reviewDecisionEnum = pgEnum("review_decision", [
 export type ExploreGeoGebraConfig = {
   appName: string;
   setupCommands: string[];
+  // Shown above the applet when a setup command includes a Slider — an
+  // explicit invitation to manipulate it, not just look at it. Optional so
+  // existing non-slider configs render exactly as before.
+  promptDa?: string;
 };
 
 // For activityKey "E" lessons (written/oral communication practice, e.g.

@@ -42,6 +42,11 @@ export default async function ExplorePage({
       {lesson.exploreGeogebraConfig && (
         <div className="flex flex-col gap-2">
           <h2 className="font-medium">Prøv det selv</h2>
+          {lesson.exploreGeogebraConfig.promptDa && (
+            <p className="text-sm text-neutral-600 dark:text-neutral-400">
+              {lesson.exploreGeogebraConfig.promptDa}
+            </p>
+          )}
           <GeoGebraApplet
             appName={lesson.exploreGeogebraConfig.appName}
             setupCommands={lesson.exploreGeogebraConfig.setupCommands}

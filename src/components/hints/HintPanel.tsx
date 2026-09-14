@@ -14,13 +14,18 @@ const TIER_LABELS: Record<Tier, string> = {
 
 export function HintPanel({
   practiceSessionQuestionId,
+  suggestedTier,
 }: {
   practiceSessionQuestionId: string;
+  // Based on the student's recent mistake pattern for this skill — never
+  // auto-revealed, just a marker on the button that would reveal it.
+  suggestedTier?: "concept" | "next_step" | null;
 }) {
   const [revealed, setRevealed] = useState<{ tier: Tier; contentDa: string }[]>([]);
   const [isLoading, setIsLoading] = useState(false);
 
   const nextTier = TIERS[revealed.length];
+  const isSuggested = !!nextTier && nextTier === suggestedTier;
 
   async function handleReveal() {
     if (!nextTier) return;
@@ -45,18 +50,25 @@ export function HintPanel({
         </div>
       )}
       {nextTier && (
-        <button
-          type="button"
-          onClick={handleReveal}
-          disabled={isLoading}
-          className="self-start text-sm underline disabled:opacity-50"
-        >
-          {isLoading
-            ? "Henter…"
-            : revealed.length === 0
-              ? `Få et hint (${TIER_LABELS[nextTier]})`
-              : `Få endnu et hint (${TIER_LABELS[nextTier]})`}
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={handleReveal}
+            disabled={isLoading}
+            className="self-start text-sm underline disabled:opacity-50"
+          >
+            {isLoading
+              ? "Henter…"
+              : revealed.length === 0
+                ? `Få et hint (${TIER_LABELS[nextTier]})`
+                : `Få endnu et hint (${TIER_LABELS[nextTier]})`}
+          </button>
+          {isSuggested && (
+            <span className="rounded-full bg-blue-100 px-2 py-0.5 text-xs font-medium text-blue-800 dark:bg-blue-950 dark:text-blue-300">
+              Anbefalet
+            </span>
+          )}
+        </div>
       )}
     </div>
   );

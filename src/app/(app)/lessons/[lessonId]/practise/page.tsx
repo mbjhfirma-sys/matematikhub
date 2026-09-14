@@ -24,6 +24,9 @@ export default async function PractisePage({
 
   const state = await getOrStartPracticeSession(skill.id, user.id, "practise");
   const note = await getOrCreateNote(lesson.id);
+  // Plain env check, not a round trip — the button simply doesn't render
+  // when no key is configured, rather than existing and failing.
+  const aiExplainAvailable = !!process.env.ANTHROPIC_API_KEY;
 
   return (
     <div className="mx-auto flex max-w-5xl flex-col gap-8">
@@ -39,6 +42,7 @@ export default async function PractisePage({
           targetCount={state.session.targetCorrectCount}
           initialExhausted={state.exhausted}
           initialCompleted={state.session.status === "completed"}
+          aiExplainAvailable={aiExplainAvailable}
         />
 
         <NotesEditor lessonId={lesson.id} initialContent={note.content} />

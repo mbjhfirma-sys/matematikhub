@@ -9,6 +9,7 @@ import {
   pgEnum,
   unique,
   uniqueIndex,
+  type AnyPgColumn,
 } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
 import { skills } from "./lessons";
@@ -79,6 +80,26 @@ export type ExpressionSimplifyAnswerKey = {
   targetSimplifiedLatex: string;
 };
 
+// Presence of generatorConfig on a row marks it as a *template*, not a
+// servable question — Demonstrate mode generates a fresh concrete instance
+// from it on the fly (src/lib/practice/generate.ts) rather than serving the
+// template row itself. Ranges are chosen so a solvable instance always
+// exists; the generator derives b/c from a and a chosen integer solution
+// rather than generating all coefficients and hoping.
+export type LinearEquationGeneratorConfig = {
+  kind: "linear_equation";
+  aRange: [number, number];
+  solutionRange: [number, number];
+};
+export type ExpressionSimplifyGeneratorConfig = {
+  kind: "expression_simplify";
+  // outer(x + inner) +/- extra*x — mirrors A02's own hand-authored questions.
+  outerRange: [number, number];
+  innerRange: [number, number];
+  extraRange: [number, number];
+};
+export type GeneratorConfig = LinearEquationGeneratorConfig | ExpressionSimplifyGeneratorConfig;
+
 export const questionVersions = pgTable("question_versions", {
   id: uuid("id").primaryKey().defaultRandom(),
   skillId: uuid("skill_id")
@@ -96,6 +117,11 @@ export const questionVersions = pgTable("question_versions", {
     .notNull(),
   status: questionVersionStatusEnum("status").notNull().default("draft"),
   isAiGenerated: boolean("is_ai_generated").notNull().default(false),
+  generatorConfig: jsonb("generator_config").$type<GeneratorConfig>(),
+  generatedFromTemplateId: uuid("generated_from_template_id").references(
+    (): AnyPgColumn => questionVersions.id,
+    { onDelete: "set null" },
+  ),
 });
 
 export const hints = pgTable(

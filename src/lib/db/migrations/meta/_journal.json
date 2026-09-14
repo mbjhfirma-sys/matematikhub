@@ -71,6 +71,13 @@
       "when": 1789394167837,
       "tag": "0009_uneven_gambit",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1789397130807,
+      "tag": "0010_parched_callisto",
+      "breakpoints": true
     }
   ]
 }
