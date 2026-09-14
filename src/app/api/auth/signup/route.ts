@@ -9,7 +9,7 @@ const signupSchema = z.object({
   name: z.string().trim().min(1).max(100),
   email: z.string().trim().email(),
   password: z.string().min(8).max(72),
-  trackId: z.string().uuid().optional(),
+  trackId: z.string().uuid(),
   schoolYear: z.enum(["1g", "2g", "3g"]).optional(),
 });
 
@@ -40,10 +40,9 @@ export async function POST(request: Request) {
     );
   }
 
-  let resolvedTrackId: string | null = null;
-  if (trackId) {
-    const [track] = await db.select({ id: tracks.id }).from(tracks).where(eq(tracks.id, trackId)).limit(1);
-    resolvedTrackId = track?.id ?? null;
+  const [track] = await db.select({ id: tracks.id }).from(tracks).where(eq(tracks.id, trackId)).limit(1);
+  if (!track) {
+    return NextResponse.json({ ok: false, error: "Ukendt spor. Vælg venligst dit spor igen." }, { status: 400 });
   }
 
   const passwordHash = await bcrypt.hash(password, 12);
@@ -52,7 +51,7 @@ export async function POST(request: Request) {
     name,
     email: normalizedEmail,
     passwordHash,
-    trackId: resolvedTrackId,
+    trackId: track.id,
     schoolYear: schoolYear ?? null,
   });
 

@@ -20,5 +20,22 @@ export default async function SignUpPage({
     trackDisplayName = row?.displayName ?? null;
   }
 
-  return <SignUpForm trackId={trackId ?? null} trackDisplayName={trackDisplayName} />;
+  // A track is required — arriving here without a ?track= link (typed URL,
+  // bookmark, back button) used to leave trackId silently null, which the
+  // dashboard's "no track" fallback then showed as every lesson duplicated
+  // once per track. Offer the full list so signup can't skip it.
+  const allTracks = trackDisplayName
+    ? []
+    : await db
+        .select({ id: tracks.id, displayName: tracks.displayName })
+        .from(tracks)
+        .orderBy(tracks.displayName);
+
+  return (
+    <SignUpForm
+      trackId={trackId ?? null}
+      trackDisplayName={trackDisplayName}
+      allTracks={allTracks}
+    />
+  );
 }

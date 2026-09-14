@@ -8,21 +8,33 @@ import Link from "next/link";
 export function SignUpForm({
   trackId,
   trackDisplayName,
+  allTracks,
 }: {
   trackId: string | null;
   trackDisplayName: string | null;
+  // Only populated when the page wasn't reached via a ?track= link — lets
+  // the form require a choice instead of silently signing someone up
+  // trackless.
+  allTracks: { id: string; displayName: string }[];
 }) {
   const router = useRouter();
 
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [selectedTrackId, setSelectedTrackId] = useState("");
   const [schoolYear, setSchoolYear] = useState<"1g" | "2g" | "3g" | "">("");
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
+  const resolvedTrackId = trackId ?? selectedTrackId;
+
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
+    if (!resolvedTrackId) {
+      setError("Vælg dit spor for at fortsætte.");
+      return;
+    }
     setError(null);
     setIsSubmitting(true);
 
@@ -33,7 +45,7 @@ export function SignUpForm({
         name,
         email,
         password,
-        trackId: trackId ?? undefined,
+        trackId: resolvedTrackId,
         schoolYear: schoolYear || undefined,
       }),
     });
@@ -79,6 +91,28 @@ export function SignUpForm({
       </div>
 
       <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+        {!trackId && (
+          <div className="flex flex-col gap-1">
+            <label htmlFor="track" className="text-sm font-medium">
+              Spor
+            </label>
+            <select
+              id="track"
+              required
+              value={selectedTrackId}
+              onChange={(e) => setSelectedTrackId(e.target.value)}
+              className="rounded-md border border-neutral-300 px-3 py-2 dark:border-neutral-700 dark:bg-neutral-900"
+            >
+              <option value="">Vælg dit spor</option>
+              {allTracks.map((t) => (
+                <option key={t.id} value={t.id}>
+                  {t.displayName}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
+
         <div className="flex flex-col gap-1">
           <label htmlFor="name" className="text-sm font-medium">
             Navn
