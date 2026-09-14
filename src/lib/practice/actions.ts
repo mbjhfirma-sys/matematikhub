@@ -11,7 +11,7 @@ import {
 } from "@/lib/db/schema";
 import { requireUser } from "@/lib/auth/session";
 import { validateLinearEquationStep } from "@/lib/validation/linear-equations";
-import { pickNextQuestion, toClientQuestion, exclusionSetFor } from "./service";
+import { pickNextQuestion, toClientQuestion, exclusionSetFor, DEMONSTRATE_ACTIVITY_TYPES } from "./service";
 import { recordPractiseResult, recordDemonstrateResult } from "@/lib/evidence/recompute";
 
 const HINT_TIER_RANK = { concept: 1, next_step: 2, similar_example: 3 } as const;
@@ -42,6 +42,88 @@ async function getPendingContext(practiceSessionQuestionId: string, userId: stri
   return { row, session, question };
 }
 
+/** Finalizes the current question (correct or given up on) and advances the
+ * session — shared by a correct submitAnswer and the explicit skip action. */
+async function finalizeAndAdvance(params: {
+  row: typeof practiceSessionQuestions.$inferSelect;
+  session: typeof practiceSessions.$inferSelect;
+  userId: string;
+  isCorrect: boolean;
+  questionId: string;
+}) {
+  const { row, session, userId, isCorrect, questionId } = params;
+
+  await db
+    .update(practiceSessionQuestions)
+    .set({ status: isCorrect ? "answered_correct" : "answered_incorrect", answeredAt: new Date() })
+    .where(eq(practiceSessionQuestions.id, row.id));
+
+  if (session.mode === "practise") {
+    await recordPractiseResult(userId, session.skillId, row.hintTierUsed > 0);
+  } else {
+    await recordDemonstrateResult(userId, session.skillId, questionId, isCorrect);
+  }
+
+  const answeredRows = await db
+    .select()
+    .from(practiceSessionQuestions)
+    .where(eq(practiceSessionQuestions.practiceSessionId, session.id));
+  const correctCount = answeredRows.filter((r) => r.status === "answered_correct").length;
+
+  if (isCorrect && correctCount >= session.targetCorrectCount) {
+    await db
+      .update(practiceSessions)
+      .set({ status: "completed", completedAt: new Date() })
+      .where(eq(practiceSessions.id, session.id));
+
+    return {
+      sessionCompleted: true,
+      exhausted: false,
+      correctCount,
+      targetCount: session.targetCorrectCount,
+      nextPracticeSessionQuestionId: null,
+      nextQuestion: null,
+    };
+  }
+
+  const withinSessionIds = answeredRows.map((r) => r.questionVersionId);
+  const excludeIds = await exclusionSetFor(session.mode, userId, session.skillId, withinSessionIds);
+  const next = await pickNextQuestion(
+    session.skillId,
+    excludeIds,
+    session.mode === "demonstrate" ? DEMONSTRATE_ACTIVITY_TYPES : undefined,
+  );
+
+  if (!next) {
+    return {
+      sessionCompleted: false,
+      exhausted: true,
+      correctCount,
+      targetCount: session.targetCorrectCount,
+      nextPracticeSessionQuestionId: null,
+      nextQuestion: null,
+    };
+  }
+
+  const [nextRow] = await db
+    .insert(practiceSessionQuestions)
+    .values({
+      practiceSessionId: session.id,
+      questionVersionId: next.id,
+      sequenceNumber: answeredRows.length + 1,
+    })
+    .returning();
+
+  return {
+    sessionCompleted: false,
+    exhausted: false,
+    correctCount,
+    targetCount: session.targetCorrectCount,
+    nextPracticeSessionQuestionId: nextRow.id,
+    nextQuestion: toClientQuestion(next),
+  };
+}
+
 export async function checkStep(input: {
   practiceSessionQuestionId: string;
   stepNumber: number;
@@ -57,7 +139,7 @@ export async function checkStep(input: {
     throw new Error("Trin-for-trin tjek er kun tilgængeligt i øvetilstand.");
   }
 
-  const validationResult = validateLinearEquationStep({
+  const { result, detailDa } = validateLinearEquationStep({
     studentStepLatex: input.latex,
     correctSolutionX: question.answerKey.solutionX,
   });
@@ -66,10 +148,10 @@ export async function checkStep(input: {
     practiceSessionQuestionId: row.id,
     stepNumber: input.stepNumber,
     content: { latex: input.latex },
-    validationResult,
+    validationResult: result,
   });
 
-  return { validationResult };
+  return { validationResult: result, detailDa };
 }
 
 export async function useHint(input: {
@@ -115,7 +197,7 @@ export async function submitAnswer(input: {
     user.id,
   );
 
-  const validationResult = validateLinearEquationStep({
+  const { result, detailDa } = validateLinearEquationStep({
     studentStepLatex: input.latex,
     correctSolutionX: question.answerKey.solutionX,
   });
@@ -124,83 +206,51 @@ export async function submitAnswer(input: {
     practiceSessionQuestionId: row.id,
     stepNumber: input.stepNumber,
     content: { latex: input.latex },
-    validationResult,
+    validationResult: result,
   });
 
-  const isCorrect = validationResult === "correct";
+  const isCorrect = result === "correct";
 
-  await db
-    .update(practiceSessionQuestions)
-    .set({
-      status: isCorrect ? "answered_correct" : "answered_incorrect",
-      answeredAt: new Date(),
-    })
-    .where(eq(practiceSessionQuestions.id, row.id));
-
-  if (session.mode === "practise") {
-    await recordPractiseResult(user.id, session.skillId, row.hintTierUsed > 0);
-  } else {
-    await recordDemonstrateResult(user.id, session.skillId, question.id, isCorrect);
+  // Mistake Clinic: a wrong Practise answer stays on the same question so
+  // the student can act on the feedback, instead of being moved straight to
+  // a new problem. Demonstrate never repairs in place — it finalizes and
+  // advances immediately either way, matching its "independent evidence,
+  // feedback only after submission" contract.
+  if (!isCorrect && session.mode === "practise") {
+    return { validationResult: result, detailDa, isCorrect: false as const, canRetry: true as const };
   }
 
-  const answeredRows = await db
-    .select()
-    .from(practiceSessionQuestions)
-    .where(eq(practiceSessionQuestions.practiceSessionId, session.id));
-  const correctCount = answeredRows.filter((r) => r.status === "answered_correct").length;
-
-  if (isCorrect && correctCount >= session.targetCorrectCount) {
-    await db
-      .update(practiceSessions)
-      .set({ status: "completed", completedAt: new Date() })
-      .where(eq(practiceSessions.id, session.id));
-
-    return {
-      validationResult,
-      isCorrect,
-      sessionCompleted: true,
-      exhausted: false,
-      correctCount,
-      targetCount: session.targetCorrectCount,
-      nextPracticeSessionQuestionId: null,
-      nextQuestion: null,
-    };
-  }
-
-  const withinSessionIds = answeredRows.map((r) => r.questionVersionId);
-  const excludeIds = await exclusionSetFor(session.mode, user.id, session.skillId, withinSessionIds);
-  const next = await pickNextQuestion(session.skillId, excludeIds);
-
-  if (!next) {
-    return {
-      validationResult,
-      isCorrect,
-      sessionCompleted: false,
-      exhausted: true,
-      correctCount,
-      targetCount: session.targetCorrectCount,
-      nextPracticeSessionQuestionId: null,
-      nextQuestion: null,
-    };
-  }
-
-  const [nextRow] = await db
-    .insert(practiceSessionQuestions)
-    .values({
-      practiceSessionId: session.id,
-      questionVersionId: next.id,
-      sequenceNumber: answeredRows.length + 1,
-    })
-    .returning();
-
-  return {
-    validationResult,
+  const advance = await finalizeAndAdvance({
+    row,
+    session,
+    userId: user.id,
     isCorrect,
-    sessionCompleted: false,
-    exhausted: false,
-    correctCount,
-    targetCount: session.targetCorrectCount,
-    nextPracticeSessionQuestionId: nextRow.id,
-    nextQuestion: toClientQuestion(next),
-  };
+    questionId: question.id,
+  });
+
+  return { validationResult: result, detailDa, isCorrect, canRetry: false as const, ...advance };
+}
+
+/** The Mistake Clinic escape hatch: give up on the current Practise question
+ * instead of repairing it, and move on to a fresh one. */
+export async function skipQuestion(input: { practiceSessionQuestionId: string }) {
+  const user = await requireUser();
+  const { row, session, question } = await getPendingContext(
+    input.practiceSessionQuestionId,
+    user.id,
+  );
+
+  if (session.mode !== "practise") {
+    throw new Error("Denne handling er kun tilgængelig i øvetilstand.");
+  }
+
+  const advance = await finalizeAndAdvance({
+    row,
+    session,
+    userId: user.id,
+    isCorrect: false,
+    questionId: question.id,
+  });
+
+  return advance;
 }

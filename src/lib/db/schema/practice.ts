@@ -14,9 +14,14 @@ import { sql } from "drizzle-orm";
 import { skills } from "./lessons";
 import { users } from "./auth";
 
-// Single reliable subset for Phase 1 — the extension point for later
-// interaction types (step repair, graph construction, matching, ...).
-export const activityTypeEnum = pgEnum("activity_type", ["equation_transform"]);
+// "equation_transform" was the single reliable subset for Phase 1.
+// "error_correction" (Phase 2) reuses its exact grading contract — see
+// ErrorCorrectionConfig below — it only changes what's displayed, not how
+// an answer is validated.
+export const activityTypeEnum = pgEnum("activity_type", [
+  "equation_transform",
+  "error_correction",
+]);
 export const questionVersionStatusEnum = pgEnum("question_version_status", [
   "draft",
   "published",
@@ -51,6 +56,13 @@ export const validationResultEnum = pgEnum("validation_result", [
 export type EquationTransformConfig = {
   initialEquation: string;
 };
+// A worked solution with exactly one deliberate wrong step, shown read-only
+// above the workspace. Grading still just checks the student's corrected
+// line against solutionX, so it reuses EquationTransformAnswerKey unchanged
+// — which step is wrong is never sent to the client.
+export type ErrorCorrectionConfig = {
+  shownSolutionSteps: string[];
+};
 export type EquationTransformAnswerKey = {
   solutionX: number;
 };
@@ -64,7 +76,7 @@ export const questionVersions = pgTable("question_versions", {
   activityType: activityTypeEnum("activity_type")
     .notNull()
     .default("equation_transform"),
-  config: jsonb("config").$type<EquationTransformConfig>().notNull(),
+  config: jsonb("config").$type<EquationTransformConfig | ErrorCorrectionConfig>().notNull(),
   answerKey: jsonb("answer_key").$type<EquationTransformAnswerKey>().notNull(),
   status: questionVersionStatusEnum("status").notNull().default("draft"),
   isAiGenerated: boolean("is_ai_generated").notNull().default(false),

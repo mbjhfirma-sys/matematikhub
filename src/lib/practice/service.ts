@@ -1,25 +1,36 @@
-import { eq, and, notInArray } from "drizzle-orm";
+import { eq, and, notInArray, inArray } from "drizzle-orm";
 import { db } from "@/lib/db";
 import {
   questionVersions,
   practiceSessions,
   practiceSessionQuestions,
   type EquationTransformConfig,
+  type ErrorCorrectionConfig,
 } from "@/lib/db/schema";
 
-export type ClientQuestion = {
-  id: string;
-  promptDa: string;
-  config: EquationTransformConfig;
-};
+export type ActivityType = "equation_transform" | "error_correction";
+
+// A real discriminated union (not a flat type with a unioned config field)
+// so `question.activityType === "error_correction"` narrows `question.config`
+// to ErrorCorrectionConfig without a cast at the call site.
+export type ClientQuestion =
+  | { id: string; promptDa: string; activityType: "equation_transform"; config: EquationTransformConfig }
+  | { id: string; promptDa: string; activityType: "error_correction"; config: ErrorCorrectionConfig };
 
 export function toClientQuestion(q: {
   id: string;
   promptDa: string;
-  config: EquationTransformConfig;
+  activityType: "equation_transform" | "error_correction";
+  config: EquationTransformConfig | ErrorCorrectionConfig;
 }): ClientQuestion {
-  return { id: q.id, promptDa: q.promptDa, config: q.config };
+  return { id: q.id, promptDa: q.promptDa, activityType: q.activityType, config: q.config } as ClientQuestion;
 }
+
+// Demonstrate must stay a pure "solve a fresh equation independently" check
+// — error_correction is a Practise-only, support-flavored exercise. Exported
+// so practice/actions.ts's mid-session advance uses the same restriction as
+// session start, not a second copy of the literal.
+export const DEMONSTRATE_ACTIVITY_TYPES: readonly ActivityType[] = ["equation_transform"];
 
 const PRACTISE_TARGET = 5;
 // Matches the independent-evidence threshold in src/lib/evidence/recompute.ts
@@ -66,19 +77,16 @@ async function getPendingElsewhereQuestionIds(userId: string, skillId: string): 
   return rows.map((r) => r.questionVersionId);
 }
 
-export async function pickNextQuestion(skillId: string, excludeIds: string[]) {
-  const candidates = await db
-    .select()
-    .from(questionVersions)
-    .where(
-      excludeIds.length > 0
-        ? and(
-            eq(questionVersions.skillId, skillId),
-            eq(questionVersions.status, "published"),
-            notInArray(questionVersions.id, excludeIds),
-          )
-        : and(eq(questionVersions.skillId, skillId), eq(questionVersions.status, "published")),
-    );
+export async function pickNextQuestion(
+  skillId: string,
+  excludeIds: string[],
+  activityTypes?: readonly ActivityType[],
+) {
+  const conditions = [eq(questionVersions.skillId, skillId), eq(questionVersions.status, "published")];
+  if (excludeIds.length > 0) conditions.push(notInArray(questionVersions.id, excludeIds));
+  if (activityTypes) conditions.push(inArray(questionVersions.activityType, activityTypes));
+
+  const candidates = await db.select().from(questionVersions).where(and(...conditions));
   if (candidates.length === 0) return null;
   return candidates[Math.floor(Math.random() * candidates.length)];
 }
@@ -154,7 +162,11 @@ export async function getOrStartPracticeSession(
   if (!pendingRow && session.status === "in_progress") {
     const withinSessionIds = answeredRows.map((r) => r.questionVersionId);
     const excludeIds = await exclusionSetFor(mode, userId, skillId, withinSessionIds);
-    const next = await pickNextQuestion(skillId, excludeIds);
+    const next = await pickNextQuestion(
+      skillId,
+      excludeIds,
+      mode === "demonstrate" ? DEMONSTRATE_ACTIVITY_TYPES : undefined,
+    );
 
     if (next) {
       [pendingRow] = await db

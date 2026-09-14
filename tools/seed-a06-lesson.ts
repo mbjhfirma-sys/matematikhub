@@ -13,6 +13,7 @@ import {
   questionVersions,
   hints,
   type EquationTransformConfig,
+  type ErrorCorrectionConfig,
   type EquationTransformAnswerKey,
 } from "../src/lib/db/schema";
 
@@ -114,14 +115,37 @@ const PRACTISE_QUESTIONS: QuestionSeed[] = [
   },
 ];
 
-// 3 distinct forms — matches recordDemonstrateResult's INDEPENDENT_CORRECT_THRESHOLD
-// (3) in src/lib/evidence/recompute.ts. Demonstrate questions are excluded
-// permanently once served (see exclusionSetFor), so fewer than the threshold
-// would make demonstrated_independent mathematically unreachable.
+// 5 distinct forms: 3 to first reach demonstrated_independent
+// (INDEPENDENT_CORRECT_THRESHOLD in src/lib/evidence/recompute.ts) plus at
+// least 1 more so a later spaced recheck has a never-before-served question
+// to hand out — Demonstrate's exclusion is permanent-once-served, so a
+// recheck is structurally impossible without headroom beyond the threshold.
 const DEMONSTRATE_QUESTIONS: { equationLatex: string; promptDa: string; solutionX: number }[] = [
   { equationLatex: "8x+1=33", promptDa: "Løs ligningen: 8x + 1 = 33", solutionX: 4 },
   { equationLatex: "9x-6=21", promptDa: "Løs ligningen: 9x − 6 = 21", solutionX: 3 },
   { equationLatex: "5x+4=29", promptDa: "Løs ligningen: 5x + 4 = 29", solutionX: 5 },
+  { equationLatex: "6x+7=37", promptDa: "Løs ligningen: 6x + 7 = 37", solutionX: 5 },
+  { equationLatex: "8x-5=27", promptDa: "Løs ligningen: 8x − 5 = 27", solutionX: 4 },
+];
+
+// Practise-only (see DEMONSTRATE_ACTIVITY_TYPES in practice/service.ts).
+// Grading reuses validateLinearEquationStep unmodified — the student types
+// the corrected line into the same workspace field used for equation_transform.
+const ERROR_CORRECTION_QUESTIONS: {
+  promptDa: string;
+  shownSolutionSteps: string[];
+  solutionX: number;
+}[] = [
+  {
+    promptDa: "Find og ret fejlen i løsningen af 2x + 5 = 17.",
+    shownSolutionSteps: ["2x+5=17", "2x=22", "x=11"], // should subtract 5, not add: 2x=12, x=6
+    solutionX: 6,
+  },
+  {
+    promptDa: "Find og ret fejlen i løsningen af 4x − 3 = 13.",
+    shownSolutionSteps: ["4x-3=13", "4x=10", "x=2,5"], // should add 3, not subtract: 4x=16, x=4
+    solutionX: 4,
+  },
 ];
 
 async function main() {
@@ -143,53 +167,80 @@ async function main() {
   const [skill] = await db.select().from(skills).where(eq(skills.lessonId, lesson.id)).limit(1);
   if (!skill) throw new Error("A06's skill row not found.");
 
-  const existingQuestions = await db
-    .select({ id: questionVersions.id })
-    .from(questionVersions)
-    .where(eq(questionVersions.skillId, skill.id));
+  const existingByPrompt = new Map(
+    (
+      await db
+        .select({ id: questionVersions.id, promptDa: questionVersions.promptDa })
+        .from(questionVersions)
+        .where(eq(questionVersions.skillId, skill.id))
+    ).map((q) => [q.promptDa, q.id]),
+  );
 
-  if (existingQuestions.length === 0) {
-    for (const q of PRACTISE_QUESTIONS) {
-      const config: EquationTransformConfig = { initialEquation: q.equationLatex };
-      const answerKey: EquationTransformAnswerKey = { solutionX: q.solutionX };
+  let practiseAdded = 0;
+  for (const q of PRACTISE_QUESTIONS) {
+    if (existingByPrompt.has(q.promptDa)) continue;
+    const config: EquationTransformConfig = { initialEquation: q.equationLatex };
+    const answerKey: EquationTransformAnswerKey = { solutionX: q.solutionX };
 
-      const [question] = await db
-        .insert(questionVersions)
-        .values({
-          skillId: skill.id,
-          promptDa: q.promptDa,
-          config,
-          answerKey,
-          status: "published",
-        })
-        .returning();
-
-      const tiers: Array<{ tier: "concept" | "next_step" | "similar_example"; content: string }> = [
-        { tier: "concept", content: q.hints[0] },
-        { tier: "next_step", content: q.hints[1] },
-        { tier: "similar_example", content: q.hints[2] },
-      ];
-      for (const t of tiers) {
-        await db.insert(hints).values({
-          questionVersionId: question.id,
-          tier: t.tier,
-          contentDa: t.content,
-        });
-      }
-    }
-
-    for (const q of DEMONSTRATE_QUESTIONS) {
-      const config: EquationTransformConfig = { initialEquation: q.equationLatex };
-      const answerKey: EquationTransformAnswerKey = { solutionX: q.solutionX };
-
-      await db.insert(questionVersions).values({
+    const [question] = await db
+      .insert(questionVersions)
+      .values({
         skillId: skill.id,
         promptDa: q.promptDa,
+        activityType: "equation_transform",
         config,
         answerKey,
         status: "published",
+      })
+      .returning();
+
+    const tiers: Array<{ tier: "concept" | "next_step" | "similar_example"; content: string }> = [
+      { tier: "concept", content: q.hints[0] },
+      { tier: "next_step", content: q.hints[1] },
+      { tier: "similar_example", content: q.hints[2] },
+    ];
+    for (const t of tiers) {
+      await db.insert(hints).values({
+        questionVersionId: question.id,
+        tier: t.tier,
+        contentDa: t.content,
       });
     }
+    practiseAdded++;
+  }
+
+  let demonstrateAdded = 0;
+  for (const q of DEMONSTRATE_QUESTIONS) {
+    if (existingByPrompt.has(q.promptDa)) continue;
+    const config: EquationTransformConfig = { initialEquation: q.equationLatex };
+    const answerKey: EquationTransformAnswerKey = { solutionX: q.solutionX };
+
+    await db.insert(questionVersions).values({
+      skillId: skill.id,
+      promptDa: q.promptDa,
+      activityType: "equation_transform",
+      config,
+      answerKey,
+      status: "published",
+    });
+    demonstrateAdded++;
+  }
+
+  let errorCorrectionAdded = 0;
+  for (const q of ERROR_CORRECTION_QUESTIONS) {
+    if (existingByPrompt.has(q.promptDa)) continue;
+    const config: ErrorCorrectionConfig = { shownSolutionSteps: q.shownSolutionSteps };
+    const answerKey: EquationTransformAnswerKey = { solutionX: q.solutionX };
+
+    await db.insert(questionVersions).values({
+      skillId: skill.id,
+      promptDa: q.promptDa,
+      activityType: "error_correction",
+      config,
+      answerKey,
+      status: "published",
+    });
+    errorCorrectionAdded++;
   }
 
   // Publish A06 across every track that includes it (all 8, per the blueprint).
@@ -212,7 +263,9 @@ async function main() {
   }
 
   console.log(
-    `A06 published: lesson content, ${PRACTISE_QUESTIONS.length} practise + ${DEMONSTRATE_QUESTIONS.length} demonstrate questions, hints, and mappings published across ${publishedCount}/${allTracks.length} tracks.`,
+    `A06 published: lesson content; added ${practiseAdded} practise, ${demonstrateAdded} demonstrate, ${errorCorrectionAdded} error-correction question(s) this run ` +
+      `(bank now: ${PRACTISE_QUESTIONS.length} practise + ${DEMONSTRATE_QUESTIONS.length} demonstrate + ${ERROR_CORRECTION_QUESTIONS.length} error-correction); ` +
+      `mappings published across ${publishedCount}/${allTracks.length} tracks.`,
   );
 }
 

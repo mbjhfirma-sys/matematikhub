@@ -5,6 +5,7 @@ import { db } from "@/lib/db";
 import { lessons, skills, skillEvidence } from "@/lib/db/schema";
 import { requireUser } from "@/lib/auth/session";
 import { getOrCreateNote } from "@/lib/notes/actions";
+import { getPublishedPrerequisites } from "@/lib/curriculum/prerequisites";
 import { VideoOrPlaceholder } from "@/components/lessons/VideoOrPlaceholder";
 import { NotesEditor } from "@/components/notes/NotesEditor";
 
@@ -38,6 +39,7 @@ export default async function LessonPage({
     : [undefined];
 
   const note = await getOrCreateNote(lesson.id);
+  const prerequisites = skill ? await getPublishedPrerequisites(skill.id, user.id) : [];
 
   return (
     <div className="mx-auto flex max-w-5xl flex-col gap-8">
@@ -47,6 +49,21 @@ export default async function LessonPage({
         <p className="mt-2 text-sm text-neutral-400">
           Status: {STATE_LABELS[evidence?.state ?? "not_assessed"]}
         </p>
+
+        {prerequisites.length > 0 && (
+          <div className="mt-4 flex flex-wrap items-center gap-2 text-sm">
+            <span className="text-neutral-500">Forudsætning:</span>
+            {prerequisites.map((p) => (
+              <Link
+                key={p.lessonId}
+                href={`/lessons/${p.lessonId}`}
+                className="rounded-full border border-neutral-300 px-3 py-1 hover:bg-neutral-50 dark:border-neutral-700 dark:hover:bg-neutral-900"
+              >
+                {p.titleDa} · {STATE_LABELS[p.evidenceState] ?? p.evidenceState}
+              </Link>
+            ))}
+          </div>
+        )}
       </div>
 
       <div className="grid gap-8 md:grid-cols-[2fr_1fr]">

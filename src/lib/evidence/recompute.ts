@@ -7,6 +7,15 @@ import { skillEvidence } from "@/lib/db/schema";
 // versions before a skill counts as demonstrated independently.
 const INDEPENDENT_CORRECT_THRESHOLD = 3;
 const MIN_DISTINCT_FORMS = 2;
+// Also tunable, not a validated spacing algorithm — a starting point for
+// when a "demonstrated independent" skill should be rechecked.
+const REVIEW_INTERVAL_DAYS = 7;
+
+function daysFromNow(days: number): Date {
+  const d = new Date();
+  d.setDate(d.getDate() + days);
+  return d;
+}
 
 export async function recordPractiseResult(
   userId: string,
@@ -36,6 +45,14 @@ export async function recordPractiseResult(
     });
 }
 
+function isRetainable(state: string | undefined): boolean {
+  return state === "demonstrated_independent" || state === "retained";
+}
+
+function isCheckDue(retainedCheckAt: Date | null | undefined): boolean {
+  return !!retainedCheckAt && retainedCheckAt.getTime() <= Date.now();
+}
+
 export async function recordDemonstrateResult(
   userId: string,
   skillId: string,
@@ -49,6 +66,23 @@ export async function recordDemonstrateResult(
     .limit(1);
 
   if (!isCorrect) {
+    // A failed spaced recheck is the one case a wrong Demonstrate answer
+    // moves state backward — otherwise a single miss on an already-earned
+    // skill wouldn't erase it (brief §4's rule is about earning independent
+    // evidence, not any single wrong answer undoing it).
+    if (isRetainable(existing?.state) && isCheckDue(existing?.retainedCheckAt)) {
+      await db
+        .update(skillEvidence)
+        .set({
+          state: "needs_practice",
+          independentCorrectCount: 0,
+          independentFormsSeen: [],
+          retainedCheckAt: null,
+          updatedAt: new Date(),
+        })
+        .where(and(eq(skillEvidence.userId, userId), eq(skillEvidence.skillId, skillId)));
+      return;
+    }
     if (!existing || existing.state === "not_assessed") {
       await db
         .insert(skillEvidence)
@@ -61,15 +95,44 @@ export async function recordDemonstrateResult(
     return;
   }
 
+  // A correct answer arriving on/after a due recheck confirms retention,
+  // regardless of the running independent-count/forms bookkeeping below.
+  if (isRetainable(existing?.state) && isCheckDue(existing?.retainedCheckAt)) {
+    await db
+      .update(skillEvidence)
+      .set({
+        state: "retained",
+        lastIndependentAt: new Date(),
+        retainedCheckAt: daysFromNow(REVIEW_INTERVAL_DAYS),
+        updatedAt: new Date(),
+      })
+      .where(and(eq(skillEvidence.userId, userId), eq(skillEvidence.skillId, skillId)));
+    return;
+  }
+
   const priorForms = existing?.independentFormsSeen ?? [];
   const forms = priorForms.includes(questionVersionId)
     ? priorForms
     : [...priorForms, questionVersionId];
   const correctCount = (existing?.independentCorrectCount ?? 0) + 1;
 
-  const qualifies =
+  const qualifiesNow =
     correctCount >= INDEPENDENT_CORRECT_THRESHOLD && forms.length >= MIN_DISTINCT_FORMS;
-  const state = qualifies ? "demonstrated_independent" : (existing?.state ?? "needs_practice");
+  const wasAlreadyIndependent = isRetainable(existing?.state);
+
+  // Already earned: an extra correct answer before the check is due keeps
+  // the current label ("demonstrated_independent" or "retained") and
+  // schedule as they are — it doesn't re-derive them from qualifiesNow,
+  // which would otherwise regress "retained" back to "demonstrated_independent".
+  const state = wasAlreadyIndependent
+    ? existing!.state
+    : qualifiesNow
+      ? "demonstrated_independent"
+      : (existing?.state ?? "needs_practice");
+  const retainedCheckAt =
+    !wasAlreadyIndependent && qualifiesNow
+      ? daysFromNow(REVIEW_INTERVAL_DAYS)
+      : (existing?.retainedCheckAt ?? null);
 
   await db
     .insert(skillEvidence)
@@ -80,6 +143,7 @@ export async function recordDemonstrateResult(
       independentCorrectCount: correctCount,
       independentFormsSeen: forms,
       lastIndependentAt: new Date(),
+      retainedCheckAt,
     })
     .onConflictDoUpdate({
       target: [skillEvidence.userId, skillEvidence.skillId],
@@ -88,6 +152,7 @@ export async function recordDemonstrateResult(
         independentCorrectCount: correctCount,
         independentFormsSeen: forms,
         lastIndependentAt: new Date(),
+        retainedCheckAt,
         updatedAt: new Date(),
       },
     });

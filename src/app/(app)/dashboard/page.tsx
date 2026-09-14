@@ -44,12 +44,14 @@ export default async function DashboardPage() {
     .select({
       lessonId: skills.lessonId,
       state: skillEvidence.state,
+      retainedCheckAt: skillEvidence.retainedCheckAt,
     })
     .from(skillEvidence)
     .innerJoin(skills, eq(skills.id, skillEvidence.skillId))
     .where(eq(skillEvidence.userId, user.id));
 
-  const evidenceByLesson = new Map(evidenceRows.map((r) => [r.lessonId, r.state]));
+  const evidenceByLesson = new Map(evidenceRows.map((r) => [r.lessonId, r]));
+  const now = new Date();
 
   return (
     <div className="flex flex-col gap-8">
@@ -63,21 +65,31 @@ export default async function DashboardPage() {
       </div>
 
       <div className="flex flex-col gap-3">
-        {availableLessons.map((lesson) => (
-          <Link
-            key={lesson.id}
-            href={`/lessons/${lesson.id}`}
-            className="flex items-center justify-between rounded-md border border-neutral-200 p-4 hover:bg-neutral-50 dark:border-neutral-800 dark:hover:bg-neutral-900"
-          >
-            <div>
-              <span className="text-xs uppercase text-neutral-400">{lesson.category}</span>
-              <p className="font-medium">{lesson.titleDa}</p>
-            </div>
-            <span className="text-sm text-neutral-500">
-              {STATE_LABELS[evidenceByLesson.get(lesson.id) ?? "not_assessed"]}
-            </span>
-          </Link>
-        ))}
+        {availableLessons.map((lesson) => {
+          const evidence = evidenceByLesson.get(lesson.id);
+          const dueForReview = !!evidence?.retainedCheckAt && evidence.retainedCheckAt <= now;
+          return (
+            <Link
+              key={lesson.id}
+              href={`/lessons/${lesson.id}`}
+              className="flex items-center justify-between rounded-md border border-neutral-200 p-4 hover:bg-neutral-50 dark:border-neutral-800 dark:hover:bg-neutral-900"
+            >
+              <div>
+                <span className="text-xs uppercase text-neutral-400">{lesson.category}</span>
+                <p className="font-medium">{lesson.titleDa}</p>
+              </div>
+              {dueForReview ? (
+                <span className="rounded-full bg-amber-100 px-3 py-1 text-sm font-medium text-amber-800 dark:bg-amber-950 dark:text-amber-300">
+                  Klar til repetition
+                </span>
+              ) : (
+                <span className="text-sm text-neutral-500">
+                  {STATE_LABELS[evidence?.state ?? "not_assessed"]}
+                </span>
+              )}
+            </Link>
+          );
+        })}
         {availableLessons.length === 0 && (
           <p className="text-neutral-500">Ingen lektioner tilgængelige endnu.</p>
         )}

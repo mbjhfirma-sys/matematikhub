@@ -32,6 +32,7 @@ type StepFeedback = {
   stepNumber: number;
   latex: string;
   validationResult: ValidationResult;
+  detailDa: string;
 };
 
 const FEEDBACK_LABELS: Record<ValidationResult, string> = {
@@ -52,15 +53,22 @@ const FEEDBACK_COLOR: Record<ValidationResult, string> = {
 
 export function MathWorkspace({
   mode,
+  shownSolutionSteps,
   onCheckStep,
   onSubmit,
 }: {
   mode: "practise" | "demonstrate";
+  // Read-only worked solution to display above the input, for error-correction
+  // questions — the student edits the same field below to submit their fix.
+  shownSolutionSteps?: string[];
   onCheckStep: (
     latex: string,
     stepNumber: number,
-  ) => Promise<{ validationResult: ValidationResult }>;
-  onSubmit: (latex: string, stepNumber: number) => Promise<void>;
+  ) => Promise<{ validationResult: ValidationResult; detailDa: string }>;
+  onSubmit: (
+    latex: string,
+    stepNumber: number,
+  ) => Promise<{ validationResult: ValidationResult; detailDa: string; canRetry: boolean }>;
 }) {
   const fieldRef = useRef<MathfieldElement>(null);
   const [steps, setSteps] = useState<StepFeedback[]>([]);
@@ -76,8 +84,8 @@ export function MathWorkspace({
     if (!latex) return;
     setIsChecking(true);
     const stepNumber = steps.length + 1;
-    const { validationResult } = await onCheckStep(latex, stepNumber);
-    setSteps((prev) => [...prev, { stepNumber, latex, validationResult }]);
+    const { validationResult, detailDa } = await onCheckStep(latex, stepNumber);
+    setSteps((prev) => [...prev, { stepNumber, latex, validationResult, detailDa }]);
     setIsChecking(false);
   }
 
@@ -91,20 +99,40 @@ export function MathWorkspace({
     if (!latex) return;
     setIsSubmitting(true);
     const stepNumber = steps.length + 1;
-    await onSubmit(latex, stepNumber);
+    const { validationResult, detailDa } = await onSubmit(latex, stepNumber);
+    // Wrong-with-canRetry (Mistake Clinic): log it in the transcript same as
+    // a checkStep, but leave the field exactly as the student left it so
+    // they can revise it directly rather than retyping from scratch.
+    setSteps((prev) => [...prev, { stepNumber, latex, validationResult, detailDa }]);
     setIsSubmitting(false);
   }
 
   return (
     <div className="flex flex-col gap-3">
+      {shownSolutionSteps && shownSolutionSteps.length > 0 && (
+        <div className="rounded-md border border-amber-200 bg-amber-50 p-3 text-sm dark:border-amber-900 dark:bg-amber-950">
+          <p className="mb-1 font-medium text-amber-800 dark:text-amber-300">
+            Et af trinene nedenfor indeholder en fejl. Find fejlen, og skriv det rigtige trin.
+          </p>
+          <ol className="flex flex-col gap-0.5 font-mono text-neutral-700 dark:text-neutral-300">
+            {shownSolutionSteps.map((step, i) => (
+              <li key={i}>{step}</li>
+            ))}
+          </ol>
+        </div>
+      )}
+
       {mode === "practise" && steps.length > 0 && (
         <ol className="flex flex-col gap-1 text-sm">
           {steps.map((s) => (
-            <li key={s.stepNumber} className="flex items-baseline gap-2">
-              <span className="font-mono">{s.latex}</span>
-              <span className={FEEDBACK_COLOR[s.validationResult]}>
-                {FEEDBACK_LABELS[s.validationResult]}
-              </span>
+            <li key={s.stepNumber} className="flex flex-col gap-0.5">
+              <div className="flex items-baseline gap-2">
+                <span className="font-mono">{s.latex}</span>
+                <span className={FEEDBACK_COLOR[s.validationResult]}>
+                  {FEEDBACK_LABELS[s.validationResult]}
+                </span>
+              </div>
+              <span className="text-xs text-neutral-500">{s.detailDa}</span>
             </li>
           ))}
         </ol>

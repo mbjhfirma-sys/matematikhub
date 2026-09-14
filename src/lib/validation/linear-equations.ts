@@ -57,6 +57,24 @@ function isSolvedForm(latex: string): boolean {
   }
 }
 
+export type ValidationOutcome = {
+  result: ValidationResult;
+  // Stays honest by construction: either a general rule that's always true,
+  // or the student's own submitted value echoed back — never a claim about
+  // what they specifically did wrong (that would exceed what this "reliable
+  // subset" validator actually knows).
+  detailDa: string;
+};
+
+const DETAIL_DA: Record<Exclude<ValidationResult, "arithmetic_slip">, string> = {
+  correct: "Rigtigt.",
+  valid_incomplete: "Gyldigt trin — men ligningen er endnu ikke løst for x. Fortsæt.",
+  invalid_transformation:
+    "Denne omskrivning giver ikke længere den samme ligning. Husk: det du gør ved den ene side, skal du også gøre ved den anden.",
+  uncertain:
+    "Kunne ikke tolkes som en ligning — prøv at skrive den med et lighedstegn, fx “x=4”.",
+};
+
 /**
  * Validates one step of a student's working on a linear equation
  * (ax + b = c) against the equation's true solution. Deliberately narrow —
@@ -67,34 +85,41 @@ function isSolvedForm(latex: string): boolean {
 export function validateLinearEquationStep(input: {
   studentStepLatex: string;
   correctSolutionX: number;
-}): ValidationResult {
+}): ValidationOutcome {
   const trimmed = input.studentStepLatex.trim();
-  if (!trimmed.includes("=")) return "uncertain";
+  if (!trimmed.includes("=")) {
+    return { result: "uncertain", detailDa: DETAIL_DA.uncertain };
+  }
 
   const { rootCount, root } = getRootInfo(trimmed);
 
   if (rootCount === -1 || rootCount === 0) {
     // Compute Engine couldn't confidently process this at all — say so
     // honestly rather than guessing it's wrong.
-    return "uncertain";
+    return { result: "uncertain", detailDa: DETAIL_DA.uncertain };
   }
 
   if (rootCount > 1) {
     // More than one root means this is no longer a linear equation in x
     // (e.g. an x² term was introduced) — a structurally different equation,
     // not an arithmetic error within the same one.
-    return "invalid_transformation";
+    return { result: "invalid_transformation", detailDa: DETAIL_DA.invalid_transformation };
   }
 
   const matchesTrueSolution =
     root !== null && Math.abs(root - input.correctSolutionX) < 1e-9;
 
   if (matchesTrueSolution) {
-    return isSolvedForm(trimmed) ? "correct" : "valid_incomplete";
+    return isSolvedForm(trimmed)
+      ? { result: "correct", detailDa: DETAIL_DA.correct }
+      : { result: "valid_incomplete", detailDa: DETAIL_DA.valid_incomplete };
   }
 
   // Still a well-formed linear equation (exactly one root), just the wrong
   // one — the most plausible explanation is a mechanical/arithmetic mistake
   // rather than a structurally invalid transformation.
-  return "arithmetic_slip";
+  return {
+    result: "arithmetic_slip",
+    detailDa: `Dette giver x = ${root}. Sæt værdien ind i den oprindelige ligning — stemmer begge sider?`,
+  };
 }

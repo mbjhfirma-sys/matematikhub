@@ -2,10 +2,18 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { MathWorkspace } from "@/components/workspace/MathWorkspace";
+import { MathWorkspace, type ValidationResult } from "@/components/workspace/MathWorkspace";
 import { HintPanel } from "@/components/hints/HintPanel";
-import { checkStep, submitAnswer } from "@/lib/practice/actions";
+import { checkStep, submitAnswer, skipQuestion } from "@/lib/practice/actions";
 import type { ClientQuestion } from "@/lib/practice/service";
+
+type AdvanceResult = {
+  sessionCompleted: boolean;
+  exhausted: boolean;
+  correctCount: number;
+  nextPracticeSessionQuestionId: string | null;
+  nextQuestion: ClientQuestion | null;
+};
 
 export function PracticeRunner({
   mode,
@@ -33,35 +41,71 @@ export function PracticeRunner({
   const [correctCount, setCorrectCount] = useState(initialCorrectCount);
   const [completed, setCompleted] = useState(initialCompleted);
   const [exhausted, setExhausted] = useState(initialExhausted);
-  const [lastFeedback, setLastFeedback] = useState<{
-    isCorrect: boolean;
-  } | null>(null);
+  const [lastFeedback, setLastFeedback] = useState<{ isCorrect: boolean } | null>(null);
+  // Mistake Clinic: true while a wrong Practise answer is waiting on the
+  // student to revise the same question, rather than having already moved on.
+  const [canRetry, setCanRetry] = useState(false);
+  const [isSkipping, setIsSkipping] = useState(false);
+
+  function applyAdvance(res: AdvanceResult) {
+    setCorrectCount(res.correctCount);
+    setCanRetry(false);
+    if (res.sessionCompleted) {
+      setCompleted(true);
+      setQuestion(null);
+    } else if (res.exhausted) {
+      setExhausted(true);
+      setQuestion(null);
+    } else {
+      setPracticeSessionQuestionId(res.nextPracticeSessionQuestionId);
+      setQuestion(res.nextQuestion);
+    }
+  }
 
   async function handleCheckStep(latex: string, stepNumber: number) {
     if (!practiceSessionQuestionId) throw new Error("Ingen aktiv opgave.");
     return checkStep({ practiceSessionQuestionId, stepNumber, latex });
   }
 
-  async function handleSubmit(latex: string, stepNumber: number) {
-    if (!practiceSessionQuestionId) return;
+  async function handleSubmit(
+    latex: string,
+    stepNumber: number,
+  ): Promise<{ validationResult: ValidationResult; detailDa: string; canRetry: boolean }> {
+    if (!practiceSessionQuestionId) throw new Error("Ingen aktiv opgave.");
     const res = await submitAnswer({ practiceSessionQuestionId, stepNumber, latex });
 
-    setCorrectCount(res.correctCount);
-    setLastFeedback({ isCorrect: res.isCorrect });
+    if (res.canRetry) {
+      setCanRetry(true);
+      setLastFeedback(null);
+      return { validationResult: res.validationResult, detailDa: res.detailDa, canRetry: true };
+    }
 
+    // Destructured up front: TS's property-narrowing on `res.canRetry` above
+    // doesn't survive into the setTimeout closure below, so pull out exactly
+    // the (already-narrowed-here) fields the closure needs as plain locals.
+    const advance: AdvanceResult = {
+      sessionCompleted: res.sessionCompleted,
+      exhausted: res.exhausted,
+      correctCount: res.correctCount,
+      nextPracticeSessionQuestionId: res.nextPracticeSessionQuestionId,
+      nextQuestion: res.nextQuestion,
+    };
+
+    setLastFeedback({ isCorrect: res.isCorrect });
     setTimeout(() => {
       setLastFeedback(null);
-      if (res.sessionCompleted) {
-        setCompleted(true);
-        setQuestion(null);
-      } else if (res.exhausted) {
-        setExhausted(true);
-        setQuestion(null);
-      } else {
-        setPracticeSessionQuestionId(res.nextPracticeSessionQuestionId);
-        setQuestion(res.nextQuestion);
-      }
+      applyAdvance(advance);
     }, 1200);
+
+    return { validationResult: res.validationResult, detailDa: res.detailDa, canRetry: false };
+  }
+
+  async function handleSkip() {
+    if (!practiceSessionQuestionId) return;
+    setIsSkipping(true);
+    const res = await skipQuestion({ practiceSessionQuestionId });
+    applyAdvance(res);
+    setIsSkipping(false);
   }
 
   const modeLabel = mode === "practise" ? "Øv dig" : "Vis hvad du kan";
@@ -96,6 +140,9 @@ export function PracticeRunner({
     );
   }
 
+  const shownSolutionSteps =
+    question.activityType === "error_correction" ? question.config.shownSolutionSteps : undefined;
+
   return (
     <div className="flex flex-col gap-6">
       <div className="flex items-center justify-between text-sm text-neutral-500">
@@ -109,7 +156,16 @@ export function PracticeRunner({
 
       <h2 className="text-lg font-medium">{question.promptDa}</h2>
 
-      <MathWorkspace mode={mode} onCheckStep={handleCheckStep} onSubmit={handleSubmit} />
+      {/* Keyed on the active question so switching questions resets the
+          transcript and input, while a Mistake Clinic retry (same id) keeps
+          both — see MathWorkspace's own local state. */}
+      <MathWorkspace
+        key={practiceSessionQuestionId}
+        mode={mode}
+        shownSolutionSteps={shownSolutionSteps}
+        onCheckStep={handleCheckStep}
+        onSubmit={handleSubmit}
+      />
 
       {lastFeedback && (
         <p
@@ -125,7 +181,26 @@ export function PracticeRunner({
         </p>
       )}
 
-      {mode === "practise" && (
+      {mode === "practise" && canRetry && (
+        <div className="flex flex-wrap items-center gap-3 rounded-md border border-neutral-200 p-3 text-sm dark:border-neutral-800">
+          <p className="text-neutral-600 dark:text-neutral-400">
+            Ret din fejl ovenfor, og aflever igen.
+          </p>
+          <button
+            type="button"
+            onClick={handleSkip}
+            disabled={isSkipping}
+            className="ml-auto underline disabled:opacity-50"
+          >
+            {isSkipping ? "Springer over…" : "Spring over, få et nyt spørgsmål"}
+          </button>
+        </div>
+      )}
+
+      {/* error_correction already shows the flawed worked solution as its own
+          scaffolding — no hints are authored for it, so skip a button that
+          would silently do nothing (HintPanel swallows a missing-hint error). */}
+      {mode === "practise" && question.activityType !== "error_correction" && (
         <HintPanel practiceSessionQuestionId={practiceSessionQuestionId} />
       )}
     </div>
