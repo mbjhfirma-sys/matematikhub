@@ -9,6 +9,15 @@ import { negativeNumbersSignRulesFamily } from "./negative-numbers";
 import { orderOfOperationsEvaluateFamily } from "./order-of-operations";
 import { numberRepresentationsConvertFamily } from "./number-representations";
 import { roundingPrecisionFamily } from "./rounding-precision";
+import { fractionMeaningVisualizeFamily } from "./fraction-meaning";
+import { fractionSimplifyReduceFamily } from "./fraction-simplify";
+import {
+  fractionAdditionFamily,
+  fractionSubtractionFamily,
+  fractionMultiplicationFamily,
+  fractionDivisionFamily,
+} from "./fraction-arithmetic";
+import { fractionAlgebraSimplifyFamily } from "./fraction-algebra";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- heterogeneous over each family's own TParams/TAnswerKey, same necessity as registry.ts's own map.
 const ALL_FAMILIES: ExerciseFamilyDefinition<any, any>[] = [
@@ -21,6 +30,13 @@ const ALL_FAMILIES: ExerciseFamilyDefinition<any, any>[] = [
   orderOfOperationsEvaluateFamily,
   numberRepresentationsConvertFamily,
   roundingPrecisionFamily,
+  fractionMeaningVisualizeFamily,
+  fractionSimplifyReduceFamily,
+  fractionAdditionFamily,
+  fractionSubtractionFamily,
+  fractionMultiplicationFamily,
+  fractionDivisionFamily,
+  fractionAlgebraSimplifyFamily,
 ];
 
 /** Side-effect import point — every registered family is wired in here,

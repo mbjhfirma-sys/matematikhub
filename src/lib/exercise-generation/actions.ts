@@ -9,6 +9,7 @@ import { correctRelationship, validateTriangleTaskAnswer, type TriangleTaskGiven
 import { validateLinearEquationStep, type LinearEquationParams } from "./families/linear-equation";
 import type { LabelSetAnswerKey } from "./families/number-sets-classify";
 import { gradeAnswerField, type AnswerField } from "@/lib/curriculum-pipeline/answer-kinds";
+import { gradeExactFraction, type ExactFractionAnswerKey } from "@/lib/math/fraction";
 import {
   getActiveExerciseInstance,
   updateInstanceState,
@@ -139,6 +140,10 @@ function isLabelSetAnswerKey(key: unknown): key is LabelSetAnswerKey {
   return typeof key === "object" && key !== null && (key as { kind?: unknown }).kind === "label-set";
 }
 
+function isExactFractionAnswerKey(key: unknown): key is ExactFractionAnswerKey {
+  return typeof key === "object" && key !== null && (key as { kind?: unknown }).kind === "exact-fraction";
+}
+
 export type SingleAnswerSubmission = string | number | string[];
 
 /**
@@ -160,14 +165,17 @@ export async function submitGeneratedSingleAnswer(
   const user = await requireUser();
   const answerKey = await getInstanceAnswerKey(instanceId, user.id);
 
-  const outcome: { correct: boolean; reason?: string } = isLabelSetAnswerKey(answerKey)
-    ? (() => {
-        const submitted = (Array.isArray(studentValue) ? [...studentValue] : []).sort();
-        const accepted = [...answerKey.accepted].sort();
-        const correct = submitted.length === accepted.length && submitted.every((v, i) => v === accepted[i]);
-        return { correct, reason: correct ? undefined : "Vælg alle de talmængder tallet hører til — ikke flere, ikke færre." };
-      })()
-    : gradeAnswerField(answerKey as AnswerField, studentValue);
+  let outcome: { correct: boolean; reason?: string };
+  if (isLabelSetAnswerKey(answerKey)) {
+    const submitted = (Array.isArray(studentValue) ? [...studentValue] : []).sort();
+    const accepted = [...answerKey.accepted].sort();
+    const correct = submitted.length === accepted.length && submitted.every((v, i) => v === accepted[i]);
+    outcome = { correct, reason: correct ? undefined : "Vælg alle de talmængder tallet hører til — ikke flere, ikke færre." };
+  } else if (isExactFractionAnswerKey(answerKey)) {
+    outcome = gradeExactFraction(answerKey, String(studentValue));
+  } else {
+    outcome = gradeAnswerField(answerKey as AnswerField, studentValue);
+  }
 
   if (hintUsed) await updateInstanceState(instanceId, user.id, { hintUsed: true });
 

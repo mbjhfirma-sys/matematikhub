@@ -1,0 +1,254 @@
+import { randInt, type Rng } from "../rng";
+import type { ExerciseFamilyDefinition, ExerciseLessonContext } from "../types";
+import {
+  addFractions,
+  divideFractions,
+  formatFraction,
+  formatMixedNumber,
+  leastCommonDenominator,
+  multiplyFractions,
+  reduceFraction,
+  subtractFractions,
+  type ExactFractionAnswerKey,
+  type Fraction,
+} from "@/lib/math/fraction";
+
+/**
+ * fraction-arithmetic.{addition,subtraction,multiplication,division}.v1 —
+ * HF-MAT-C-02-03..06. Four distinct registered families (one per lesson,
+ * matching each lesson context's own `compatibleFamilyIds`) sharing one
+ * operand shape and generation helper, since the only real difference
+ * between them is which exact `Fraction` operation computes the result —
+ * the same "one file, several near-identical families" pattern
+ * `basic-arithmetic.ts` already uses for its own four operations, just
+ * split into separate registered families here because each has its own
+ * lesson and its own distinct Danish explanation of *why* the method
+ * works (fællesnævner vs. arealmodel vs. "vend om og gang").
+ *
+ * All four answer keys are `ExactFractionAnswerKey` (lowest-terms term
+ * match) — every worked example in these lessons ends in reduced form,
+ * and 02-04's own `calculationMethodsTaught` explicitly names "forkorte
+ * resultatet hvis muligt" as part of the method being taught, not an
+ * optional extra step.
+ */
+
+export type FractionBinaryOpParams = { aN: number; aD: number; bN: number; bD: number };
+
+function toFraction(n: number, d: number): Fraction {
+  return { n, d };
+}
+
+function buildProperOperand(rng: Rng, maxDenominator: number): Fraction {
+  const d = randInt(rng, 2, maxDenominator);
+  const n = randInt(rng, 1, d - 1);
+  return { n, d };
+}
+
+function buildAdditionSubtractionCandidate(rng: Rng): FractionBinaryOpParams {
+  // ~40% of the time both operands share a denominator (the manuscript's
+  // own 1/6+3/6 "ens nævnere" case) — otherwise two independent proper
+  // fractions, which is the "forskellige nævnere" case the lesson spends
+  // most of its time on.
+  if (rng() < 0.4) {
+    const d = randInt(rng, 2, 9);
+    const aN = randInt(rng, 1, d - 1);
+    let bN = randInt(rng, 1, d - 1);
+    if (bN === aN) bN = aN === d - 1 ? aN - 1 : aN + 1;
+    return { aN, aD: d, bN, bD: d };
+  }
+  const a = buildProperOperand(rng, 9);
+  const b = buildProperOperand(rng, 9);
+  return { aN: a.n, aD: a.d, bN: b.n, bD: b.d };
+}
+
+function buildMultiplicationCandidate(rng: Rng): FractionBinaryOpParams {
+  // ~25% of the time the first operand is a whole number written as a
+  // fraction over 1 (the manuscript's own "3 · 2/5" example) — matches
+  // `GeneratedFractionExercise`'s display rule (a denominator-1 operand
+  // renders without a slash).
+  if (rng() < 0.25) {
+    const a = randInt(rng, 2, 4);
+    const b = buildProperOperand(rng, 8);
+    return { aN: a, aD: 1, bN: b.n, bD: b.d };
+  }
+  const a = buildProperOperand(rng, 8);
+  const b = buildProperOperand(rng, 8);
+  return { aN: a.n, aD: a.d, bN: b.n, bD: b.d };
+}
+
+function buildDivisionCandidate(rng: Rng): FractionBinaryOpParams {
+  // ~25% of the time the dividend is a whole number (the manuscript's own
+  // "1 ÷ 1/4" example); the divisor is always a proper fraction — dividing
+  // by zero is impossible by construction (bN is drawn from [1, bD-1]).
+  const b = buildProperOperand(rng, 8);
+  if (rng() < 0.25) {
+    const a = randInt(rng, 1, 3);
+    return { aN: a, aD: 1, bN: b.n, bD: b.d };
+  }
+  const a = buildProperOperand(rng, 8);
+  return { aN: a.n, aD: a.d, bN: b.n, bD: b.d };
+}
+
+function validateOperands(params: FractionBinaryOpParams): string[] {
+  const issues: string[] = [];
+  if (params.aD <= 0 || params.bD <= 0) issues.push("denominators must be positive");
+  if (params.bN === 0) issues.push("second operand is zero");
+  return issues;
+}
+
+function operandText(n: number, d: number): string {
+  return d === 1 ? `${n}` : `${n}/${d}`;
+}
+
+function answerKeyFrom(result: Fraction): ExactFractionAnswerKey {
+  const reduced = reduceFraction(result);
+  return { kind: "exact-fraction", numerator: reduced.n, denominator: reduced.d };
+}
+
+function magnitudeNote(result: Fraction): string {
+  const reduced = reduceFraction(result);
+  return Math.abs(reduced.n) > reduced.d ? ` (= ${formatMixedNumber(reduced)})` : "";
+}
+
+const MAX_GENERATION_ATTEMPTS = 20;
+
+function generateWithRetry(rng: Rng, build: (rng: Rng) => FractionBinaryOpParams): FractionBinaryOpParams {
+  for (let attempt = 0; attempt < MAX_GENERATION_ATTEMPTS; attempt++) {
+    const candidate = build(rng);
+    if (validateOperands(candidate).length === 0) return candidate;
+  }
+  throw new Error("fraction-arithmetic: exhausted generation attempts without a valid instance");
+}
+
+export const fractionAdditionFamily: ExerciseFamilyDefinition<FractionBinaryOpParams, ExactFractionAnswerKey> = {
+  familyId: "fraction-arithmetic.addition.v1",
+  generatorVersion: "fraction-arithmetic-v1",
+  supportedLessonCodes: ["HF-MAT-C-02-03"],
+  requiredConcepts: ["faellesnaevner", "addition-af-broeker"],
+  initialStage: "answer",
+
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  generateParams: (rng: Rng, context: ExerciseLessonContext) => generateWithRetry(rng, buildAdditionSubtractionCandidate),
+  validateParams: validateOperands,
+
+  buildPromptDa(params) {
+    return `Beregn og forkort hvis muligt: ${operandText(params.aN, params.aD)} + ${operandText(params.bN, params.bD)}`;
+  },
+
+  buildAnswerKey(params) {
+    return answerKeyFrom(addFractions(toFraction(params.aN, params.aD), toFraction(params.bN, params.bD)));
+  },
+
+  buildExplanationDa(params) {
+    const a = toFraction(params.aN, params.aD);
+    const b = toFraction(params.bN, params.bD);
+    if (params.aD === params.bD) {
+      const sum = addFractions(a, b);
+      return `Nævnerne er ens, så du lægger bare tællerne sammen: ${params.aN}/${params.aD} + ${params.bN}/${params.bD} = ${params.aN + params.bN}/${params.aD} = ${formatFraction(reduceFraction(sum))}${magnitudeNote(sum)}.`;
+    }
+    const lcd = leastCommonDenominator(a, b);
+    const scaledAN = params.aN * (lcd / params.aD);
+    const scaledBN = params.bN * (lcd / params.bD);
+    const sum = addFractions(a, b);
+    return `Fællesnævner for ${params.aD} og ${params.bD} er ${lcd}. ${params.aN}/${params.aD} = ${scaledAN}/${lcd} og ${params.bN}/${params.bD} = ${scaledBN}/${lcd}. ${scaledAN}/${lcd} + ${scaledBN}/${lcd} = ${scaledAN + scaledBN}/${lcd} = ${formatFraction(reduceFraction(sum))}${magnitudeNote(sum)}.`;
+  },
+
+  buildHintsDa() {
+    return ["Omskriv begge brøker til samme nævner (fællesnævneren), og læg derefter tællerne sammen."];
+  },
+};
+
+export const fractionSubtractionFamily: ExerciseFamilyDefinition<FractionBinaryOpParams, ExactFractionAnswerKey> = {
+  familyId: "fraction-arithmetic.subtraction.v1",
+  generatorVersion: "fraction-arithmetic-v1",
+  supportedLessonCodes: ["HF-MAT-C-02-04"],
+  requiredConcepts: ["faellesnaevner", "subtraktion-af-broeker"],
+  initialStage: "answer",
+
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  generateParams: (rng: Rng, context: ExerciseLessonContext) => generateWithRetry(rng, buildAdditionSubtractionCandidate),
+  validateParams: validateOperands,
+
+  buildPromptDa(params) {
+    return `Beregn og forkort hvis muligt: ${operandText(params.aN, params.aD)} − ${operandText(params.bN, params.bD)}`;
+  },
+
+  buildAnswerKey(params) {
+    return answerKeyFrom(subtractFractions(toFraction(params.aN, params.aD), toFraction(params.bN, params.bD)));
+  },
+
+  buildExplanationDa(params) {
+    const a = toFraction(params.aN, params.aD);
+    const b = toFraction(params.bN, params.bD);
+    const difference = subtractFractions(a, b);
+    if (params.aD === params.bD) {
+      return `Nævnerne er ens, så du trækker bare tællerne fra hinanden: ${params.aN}/${params.aD} − ${params.bN}/${params.bD} = ${params.aN - params.bN}/${params.aD} = ${formatFraction(reduceFraction(difference))}${magnitudeNote(difference)}.`;
+    }
+    const lcd = leastCommonDenominator(a, b);
+    const scaledAN = params.aN * (lcd / params.aD);
+    const scaledBN = params.bN * (lcd / params.bD);
+    return `Fællesnævner for ${params.aD} og ${params.bD} er ${lcd}. ${params.aN}/${params.aD} = ${scaledAN}/${lcd} og ${params.bN}/${params.bD} = ${scaledBN}/${lcd}. ${scaledAN}/${lcd} − ${scaledBN}/${lcd} = ${scaledAN - scaledBN}/${lcd} = ${formatFraction(reduceFraction(difference))}${magnitudeNote(difference)}.`;
+  },
+
+  buildHintsDa() {
+    return ["Omskriv begge brøker til samme nævner (fællesnævneren), og træk derefter tællerne fra hinanden."];
+  },
+};
+
+export const fractionMultiplicationFamily: ExerciseFamilyDefinition<FractionBinaryOpParams, ExactFractionAnswerKey> = {
+  familyId: "fraction-arithmetic.multiplication.v1",
+  generatorVersion: "fraction-arithmetic-v1",
+  supportedLessonCodes: ["HF-MAT-C-02-05"],
+  requiredConcepts: ["multiplikation-af-broeker", "arealmodel"],
+  initialStage: "answer",
+
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  generateParams: (rng: Rng, context: ExerciseLessonContext) => generateWithRetry(rng, buildMultiplicationCandidate),
+  validateParams: validateOperands,
+
+  buildPromptDa(params) {
+    return `Beregn og forkort hvis muligt: ${operandText(params.aN, params.aD)} · ${operandText(params.bN, params.bD)}`;
+  },
+
+  buildAnswerKey(params) {
+    return answerKeyFrom(multiplyFractions(toFraction(params.aN, params.aD), toFraction(params.bN, params.bD)));
+  },
+
+  buildExplanationDa(params) {
+    const product = multiplyFractions(toFraction(params.aN, params.aD), toFraction(params.bN, params.bD));
+    return `Gang tæller med tæller og nævner med nævner: (${params.aN}×${params.bN})/(${params.aD}×${params.bD}) = ${params.aN * params.bN}/${params.aD * params.bD} = ${formatFraction(reduceFraction(product))}${magnitudeNote(product)}.`;
+  },
+
+  buildHintsDa() {
+    return ["Gang tællerne med hinanden, og gang nævnerne med hinanden — du behøver ikke en fællesnævner til multiplikation."];
+  },
+};
+
+export const fractionDivisionFamily: ExerciseFamilyDefinition<FractionBinaryOpParams, ExactFractionAnswerKey> = {
+  familyId: "fraction-arithmetic.division.v1",
+  generatorVersion: "fraction-arithmetic-v1",
+  supportedLessonCodes: ["HF-MAT-C-02-06"],
+  requiredConcepts: ["division-af-broeker", "omvendt-broek"],
+  initialStage: "answer",
+
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  generateParams: (rng: Rng, context: ExerciseLessonContext) => generateWithRetry(rng, buildDivisionCandidate),
+  validateParams: validateOperands,
+
+  buildPromptDa(params) {
+    return `Beregn og forkort hvis muligt: ${operandText(params.aN, params.aD)} ÷ ${operandText(params.bN, params.bD)}`;
+  },
+
+  buildAnswerKey(params) {
+    return answerKeyFrom(divideFractions(toFraction(params.aN, params.aD), toFraction(params.bN, params.bD)));
+  },
+
+  buildExplanationDa(params) {
+    const quotient = divideFractions(toFraction(params.aN, params.aD), toFraction(params.bN, params.bD));
+    return `Behold den første brøk, skift division til multiplikation, og vend den anden brøk om: ${operandText(params.aN, params.aD)} ÷ ${operandText(params.bN, params.bD)} = ${operandText(params.aN, params.aD)} × ${params.bD}/${params.bN} = ${params.aN * params.bD}/${params.aD * params.bN} = ${formatFraction(reduceFraction(quotient))}${magnitudeNote(quotient)}.`;
+  },
+
+  buildHintsDa() {
+    return ["Vend den brøk du dividerer MED om (byt tæller og nævner), og gang i stedet for at dividere."];
+  },
+};

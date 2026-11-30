@@ -1,0 +1,339 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import fc from "fast-check";
+import {
+  gcd,
+  lcm,
+  makeFraction,
+  reduceFraction,
+  addFractions,
+  subtractFractions,
+  multiplyFractions,
+  divideFractions,
+  fractionsEqual,
+  leastCommonDenominator,
+  formatFraction,
+  formatMixedNumber,
+  gradeExactFraction,
+} from "../src/lib/math/fraction";
+import { gradeAnswerField } from "../src/lib/curriculum-pipeline/answer-kinds";
+import { createRng } from "../src/lib/exercise-generation/rng";
+import { getLessonContext } from "../src/lib/exercise-generation/lesson-contexts";
+import { fractionMeaningVisualizeFamily } from "../src/lib/exercise-generation/families/fraction-meaning";
+import { fractionSimplifyReduceFamily } from "../src/lib/exercise-generation/families/fraction-simplify";
+import {
+  fractionAdditionFamily,
+  fractionSubtractionFamily,
+  fractionMultiplicationFamily,
+  fractionDivisionFamily,
+} from "../src/lib/exercise-generation/families/fraction-arithmetic";
+import { fractionAlgebraSimplifyFamily } from "../src/lib/exercise-generation/families/fraction-algebra";
+
+/**
+ * Coverage for the exact-rational-arithmetic primitives (src/lib/math/
+ * fraction.ts) and the 7 HF-MAT-C-02 ("Brøkregning") dynamic families.
+ * Mirrors exercise-generation-arithmetic.test.ts's own conventions, with
+ * two custom cross-check helpers since this chapter's answer keys split
+ * across two different shapes: `RationalField` (value equivalence, for
+ * fraction-meaning.visualize.v1, which hasn't taught reduction yet) and
+ * `ExactFractionAnswerKey` (exact lowest-terms term match, for the other
+ * six, where "reduce it" is the actual skill being tested).
+ */
+
+// ---------------------------------------------------------------------------
+// src/lib/math/fraction.ts — pure arithmetic primitives
+// ---------------------------------------------------------------------------
+
+void test("gcd/lcm: basic identities", () => {
+  assert.equal(gcd(12, 18), 6);
+  assert.equal(gcd(7, 13), 1);
+  assert.equal(gcd(0, 5), 5);
+  assert.equal(lcm(4, 6), 12);
+  assert.equal(lcm(3, 8), 24);
+});
+
+void test("makeFraction: always normalizes to a positive denominator", () => {
+  assert.deepEqual(makeFraction(3, -4), { n: -3, d: 4 });
+  assert.deepEqual(makeFraction(-3, -4), { n: 3, d: 4 });
+  assert.deepEqual(makeFraction(3, 4), { n: 3, d: 4 });
+});
+
+void test("reduceFraction: matches the manuscript's own worked examples exactly", () => {
+  assert.deepEqual(reduceFraction({ n: 2, d: 4 }), { n: 1, d: 2 });
+  assert.deepEqual(reduceFraction({ n: 12, d: 18 }), { n: 2, d: 3 });
+  assert.deepEqual(reduceFraction({ n: 42, d: 56 }), { n: 3, d: 4 });
+});
+
+void test("addFractions/subtractFractions: matches the manuscript's own worked examples exactly", () => {
+  assert.deepEqual(addFractions({ n: 1, d: 6 }, { n: 3, d: 6 }), { n: 2, d: 3 }); // 1/6+3/6=4/6=2/3
+  assert.deepEqual(addFractions({ n: 1, d: 2 }, { n: 1, d: 3 }), { n: 5, d: 6 });
+  assert.deepEqual(addFractions({ n: 2, d: 3 }, { n: 3, d: 4 }), { n: 17, d: 12 });
+  assert.deepEqual(subtractFractions({ n: 6, d: 8 }, { n: 2, d: 8 }), { n: 1, d: 2 });
+  assert.deepEqual(subtractFractions({ n: 1, d: 4 }, { n: 3, d: 4 }), { n: -1, d: 2 }); // negative result
+});
+
+void test("multiplyFractions/divideFractions: matches the manuscript's own worked examples exactly", () => {
+  assert.deepEqual(multiplyFractions({ n: 1, d: 2 }, { n: 2, d: 3 }), { n: 1, d: 3 });
+  assert.deepEqual(multiplyFractions({ n: 3, d: 1 }, { n: 2, d: 5 }), { n: 6, d: 5 });
+  assert.deepEqual(divideFractions({ n: 1, d: 1 }, { n: 1, d: 4 }), { n: 4, d: 1 });
+  assert.deepEqual(divideFractions({ n: 2, d: 3 }, { n: 3, d: 5 }), { n: 10, d: 9 });
+});
+
+void test("leastCommonDenominator: uses the LCM, not a naive product (matches the lesson's own taught method)", () => {
+  // 1/4 + 1/8's manuscript explanation rescales to 8, not 32.
+  assert.equal(leastCommonDenominator({ n: 1, d: 4 }, { n: 1, d: 8 }), 8);
+});
+
+void test("formatFraction/formatMixedNumber", () => {
+  assert.equal(formatFraction({ n: 3, d: 4 }), "3/4");
+  assert.equal(formatFraction({ n: 5, d: 1 }), "5");
+  assert.equal(formatMixedNumber({ n: 5, d: 4 }), "1 1/4");
+  assert.equal(formatMixedNumber({ n: 10, d: 8 }), "1 1/4");
+  assert.equal(formatMixedNumber({ n: 8, d: 8 }), "1");
+});
+
+void test("property: reduceFraction's result is always fully reduced and equal in value to the input", () => {
+  fc.assert(
+    fc.property(
+      fc.integer({ min: -200, max: 200 }),
+      fc.integer({ min: 1, max: 200 }),
+      (n, d) => {
+        const reduced = reduceFraction({ n, d });
+        assert.equal(gcd(reduced.n, reduced.d), 1);
+        assert.ok(fractionsEqual({ n, d }, reduced));
+      },
+    ),
+    { numRuns: 300 },
+  );
+});
+
+void test("property: addFractions/subtractFractions/multiplyFractions round-trip against decimal arithmetic", () => {
+  fc.assert(
+    fc.property(
+      fc.integer({ min: -30, max: 30 }),
+      fc.integer({ min: 1, max: 20 }),
+      fc.integer({ min: -30, max: 30 }),
+      fc.integer({ min: 1, max: 20 }),
+      (an, ad, bn, bd) => {
+        const a = { n: an, d: ad };
+        const b = { n: bn, d: bd };
+        const EPS = 1e-9;
+        assert.ok(Math.abs(addFractions(a, b).n / addFractions(a, b).d - (an / ad + bn / bd)) < EPS);
+        assert.ok(Math.abs(subtractFractions(a, b).n / subtractFractions(a, b).d - (an / ad - bn / bd)) < EPS);
+        assert.ok(Math.abs(multiplyFractions(a, b).n / multiplyFractions(a, b).d - (an / ad) * (bn / bd)) < EPS);
+      },
+    ),
+    { numRuns: 300 },
+  );
+});
+
+void test("gradeExactFraction: distinguishes 'wrong value' from 'correct value but not fully reduced'", () => {
+  const expected = { kind: "exact-fraction" as const, numerator: 1, denominator: 2 };
+  assert.deepEqual(gradeExactFraction(expected, "1/2"), { correct: true });
+  const unreduced = gradeExactFraction(expected, "2/4");
+  assert.equal(unreduced.correct, false);
+  assert.match(unreduced.reason ?? "", /ikke forkortet/);
+  const wrong = gradeExactFraction(expected, "1/3");
+  assert.equal(wrong.correct, false);
+  assert.match(wrong.reason ?? "", /ikke korrekt/);
+  assert.equal(gradeExactFraction(expected, "not-a-fraction").correct, false);
+  assert.equal(gradeExactFraction(expected, "1/0").correct, false);
+});
+
+void test("gradeExactFraction: accepts a whole-number result written without a slash", () => {
+  assert.deepEqual(gradeExactFraction({ kind: "exact-fraction", numerator: 2, denominator: 1 }, "2"), { correct: true });
+});
+
+// ---------------------------------------------------------------------------
+// The 7 HF-MAT-C-02 families
+// ---------------------------------------------------------------------------
+
+type AnyParams = Record<string, unknown>;
+
+function checkReproducibilityAndDiversity(family: {
+  familyId: string;
+  generatorVersion: string;
+  supportedLessonCodes: readonly string[];
+  generateParams: (rng: () => number, ctx: ReturnType<typeof getLessonContext>) => AnyParams;
+  validateParams: (params: AnyParams) => string[];
+  buildPromptDa: (params: AnyParams) => string;
+  buildExplanationDa: (params: AnyParams) => string;
+  buildHintsDa: (params: AnyParams) => string[];
+}, minDiversity: number) {
+  const catalogueCode = family.supportedLessonCodes[0];
+  const context = getLessonContext(catalogueCode);
+
+  void test(`${family.familyId}: same seed reproduces an identical generated instance`, () => {
+    for (const seed of ["1", "2", "42", "hello-world", "åøæ"]) {
+      const rngA = createRng(`${family.familyId}:${family.generatorVersion}:${catalogueCode}:${seed}`);
+      const rngB = createRng(`${family.familyId}:${family.generatorVersion}:${catalogueCode}:${seed}`);
+      assert.deepEqual(family.generateParams(rngA, context), family.generateParams(rngB, context), `seed ${seed} did not reproduce identically`);
+    }
+  });
+
+  void test(`${family.familyId}: distinct seeds produce real diversity`, () => {
+    const seen = new Set<string>();
+    for (let i = 0; i < 100; i++) {
+      const rng = createRng(`${family.familyId}:${family.generatorVersion}:${catalogueCode}:${i}`);
+      seen.add(JSON.stringify(family.generateParams(rng, context)));
+    }
+    assert.ok(seen.size >= minDiversity, `expected at least ${minDiversity} distinct instances, got ${seen.size}`);
+  });
+
+  void test(`${family.familyId}: property — generateParams's own output always passes validateParams`, () => {
+    fc.assert(
+      fc.property(fc.string(), (seed) => {
+        const rng = createRng(`property:${family.familyId}:${seed}`);
+        const params = family.generateParams(rng, context);
+        assert.deepEqual(family.validateParams(params), []);
+      }),
+      { numRuns: 200 },
+    );
+  });
+
+  void test(`${family.familyId}: promptDa, explanationDa and hintsDa are all non-empty`, () => {
+    const rng = createRng(`sync-check:${family.familyId}`);
+    const params = family.generateParams(rng, context);
+    assert.ok(family.buildPromptDa(params).length > 0);
+    assert.ok(family.buildExplanationDa(params).length > 0);
+    assert.ok(family.buildHintsDa(params).every((h) => h.length > 0) && family.buildHintsDa(params).length >= 1);
+  });
+}
+
+// fraction-meaning.visualize.v1 — answer key is a RationalField (value
+// equivalence), graded via the existing shared grader.
+checkReproducibilityAndDiversity(fractionMeaningVisualizeFamily as never, 10);
+
+void test("fraction-meaning.visualize.v1: answer key grades its own (shadedParts, denominator) as correct", () => {
+  for (let i = 0; i < 50; i++) {
+    const rng = createRng(`independent-check:fraction-meaning:${i}`);
+    const context = getLessonContext("HF-MAT-C-02-01");
+    const params = fractionMeaningVisualizeFamily.generateParams(rng, context);
+    const key = fractionMeaningVisualizeFamily.buildAnswerKey(params);
+    const outcome = gradeAnswerField(key, `${params.shadedParts}/${params.denominator}`);
+    assert.ok(outcome.correct);
+  }
+});
+
+void test("fraction-meaning.visualize.v1: real diversity includes a mixed-number case (shadedParts > denominator)", () => {
+  const context = getLessonContext("HF-MAT-C-02-01");
+  let foundMixed = false;
+  for (let i = 0; i < 100; i++) {
+    const rng = createRng(`mixed-check:${i}`);
+    const params = fractionMeaningVisualizeFamily.generateParams(rng, context);
+    if (params.shadedParts > params.denominator) foundMixed = true;
+  }
+  assert.ok(foundMixed, "expected at least one mixed-number instance across 100 seeds");
+});
+
+// The remaining six families all use ExactFractionAnswerKey — shared
+// cross-check helper, graded via gradeExactFraction instead of
+// gradeAnswerField.
+function checkExactFractionFamily(
+  family: {
+    familyId: string;
+    generatorVersion: string;
+    supportedLessonCodes: readonly string[];
+    generateParams: (rng: () => number, ctx: ReturnType<typeof getLessonContext>) => AnyParams;
+    validateParams: (params: AnyParams) => string[];
+    buildPromptDa: (params: AnyParams) => string;
+    buildExplanationDa: (params: AnyParams) => string;
+    buildHintsDa: (params: AnyParams) => string[];
+    buildAnswerKey: (params: AnyParams) => { kind: "exact-fraction"; numerator: number; denominator: number };
+  },
+  minDiversity: number,
+) {
+  checkReproducibilityAndDiversity(family, minDiversity);
+
+  void test(`${family.familyId}: answer key is always already in lowest terms`, () => {
+    const context = getLessonContext(family.supportedLessonCodes[0]);
+    for (let i = 0; i < 100; i++) {
+      const rng = createRng(`lowest-terms-check:${family.familyId}:${i}`);
+      const params = family.generateParams(rng, context);
+      const key = family.buildAnswerKey(params);
+      assert.equal(gcd(key.numerator, key.denominator), 1, `${JSON.stringify(key)} is not in lowest terms`);
+      assert.ok(key.denominator > 0);
+    }
+  });
+
+  void test(`${family.familyId}: answer key grades its own exact terms as correct, and an unreduced-but-equal value as incorrect`, () => {
+    const context = getLessonContext(family.supportedLessonCodes[0]);
+    for (let i = 0; i < 50; i++) {
+      const rng = createRng(`independent-check:${family.familyId}:${i}`);
+      const params = family.generateParams(rng, context);
+      const key = family.buildAnswerKey(params);
+      assert.ok(gradeExactFraction(key, `${key.numerator}/${key.denominator}`).correct);
+      const unreduced = gradeExactFraction(key, `${key.numerator * 2}/${key.denominator * 2}`);
+      assert.equal(unreduced.correct, false);
+    }
+  });
+}
+
+function independentGcd(a: number, b: number): number {
+  a = Math.abs(a);
+  b = Math.abs(b);
+  while (b) [a, b] = [b, a % b];
+  return a || 1;
+}
+
+checkExactFractionFamily(fractionSimplifyReduceFamily as never, 10);
+
+void test("fraction-simplify.reduce.v1: the generated fraction is genuinely reducible (gcd > 1) by construction", () => {
+  const context = getLessonContext("HF-MAT-C-02-02");
+  for (let i = 0; i < 100; i++) {
+    const rng = createRng(`reducible-check:${i}`);
+    const params = fractionSimplifyReduceFamily.generateParams(rng, context);
+    assert.ok(independentGcd(params.numerator, params.denominator) > 1);
+  }
+});
+
+checkExactFractionFamily(fractionAdditionFamily as never, 10);
+checkExactFractionFamily(fractionSubtractionFamily as never, 10);
+checkExactFractionFamily(fractionMultiplicationFamily as never, 10);
+checkExactFractionFamily(fractionDivisionFamily as never, 10);
+
+void test("fraction-arithmetic.subtraction.v1: a negative result is graded correctly (sign lives on the numerator)", () => {
+  const context = getLessonContext("HF-MAT-C-02-04");
+  let foundNegative = false;
+  for (let i = 0; i < 150; i++) {
+    const rng = createRng(`negative-check:${i}`);
+    const params = fractionSubtractionFamily.generateParams(rng, context);
+    const key = fractionSubtractionFamily.buildAnswerKey(params);
+    if (key.numerator < 0) {
+      foundNegative = true;
+      assert.ok(gradeExactFraction(key, `${key.numerator}/${key.denominator}`).correct);
+    }
+  }
+  assert.ok(foundNegative, "expected at least one negative result across 150 seeds");
+});
+
+void test("fraction-arithmetic.multiplication.v1: real diversity includes a whole-number first operand (aD === 1)", () => {
+  const context = getLessonContext("HF-MAT-C-02-05");
+  let foundWholeOperand = false;
+  for (let i = 0; i < 150; i++) {
+    const rng = createRng(`whole-operand-check:${i}`);
+    const params = fractionMultiplicationFamily.generateParams(rng, context);
+    if (params.aD === 1) foundWholeOperand = true;
+  }
+  assert.ok(foundWholeOperand, "expected at least one whole-number-operand instance across 150 seeds");
+});
+
+void test("fraction-arithmetic.division.v1: the divisor is never zero", () => {
+  const context = getLessonContext("HF-MAT-C-02-06");
+  for (let i = 0; i < 150; i++) {
+    const rng = createRng(`nonzero-divisor-check:${i}`);
+    const params = fractionDivisionFamily.generateParams(rng, context);
+    assert.notEqual(params.bN, 0);
+  }
+});
+
+checkExactFractionFamily(fractionAlgebraSimplifyFamily as never, 10);
+
+void test("fraction-algebra.simplify.v1: the generated coefficient fraction is genuinely reducible (gcd > 1) by construction", () => {
+  const context = getLessonContext("HF-MAT-C-02-07");
+  for (let i = 0; i < 100; i++) {
+    const rng = createRng(`algebra-reducible-check:${i}`);
+    const params = fractionAlgebraSimplifyFamily.generateParams(rng, context);
+    assert.ok(independentGcd(params.coeffNumerator, params.coeffDenominator) > 1);
+  }
+});
