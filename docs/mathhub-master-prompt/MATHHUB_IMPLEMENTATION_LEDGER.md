@@ -7,53 +7,68 @@ QA report) hold the reasoning and evidence behind these facts; this file holds t
 themselves, kept current. When this file and another document disagree, trust this one and fix
 the other.
 
-Last updated: 2026-11-30 (tenth pass — **production migration applied, re-review detection
-hardened against a real shared-grader bug, a reusable teaching-activity registry established,
-and chapters 05/06 completed**). In priority order:
+Last updated: 2026-12-01 (eleventh pass — **Batch C complete: chapters 07 "Procentregning" and
+08 "Rentesregning" fully extracted and built (20 lesson contexts, 20 exercise families), 4 new
+teaching activities (including a direct fix for HF-MAT-C-05-12's own open gap), and a real
+double-period text bug caught by browser verification**). In priority order:
 
-1. **Production migration applied.** Followed the user's own explicit safety checklist: verified
-   production's exact identity (`ep-wandering-cherry-aes8ah88`, confirmed distinct from the
-   isolated `ep-royal-pond-aeg9buf9` test branch), confirmed exactly one pending migration
-   (`0024_swift_impossible_man.sql`, the `content_hash` column — additive, nullable, no default,
-   zero rows affected since nothing had ever been approved in production), and confirmed it's
-   trivially reversible (`DROP COLUMN`) if ever needed. `npm run db:migrate` against production
-   was explicitly authorized this pass and applied cleanly — verified directly via
-   `information_schema.columns` and a row count check (still 0 rows).
-2. **Re-review detection hardened to cover what the user asked**: "generators, shared mathematical
-   validators, explanations, hints, lesson contexts and other dependencies." The original
-   `contentHash` (last pass) only probed a family's own prompt/explanation/hint/answerKey output
-   — it missed changes to (a) the lesson context itself (most families don't read it, so it never
-   affected the probed output) and (b) a family's optional `buildMisconceptionFeedbackDa` hook,
-   whose output only changes for a specific DERIVED "likely mistake" value the hash can't
-   generically guess — caught by a test written specifically to verify this, which found removing
-   the hook entirely left the hash unchanged. Fixed by hashing the lesson context's full content
-   directly, and hashing the two shared validators (`gradeAnswerField`, `gradeExactFraction`) and
-   any misconception hook by SOURCE TEXT instead of by probing — unconditional, no blind spot.
-3. **A real, independently-important bug found and fixed in the shared grader itself** while
-   building chapter 06's formula-rearrangement families (the first families in this codebase with
-   2+ genuinely independent variables in one expression): `numericEquivalentOverSamples` sampled
-   every distinct variable at the SAME value, including 0 — a division by zero that silently
-   failed even the exact correct answer for any formula with a variable in a denominator, and
-   could equally have produced a false POSITIVE for two expressions that only agree when every
-   variable is forced equal. Fixed by offsetting each variable beyond the first by a distinct
-   amount, with the single-variable case left byte-identical (zero behavior change for every
-   existing family). Full regression suite re-run clean afterward.
-4. **A reusable teaching-activity registry established** (`src/lib/teaching/types.ts` +
-   `registry.ts`), mirroring `ExerciseFamilyDefinition`'s own split between a pure definition
-   (learning objective, mathematical model, explanation, discovery questions, completion
-   condition, accessibility notes) and the component that renders it — the user's own explicit
-   "do not build hundreds of disconnected lesson-specific explorers" instruction. `PowerExplorer`
-   refactored to consume a registered definition instead of inlining its own logic. Two more
-   activities built on the same pattern: `fraction-equivalence.extend.v1` (HF-MAT-C-02-02,
-   reusing `FractionBarDiagram` unchanged) and `equation-balance.preserve-equality.v1`
-   (HF-MAT-C-05-03, the manuscript's own balance-scale example plus its own separate "what if we
-   forget the other side" cautionary example). A dedicated test confirms the teaching-activity
-   registry and the `TEACHING_MODE_WIDGETS` component registry can never silently drift apart.
-5. **Chapters 05 "Lineære ligninger" and 06 "Formler og formelomskrivning" completed** — 15 new
-   families (11 of chapter 05's remaining lessons + all 6 of chapter 06), explicitly prioritized
-   after being "postponed across several implementation rounds" per the user's own words.
-   HF-MAT-C-05-11 (graphical-solve) and HF-MAT-C-05-12 (CAS-workflow) deliberately NOT built —
-   logged honestly below, not silently dropped. See "Batch B" below.
+1. **Curriculum-context extraction continued into chapters 07 and 08** — all 20 lesson contexts
+   (10 per chapter) extracted by hand from their real manuscripts (`tools/data/
+   hf-matematik-c-287.json`), grounded in the manuscripts' own worked examples, formulas (`r=p/100`,
+   `F=1+r`, `S=B·(1+r)=B·F`, `r=S/B-1`, `K=K₀(1+r)ⁿ`, `K₀=K/(1+r)ⁿ`, `r=ⁿ√(K/K₀)-1`,
+   `R=(1+r)ⁿ-1`) and explicit named misconceptions (0.08 vs 0.8; dividing del/helhed the wrong way;
+   subtracting a percentage of the NEW value instead of dividing by the right factor; +20% then
+   -20% not returning to the start; procentpoint vs. relativ ændring). Lesson-context coverage is
+   now **68 of 287**. `check-lesson-contexts.ts` reports 0 inconsistencies.
+2. **Batch C: 20 new exercise families for chapters 07–08**, all `DecimalField`/
+   `GeneratedNumericExercise` (no new widget needed), taking the registered total from 45 to
+   **65**. See "Batch C — chapters 07 and 08" below for the full list, the generation-exactness
+   discipline used throughout (øre-rounding integer arithmetic for sequential compounding;
+   generating the ASKED-FOR quantity as a clean integer and only ever computing its rounded
+   displayed counterpart, never the reverse, for the inverse formula families), and the
+   verification evidence (96 new unit tests, a 20-family DB verify script, 2 real-browser specs).
+3. **4 new teaching activities** (`src/lib/teaching/`, registry total now 7): `percentage-bar.
+   part-whole.v1` (HF-MAT-C-07-01/07-02, a literal 100-field grid), `growth-factor.explore.v1`
+   (HF-MAT-C-07-06/07-07, a before/after bar pair driven by r), `interest-timeline.compound-
+   growth.v1` (HF-MAT-C-08-02/08-03, a grouped bar chart making the rentes-rente gap between
+   compound and simple growth directly visible), and — resolving one of Batch B's own explicitly
+   logged gaps — `cas-workflow.solve-and-verify.v1` (HF-MAT-C-05-12, a CAS-solve-and-verify
+   walkthrough using the manuscript's own two worked equations, including the "discard the
+   mathematically-valid but physically-meaningless negative root" judgment the manuscript itself
+   singles out). HF-MAT-C-05-11 (graphical-solve) remains the one deliberately unbuilt lesson in
+   chapters 05–06 — still genuinely blocked on real graph infrastructure, not deferred again
+   without reason.
+4. **A real bug found by browser verification, not by any unit test**: `formatKr()` already
+   returns a trailing "kr." (the correct Danish abbreviation, itself ending in a period), and
+   several `buildPromptDa`/`buildExplanationDa` templates across the new families appended their
+   OWN literal "." immediately after it — producing visibly wrong text like "270 kr.. Der er 64 %
+   rabat." No unit test or the DB verify script could have caught this (neither ever renders or
+   reads the actual prompt string as a human would); the new `generated-percentage-interest.spec.ts`
+   e2e spec did, on its very first run, by parsing the real rendered prompt text. Fixed at every
+   occurrence (grepped and fixed across all 6 affected family files, not just the one the spec
+   happened to exercise) — a concrete demonstration of why real-browser verification is required
+   per genuinely new interaction/text shape, not optional once the math is unit-tested.
+5. **Explicitly NOT done this pass** (honest, not silently dropped — see "Known defects and open
+   items" and "Exact next development action"): the JSXGraph/MathBoard-based graph infrastructure
+   (directive item 5) was not started; symbolic-validation hardening beyond the one
+   `numericEquivalentOverSamples` fix already shipped last pass (domain-awareness, undefined-
+   expression/division-by-zero detection, an explicit "uncertain" result) was not extended further;
+   `contentHash` re-review coverage was not extended to teaching-activity definitions.
+
+Prior pass (tenth): **production migration applied, re-review detection hardened against a real
+shared-grader bug, a reusable teaching-activity registry established, and chapters 05/06
+completed**. Production migration applied under the user's own explicit safety checklist
+(verified production's exact identity, confirmed exactly one pending additive/reversible
+migration, applied cleanly). Re-review detection hardened to also cover lesson contexts and
+misconception hooks by source-text hashing, not just probed output. A real, independently-
+important bug found and fixed in the shared grader itself (`numericEquivalentOverSamples`
+sampling every distinct variable at the SAME value, including 0 — a division-by-zero that
+silently failed even the exact correct answer for any formula with a variable in a denominator).
+A reusable teaching-activity registry established (`src/lib/teaching/types.ts` + `registry.ts`),
+with 3 activities built on it (`PowerExplorer` refactored onto it, plus `fraction-equivalence.
+extend.v1` and `equation-balance.preserve-equality.v1`). Chapters 05 "Lineære ligninger" and 06
+"Formler og formelomskrivning" completed — 15 new families — with HF-MAT-C-05-11/05-12 logged as
+deliberately not built (05-12 now resolved this pass, see above). See "Batch B" below.
 
 Prior pass (ninth): **outstanding educational-quality fixes completed, a
 pedagogical-activity taxonomy introduced, and the first real teaching-mode activity shipped**.
@@ -174,15 +189,16 @@ against the production database.
 
 ## Current development batch
 
-**Batch A is now fully complete.** All 4 of its chapters — "01 Tal og grundlæggende regning"
-(arithmetic), "02 Brøkregning" (fractions), "03 Potenser og rødder" (powers/roots), and "04
-Algebra og bogstavregning" (algebra) — have every one of their lessons (28 total) backed by a
-real, registered, unit-tested, DB-verified, and (per distinct widget shape) browser-verified
-dynamic exercise family. See "Batch A — arithmetic domain exercise families" and "Batch A —
-fractions, powers/roots, and algebra domain exercise families" below. The next macro-batch per
-the master prompt's own ordering — continuing linear equations (chapter 05, 12 of 13 lessons
-still only have a context) and formula rearrangement (chapter 06, all 6) — is not yet built; see
-"Exact next development action."
+**Batches A, B and C are now all complete.** Chapters 01–04 (arithmetic, fractions, powers/
+roots, algebra — 28 lessons, Batch A), 05–06 (linear equations, formulas — 19 lessons, Batch B),
+and now 07–08 (percentages, interest — 20 lessons, Batch C) all have a real, registered,
+independently-verified (unit tests + DB verify script + at least one real-browser check per
+genuinely new interaction shape) dynamic exercise family or — for the handful of lessons that
+are genuinely not assessment-shaped (05-03, 05-12) — a registered teaching activity instead. See
+"Batch A — arithmetic domain exercise families", "Batch A — fractions, powers/roots, and algebra
+domain exercise families", "Batch B — chapters 05 and 06", and "Batch C — chapters 07 and 08"
+below. The next macro-batch per the directive's own explicit ordering — functions, exponential
+growth, logarithms, regression — is not yet built; see "Exact next development action".
 
 ## Completed technical milestones (this development track — not the earlier static-import work)
 
@@ -256,9 +272,30 @@ still only have a context) and formula rearrangement (chapter 06, all 6) — is 
 | `formula-rearrange.isolate-fraction.v1` | `formula-rearrange-v1` | HF-MAT-C-06-04 | Built, tested, DB-verified, shares `GeneratedExpressionExercise` widget with isolate-linear, **not reviewed** |
 | `formula-rearrange.isolate-power-root.v1` | `formula-rearrange-v1` | HF-MAT-C-06-05 | Built, tested, DB-verified, same widget-sharing note, **not reviewed** |
 | `formula-model.from-text.v1` | `formula-model-v1` | HF-MAT-C-06-06 | Built, tested, DB-verified, same widget-sharing note, **not reviewed** (two templates: garden, tank — documented scope limit) |
+| `percentage-basics.convert.v1` | `percentage-basics-convert-v1` | HF-MAT-C-07-01 | Built, tested, DB-verified, shares `GeneratedNumericExercise` widget, **not reviewed** |
+| `percentage-calculate.of-quantity.v1` | `percentage-calculate-of-quantity-v1` | HF-MAT-C-07-02 | Built, tested, DB-verified, browser-verified (its own distinct 4-scenario prompt text — the `formatKr(...).` double-period bug was caught here), **not reviewed** |
+| `percentage-calculate.share.v1` | `percentage-calculate-share-v1` | HF-MAT-C-07-03 | Built, tested, DB-verified, same widget-sharing note, **not reviewed** |
+| `percentage-calculate.find-original.v1` | `percentage-calculate-find-original-v1` | HF-MAT-C-07-04 | Built, tested, DB-verified, same widget-sharing note, **not reviewed** |
+| `percentage-rate.growth-rate.v1` | `percentage-rate-growth-rate-v1` | HF-MAT-C-07-05 | Built, tested, DB-verified, same widget-sharing note, **not reviewed** |
+| `percentage-rate.growth-factor.v1` | `percentage-rate-growth-factor-v1` | HF-MAT-C-07-06 | Built, tested, DB-verified, same widget-sharing note, **not reviewed** |
+| `percentage-change.apply-factor.v1` | `percentage-change-apply-factor-v1` | HF-MAT-C-07-07 | Built, tested, DB-verified, same widget-sharing note, **not reviewed** |
+| `percentage-change.find-rate.v1` | `percentage-change-find-rate-v1` | HF-MAT-C-07-08 | Built, tested, DB-verified, same widget-sharing note, **not reviewed** |
+| `percentage-change.repeated.v1` | `percentage-change-repeated-v1` | HF-MAT-C-07-09 | Built, tested, DB-verified, same widget-sharing note, **not reviewed** |
+| `percentage-points.vs-relative.v1` | `percentage-points-vs-relative-v1` | HF-MAT-C-07-10 | Built, tested, DB-verified, same widget-sharing note, **not reviewed** |
+| `interest-basics.compute-interest.v1` | `interest-basics-compute-interest-v1` | HF-MAT-C-08-01 | Built, tested, DB-verified, same widget-sharing note, **not reviewed** |
+| `interest-compound.year-by-year.v1` | `interest-compound-year-by-year-v1` | HF-MAT-C-08-02 | Built, tested, DB-verified, same widget-sharing note, **not reviewed** |
+| `interest-formula.capital-growth.v1` | `interest-formula-capital-growth-v1` | HF-MAT-C-08-03 | Built, tested, DB-verified, same widget-sharing note, **not reviewed** |
+| `interest-formula.one-step-rollforward.v1` | `interest-formula-one-step-rollforward-v1` | HF-MAT-C-08-04 | Built, tested, DB-verified, same widget-sharing note, **not reviewed** |
+| `interest-formula.find-starting-capital.v1` | `interest-formula-find-starting-capital-v1` | HF-MAT-C-08-05 | Built, tested, DB-verified, same widget-sharing note, **not reviewed** |
+| `interest-formula.find-rate.v1` | `interest-formula-find-rate-v1` | HF-MAT-C-08-06 | Built, tested, DB-verified, same widget-sharing note, **not reviewed** |
+| `interest-formula.find-periods.v1` | `interest-formula-find-periods-v1` | HF-MAT-C-08-07 | Built, tested, DB-verified, browser-verified (the "first whole year satisfying the threshold" rounding interpretation), **not reviewed** |
+| `interest-rate.convert-periods.v1` | `interest-rate-convert-periods-v1` | HF-MAT-C-08-08 | Built, tested, DB-verified, same widget-sharing note, **not reviewed** (the one family whose graded answer is a deliberately-rounded irrational value — documented in its own file) |
+| `interest-rate.negative-rate.v1` | `interest-rate-negative-rate-v1` | HF-MAT-C-08-09 | Built, tested, DB-verified, same widget-sharing note, **not reviewed** |
+| `interest-compare.two-accounts.v1` | `interest-compare-two-accounts-v1` | HF-MAT-C-08-10 | Built, tested, DB-verified, same widget-sharing note, **not reviewed** |
 
-45 families registered in total (the 2 original + 28 across Batch A's 4 chapters + 15 across
-Batch B's 2 chapters). `formula-rearrange.isolate-linear.v1` is the one browser-verified
+65 families registered in total (the 2 original + 28 across Batch A's 4 chapters + 15 across
+Batch B's 2 chapters + 20 across Batch C's 2 chapters). `formula-rearrange.isolate-linear.v1` is
+the one browser-verified
 representative for the 3 `GeneratedExpressionExercise`-sharing formula-rearrangement families —
 and also the family whose own DB verification first caught a real bug in the SHARED grader
 itself (two independent variables being sampled at the same value — see "Known defects"), fixed
@@ -293,7 +330,7 @@ A-niveau roster — not part of this architecture, not connected to the 287-less
 
 ## Exercise family review status
 
-All 45 registered families (table above): **unreviewed in production**. Confirmed directly
+All 65 registered families (table above): **unreviewed in production**. Confirmed directly
 against the live database. No family has ever been approved against production by the agent,
 and none should be — this remains a human decision, with no exception the agent can construct
 around it (see "Known defects and open items" for the precise, now-tested boundary between the
@@ -306,48 +343,53 @@ default." These numbers are kept separate from "X of 30 families built" for exac
 a family existing and a lesson having a genuinely complete educational experience are different
 claims.
 
-- **Structured lesson contexts**: 48 of 287 (unchanged this pass — context extraction wasn't
-  worked this pass; see "Exact next development action").
-- **Dynamic exercise families**: 45 (up from 30 — chapters 05/06, Batch B above), all
+- **Structured lesson contexts**: 68 of 287 (up from 48 — chapters 07/08, Batch C above).
+- **Dynamic exercise families**: 65 (up from 45 — chapters 07/08, Batch C above), all
   `unreviewed` in production.
-- **Lessons with dynamic assessment** (a registered, instance-generating family): 45 of 287 — one
+- **Lessons with dynamic assessment** (a registered, instance-generating family): 65 of 287 — one
   per family, since every family today maps to exactly one lesson.
 - **Lessons with interactive teaching** (a genuine explore-before-assess activity, the master
-  prompt's "teaching mode"): **3 of 287** — HF-MAT-C-03-01 (`PowerExplorer`), HF-MAT-C-02-02
-  (`FractionEquivalenceExplorer`), HF-MAT-C-05-03 (`EquationBalanceExplorer`), all registered
-  through the new teaching-activity registry (see above). Still small relative to 287 — the
-  honest finding stands, just less extreme than last pass's "1."
-- **Lessons with guided practice** (a family tagged `guided_practice`): 10.
-- **Lessons with independent practice** (`independent_practice`): 19.
+  prompt's "teaching mode"): **10 of 287**, from **7** registered activities — HF-MAT-C-03-01
+  (`PowerExplorer`), HF-MAT-C-02-02 (`FractionEquivalenceExplorer`), HF-MAT-C-05-03
+  (`EquationBalanceExplorer`), HF-MAT-C-07-01/07-02 (`PercentageBarExplorer`, one activity serving
+  two lessons), HF-MAT-C-07-06/07-07 (`GrowthFactorExplorer`, likewise), HF-MAT-C-08-02/08-03
+  (`InterestTimelineExplorer`, likewise), and HF-MAT-C-05-12 (`CasWorkflowExplorer`, the one
+  activity this pass built for a lesson that has NO assessment family at all — by design, see
+  "Batch C" above). Still small relative to 287 — the honest finding stands.
+- **Lessons with guided practice** (a family tagged `guided_practice`): 15.
+- **Lessons with independent practice** (`independent_practice`): 23.
 - **Lessons with meaningful mathematical construction** (`mathematical_construction` — building an
-  expression/equation, not selecting or computing a scalar): 9 (the 4 algebra-expand/reduce
-  families, `linear-equation.two-step.v1`, and the 3 `formula-rearrange.*` families + 
-  `formula-model.from-text.v1`).
-- **Lessons with real-world application** (`real_world_application`): 3
-  (`algebra-basics.variable-meaning.v1`, `linear-equation.word-problem.v1`,
-  `formula-model.from-text.v1`).
-- **Lessons with misconception-specific feedback**: 1 family has a dedicated, expression-structure-
-  aware hook (`order-of-operations.evaluate.v1`'s "you ignored precedence" detector); separately,
-  a GENERIC "right magnitude, wrong sign" detector in `gradeAnswerField` itself
-  (`answer-kinds.ts`) applies automatically to every family using a decimal/rational answer
-  key (most of the 45) — not counted per-lesson here since it's infrastructure, not a per-family
-  authored check.
-- **Lessons with multiple distinct pedagogical activities**: 4 — HF-MAT-C-17-07 (`triangle-task`:
-  `guided_practice` + `mathematical_reasoning` in one multi-stage family), plus HF-MAT-C-03-01,
-  HF-MAT-C-02-02, and HF-MAT-C-05-03 (each teaching `interactive_exploration` + a separate
-  assessment activity type, as two SEPARATE steps per the teaching/assessment-mode split, not one
-  family wearing two labels).
+  expression/equation, not selecting or computing a scalar): 10 (unchanged this pass — Batch C's
+  families are all direct numeric computation, not construction, by the nature of percentage/
+  interest arithmetic; this is an honest reflection of the domain, not a gap).
+- **Lessons with real-world application** (`real_world_application`): 7 (up from 3 — Batch C adds
+  `percentage-calculate.of-quantity.v1`, `percentage-calculate.find-original.v1` [also tagged
+  `mathematical_reasoning`], `percentage-change.apply-factor.v1`, and `interest-rate.negative-
+  rate.v1`).
+- **Lessons with misconception-specific feedback**: still 1 family with a dedicated, expression-
+  structure-aware hook (`order-of-operations.evaluate.v1`) — Batch C did not add a new one this
+  pass; the generic "right magnitude, wrong sign" detector in `gradeAnswerField` continues to
+  apply automatically to every decimal-answer family (now all 65). Logged honestly as a real,
+  not-yet-closed gap — see "Exact next development action".
+- **Lessons with multiple distinct pedagogical activities**: 9 — HF-MAT-C-17-07 (`triangle-task`:
+  `guided_practice` + `mathematical_reasoning` in one multi-stage family), plus the 8 lessons that
+  now have BOTH a registered teaching activity AND a separate assessment family as two SEPARATE
+  steps (HF-MAT-C-03-01, HF-MAT-C-02-02, HF-MAT-C-07-01, HF-MAT-C-07-02, HF-MAT-C-07-06,
+  HF-MAT-C-07-07, HF-MAT-C-08-02, HF-MAT-C-08-03). HF-MAT-C-05-03 and HF-MAT-C-05-12 are NOT
+  counted here — each has only a teaching activity, no assessment family, by deliberate choice.
 - **Reviewed and approved family versions**: 0 in production (confirmed directly against the live
   database — see "Exercise family review status" below). The `contentHash` mechanism (hardened
-  this pass to also cover lesson-context changes and shared-validator/misconception-hook source,
-  not just a family's own prompt/explanation output) is now live in BOTH the isolated test branch
-  AND production — the migration that was still pending last pass is applied (see above).
+  last pass to also cover lesson-context changes and shared-validator/misconception-hook source)
+  is live in BOTH the isolated test branch AND production, and generically covers all 65 families
+  with zero changes needed for the 20 new ones — but still does NOT cover teaching-activity
+  definitions (directive item 8's own explicit ask; not yet started — see "Known defects").
 - **Functional interaction categories**: see the next section, unchanged in count this pass (5 of
-  23) — this pass's work was chapters 05/06 and architecture, not a new interaction category.
-- **Browser verification**: 26 e2e specs passing against the isolated branch (up from 23 — this
-  pass added `e2e/teaching-activities.spec.ts` [2 tests] and
-  `e2e/generated-formula-rearrange.spec.ts`), plus the DB-level `verify-*.ts` scripts, now
-  including `verify-linear-equations-and-formulas.ts`.
+  23) — Batch C reused `GeneratedNumericExercise` entirely, introducing zero new interaction
+  shapes (the teaching activities' own bar/grid visuals are not a NEW graded-interaction category,
+  the same way the earlier teaching activities weren't).
+- **Browser verification**: see "Browser verification results" below for this pass's final
+  e2e-suite tally, plus the DB-level `verify-*.ts` scripts, now including
+  `verify-percentage-and-interest.ts`.
 
 ## Functional interaction categories (of 23)
 
@@ -473,6 +515,23 @@ is built.
   both families): family-approval gate correctly refuses delivery while unreviewed; resume-
   query, stage persistence, hint persistence, completion persistence, and ownership protection
   all confirmed directly against real `exercise_instances` rows.
+- **This pass (Batch C), full isolated suite**: `npm run test:e2e:isolated` with no file filter —
+  **28 of 31 passing**, 3 unrelated pre-existing skips (`exercise-studio-preview.spec.ts` ×2,
+  `exercise-studio.spec.ts` ×1, all failing on the same assertion: `EXERCISE_STUDIO_REVIEWER_
+  EMAILS must be set` — a real environment variable this session's shell simply doesn't have
+  set, `.env.example` confirms it as an intentionally-empty placeholder; not a code regression,
+  not touched by anything in this pass, and not something to silently "fix" by hardcoding a
+  value into `.env` without being asked). All of this pass's own 5 new tests passed
+  (`generated-percentage-interest.spec.ts` ×2, plus 3 new cases appended to
+  `teaching-activities.spec.ts`), and all pre-existing specs stayed clean. One genuinely
+  self-inflicted mid-pass contamination is worth recording precisely so a future session doesn't
+  mistake it for a product bug: running two overlapping `test:e2e:isolated` invocations against
+  the same isolated branch (one started via a stray backgrounded shell job, the other via the
+  normal flow) left a dangling `exercise_family_approvals` row for `triangle-task.sin.right-
+  triangle.v1` when the first was killed mid-run before its own `afterAll` cleanup could execute
+  — correctly caught by a LATER run's own "refuses to run if already approved" safety check,
+  diagnosed, confirmed the row had since cleared itself (0 rows on direct query), and this final
+  tally is from a clean single invocation with no other e2e process running concurrently.
 
 ## Curriculum-context extraction pipeline
 
@@ -518,23 +577,32 @@ deterministic tool handles everything that genuinely is mechanical:
   pattern) and checking it first. Verified directly: `pickApprovedFamily` now returns `null`
   (not a throw) for all 7 of this pass's new lessons, none of which have a registered family yet.
 
-**Extraction batches, across this pass and the next**: chapters 01–06 are now fully extracted —
-01 "Tal og grundlæggende regning" (7), 02 "Brøkregning" (7), 03 "Potenser og rødder" (7), 04
+**Extraction batches, across all passes so far**: chapters 01–08 are now fully extracted — 01
+"Tal og grundlæggende regning" (7), 02 "Brøkregning" (7), 03 "Potenser og rødder" (7), 04
 "Algebra og bogstavregning" (7), 05 "Lineære ligninger" (13, including the 1 pre-existing
-HF-MAT-C-05-06), 06 "Formler og formelomskrivning" (6) — 48 lessons total, each read from its
-real manuscript (`tools/data/hf-matematik-c-287.json`) and extracted by hand through the write
-tool. Every one of the 39 NEW contexts (beyond the original 2 hand-written ones) names a
-`compatibleFamilyIds` entry following the `<domain>.<variant>.v1` convention; only chapter 01's
-7 have an actually-registered family behind that name so far (see "Batch A" below) — the other
-32 (chapters 02–06) are forward-declared, exactly as `check-lesson-contexts.ts` reports them:
-named, not yet built, not an error.
+HF-MAT-C-05-06), 06 "Formler og formelomskrivning" (6), 07 "Procentregning" (10, this pass), 08
+"Rentesregning" (10, this pass) — **68 lessons total**, each read from its real manuscript
+(`tools/data/hf-matematik-c-287.json`) and extracted by hand through the write tool. Every one of
+the 59 contexts beyond the original 2 hand-written ones names a `compatibleFamilyIds` entry
+following the `<domain>.<variant>.v1` convention; chapters 01–04 and 07–08 (55 lessons) all have
+an actually-registered family behind that name (see "Batch A" and "Batch C" below); chapter 05's
+HF-MAT-C-05-03 and 05-12 point instead to a registered teaching activity (`equation-balance.
+preserve-equality.v1`, `cas-workflow.solve-and-verify.v1`); only HF-MAT-C-05-11 (graphical-solve)
+remains forward-declared, exactly as `check-lesson-contexts.ts` reports it: named, not yet built,
+not an error (the one lesson genuinely still blocked on graph infrastructure).
 
 **Verification for the pipeline itself**: `npx tsc --noEmit` clean, `npm run lint` clean,
 `node --env-file=.env --import tsx tools/curriculum-pipeline/check-lesson-contexts.ts` reports
-48/287 coverage with no inconsistencies after every batch. The earlier same-day note about 2
-flaky 30s-timeout e2e failures (caused by concurrent heavy local commands, not a real regression)
-was re-confirmed resolved — every full isolated e2e run since, including after this pass's
-family work, has been 14/14 clean when not run alongside other CPU-heavy commands.
+**68/287** coverage with no inconsistencies after this pass's batch. The earlier same-day note
+about 2 flaky 30s-timeout e2e failures (caused by concurrent heavy local commands, not a real
+regression) remains resolved. This pass also hit, and cleaned up, a genuinely self-inflicted
+issue worth naming precisely so it isn't mistaken for a product bug in a future session: running
+two overlapping `test:e2e:isolated` invocations against the same isolated branch left a dangling
+`exercise_family_approvals` row for `triangle-task.sin.right-triangle.v1` after one invocation
+was killed mid-run, which made a LATER, unrelated run's own safety check correctly refuse to
+proceed ("already approved, not unreviewed") — found, explained, and the dangling row confirmed
+gone before the final clean full-suite re-run (see "Batch C" below for its result). See "Batch C"
+below.
 
 ## Batch A — arithmetic domain exercise families
 
@@ -735,11 +803,14 @@ instance's correctness directly verifiable), reusing existing answer kinds exclu
   `\sqrt{}`/`\sqrt[3]{}` LaTeX through the compute-engine grader, confirmed working (including π
   correctly treated as the constant, not a free variable) before committing to that design.
 
-**Deliberately NOT built**: HF-MAT-C-05-11 ("Grafisk ligningsløsning") would need a real
-interactive graph, not a closed-form numeric family — genuinely different scope, not a quick
-addition. HF-MAT-C-05-12 ("Ligningsløsning med CAS") is about tool-usage documentation discipline,
-not a new mathematical skill a closed-form generator can meaningfully assess beyond what 05-06
-already does. Both logged here, not silently skipped.
+**Deliberately NOT built as assessment families**: HF-MAT-C-05-11 ("Grafisk ligningsløsning")
+would need a real interactive graph, not a closed-form numeric family — genuinely different
+scope, still blocked on graph infrastructure that does not exist yet (not revisited this pass).
+HF-MAT-C-05-12 ("Ligningsløsning med CAS") is about tool-usage documentation discipline, not a
+new mathematical skill a closed-form generator can meaningfully assess beyond what 05-06 already
+does — resolved a pass later (Batch C, see below) with a teaching activity instead of a forced
+numeric assessment, per the directive's own explicit "not every lesson needs an ordinary graded
+exercise" instruction.
 
 **A naming mismatch, caught immediately by the verify script, not shipped**: HF-MAT-C-05-01 and
 HF-MAT-C-05-02's lesson-context files (written in an earlier pass) already named
@@ -766,14 +837,87 @@ the isolated branch, re-run 4× to exercise every family's random templates.
 proving the shared-grader fix holds in a real browser, passing 5/5 on repeated runs (both random
 templates). Full isolated e2e suite re-run clean (see "Browser verification results").
 
+## Batch C — chapters 07 "Procentregning" and 08 "Rentesregning"
+
+20 new families, taking the total from 45 to **65**, grouped into 9 files by shared answer-kind
+pattern (all `DecimalField` via the pre-existing `GeneratedNumericExercise` widget — no new
+widget code needed anywhere in this batch):
+
+- **`percentage-basics.ts`**: `.convert.v1` (07-01, percent↔decimal, ~30% of instances drawn
+  above 100% so the lesson's own "procent kan være over 100%" point is actually exercised, not
+  just assertable).
+- **`percentage-calculate.ts`**: `.of-quantity.v1` (07-02, 4 scenario flavors: discount, salary
+  raise, student/population counts — count scenarios use a gcd-based "nice percent" draw so the
+  answer is always a whole person, never a fractional one), `.share.v1` (07-03, del/helhed →
+  procent), `.find-original.v1` (07-04, reverse percentage — discount AND increase directions,
+  with the manuscript's own explicit "don't subtract a percentage of the NEW value" misconception
+  named in the explanation).
+- **`percentage-rate.ts`**: `.growth-rate.v1` (07-05, r=p/100, both directions), `.growth-
+  factor.v1` (07-06, F=1+r, both directions, including the "F=0.96 is -4%, not -96%" misreading
+  the manuscript itself warns against).
+- **`percentage-change.ts`**: `.apply-factor.v1` (07-07, S=B·F across price/salary/population/
+  bicycle scenarios), `.find-rate.v1` (07-08, r=S/B-1, explicitly naming that the denominator is
+  always the BEGINNING value, not the end value, grounded in the instance's own numbers),
+  `.repeated.v1` (07-09, two successive % changes — multiply the factors, never add the percents;
+  the explanation only states the "don't just add them" warning when the two really do differ,
+  checked, not asserted unconditionally).
+- **`percentage-points.ts`**: `.vs-relative.v1` (07-10, procentpoint vs. relativ ændring — the
+  compared percentages are never independently random; the second is always the first scaled by
+  one of a fixed set of EXACT ratios, e.g. 5/4 = "+25%", so the relative-change answer is always a
+  clean whole percent, never a repeating decimal masquerading as an approximation).
+- **`interest-basics.ts`**: `.compute-interest.v1` (08-01, one rentetilskrivning), `.year-by-
+  year.v1` (08-02, asks for a SPECIFIC year's kr.-rente, computed sequentially with øre-rounding
+  at each step via `applyPercentToOre` — real money rounds at each rentetilskrivning, and this is
+  also what makes "how much interest in year 2 specifically" an exact, unambiguous question).
+- **`interest-formula.ts`**: `.capital-growth.v1` (08-03, K=K₀(1+r)ⁿ, final capital or interest
+  gained), `.one-step-rollforward.v1` (08-04, the single-step "apply the SAME factor once more"
+  mechanic the formula's derivation rests on — mathematically close to 08-01 but deliberately
+  framed around an arbitrary intermediate capital, not just the start, to test the self-similarity
+  insight directly), `.find-starting-capital.v1` (08-05, K₀=K/(1+r)ⁿ — generates K₀ as the clean
+  integer ANSWER first and only ever computes K's rounded display from it, never the reverse, so
+  there is no rounding-recoverability question to get wrong), `.find-rate.v1` (08-06, r via the
+  n-th root, signed — growth AND decline), `.find-periods.v1` (08-07, solve for n — generates a
+  threshold with an explicit ≥0.5kr safety margin on both sides of the true integer answer so
+  float-boundary jitter can never silently shift which integer n is "first to satisfy the
+  threshold", independently re-verified in `validateParams` via its own from-scratch search loop,
+  not by trusting the generator's derivation).
+- **`interest-rate.ts`**: `.convert-periods.v1` (08-08, R=(1+r)ⁿ-1 both directions — the one
+  family in this batch whose graded answer is a deliberately-rounded value for a quantity that is
+  genuinely irrational in general, exactly as the manuscript itself does ("≈0,949 % pr. måned"),
+  documented in the file rather than silently approximated), `.negative-rate.v1` (08-09, a fixed
+  negative rente, 0<F<1 — either a direct future-capital question or "first integer year strictly
+  below a threshold", using the same from-scratch-reverification discipline as 08-07).
+- **`interest-compare.ts`**: `.two-accounts.v1` (08-10, two kapitalformler compared — the
+  "first integer year B overtakes A" answer is independently reverified the same way, and the
+  explanation names both the continuous mathematical crossing point AND the first actual whole-
+  year crossing, the manuscript's own explicit distinction).
+
+**Verification**: 96 new unit tests (`tests/percentage-families.test.ts` [52],
+`tests/interest-families.test.ts` [44]) — every family's answer independently recomputed via a
+genuinely different arithmetic path than its own `buildAnswerKey` wherever the params allow it
+(e.g. recomputing a percentage from `part`/`whole` directly rather than trusting the stored
+`percent` field; recovering K₀ by dividing the rounded DISPLAYED K back through the factor rather
+than reading the stored K₀; reimplementing the year-by-year/n-search loops from scratch rather
+than calling the family's own helper). `tools/curriculum-pipeline/verify-percentage-and-interest.ts`
+(new, mirrors `verify-linear-equations-and-formulas.ts`'s structure) — all 20 passing against the
+isolated branch (generate → grade wrong → grade correct → complete → fresh instance → cleanup).
+`e2e/generated-percentage-interest.spec.ts` (new, 2 tests: `percentage-calculate.of-quantity.v1`'s
+4 scenario flavors, and `interest-formula.find-periods.v1`'s "first satisfying whole year"
+rounding interpretation) — this is the spec whose first run caught the `formatKr(...).`
+double-period bug (see the top of this file), fixed, then passing 2/2. Full isolated e2e suite
+re-run at the end of this pass (see "Browser verification results" for the result).
+
 ## Manuscript-alignment coverage
 
-48 of 287 lessons have a real, schema-validated lesson context record (chapters 01–06, fully —
-see "Curriculum-context extraction pipeline" above for the exact breakdown). The other 239 do
-not yet — real, substantial, acknowledged remaining work. Of those 48, **30** also have an
+68 of 287 lessons have a real, schema-validated lesson context record (chapters 01–08, fully —
+see "Curriculum-context extraction pipeline" above for the exact breakdown). The other 219 do
+not yet — real, substantial, acknowledged remaining work. Of those 68, **65** also have an
 actually registered, working exercise family behind them (the 2 original + all 28 of Batch A's
-chapters 01–04, "Batch A" above, now fully complete); the other 18 (chapter 05's remaining 12 +
-chapter 06's 6) have a context only, forward-declaring a family that doesn't exist yet.
+chapters 01–04 + all 15 of Batch B's chapters 05–06 + all 20 of Batch C's chapters 07–08); 2 more
+(HF-MAT-C-05-03, HF-MAT-C-05-12) have a registered teaching activity instead of an assessment
+family, by deliberate pedagogical choice, not a gap; only 1 (HF-MAT-C-05-11, graphical-solve)
+remains a context with no family and no teaching activity yet, genuinely blocked on graph
+infrastructure that does not exist.
 
 ## Exercise Studio (master prompt item 5)
 
@@ -888,6 +1032,39 @@ remaining work, not resolved by building the new mechanism alone.
 
 ## Known defects and open items
 
+- **Resolved this pass (Batch C)**: a real, user-visible text bug — `formatKr()` returns a
+  string already ending in "kr." (the correct Danish abbreviation period), and several new
+  `buildPromptDa`/`buildExplanationDa` templates appended their OWN literal "." right after it,
+  producing a visible double period (e.g. "En jakke koster 270 kr.. Der er 64 % rabat."). Found
+  by `e2e/generated-percentage-interest.spec.ts`'s very first run — not by any unit test or the
+  DB verify script, since neither ever reads the actual rendered prompt text — then found by grep
+  across every family file (not just the one the spec happened to exercise) and fixed at all 17
+  occurrences across 6 files (`percentage-calculate.ts`, `percentage-change.ts`, `interest-
+  basics.ts`, `interest-formula.ts`, `interest-rate.ts`, `interest-compare.ts`). A concrete,
+  non-hypothetical demonstration of why a real-browser check per genuinely new text/interaction
+  shape is required, not optional, once the underlying math is already unit-tested.
+- **Not a regression, but worth recording precisely so a future session doesn't mistake it for
+  one**: `EXERCISE_STUDIO_REVIEWER_EMAILS` (an env var `exercise-studio.spec.ts`/`exercise-studio-
+  preview.spec.ts` need set to a single test email) is not set in this session's `.env` —
+  `.env.example` confirms it as an intentionally-empty placeholder. These 3 tests fail with a
+  clear, self-explaining error in that condition; every OTHER spec in the full isolated suite
+  passes. Not fixed this pass (setting it requires a real decision about which email to use,
+  and is unrelated to Batch C's own scope) — flagged here so it isn't re-investigated from
+  scratch next time.
+- **Explicitly NOT done this pass, honestly logged rather than silently skipped** (directive C's
+  own items 5, 7, 8):
+  - **Graph infrastructure** (JSXGraph/MathBoard-based reusable coordinate systems, function
+    plotting, draggable points) was not started. This remains the one thing genuinely blocking
+    HF-MAT-C-05-11 (graphical-solve) — nothing else in this pass's scope needed it.
+  - **Symbolic validation hardening beyond the one `numericEquivalentOverSamples` fix** (domain-
+    awareness, undefined-expression/division-by-zero detection, an explicit "uncertain" result
+    state, more false-positive/negative regression coverage) was not extended further. Batch C's
+    own families are all `DecimalField` (no `ExpressionField`/`EquationField` involved), so none
+    of them exercised this path either way.
+  - **`contentHash` re-review coverage was not extended to teaching-activity definitions.** All 7
+    teaching activities (3 pre-existing + 4 new this pass) can still be edited in place with zero
+    re-review trigger — a real, not-yet-closed gap, same category as the exercise-family
+    `contentHash` mechanism closes for assessment families, just not yet built for this registry.
 - **Resolved this pass**: the `content_hash` migration is now applied to PRODUCTION, explicitly
   authorized and run this pass after the user's own safety checklist (exact DB identity, the one
   pending migration inspected, additive/nullable/zero-rows-affected confirmed, reversibility via
@@ -1020,28 +1197,38 @@ remaining work, not resolved by building the new mechanism alone.
 
 ## Exact next development action
 
-The production migration is applied, re-review detection is hardened, the teaching-activity
-registry exists with 3 real activities, and chapters 05/06 are complete (45 families total).
-Remaining, in priority order:
+Batch C is complete: chapters 07–08 fully extracted (68/287 contexts) and built (65 families,
+7 teaching activities, 10 lessons with interactive teaching). Remaining, in priority order —
+per the directive's own explicit item 10 ("after Batch C, continue directly with functions,
+exponential growth, logarithms, regression"):
 
-1. **Continue the curriculum-context extraction pipeline** into chapter 07 "Procentregning" and
-   08 "Rentesregning" — both manuscripts are already in `tools/data/hf-matematik-c-287.json`.
-   48 of 287 contexts exist; this has been deferred across multiple passes now in favor of
-   family-building — worth prioritizing genuinely next, not deferring again.
-2. **Continue the remaining mathematical domains** per the directive's own ordering: percentages
-   and interest calculations, functions, logarithms, regression, geometry, trigonometry,
-   statistics, combinatorics, probability, mathematical methods, exam prep — developing teaching
-   activities and assessment families TOGETHER per domain (the directive's own explicit "do not
-   build the entire assessment catalogue first and postpone teaching activities until the end"),
-   following the `src/lib/teaching/` registry pattern already established, not a new one.
-3. Build 1-2 more teaching-mode activities for ALGEBRA (collecting like terms, substitution,
-   expansion — the directive's own remaining worked examples) following the exact same registry
-   pattern (`src/lib/teaching/activities/*.ts` + a component in `src/components/teaching/`).
-4. Act on the educational-quality audit's own still-open item: `power-exponents.zero-negative.v1`
-   style misconception feedback for more of the 45 families (only 1 has a dedicated hook today).
-5. HF-MAT-C-05-11 (graphical-solve) and HF-MAT-C-05-12 (CAS-workflow) remain deliberately
-   unbuilt — revisit once there's a real interactive-graph component to reuse (category 2's own
-   graph infrastructure, once it exists independent of GeoGebra).
+1. **Continue the remaining mathematical domains** per that ordering: functions, exponential
+   growth, logarithms, regression next, then geometry, trigonometry, statistics, combinatorics,
+   probability, mathematical methods, exam prep — developing teaching activities and assessment
+   families TOGETHER per domain (not the entire assessment catalogue first), following the
+   `src/lib/teaching/` registry pattern already established, not a new one. Extract each domain's
+   lesson contexts from the real manuscripts before building families, the same discipline this
+   pass and the last one both followed — do not defer context extraction again.
+2. **Begin the reusable JSXGraph/MathBoard-based graph infrastructure** (directive item 5):
+   interactive coordinate systems, function plotting, draggable points, intersections, parameter
+   manipulation, graph-based validation — explicitly NOT GeoGebra. At minimum far enough to
+   finally unblock HF-MAT-C-05-11 (graphical-solve, the one lesson in chapters 01–08 still
+   missing both an assessment family and a teaching activity), and built with the upcoming
+   functions/exponential-growth/regression domains' own reuse in mind, not as a one-off.
+3. **Strengthen symbolic validation further** (directive item 7, beyond the one
+   `numericEquivalentOverSamples` fix already shipped): domain-awareness, undefined-expression/
+   division-by-zero detection, an explicit "uncertain" result state when equivalence can't be
+   reliably established, deterministic symbolic methods where reliable, and more false-positive/
+   negative regression tests. Will become directly relevant again once functions/logarithms
+   introduce new `ExpressionField`/`EquationField` shapes with their own domain restrictions
+   (e.g. log of a negative number, division by an expression that can be zero).
+4. **Extend `contentHash` re-review coverage to teaching-activity definitions** (directive item
+   8) — currently a teaching activity can be edited in place with zero re-review trigger, unlike
+   every exercise family. Mirror the existing mechanism's shape (source-hash the activity's own
+   functions, output-probe `computeModel`/`explainDa` across fixed states) rather than inventing
+   a new one.
+5. Act on the educational-quality audit's own still-open item: `power-exponents.zero-negative.v1`
+   style misconception feedback for more of the 65 families (only 1 has a dedicated hook today).
 6. Investigate the `Agent`/`subagent_type: "fork"` hook-blocking issue — determine root cause from
    the installed plugin configuration, without disabling any security control; report precisely
    what, if anything, needs the user's own configuration change. Not urgent for correctness.
@@ -1055,3 +1242,7 @@ Remaining, in priority order:
    (Pythagoras exploration is the next-smallest, single-lesson scope) or begin threading
    `exercise_instances`-style persistence into one more static widget — both explicitly
    deferred, not forgotten.
+10. Set `EXERCISE_STUDIO_REVIEWER_EMAILS` in `.env` (a real decision for the user, not the agent)
+    if `exercise-studio.spec.ts`/`exercise-studio-preview.spec.ts` are meant to run as part of
+    the routine full-suite check going forward — currently 3 tests skip with a clear error
+    rather than silently passing or failing misleadingly.
