@@ -5,6 +5,7 @@ import { GeneratedNumericExercise } from "@/components/lessons/GeneratedNumericE
 import { GeneratedNumberSetExercise } from "@/components/lessons/GeneratedNumberSetExercise";
 import { GeneratedNumberLineExercise } from "@/components/lessons/GeneratedNumberLineExercise";
 import { GeneratedFractionExercise } from "@/components/lessons/GeneratedFractionExercise";
+import { GeneratedPowerEquationExercise } from "@/components/lessons/GeneratedPowerEquationExercise";
 
 // Shared by the protected preview route (practice-dynamic/page.tsx) and the
 // real lesson practise flow (LessonStepPath.tsx's "generated_practice" step)
@@ -36,4 +37,11 @@ export const DYNAMIC_LESSON_WIDGETS: Record<
   "HF-MAT-C-02-05": GeneratedFractionExercise,
   "HF-MAT-C-02-06": GeneratedFractionExercise,
   "HF-MAT-C-02-07": GeneratedFractionExercise,
+  "HF-MAT-C-03-01": GeneratedNumericExercise,
+  "HF-MAT-C-03-02": GeneratedNumericExercise,
+  "HF-MAT-C-03-03": GeneratedNumericExercise,
+  "HF-MAT-C-03-04": GeneratedNumericExercise,
+  "HF-MAT-C-03-05": GeneratedNumericExercise,
+  "HF-MAT-C-03-06": GeneratedPowerEquationExercise,
+  "HF-MAT-C-03-07": GeneratedNumericExercise,
 };

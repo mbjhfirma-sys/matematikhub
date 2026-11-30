@@ -18,6 +18,12 @@ import {
   fractionDivisionFamily,
 } from "./fraction-arithmetic";
 import { fractionAlgebraSimplifyFamily } from "./fraction-algebra";
+import { powerMeaningEvaluateFamily } from "./power-meaning";
+import { powerRulesSimplifyFamily } from "./power-rules";
+import { powerExponentsZeroNegativeFamily } from "./power-exponents";
+import { rootMeaningSquareRootFamily, rootMeaningNthRootFamily } from "./root-meaning";
+import { powerEquationsIsolateRootFamily } from "./power-equations";
+import { scientificNotationConvertFamily } from "./scientific-notation";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- heterogeneous over each family's own TParams/TAnswerKey, same necessity as registry.ts's own map.
 const ALL_FAMILIES: ExerciseFamilyDefinition<any, any>[] = [
@@ -37,6 +43,13 @@ const ALL_FAMILIES: ExerciseFamilyDefinition<any, any>[] = [
   fractionMultiplicationFamily,
   fractionDivisionFamily,
   fractionAlgebraSimplifyFamily,
+  powerMeaningEvaluateFamily,
+  powerRulesSimplifyFamily,
+  powerExponentsZeroNegativeFamily,
+  rootMeaningSquareRootFamily,
+  rootMeaningNthRootFamily,
+  powerEquationsIsolateRootFamily,
+  scientificNotationConvertFamily,
 ];
 
 /** Side-effect import point — every registered family is wired in here,
