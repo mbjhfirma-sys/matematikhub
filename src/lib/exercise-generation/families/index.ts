@@ -35,6 +35,21 @@ import { linearEquationWordProblemFamily } from "./linear-equation-word-problem"
 import { formulaBasicsIdentifyComponentsFamily, formulaBasicsSubstituteFamily } from "./formula-basics";
 import { formulaRearrangeIsolateLinearFamily, formulaRearrangeIsolateFractionFamily, formulaRearrangeIsolatePowerRootFamily } from "./formula-rearrange";
 import { formulaModelFromTextFamily } from "./formula-model";
+import { percentageBasicsConvertFamily } from "./percentage-basics";
+import { percentageCalculateOfQuantityFamily, percentageCalculateShareFamily, percentageCalculateFindOriginalFamily } from "./percentage-calculate";
+import { percentageGrowthRateFamily, percentageGrowthFactorFamily } from "./percentage-rate";
+import { percentageApplyFactorFamily, percentageFindRateFamily, percentageRepeatedFamily } from "./percentage-change";
+import { percentagePointsFamily } from "./percentage-points";
+import { interestBasicsComputeInterestFamily, interestYearByYearFamily } from "./interest-basics";
+import {
+  interestCapitalGrowthFamily,
+  interestRollforwardFamily,
+  interestFindStartingCapitalFamily,
+  interestFindRateFamily,
+  interestFindPeriodsFamily,
+} from "./interest-formula";
+import { interestConvertPeriodsFamily, interestNegativeRateFamily } from "./interest-rate";
+import { interestCompareTwoAccountsFamily } from "./interest-compare";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- heterogeneous over each family's own TParams/TAnswerKey, same necessity as registry.ts's own map.
 const ALL_FAMILIES: ExerciseFamilyDefinition<any, any>[] = [
@@ -83,6 +98,26 @@ const ALL_FAMILIES: ExerciseFamilyDefinition<any, any>[] = [
   formulaRearrangeIsolateFractionFamily,
   formulaRearrangeIsolatePowerRootFamily,
   formulaModelFromTextFamily,
+  percentageBasicsConvertFamily,
+  percentageCalculateOfQuantityFamily,
+  percentageCalculateShareFamily,
+  percentageCalculateFindOriginalFamily,
+  percentageGrowthRateFamily,
+  percentageGrowthFactorFamily,
+  percentageApplyFactorFamily,
+  percentageFindRateFamily,
+  percentageRepeatedFamily,
+  percentagePointsFamily,
+  interestBasicsComputeInterestFamily,
+  interestYearByYearFamily,
+  interestCapitalGrowthFamily,
+  interestRollforwardFamily,
+  interestFindStartingCapitalFamily,
+  interestFindRateFamily,
+  interestFindPeriodsFamily,
+  interestConvertPeriodsFamily,
+  interestNegativeRateFamily,
+  interestCompareTwoAccountsFamily,
 ];
 
 /** Side-effect import point — every registered family is wired in here,
