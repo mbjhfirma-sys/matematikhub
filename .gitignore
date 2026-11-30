@@ -12,9 +12,11 @@
 
 # testing
 /coverage
+/test-results/
 
 # next.js
 /.next/
+/.next-e2e-isolated/
 /out/
 
 # production
@@ -39,6 +41,7 @@ yarn-error.log*
 
 # scratch — throwaway working files (e.g. artifact source), not app code
 /scratch/
+/.tmp/
 
 # typescript
 *.tsbuildinfo
