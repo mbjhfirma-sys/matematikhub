@@ -24,6 +24,9 @@ import { powerExponentsZeroNegativeFamily } from "./power-exponents";
 import { rootMeaningSquareRootFamily, rootMeaningNthRootFamily } from "./root-meaning";
 import { powerEquationsIsolateRootFamily } from "./power-equations";
 import { scientificNotationConvertFamily } from "./scientific-notation";
+import { algebraVariableMeaningFamily, algebraIdentifyTermsFamily, algebraSubstituteValueFamily } from "./algebra-basics";
+import { algebraCombineLikeTermsFamily } from "./algebra-reduce";
+import { algebraDistributeFamily, algebraNegativeSignFamily, algebraBinomialProductFamily } from "./algebra-expand";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- heterogeneous over each family's own TParams/TAnswerKey, same necessity as registry.ts's own map.
 const ALL_FAMILIES: ExerciseFamilyDefinition<any, any>[] = [
@@ -50,6 +53,13 @@ const ALL_FAMILIES: ExerciseFamilyDefinition<any, any>[] = [
   rootMeaningNthRootFamily,
   powerEquationsIsolateRootFamily,
   scientificNotationConvertFamily,
+  algebraVariableMeaningFamily,
+  algebraIdentifyTermsFamily,
+  algebraSubstituteValueFamily,
+  algebraCombineLikeTermsFamily,
+  algebraDistributeFamily,
+  algebraNegativeSignFamily,
+  algebraBinomialProductFamily,
 ];
 
 /** Side-effect import point — every registered family is wired in here,
