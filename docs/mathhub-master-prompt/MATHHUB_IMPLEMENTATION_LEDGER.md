@@ -7,8 +7,56 @@ QA report) hold the reasoning and evidence behind these facts; this file holds t
 themselves, kept current. When this file and another document disagree, trust this one and fix
 the other.
 
-Last updated: 2026-11-30 (ninth pass — **outstanding educational-quality fixes completed, a
-pedagogical-activity taxonomy introduced, and the first real teaching-mode activity shipped**).
+Last updated: 2026-11-30 (tenth pass — **production migration applied, re-review detection
+hardened against a real shared-grader bug, a reusable teaching-activity registry established,
+and chapters 05/06 completed**). In priority order:
+
+1. **Production migration applied.** Followed the user's own explicit safety checklist: verified
+   production's exact identity (`ep-wandering-cherry-aes8ah88`, confirmed distinct from the
+   isolated `ep-royal-pond-aeg9buf9` test branch), confirmed exactly one pending migration
+   (`0024_swift_impossible_man.sql`, the `content_hash` column — additive, nullable, no default,
+   zero rows affected since nothing had ever been approved in production), and confirmed it's
+   trivially reversible (`DROP COLUMN`) if ever needed. `npm run db:migrate` against production
+   was explicitly authorized this pass and applied cleanly — verified directly via
+   `information_schema.columns` and a row count check (still 0 rows).
+2. **Re-review detection hardened to cover what the user asked**: "generators, shared mathematical
+   validators, explanations, hints, lesson contexts and other dependencies." The original
+   `contentHash` (last pass) only probed a family's own prompt/explanation/hint/answerKey output
+   — it missed changes to (a) the lesson context itself (most families don't read it, so it never
+   affected the probed output) and (b) a family's optional `buildMisconceptionFeedbackDa` hook,
+   whose output only changes for a specific DERIVED "likely mistake" value the hash can't
+   generically guess — caught by a test written specifically to verify this, which found removing
+   the hook entirely left the hash unchanged. Fixed by hashing the lesson context's full content
+   directly, and hashing the two shared validators (`gradeAnswerField`, `gradeExactFraction`) and
+   any misconception hook by SOURCE TEXT instead of by probing — unconditional, no blind spot.
+3. **A real, independently-important bug found and fixed in the shared grader itself** while
+   building chapter 06's formula-rearrangement families (the first families in this codebase with
+   2+ genuinely independent variables in one expression): `numericEquivalentOverSamples` sampled
+   every distinct variable at the SAME value, including 0 — a division by zero that silently
+   failed even the exact correct answer for any formula with a variable in a denominator, and
+   could equally have produced a false POSITIVE for two expressions that only agree when every
+   variable is forced equal. Fixed by offsetting each variable beyond the first by a distinct
+   amount, with the single-variable case left byte-identical (zero behavior change for every
+   existing family). Full regression suite re-run clean afterward.
+4. **A reusable teaching-activity registry established** (`src/lib/teaching/types.ts` +
+   `registry.ts`), mirroring `ExerciseFamilyDefinition`'s own split between a pure definition
+   (learning objective, mathematical model, explanation, discovery questions, completion
+   condition, accessibility notes) and the component that renders it — the user's own explicit
+   "do not build hundreds of disconnected lesson-specific explorers" instruction. `PowerExplorer`
+   refactored to consume a registered definition instead of inlining its own logic. Two more
+   activities built on the same pattern: `fraction-equivalence.extend.v1` (HF-MAT-C-02-02,
+   reusing `FractionBarDiagram` unchanged) and `equation-balance.preserve-equality.v1`
+   (HF-MAT-C-05-03, the manuscript's own balance-scale example plus its own separate "what if we
+   forget the other side" cautionary example). A dedicated test confirms the teaching-activity
+   registry and the `TEACHING_MODE_WIDGETS` component registry can never silently drift apart.
+5. **Chapters 05 "Lineære ligninger" and 06 "Formler og formelomskrivning" completed** — 15 new
+   families (11 of chapter 05's remaining lessons + all 6 of chapter 06), explicitly prioritized
+   after being "postponed across several implementation rounds" per the user's own words.
+   HF-MAT-C-05-11 (graphical-solve) and HF-MAT-C-05-12 (CAS-workflow) deliberately NOT built —
+   logged honestly below, not silently dropped. See "Batch B" below.
+
+Prior pass (ninth): **outstanding educational-quality fixes completed, a
+pedagogical-activity taxonomy introduced, and the first real teaching-mode activity shipped**.
 Completed every item the educational-quality audit flagged: `power-exponents.zero-negative.v1`'s
 explanation now teaches the manuscript's own descending-pattern derivation instead of stating the
 rule; a generic "right magnitude, wrong sign" misconception detector was added directly to
@@ -193,8 +241,28 @@ still only have a context) and formula rearrangement (chapter 06, all 6) — is 
 | `algebra-expand.negative-sign.v1` | `algebra-expand-v1` | HF-MAT-C-04-05 | Built, tested, DB-verified, shares `GeneratedExpressionExercise` widget, **not reviewed** |
 | `algebra-expand.binomial-product.v1` | `algebra-expand-v1` | HF-MAT-C-04-06 | Built, tested, DB-verified, same widget-sharing note, **not reviewed** |
 | `algebra-basics.substitute-value.v1` | `algebra-basics-substitute-value-v1` | HF-MAT-C-04-07 | Built, tested, DB-verified, shares `GeneratedNumericExercise` widget, **not reviewed** |
+| `linear-equation.identify-solution.v1` | `linear-equation-basics-v1` | HF-MAT-C-05-01 | Built, tested, DB-verified, shares `GeneratedNumericExercise` widget, **not reviewed** |
+| `linear-equation.recognize-form.v1` | `linear-equation-basics-v1` | HF-MAT-C-05-02 | Built, tested, DB-verified, same widget-sharing note, **not reviewed** |
+| `linear-equation.one-step-additive.v1` | `linear-equation-onestep-v1` | HF-MAT-C-05-04 | Built, tested, DB-verified, same widget-sharing note, **not reviewed** |
+| `linear-equation.one-step-multiplicative.v1` | `linear-equation-onestep-v1` | HF-MAT-C-05-05 | Built, tested, DB-verified, same widget-sharing note, **not reviewed** |
+| `linear-equation.both-sides.v1` | `linear-equation-advanced-v1` | HF-MAT-C-05-07 | Built, tested, DB-verified, same widget-sharing note, **not reviewed** |
+| `linear-equation.parentheses.v1` | `linear-equation-advanced-v1` | HF-MAT-C-05-08 | Built, tested, DB-verified, same widget-sharing note, **not reviewed** |
+| `linear-equation.fractions.v1` | `linear-equation-advanced-v1` | HF-MAT-C-05-09 | Built, tested, DB-verified, same widget-sharing note, **not reviewed** (scoped to x/p+x/q=c — documented scope limit) |
+| `linear-equation.verify-solution.v1` | `linear-equation-verify-v1` | HF-MAT-C-05-10 | Built, tested, DB-verified, same widget-sharing note, **not reviewed** |
+| `linear-equation.word-problem.v1` | `linear-equation-word-problem-v1` | HF-MAT-C-05-13 | Built, tested, DB-verified, same widget-sharing note, **not reviewed** (two templates: rental, group-ticket — documented scope limit) |
+| `formula-basics.identify-components.v1` | `formula-basics-v1` | HF-MAT-C-06-01 | Built, tested, DB-verified, same widget-sharing note, **not reviewed** |
+| `formula-basics.substitute.v1` | `formula-basics-v1` | HF-MAT-C-06-02 | Built, tested, DB-verified, same widget-sharing note, **not reviewed** |
+| `formula-rearrange.isolate-linear.v1` | `formula-rearrange-v1` | HF-MAT-C-06-03 | Built, tested, DB-verified, browser-verified (its own bespoke `EquationField`-via-MathLive pattern, see note below), **not reviewed** |
+| `formula-rearrange.isolate-fraction.v1` | `formula-rearrange-v1` | HF-MAT-C-06-04 | Built, tested, DB-verified, shares `GeneratedExpressionExercise` widget with isolate-linear, **not reviewed** |
+| `formula-rearrange.isolate-power-root.v1` | `formula-rearrange-v1` | HF-MAT-C-06-05 | Built, tested, DB-verified, same widget-sharing note, **not reviewed** |
+| `formula-model.from-text.v1` | `formula-model-v1` | HF-MAT-C-06-06 | Built, tested, DB-verified, same widget-sharing note, **not reviewed** (two templates: garden, tank — documented scope limit) |
 
-30 families registered in total (the 2 original + 28 across Batch A's 4 chapters). See "Batch A —
+45 families registered in total (the 2 original + 28 across Batch A's 4 chapters + 15 across
+Batch B's 2 chapters). `formula-rearrange.isolate-linear.v1` is the one browser-verified
+representative for the 3 `GeneratedExpressionExercise`-sharing formula-rearrangement families —
+and also the family whose own DB verification first caught a real bug in the SHARED grader
+itself (two independent variables being sampled at the same value — see "Known defects"), fixed
+there, not papered over here. See "Batch A —
 arithmetic domain exercise families" and "Batch A — fractions, powers/roots, and algebra domain
 exercise families" below for exactly what "DB-verified" vs. "browser-verified" means here and why
 several families within each chapter share one widget's browser proof rather than each having its
@@ -225,7 +293,7 @@ A-niveau roster — not part of this architecture, not connected to the 287-less
 
 ## Exercise family review status
 
-All 30 registered families (table above): **unreviewed in production**. Confirmed directly
+All 45 registered families (table above): **unreviewed in production**. Confirmed directly
 against the live database. No family has ever been approved against production by the agent,
 and none should be — this remains a human decision, with no exception the agent can construct
 around it (see "Known defects and open items" for the precise, now-tested boundary between the
@@ -240,41 +308,46 @@ claims.
 
 - **Structured lesson contexts**: 48 of 287 (unchanged this pass — context extraction wasn't
   worked this pass; see "Exact next development action").
-- **Dynamic exercise families**: 30, all `unreviewed` in production.
-- **Lessons with dynamic assessment** (a registered, instance-generating family): 30 of 287 — one
+- **Dynamic exercise families**: 45 (up from 30 — chapters 05/06, Batch B above), all
+  `unreviewed` in production.
+- **Lessons with dynamic assessment** (a registered, instance-generating family): 45 of 287 — one
   per family, since every family today maps to exactly one lesson.
 - **Lessons with interactive teaching** (a genuine explore-before-assess activity, the master
-  prompt's "teaching mode"): **1 of 287** — HF-MAT-C-03-01 only (`PowerExplorer`, this pass's own
-  first example). This number existing and being this small is itself the honest finding: the
-  platform has been a dynamic exercise generator, not yet a teaching platform, for every other
-  lesson.
-- **Lessons with guided practice** (a family tagged `guided_practice`): 8.
-- **Lessons with independent practice** (`independent_practice`): 13.
+  prompt's "teaching mode"): **3 of 287** — HF-MAT-C-03-01 (`PowerExplorer`), HF-MAT-C-02-02
+  (`FractionEquivalenceExplorer`), HF-MAT-C-05-03 (`EquationBalanceExplorer`), all registered
+  through the new teaching-activity registry (see above). Still small relative to 287 — the
+  honest finding stands, just less extreme than last pass's "1."
+- **Lessons with guided practice** (a family tagged `guided_practice`): 10.
+- **Lessons with independent practice** (`independent_practice`): 19.
 - **Lessons with meaningful mathematical construction** (`mathematical_construction` — building an
-  expression/equation, not selecting or computing a scalar): 5 (the 4 algebra-expand/reduce
-  families + `linear-equation.two-step.v1`).
+  expression/equation, not selecting or computing a scalar): 9 (the 4 algebra-expand/reduce
+  families, `linear-equation.two-step.v1`, and the 3 `formula-rearrange.*` families + 
+  `formula-model.from-text.v1`).
+- **Lessons with real-world application** (`real_world_application`): 3
+  (`algebra-basics.variable-meaning.v1`, `linear-equation.word-problem.v1`,
+  `formula-model.from-text.v1`).
 - **Lessons with misconception-specific feedback**: 1 family has a dedicated, expression-structure-
   aware hook (`order-of-operations.evaluate.v1`'s "you ignored precedence" detector); separately,
   a GENERIC "right magnitude, wrong sign" detector in `gradeAnswerField` itself
-  (`answer-kinds.ts`) now applies automatically to every family using a decimal/rational answer
-  key (most of the 30) — not counted per-lesson here since it's infrastructure, not a per-family
-  authored check, but real and already caught in both the arithmetic and power/roots verify
-  scripts.
-- **Lessons with multiple distinct pedagogical activities**: 2 — HF-MAT-C-17-07 (`triangle-task`:
-  `guided_practice` + `mathematical_reasoning` in one multi-stage family) and HF-MAT-C-03-01
-  (teaching `interactive_exploration` + assessment `guided_practice`, as two SEPARATE steps per
-  the teaching/assessment-mode split, not one family wearing two labels).
+  (`answer-kinds.ts`) applies automatically to every family using a decimal/rational answer
+  key (most of the 45) — not counted per-lesson here since it's infrastructure, not a per-family
+  authored check.
+- **Lessons with multiple distinct pedagogical activities**: 4 — HF-MAT-C-17-07 (`triangle-task`:
+  `guided_practice` + `mathematical_reasoning` in one multi-stage family), plus HF-MAT-C-03-01,
+  HF-MAT-C-02-02, and HF-MAT-C-05-03 (each teaching `interactive_exploration` + a separate
+  assessment activity type, as two SEPARATE steps per the teaching/assessment-mode split, not one
+  family wearing two labels).
 - **Reviewed and approved family versions**: 0 in production (confirmed directly against the live
-  database — see "Exercise family review status" below). A new per-approval `contentHash` now
-  exists so a future approval automatically goes stale if the family's own code changes without a
-  human re-reviewing it — see "Known defects" for the one step (a production migration) still
-  needed before this is live outside the isolated test branch.
+  database — see "Exercise family review status" below). The `contentHash` mechanism (hardened
+  this pass to also cover lesson-context changes and shared-validator/misconception-hook source,
+  not just a family's own prompt/explanation output) is now live in BOTH the isolated test branch
+  AND production — the migration that was still pending last pass is applied (see above).
 - **Functional interaction categories**: see the next section, unchanged in count this pass (5 of
-  23) — this pass's work was about the quality and pedagogical honesty of existing categories, not
-  adding a new one.
-- **Browser verification**: 23 e2e specs passing against the isolated branch (up from 22 — this
-  pass added `e2e/power-explorer.spec.ts`), plus the pre-existing DB-level `verify-*.ts` scripts,
-  now including `verify-content-hash-staleness.ts`.
+  23) — this pass's work was chapters 05/06 and architecture, not a new interaction category.
+- **Browser verification**: 26 e2e specs passing against the isolated branch (up from 23 — this
+  pass added `e2e/teaching-activities.spec.ts` [2 tests] and
+  `e2e/generated-formula-rearrange.spec.ts`), plus the DB-level `verify-*.ts` scripts, now
+  including `verify-linear-equations-and-formulas.ts`.
 
 ## Functional interaction categories (of 23)
 
@@ -311,17 +384,16 @@ on by the renderer — a known, documented gap, not a secret).
 
 ## Mathematical test results
 
-`npm test` (`tests/*.test.ts`, pure-function, no server/DB): **261/261 passing** (118 going into
-this pass + 58 fraction + 43 power-and-roots + 42 algebra), including:
-- `tests/exercise-generation.test.ts` — RNG reproducibility, family reproducibility/diversity,
-  manuscript-scope enforcement (200 seeds), an independently-recomputed answer-key cross-check
-  (not validated against the generator's own solver), prompt/explanation/hint sync, and a
-  `fast-check` property test (200 runs).
-- `tests/triangle-task.test.ts` — includes a new test confirming the explanation framing
-  genuinely differs across instances.
-- `tests/fraction.test.ts`, `tests/power-and-roots.test.ts`, `tests/algebra.test.ts` (new, this
-  pass) — see "Batch A — fractions, powers/roots, and algebra domain exercise families" below for
-  what each actually checks and the 3 real bugs they caught before this pass ended.
+`npm test` (`tests/*.test.ts`, pure-function, no server/DB): **344/344 passing** as of this pass
+(up from 261 a few passes back — fraction/power-and-roots/algebra, then exercise-studio-preview/
+content-hash/pedagogical-purpose/teaching-activities, then this pass's own
+`linear-equations-and-formulas.test.ts` [57 new] and a regression test for the shared-grader
+sampling bug). Every pure-function family/activity test in this codebase follows the same
+discipline: cross-check the family's own answer key against a value recomputed via a SEPARATE
+formula, never the family's own solver restated. See "Batch A" and "Batch B" above for what each
+chapter's own test file specifically checks and the real bugs each one caught before shipping —
+`tests/exercise-generation.test.ts` and `tests/triangle-task.test.ts` remain the original two,
+unchanged in substance since.
 
 ## Lesson-flow integration
 
@@ -638,6 +710,62 @@ new, all passing. Full isolated e2e suite re-run after each chapter (18/18, then
 20/20 — the only growth is each chapter's own new spec; zero regressions in the pre-existing
 specs at any point).
 
+## Batch B — chapters 05 "Lineære ligninger" and 06 "Formler og formelomskrivning"
+
+15 new families, taking the total from 30 to **45**, all closed-form/bounded generation (every
+instance's correctness directly verifiable), reusing existing answer kinds exclusively:
+
+- **Chapter 05** (11 of 13 lessons; HF-MAT-C-05-06 already existed; HF-MAT-C-05-03 got a teaching
+  activity instead, see above): `linear-equation.identify-solution.v1` (05-01),
+  `.recognize-form.v1` (05-02), `.one-step-additive.v1` (05-04), `.one-step-multiplicative.v1`
+  (05-05), `.both-sides.v1` (05-07), `.parentheses.v1` (05-08), `.fractions.v1` (05-09),
+  `.verify-solution.v1` (05-10, deliberately NOT another "solve for x" family — hands the student
+  a candidate x, correct about half the time, and asks for the left side's resulting value, the
+  actual verification skill the manuscript teaches), `.word-problem.v1` (05-13, two templates
+  lifted directly from the manuscript's own bike-rental and ticket-group examples). All
+  `DecimalField`, reusing `GeneratedNumericExercise` unchanged.
+- **Chapter 06** (all 6 lessons): `formula-basics.identify-components.v1` (06-01, substitute into
+  simple formulas), `.substitute.v1` (06-02, substitute where a coefficient is a fraction — the
+  lesson's own harder case), `formula-rearrange.isolate-linear.v1` / `.isolate-fraction.v1` /
+  `.isolate-power-root.v1` (06-03/04/05 — the student writes the REARRANGED FORMULA itself as a
+  full equation, e.g. "h = A/b", graded as an `EquationField`, not a numeric substitution),
+  `formula-model.from-text.v1` (06-06, construct a formula from a text description — an
+  `ExpressionField`, two templates from the manuscript's own garden-weeding and tank-draining
+  examples). The power/root family's two templates (circle area, cube volume) exercise genuine
+  `\sqrt{}`/`\sqrt[3]{}` LaTeX through the compute-engine grader, confirmed working (including π
+  correctly treated as the constant, not a free variable) before committing to that design.
+
+**Deliberately NOT built**: HF-MAT-C-05-11 ("Grafisk ligningsløsning") would need a real
+interactive graph, not a closed-form numeric family — genuinely different scope, not a quick
+addition. HF-MAT-C-05-12 ("Ligningsløsning med CAS") is about tool-usage documentation discipline,
+not a new mathematical skill a closed-form generator can meaningfully assess beyond what 05-06
+already does. Both logged here, not silently skipped.
+
+**A naming mismatch, caught immediately by the verify script, not shipped**: HF-MAT-C-05-01 and
+HF-MAT-C-05-02's lesson-context files (written in an earlier pass) already named
+`linear-equation.identify-solution.v1` and `.recognize-form.v1` respectively for their own
+`compatibleFamilyIds`. This pass's own families were initially built with those two names
+swapped — `pickApprovedFamily` never found a match even after a real test approval, reported as
+"not_approved" by the DB verify script on its very first run. Fixed by renaming to match the
+already-authoritative context files, not by changing the contexts.
+
+**A second real bug, in the SHARED grader, not a family**: see the ledger's own top section and
+"Known defects" — `numericEquivalentOverSamples` sampling every variable at the same value.
+
+**Verification**: 57 new unit tests (`tests/linear-equations-and-formulas.test.ts`) — each
+family's answer key cross-checked against a value recomputed via a separate formula (e.g.
+`(d-b)/(a-c)` for both-sides, independent of the family's own `bothSidesSolution`), plus a
+dedicated test confirming `linear-equation.recognize-form.v1` returns the field matching the
+SPECIFIC question asked, and 3 dedicated numeric-substitution tests for the formula-rearrangement
+families (pick concrete values, confirm the original and rearranged formulas agree — the
+meaningful check for "is this algebra actually correct," since there's no more-reduced form to
+symbolically compare against the way chapter 04's algebra families could).
+`tools/curriculum-pipeline/verify-linear-equations-and-formulas.ts` (new) — all 15 passing against
+the isolated branch, re-run 4× to exercise every family's random templates.
+`e2e/generated-formula-rearrange.spec.ts` (new) — the equation-typed-into-MathLive pattern,
+proving the shared-grader fix holds in a real browser, passing 5/5 on repeated runs (both random
+templates). Full isolated e2e suite re-run clean (see "Browser verification results").
+
 ## Manuscript-alignment coverage
 
 48 of 287 lessons have a real, schema-validated lesson context record (chapters 01–06, fully —
@@ -760,18 +888,13 @@ remaining work, not resolved by building the new mechanism alone.
 
 ## Known defects and open items
 
-- **Action needed from the user**: the `content_hash` column migration (`0024_swift_impossible_man.sql`,
-  additive and nullable — `ALTER TABLE exercise_family_approvals ADD COLUMN content_hash text;`)
-  has been applied to the isolated `e2e-test` branch and verified there, but applying it to
-  PRODUCTION's own database was refused by the auto-mode classifier as a protected action (schema
-  migrations against the live database are not something the agent can do unprompted). Until it's
-  applied to production, `getFamilyApprovalStatus` there simply treats every row's `contentHash`
-  as the pre-existing-column case (`null`, since the column doesn't exist there yet — Drizzle
-  reads it as `null` rather than erroring) and skips the staleness check, which is a safe,
-  backward-compatible degradation (no family is production-approved today anyway, per the next
-  bullet), not a crash — but the new mechanism isn't actually protecting anything in production
-  until this runs. Run `npm run db:migrate` against production's own `DATABASE_URL`, or tell the
-  agent to.
+- **Resolved this pass**: the `content_hash` migration is now applied to PRODUCTION, explicitly
+  authorized and run this pass after the user's own safety checklist (exact DB identity, the one
+  pending migration inspected, additive/nullable/zero-rows-affected confirmed, reversibility via
+  `DROP COLUMN` noted) — verified directly via `information_schema.columns` and a row-count check.
+  The re-review mechanism also got more robust the same pass (see the top of this file) —
+  hashing lesson-context content and shared-validator/misconception-hook source, not just a
+  family's own prompt/explanation output.
 - A third, NEW-FLAVOR data point for the ongoing e2e flakiness investigation (this directive's
   own explicit "continue monitoring... rather than treating a passing rerun as sufficient proof"):
   `generated-power-equation.spec.ts`'s `afterAll` cleanup check (delete the temporary approval
@@ -786,6 +909,16 @@ remaining work, not resolved by building the new mechanism alone.
   "measured timeout" lever for a DB consistency blip the way there was for page navigation);
   logged precisely, with the distinguishing detail, rather than folded into the existing
   explanation as if it were the same cause.
+- **Resolved this pass, a real correctness bug, not just chapter 06's own problem**:
+  `numericEquivalentOverSamples` (the shared symbolic-equivalence grader behind every
+  `ExpressionField`/`EquationField` family) sampled every distinct free variable at the SAME
+  value, including 0, at its first sample point. Harmless for a single-variable expression
+  (every existing family before this pass), but a genuine division-by-zero for any TWO-variable
+  formula with one in a denominator — found while building `formula-rearrange.*`, where even the
+  exact correct answer ("h = A/b") was graded incorrect. The same scheme could also have produced
+  a false POSITIVE for two expressions that only coincide when all variables are forced equal.
+  Fixed by offsetting each variable beyond the first by a distinct amount; the single-variable
+  case is left byte-identical, confirmed by the full existing test suite re-run clean afterward.
 - **The agent still cannot approve any exercise family in PRODUCTION, for any reason — this
   remains confirmed, not just assumed.** A direct call to `approveFamily` against production
   would clearly qualify and has never been attempted. What changed this session: a *temporary,
@@ -807,13 +940,16 @@ remaining work, not resolved by building the new mechanism alone.
   different component" warning — fixed by calling `onShow` as a plain synchronous side effect of
   the click handler instead, before the separate `setShown` call.
 - 239 of 287 lessons have no lesson-context record yet (unchanged this pass — context extraction
-  into chapters 07/08 was not worked this pass; family-building for the already-extracted
-  chapters 02–04 was prioritized instead, per this directive's own explicit ordering). See
-  "Curriculum-context extraction pipeline"; the pipeline tooling exists, the remaining
-  reading/extraction work does not have a shortcut.
-- 257 of 287 lessons have a context but no registered exercise family yet (down from 278 — only
-  chapter 05's remaining 12 lessons and chapter 06's 6 lessons are still context-only among the
-  48 extracted so far) — see "Batch A" above for exactly what's required to add one.
+  into chapters 07/08 was not worked this pass; chapters 05/06 family-building was prioritized
+  instead, per this directive's own explicit ordering). See "Curriculum-context extraction
+  pipeline"; the pipeline tooling exists, the remaining reading/extraction work does not have a
+  shortcut.
+- 3 of the 48 extracted lessons have a context but no registered exercise family (down from 18 —
+  chapters 05/06 are now done, see "Batch B" above): HF-MAT-C-05-03 (has a teaching activity
+  instead — its own learning objective is purely conceptual), HF-MAT-C-05-11 (graphical-solve,
+  needs a real interactive graph), HF-MAT-C-05-12 (CAS-workflow, a documentation-discipline skill,
+  not a new closed-form-assessable mathematical one). All three are deliberate, logged choices,
+  not an oversight.
 - 18 of 23 interaction categories have no genuine implementation (down from 19 — Fractions added
   this pass; Number line is a known partial, not counted — see "Functional interaction
   categories" above for the precise, category-by-category reasoning).
@@ -839,15 +975,11 @@ remaining work, not resolved by building the new mechanism alone.
   now carrying real write actions (approve/reject a family) on top of the original read-only
   inspection, which makes this worth revisiting sooner than "eventually": a leaked or
   misconfigured allowlist entry could now actually approve a family, not just view data.
-- **Teaching-mode activities exist for exactly 1 of the directive's own 5 worked examples**
-  (Powers — `PowerExplorer`, HF-MAT-C-03-01). Fractions, linear equations (the equation-balance
-  example), percentage, and functions were NOT built this pass — deliberately, to ship one real,
-  fully-verified template (component + registry map + synthetic content-block type + ordering
-  guarantee + e2e proof) rather than five shallow, unverified ones. The pattern this pass
-  established (a standalone component with its own local state, structurally disconnected from
-  any real assessment instance, registered in `TEACHING_MODE_WIDGETS`, inserted before the
-  assessment step by `explore/page.tsx`) is meant to be followed directly for the other four, not
-  redesigned per domain.
+- **Resolved further this pass**: teaching-mode activities now cover 3 of the directive's own
+  worked examples (Powers, Fractions, linear equations' equation-balance) via a proper reusable
+  registry (`src/lib/teaching/`), not 3 one-off components — see the top of this file. Algebra
+  and percentage/functions' own teaching activities still NOT built — deliberately, the same
+  "ship real, fully-verified work rather than many shallow ones" reasoning as before.
 - **Resolved this pass**: the missing git remote found last pass. A pre-existing `MathHub` repo
   under the user's GitHub account was found to contain a single, unrelated commit (an abandoned
   earlier prototype, no shared history) — left untouched rather than risked. A NEW private repo,
@@ -888,44 +1020,38 @@ remaining work, not resolved by building the new mechanism alone.
 
 ## Exact next development action
 
-Every educational-quality audit finding is now addressed (or honestly logged as a deliberate,
-bounded exception — see "Known defects"), the pedagogical-activity taxonomy exists and covers all
-30 families, and the first real teaching-mode activity is shipped and verified. Remaining, in
-this directive's own priority order:
+The production migration is applied, re-review detection is hardened, the teaching-activity
+registry exists with 3 real activities, and chapters 05/06 are complete (45 families total).
+Remaining, in priority order:
 
-1. **Production migration, user action needed**: apply `0024_swift_impossible_man.sql` (the
-   `content_hash` column) to production's own database — refused to the agent by the auto-mode
-   classifier as a protected action. See "Known defects."
-2. Build 1-2 more teaching-mode activities following `PowerExplorer`'s exact template — Fractions
-   (manipulate equivalent fractions, see the same quantity split into different numbers of parts)
-   is the natural next one: `FractionBarDiagram`/`FractionAreaModel` already exist as the visual
-   primitives, so this is "make the numerator/denominator student-adjustable," not new SVG work.
-   Linear equations (an interactive equation-balance demonstrating that the same operation on
-   both sides preserves equality) directly serves item 6 below too — doing it once here would
-   double as chapter 05/06's own "beyond entering the final x" requirement.
-3. Build exercise families for the REMAINING 12 lessons of chapter 05 "Lineære ligninger"
-   (contexts already written and waiting — `linear-equation.one-step-additive/multiplicative.v1`,
-   `.recognize-form.v1`, `.identify-solution.v1`, `.verify-solution.v1`, `.balance-principle.v1`,
-   `.both-sides.v1`, `.parentheses.v1`, `.fractions.v1`, `.graphical-solve.v1`,
-   `.word-problem.v1`, `.cas-workflow.v1` — HF-MAT-C-05-06's own `linear-equation.two-step.v1` is
-   already built). Then chapter 06 "Formler og formelomskrivning" (6 contexts already written:
-   `formula-basics.identify-components.v1`, `.substitute.v1`, `.model.from-text.v1`,
-   `formula-rearrange.isolate-linear/fraction/power-root.v1`). This directive's own item 6
-   explicitly says not to postpone this domain further for more educational-quality work in
-   already-built chapters — do this regardless of how far item 2 above gets.
-4. Continue the curriculum-context extraction pipeline into chapter 07 "Procentregning" and 08
-   "Rentesregning" — both manuscripts are already in `tools/data/hf-matematik-c-287.json`.
-5. Investigate the `Agent`/`subagent_type: "fork"` hook-blocking issue — determine root cause from
+1. **Continue the curriculum-context extraction pipeline** into chapter 07 "Procentregning" and
+   08 "Rentesregning" — both manuscripts are already in `tools/data/hf-matematik-c-287.json`.
+   48 of 287 contexts exist; this has been deferred across multiple passes now in favor of
+   family-building — worth prioritizing genuinely next, not deferring again.
+2. **Continue the remaining mathematical domains** per the directive's own ordering: percentages
+   and interest calculations, functions, logarithms, regression, geometry, trigonometry,
+   statistics, combinatorics, probability, mathematical methods, exam prep — developing teaching
+   activities and assessment families TOGETHER per domain (the directive's own explicit "do not
+   build the entire assessment catalogue first and postpone teaching activities until the end"),
+   following the `src/lib/teaching/` registry pattern already established, not a new one.
+3. Build 1-2 more teaching-mode activities for ALGEBRA (collecting like terms, substitution,
+   expansion — the directive's own remaining worked examples) following the exact same registry
+   pattern (`src/lib/teaching/activities/*.ts` + a component in `src/components/teaching/`).
+4. Act on the educational-quality audit's own still-open item: `power-exponents.zero-negative.v1`
+   style misconception feedback for more of the 45 families (only 1 has a dedicated hook today).
+5. HF-MAT-C-05-11 (graphical-solve) and HF-MAT-C-05-12 (CAS-workflow) remain deliberately
+   unbuilt — revisit once there's a real interactive-graph component to reuse (category 2's own
+   graph infrastructure, once it exists independent of GeoGebra).
+6. Investigate the `Agent`/`subagent_type: "fork"` hook-blocking issue — determine root cause from
    the installed plugin configuration, without disabling any security control; report precisely
-   what, if anything, needs the user's own configuration change. Not urgent for correctness (all
-   of Batch A and Studio v2 were built sequentially without it).
-6. Strengthen Neon test-branch safety beyond host-endpoint comparison — verify no unnecessary
+   what, if anything, needs the user's own configuration change. Not urgent for correctness.
+7. Strengthen Neon test-branch safety beyond host-endpoint comparison — verify no unnecessary
    private/production-derived data sits on the `e2e-test` branch, and consider what else "tighten
    preflight checks" should mean beyond the existing `assertRunningAgainstIsolatedBranch` id check.
-7. Upgrade `NumberLineDiagram.tsx` to a real draggable interaction (category 18's own
+8. Upgrade `NumberLineDiagram.tsx` to a real draggable interaction (category 18's own
    requirement) once there's a second number-line-shaped lesson to justify the extra engineering
    — not urgent on its own.
-8. Separately, when time allows: migrate one more exercise-rendering component off GeoGebra
+9. Separately, when time allows: migrate one more exercise-rendering component off GeoGebra
    (Pythagoras exploration is the next-smallest, single-lesson scope) or begin threading
    `exercise_instances`-style persistence into one more static widget — both explicitly
    deferred, not forgotten.
