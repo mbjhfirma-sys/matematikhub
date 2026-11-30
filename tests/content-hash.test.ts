@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { registerAllFamilies } from "../src/lib/exercise-generation/families/index";
 import { getFamily } from "../src/lib/exercise-generation/registry";
+import { getLessonContext } from "../src/lib/exercise-generation/lesson-contexts";
 import { computeFamilyContentHash, _clearContentHashCacheForTests } from "../src/lib/exercise-generation/content-hash";
 
 registerAllFamilies();
@@ -42,4 +43,34 @@ void test("computeFamilyContentHash: changes when the family's own prompt/explan
   const changed = { ...base, buildExplanationDa: () => "a deliberately different explanation, nothing else touched" };
   const after = computeFamilyContentHash(changed);
   assert.notEqual(before, after, "changing only the explanation text must change the content hash even though nothing else did");
+});
+
+test("computeFamilyContentHash: a different lesson context changes the hash even when generateParams never reads it (the common case today)", () => {
+  // Both real contexts exist and genuinely differ; the family object
+  // itself (generateParams/buildPromptDa/etc.) is held completely fixed —
+  // only which lesson's context it's reviewed against changes.
+  const base = getFamily("number-sets.classify.v1");
+  const underOneContext = computeFamilyContentHash(base);
+  _clearContentHashCacheForTests();
+  const pointedAtADifferentLesson = { ...base, supportedLessonCodes: ["HF-MAT-C-01-02"] };
+  const underAnotherContext = computeFamilyContentHash(pointedAtADifferentLesson);
+  assert.notEqual(underOneContext, underAnotherContext, "the lesson context is part of what was reviewed and must affect the hash");
+  assert.notEqual(
+    JSON.stringify(getLessonContext("HF-MAT-C-01-01")),
+    JSON.stringify(getLessonContext("HF-MAT-C-01-02")),
+    "sanity check: these two real contexts must actually differ for this test to mean anything",
+  );
+});
+
+test("computeFamilyContentHash: a misconception-feedback hook being added or removed changes the hash (catches a shared-validator-shaped change, not just the family's own text)", () => {
+  // order-of-operations.evaluate.v1 is the one real family with a hook
+  // today — remove it and confirm the hash moves, proving the probed
+  // grading/misconception BEHAVIOR is really part of what's hashed, not
+  // just the family's own static prompt/explanation/hint strings.
+  const withHook = getFamily("order-of-operations.evaluate.v1");
+  const hashWithHook = computeFamilyContentHash(withHook);
+  _clearContentHashCacheForTests();
+  const withoutHook = { ...withHook, buildMisconceptionFeedbackDa: undefined };
+  const hashWithoutHook = computeFamilyContentHash(withoutHook);
+  assert.notEqual(hashWithHook, hashWithoutHook);
 });

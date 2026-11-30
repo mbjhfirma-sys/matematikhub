@@ -8,9 +8,7 @@ import { requireReviewer } from "@/lib/auth/reviewer";
 import { recordPractiseResult } from "@/lib/evidence/recompute";
 import { correctRelationship, validateTriangleTaskAnswer, type TriangleTaskGivens, type TriangleSideRole } from "@/lib/validation/triangle-task";
 import { validateLinearEquationStep, type LinearEquationParams } from "./families/linear-equation";
-import type { LabelSetAnswerKey } from "./families/number-sets-classify";
-import { gradeAnswerField, type AnswerField } from "@/lib/curriculum-pipeline/answer-kinds";
-import { gradeExactFraction, type ExactFractionAnswerKey } from "@/lib/math/fraction";
+import { gradeSingleAnswerKey, type SingleAnswerSubmission } from "./grade-single-answer";
 import { decodePreviewInstanceId, resolvePreviewInstance, buildPreviewClientInstance } from "./preview";
 import { hasFamily, getFamily } from "./registry";
 import {
@@ -177,33 +175,6 @@ export async function submitGeneratedEquationStep(
   if (skillId) await recordPractiseResult(user.id, skillId, finalHintUsed);
 
   return { result: outcome.result, detailDa: outcome.detailDa, isComplete: true, explanationDa };
-}
-
-function isLabelSetAnswerKey(key: unknown): key is LabelSetAnswerKey {
-  return typeof key === "object" && key !== null && (key as { kind?: unknown }).kind === "label-set";
-}
-
-function isExactFractionAnswerKey(key: unknown): key is ExactFractionAnswerKey {
-  return typeof key === "object" && key !== null && (key as { kind?: unknown }).kind === "exact-fraction";
-}
-
-export type SingleAnswerSubmission = string | number | string[];
-
-/** The pure grading dispatch every self-describing answer key goes
- * through — extracted so the stateless preview path and the real,
- * persisted path grade a submission through the exact same logic, never
- * a second copy of it. */
-function gradeSingleAnswerKey(answerKey: unknown, studentValue: SingleAnswerSubmission): { correct: boolean; reason?: string } {
-  if (isLabelSetAnswerKey(answerKey)) {
-    const submitted = (Array.isArray(studentValue) ? [...studentValue] : []).sort();
-    const accepted = [...answerKey.accepted].sort();
-    const correct = submitted.length === accepted.length && submitted.every((v, i) => v === accepted[i]);
-    return { correct, reason: correct ? undefined : "Vælg alle de talmængder tallet hører til — ikke flere, ikke færre." };
-  }
-  if (isExactFractionAnswerKey(answerKey)) {
-    return gradeExactFraction(answerKey, String(studentValue));
-  }
-  return gradeAnswerField(answerKey as AnswerField, studentValue);
 }
 
 /**
