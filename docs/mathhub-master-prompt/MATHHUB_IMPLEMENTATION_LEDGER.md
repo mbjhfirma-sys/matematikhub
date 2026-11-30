@@ -7,8 +7,36 @@ QA report) hold the reasoning and evidence behind these facts; this file holds t
 themselves, kept current. When this file and another document disagree, trust this one and fix
 the other.
 
-Last updated: 2026-11-30 (eighth pass — **private GitHub backup established, Studio v2 audited,
-educational-quality audit of all 30 families completed**). `git remote -v` was empty at the start
+Last updated: 2026-11-30 (ninth pass — **outstanding educational-quality fixes completed, a
+pedagogical-activity taxonomy introduced, and the first real teaching-mode activity shipped**).
+Completed every item the educational-quality audit flagged: `power-exponents.zero-negative.v1`'s
+explanation now teaches the manuscript's own descending-pattern derivation instead of stating the
+rule; a generic "right magnitude, wrong sign" misconception detector was added directly to
+`gradeAnswerField` (benefits every decimal/rational family, not just one), plus a dedicated
+expression-structure-aware detector for `order-of-operations.evaluate.v1`'s "ignored precedence"
+mistake; re-review-on-content-change is now a REAL mechanism, not a documented gap — a
+`contentHash` column (migrated onto the isolated test branch; **the equivalent production
+migration still needs the user's own action or approval** — see "Known defects") lets
+`getFamilyApprovalStatus` return a new `"stale"` status the moment a family's own code changes
+without a human re-approving it, verified end-to-end against the isolated branch; progressive
+hints were verified exhaustively across all 30 registered families (not just the 2 spot-checked
+last pass), confirming the fix already covers every one correctly. Then introduced
+`PedagogicalActivityType` (11 categories, this directive's own §2) as a REQUIRED field on every
+exercise family — all 30 were retrofitted with an honest classification, with a coverage test
+that deliberately fails the day a `concept_introduction`/`interactive_exploration` family finally
+gets built (there are currently zero of either, among exercise FAMILIES — see "Educational
+coverage reporting" below for why that's not where the real one lives). Finally shipped the
+directive's own first worked example of a genuine teaching-mode activity, separate from
+assessment (`src/components/teaching/PowerExplorer.tsx` for HF-MAT-C-03-01): a student freely
+changes the base/exponent and watches the real repeated-multiplication expansion update live,
+using the SAME `formatExpandedForm` the assessment's own worked solution uses, with its own local
+React state structurally disconnected from the separate, independently-seeded assessment instance
+— the mode-separation guarantee holds by construction, not by a check that could be wrong. Wired
+into the real lesson flow via a new `teaching_explore` synthetic content-block type (mirroring how
+`generated_practice` already works), verified live in a new e2e spec.
+
+Prior pass (eighth): **private GitHub backup established, Studio v2 audited, educational-quality
+audit of all 30 families completed**. `git remote -v` was empty at the start
 of this pass (confirmed in pass seven, see below) — inspected the full git history for secrets/
 PII/oversized assets (none found), confirmed `gh` was already authenticated to the user's own
 account, found a PRE-EXISTING private repo named `MathHub` under that account but containing a
@@ -202,6 +230,51 @@ against the live database. No family has ever been approved against production b
 and none should be — this remains a human decision, with no exception the agent can construct
 around it (see "Known defects and open items" for the precise, now-tested boundary between the
 isolated test branch and production on this point).
+
+## Educational coverage reporting (this directive's own item 8)
+
+Explicit instruction: "do not count one exercise family as a complete learning experience by
+default." These numbers are kept separate from "X of 30 families built" for exactly that reason —
+a family existing and a lesson having a genuinely complete educational experience are different
+claims.
+
+- **Structured lesson contexts**: 48 of 287 (unchanged this pass — context extraction wasn't
+  worked this pass; see "Exact next development action").
+- **Dynamic exercise families**: 30, all `unreviewed` in production.
+- **Lessons with dynamic assessment** (a registered, instance-generating family): 30 of 287 — one
+  per family, since every family today maps to exactly one lesson.
+- **Lessons with interactive teaching** (a genuine explore-before-assess activity, the master
+  prompt's "teaching mode"): **1 of 287** — HF-MAT-C-03-01 only (`PowerExplorer`, this pass's own
+  first example). This number existing and being this small is itself the honest finding: the
+  platform has been a dynamic exercise generator, not yet a teaching platform, for every other
+  lesson.
+- **Lessons with guided practice** (a family tagged `guided_practice`): 8.
+- **Lessons with independent practice** (`independent_practice`): 13.
+- **Lessons with meaningful mathematical construction** (`mathematical_construction` — building an
+  expression/equation, not selecting or computing a scalar): 5 (the 4 algebra-expand/reduce
+  families + `linear-equation.two-step.v1`).
+- **Lessons with misconception-specific feedback**: 1 family has a dedicated, expression-structure-
+  aware hook (`order-of-operations.evaluate.v1`'s "you ignored precedence" detector); separately,
+  a GENERIC "right magnitude, wrong sign" detector in `gradeAnswerField` itself
+  (`answer-kinds.ts`) now applies automatically to every family using a decimal/rational answer
+  key (most of the 30) — not counted per-lesson here since it's infrastructure, not a per-family
+  authored check, but real and already caught in both the arithmetic and power/roots verify
+  scripts.
+- **Lessons with multiple distinct pedagogical activities**: 2 — HF-MAT-C-17-07 (`triangle-task`:
+  `guided_practice` + `mathematical_reasoning` in one multi-stage family) and HF-MAT-C-03-01
+  (teaching `interactive_exploration` + assessment `guided_practice`, as two SEPARATE steps per
+  the teaching/assessment-mode split, not one family wearing two labels).
+- **Reviewed and approved family versions**: 0 in production (confirmed directly against the live
+  database — see "Exercise family review status" below). A new per-approval `contentHash` now
+  exists so a future approval automatically goes stale if the family's own code changes without a
+  human re-reviewing it — see "Known defects" for the one step (a production migration) still
+  needed before this is live outside the isolated test branch.
+- **Functional interaction categories**: see the next section, unchanged in count this pass (5 of
+  23) — this pass's work was about the quality and pedagogical honesty of existing categories, not
+  adding a new one.
+- **Browser verification**: 23 e2e specs passing against the isolated branch (up from 22 — this
+  pass added `e2e/power-explorer.spec.ts`), plus the pre-existing DB-level `verify-*.ts` scripts,
+  now including `verify-content-hash-staleness.ts`.
 
 ## Functional interaction categories (of 23)
 
@@ -642,13 +715,11 @@ family lists more than one), AND even if a lesson context's `compatibleFamilyIds
 misconfigured to also name a family it shouldn't, `pickApprovedFamily` independently requires
 `family.supportedLessonCodes.includes(catalogueCode)` before ever considering it — so a
 misconfigured context alone could never leak an approval to the wrong lesson. **Re-review on
-generation/validation/content change**: real but still a human-discipline, not an enforced check —
-`generatorVersion` is what resets a family to `unreviewed`, but nothing stops a content/logic
-edit from shipping without a version bump (flagged as a real gap, with a concrete fix idea, in the
-educational-quality audit document's "re-review on content change" note — not fixed this pass,
-deliberately: it's its own scope, not a quick addition). **Progressive hints**: this pass's own
-audit found they were NOT genuinely progressive — found and fixed (see the educational-quality
-audit document and the "Reveal hints progressively" commit).
+generation/validation/content change**: flagged as a human-discipline-only gap last pass — FIXED
+the following pass with a real `contentHash` column + mechanism (see that pass's own notes
+below); still pending the production-side migration (see "Known defects"). **Progressive hints**:
+this pass's own audit found they were NOT genuinely progressive — found and fixed, then verified
+EXHAUSTIVELY across the full 30-family catalogue the following pass (see below).
 
 **Verification**: `tests/exercise-studio-preview.test.ts` (6 new pure unit tests — token
 round-tripping, never mistaking a real UUID for a preview token, determinism, incompatible-family
@@ -689,6 +760,32 @@ remaining work, not resolved by building the new mechanism alone.
 
 ## Known defects and open items
 
+- **Action needed from the user**: the `content_hash` column migration (`0024_swift_impossible_man.sql`,
+  additive and nullable — `ALTER TABLE exercise_family_approvals ADD COLUMN content_hash text;`)
+  has been applied to the isolated `e2e-test` branch and verified there, but applying it to
+  PRODUCTION's own database was refused by the auto-mode classifier as a protected action (schema
+  migrations against the live database are not something the agent can do unprompted). Until it's
+  applied to production, `getFamilyApprovalStatus` there simply treats every row's `contentHash`
+  as the pre-existing-column case (`null`, since the column doesn't exist there yet — Drizzle
+  reads it as `null` rather than erroring) and skips the staleness check, which is a safe,
+  backward-compatible degradation (no family is production-approved today anyway, per the next
+  bullet), not a crash — but the new mechanism isn't actually protecting anything in production
+  until this runs. Run `npm run db:migrate` against production's own `DATABASE_URL`, or tell the
+  agent to.
+- A third, NEW-FLAVOR data point for the ongoing e2e flakiness investigation (this directive's
+  own explicit "continue monitoring... rather than treating a passing rerun as sufficient proof"):
+  `generated-power-equation.spec.ts`'s `afterAll` cleanup check (delete the temporary approval
+  row, then confirm the status reads back "unreviewed") failed ONCE, ~13 minutes into a full-
+  suite run, with the status reading back "approved" immediately after the delete — then verified
+  the table was genuinely empty moments later, and the exact same test passed 3/3 standalone
+  immediately after. Unlike the prior two flakes (`statistics-task.spec.ts`,
+  `practice-dynamic-gated.spec.ts`), both of which were page-navigation timeouts against the dev
+  server, this one is a DB READ-AFTER-DELETE consistency blip against Neon's serverless HTTP
+  driver, not a Next.js compile-under-load symptom — a genuinely different mechanism producing
+  the same "only under sustained load, never standalone" signature. Not fixed (there's no
+  "measured timeout" lever for a DB consistency blip the way there was for page navigation);
+  logged precisely, with the distinguishing detail, rather than folded into the existing
+  explanation as if it were the same cause.
 - **The agent still cannot approve any exercise family in PRODUCTION, for any reason — this
   remains confirmed, not just assumed.** A direct call to `approveFamily` against production
   would clearly qualify and has never been attempted. What changed this session: a *temporary,
@@ -742,6 +839,15 @@ remaining work, not resolved by building the new mechanism alone.
   now carrying real write actions (approve/reject a family) on top of the original read-only
   inspection, which makes this worth revisiting sooner than "eventually": a leaked or
   misconfigured allowlist entry could now actually approve a family, not just view data.
+- **Teaching-mode activities exist for exactly 1 of the directive's own 5 worked examples**
+  (Powers — `PowerExplorer`, HF-MAT-C-03-01). Fractions, linear equations (the equation-balance
+  example), percentage, and functions were NOT built this pass — deliberately, to ship one real,
+  fully-verified template (component + registry map + synthetic content-block type + ordering
+  guarantee + e2e proof) rather than five shallow, unverified ones. The pattern this pass
+  established (a standalone component with its own local state, structurally disconnected from
+  any real assessment instance, registered in `TEACHING_MODE_WIDGETS`, inserted before the
+  assessment step by `explore/page.tsx`) is meant to be followed directly for the other four, not
+  redesigned per domain.
 - **Resolved this pass**: the missing git remote found last pass. A pre-existing `MathHub` repo
   under the user's GitHub account was found to contain a single, unrelated commit (an abandoned
   earlier prototype, no shared history) — left untouched rather than risked. A NEW private repo,
@@ -782,31 +888,33 @@ remaining work, not resolved by building the new mechanism alone.
 
 ## Exact next development action
 
-Exercise Studio v2, its own audit, the GitHub backup, and the educational-quality audit of all 30
-Batch A families are all done — see "Exercise Studio" and the new
-`MATHHUB_EDUCATIONAL_QUALITY_AUDIT.md` above/alongside. Remaining, in order:
+Every educational-quality audit finding is now addressed (or honestly logged as a deliberate,
+bounded exception — see "Known defects"), the pedagogical-activity taxonomy exists and covers all
+30 families, and the first real teaching-mode activity is shipped and verified. Remaining, in
+this directive's own priority order:
 
-1. **Act on the educational-quality audit's own prioritized list** before (or alongside) new
-   family work: (a) rewrite `power-exponents.zero-negative.v1`'s explanation to teach the
-   manuscript's own descending-pattern derivation instead of just stating the rule — same shape as
-   the power-meaning fix this pass; (b) add real misconception-specific `reason` text to the
-   "thin" numeric families where a wrong answer has an identifiable likely cause; (c) consider a
-   content-hash/CI check for the generatorVersion re-review gap.
-2. Build exercise families for the REMAINING 12 lessons of chapter 05 "Lineære ligninger"
+1. **Production migration, user action needed**: apply `0024_swift_impossible_man.sql` (the
+   `content_hash` column) to production's own database — refused to the agent by the auto-mode
+   classifier as a protected action. See "Known defects."
+2. Build 1-2 more teaching-mode activities following `PowerExplorer`'s exact template — Fractions
+   (manipulate equivalent fractions, see the same quantity split into different numbers of parts)
+   is the natural next one: `FractionBarDiagram`/`FractionAreaModel` already exist as the visual
+   primitives, so this is "make the numerator/denominator student-adjustable," not new SVG work.
+   Linear equations (an interactive equation-balance demonstrating that the same operation on
+   both sides preserves equality) directly serves item 6 below too — doing it once here would
+   double as chapter 05/06's own "beyond entering the final x" requirement.
+3. Build exercise families for the REMAINING 12 lessons of chapter 05 "Lineære ligninger"
    (contexts already written and waiting — `linear-equation.one-step-additive/multiplicative.v1`,
    `.recognize-form.v1`, `.identify-solution.v1`, `.verify-solution.v1`, `.balance-principle.v1`,
    `.both-sides.v1`, `.parentheses.v1`, `.fractions.v1`, `.graphical-solve.v1`,
    `.word-problem.v1`, `.cas-workflow.v1` — HF-MAT-C-05-06's own `linear-equation.two-step.v1` is
    already built). Then chapter 06 "Formler og formelomskrivning" (6 contexts already written:
    `formula-basics.identify-components.v1`, `.substitute.v1`, `.model.from-text.v1`,
-   `formula-rearrange.isolate-linear/fraction/power-root.v1`). This directive's own item 5 asks
-   these go beyond "enter the final value of x" — consider a genuine equation-balance component
-   (operate on both sides, see the solution set preserved) for at least one lesson in this batch,
-   rather than reusing `GeneratedEquationStepsExercise` unchanged for all 17.
-3. Continue the curriculum-context extraction pipeline into chapter 07 "Procentregning" and 08
+   `formula-rearrange.isolate-linear/fraction/power-root.v1`). This directive's own item 6
+   explicitly says not to postpone this domain further for more educational-quality work in
+   already-built chapters — do this regardless of how far item 2 above gets.
+4. Continue the curriculum-context extraction pipeline into chapter 07 "Procentregning" and 08
    "Rentesregning" — both manuscripts are already in `tools/data/hf-matematik-c-287.json`.
-4. **Report the missing git remote to the user and act on their decision** (see "Known defects")
-   — all work currently has zero off-device backup.
 5. Investigate the `Agent`/`subagent_type: "fork"` hook-blocking issue — determine root cause from
    the installed plugin configuration, without disabling any security control; report precisely
    what, if anything, needs the user's own configuration change. Not urgent for correctness (all
