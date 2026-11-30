@@ -1,0 +1,37 @@
+import { registerFamily, listFamilies } from "../registry";
+import type { ExerciseFamilyDefinition } from "../types";
+import { triangleTaskSinFamily } from "./triangle-task";
+import { linearEquationTwoStepFamily } from "./linear-equation";
+import { numberSetsClassifyFamily } from "./number-sets-classify";
+import { numberLineIntegerArithmeticFamily } from "./number-line-integer";
+import { basicArithmeticFourOperationsFamily } from "./basic-arithmetic";
+import { negativeNumbersSignRulesFamily } from "./negative-numbers";
+import { orderOfOperationsEvaluateFamily } from "./order-of-operations";
+import { numberRepresentationsConvertFamily } from "./number-representations";
+import { roundingPrecisionFamily } from "./rounding-precision";
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- heterogeneous over each family's own TParams/TAnswerKey, same necessity as registry.ts's own map.
+const ALL_FAMILIES: ExerciseFamilyDefinition<any, any>[] = [
+  triangleTaskSinFamily,
+  linearEquationTwoStepFamily,
+  numberSetsClassifyFamily,
+  numberLineIntegerArithmeticFamily,
+  basicArithmeticFourOperationsFamily,
+  negativeNumbersSignRulesFamily,
+  orderOfOperationsEvaluateFamily,
+  numberRepresentationsConvertFamily,
+  roundingPrecisionFamily,
+];
+
+/** Side-effect import point — every registered family is wired in here,
+ * so the rest of the app never has to know which family modules exist.
+ * Call this before resolving any family by ID (the generation action does
+ * this at the top of its module). Idempotent — Next.js module re-evaluation
+ * (dev hot reload, repeated server-action invocations sharing a module
+ * cache) must not throw "already registered" on a second call. */
+export function registerAllFamilies(): void {
+  const alreadyRegistered = new Set(listFamilies().map((f) => f.familyId));
+  for (const family of ALL_FAMILIES) {
+    if (!alreadyRegistered.has(family.familyId)) registerFamily(family);
+  }
+}

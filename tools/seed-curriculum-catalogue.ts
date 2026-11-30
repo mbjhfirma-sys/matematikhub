@@ -34,154 +34,154 @@ type LessonSeed = {
 
 const LESSONS: LessonSeed[] = [
   // Repair pack
-  { code: "R01", titleDa: "Brøker og fortegn", objectiveDa: "Calculate with fractions and negative numbers.", category: "Reparation", activityKey: "W", prereqs: [] },
-  { code: "R02", titleDa: "Parenteser og lighed", objectiveDa: "Expand brackets while preserving equality.", category: "Reparation", activityKey: "W", prereqs: ["R01"] },
-  { code: "R03", titleDa: "Enheder og omregning", objectiveDa: "Convert units and check dimensions.", category: "Reparation", activityKey: "M", prereqs: ["R01"] },
-  { code: "R04", titleDa: "Koordinater og aflæsning", objectiveDa: "Read coordinates and graph scales.", category: "Reparation", activityKey: "G", prereqs: [] },
+  { code: "R01", titleDa: "Brøker og fortegn", objectiveDa: "Regne sikkert med brøker og negative tal.", category: "Reparation", activityKey: "W", prereqs: [] },
+  { code: "R02", titleDa: "Parenteser og lighed", objectiveDa: "Ophæve parenteser uden at ændre en lighed.", category: "Reparation", activityKey: "W", prereqs: ["R01"] },
+  { code: "R03", titleDa: "Enheder og omregning", objectiveDa: "Omregne enheder og kontrollere dimensioner.", category: "Reparation", activityKey: "M", prereqs: ["R01"] },
+  { code: "R04", titleDa: "Koordinater og aflæsning", objectiveDa: "Aflæse koordinater og akser korrekt.", category: "Reparation", activityKey: "G", prereqs: [] },
 
   // Algebra and numerical fluency
-  { code: "A01", titleDa: "Tal og regnehierarki", objectiveDa: "Classify numbers; evaluate expressions in order.", category: "Algebra", activityKey: "W", prereqs: ["R01"] },
-  { code: "A02", titleDa: "Reduktion og formler", objectiveDa: "Simplify and rearrange formulas.", category: "Algebra", activityKey: "W", prereqs: ["A01", "R02"] },
-  { code: "A03", titleDa: "Potenser og rødder", objectiveDa: "Apply exponent/root rules with restrictions.", category: "Algebra", activityKey: "W", prereqs: ["A02"] },
-  { code: "A04", titleDa: "Procent og vækstfaktor", objectiveDa: "Convert percentage changes into factors.", category: "Algebra", activityKey: "M", prereqs: ["A01"] },
-  { code: "A05", titleDa: "Rente og gentagen vækst", objectiveDa: "Calculate repeated compound growth.", category: "Algebra", activityKey: "M", prereqs: ["A03", "A04"] },
-  { code: "A06", titleDa: "Ligninger og kontrol", objectiveDa: "Solve equations and verify solutions.", category: "Algebra", activityKey: "W", prereqs: ["A02"] },
-  { code: "A07", titleDa: "Grafisk og digital løsning", objectiveDa: "Find intersections; interpret numerical solutions.", category: "Algebra", activityKey: "G", prereqs: ["F01", "A06"] },
-  { code: "A08", titleDa: "To ligninger", objectiveDa: "Solve simultaneous linear equations.", category: "Algebra", activityKey: "W", prereqs: ["A06", "F02"] },
-  { code: "A09", titleDa: "Logaritmer", objectiveDa: "Solve exponential equations using logarithms.", category: "Algebra", activityKey: "W", prereqs: ["A03", "F06"] },
-  { code: "A10", titleDa: "Mængder og proportionalitet", objectiveDa: "Use sets and direct/inverse proportionality.", category: "Algebra", activityKey: "M", prereqs: ["A02"] },
-  { code: "A11", titleDa: "Faktorisering og numerisk værdi", objectiveDa: "Factor expressions; interpret absolute value.", category: "Algebra", activityKey: "W", prereqs: ["A02"] },
+  { code: "A01", titleDa: "Tal og regnehierarki", objectiveDa: "Klassificere tal og beregne udtryk i korrekt rækkefølge.", category: "Algebra", activityKey: "W", prereqs: ["R01"] },
+  { code: "A02", titleDa: "Reduktion og formler", objectiveDa: "Reducere udtryk og isolere variable i formler.", category: "Algebra", activityKey: "W", prereqs: ["A01", "R02"] },
+  { code: "A03", titleDa: "Potenser og rødder", objectiveDa: "Anvende potens- og rodregler med deres betingelser.", category: "Algebra", activityKey: "W", prereqs: ["A02"] },
+  { code: "A04", titleDa: "Procent og vækstfaktor", objectiveDa: "Omsætte procentvise ændringer til vækstfaktorer.", category: "Algebra", activityKey: "M", prereqs: ["A01"] },
+  { code: "A05", titleDa: "Rente og gentagen vækst", objectiveDa: "Beregne gentagen procentvis vækst og rente.", category: "Algebra", activityKey: "M", prereqs: ["A03", "A04"] },
+  { code: "A06", titleDa: "Ligninger og kontrol", objectiveDa: "Løse ligninger og kontrollere løsningen.", category: "Algebra", activityKey: "W", prereqs: ["A02"] },
+  { code: "A07", titleDa: "Grafisk og digital løsning", objectiveDa: "Bestemme skæringer og fortolke numeriske løsninger.", category: "Algebra", activityKey: "G", prereqs: ["F01", "A06"] },
+  { code: "A08", titleDa: "To ligninger", objectiveDa: "Løse to lineære ligninger med to ubekendte.", category: "Algebra", activityKey: "W", prereqs: ["A06", "F02"] },
+  { code: "A09", titleDa: "Logaritmer", objectiveDa: "Løse eksponentielle ligninger med logaritmer.", category: "Algebra", activityKey: "W", prereqs: ["A03", "F06"] },
+  { code: "A10", titleDa: "Mængder og proportionalitet", objectiveDa: "Arbejde med mængder samt direkte og omvendt proportionalitet.", category: "Algebra", activityKey: "M", prereqs: ["A02"] },
+  { code: "A11", titleDa: "Faktorisering og numerisk værdi", objectiveDa: "Faktorisere udtryk og fortolke numerisk værdi.", category: "Algebra", activityKey: "W", prereqs: ["A02"] },
 
   // Functions and models
-  { code: "F01", titleDa: "Funktioner og repræsentationer", objectiveDa: "Connect rule, table, graph and words.", category: "Funktioner", activityKey: "G", prereqs: ["R04", "A02"] },
-  { code: "F02", titleDa: "Lineære funktioner", objectiveDa: "Interpret slope and intercept.", category: "Funktioner", activityKey: "G", prereqs: ["F01"] },
-  { code: "F03", titleDa: "En model fra to punkter", objectiveDa: "Determine a linear rule from observations.", category: "Funktioner", activityKey: "M", prereqs: ["F02", "A06"] },
-  { code: "F04", titleDa: "Definitions- og værdimængde", objectiveDa: "State meaningful inputs and outputs.", category: "Funktioner", activityKey: "G", prereqs: ["F01"] },
-  { code: "F05", titleDa: "Andengradspolynomier", objectiveDa: "Find roots, vertex and parameter effects.", category: "Funktioner", activityKey: "G", prereqs: ["F01", "A03", "A06"] },
-  { code: "F06", titleDa: "Eksponentiel udvikling", objectiveDa: "Interpret initial value and growth factor.", category: "Funktioner", activityKey: "M", prereqs: ["F01", "A05"] },
-  { code: "F07", titleDa: "Fordobling og halvering", objectiveDa: "Determine a doubling/halving time.", category: "Funktioner", activityKey: "M", prereqs: ["F06", "A09"] },
-  { code: "F08", titleDa: "Potensfunktioner", objectiveDa: "Interpret scaling in power relationships.", category: "Funktioner", activityKey: "G", prereqs: ["F01", "A03"] },
-  { code: "F09", titleDa: "Regression og modelvalg", objectiveDa: "Fit an appropriate relationship to data.", category: "Funktioner", activityKey: "D", prereqs: ["F03", "F06"] },
-  { code: "F10", titleDa: "Residualer og korrelation", objectiveDa: "Diagnose fit; interpret r and R² cautiously.", category: "Funktioner", activityKey: "D", prereqs: ["F09"] },
-  { code: "F11", titleDa: "Polynomier af højere grad", objectiveDa: "Analyse roots and graphical behaviour.", category: "Funktioner", activityKey: "G", prereqs: ["F05"] },
-  { code: "F12", titleDa: "Logaritmefunktioner", objectiveDa: "Interpret log10 and ln graphs/domains.", category: "Funktioner", activityKey: "G", prereqs: ["A09", "F04"] },
-  { code: "F13", titleDa: "Sammensatte funktioner", objectiveDa: "Construct and evaluate a composition.", category: "Funktioner", activityKey: "W", prereqs: ["F04"] },
-  { code: "F14", titleDa: "Stykkevise funktioner", objectiveDa: "Select the correct branch and boundary.", category: "Funktioner", activityKey: "G", prereqs: ["F04", "F05"] },
-  { code: "F15", titleDa: "Omvendt lineær funktion", objectiveDa: "Invert a linear relationship with units.", category: "Funktioner", activityKey: "M", prereqs: ["F02", "A06"] },
-  { code: "F16", titleDa: "Trigonometriske funktioner", objectiveDa: "Interpret periodic behaviour and radians.", category: "Funktioner", activityKey: "G", prereqs: ["F01"] },
-  { code: "F17", titleDa: "Harmoniske svingninger", objectiveDa: "Connect amplitude, period, phase and offset.", category: "Funktioner", activityKey: "G", prereqs: ["F16"] },
-  { code: "F18", titleDa: "Parallelforskydning", objectiveDa: "Predict horizontal and vertical translations.", category: "Funktioner", activityKey: "G", prereqs: ["F04"] },
+  { code: "F01", titleDa: "Funktioner og repræsentationer", objectiveDa: "Forbinde forskrift, tabel, graf og sproglig beskrivelse.", category: "Funktioner", activityKey: "G", prereqs: ["R04", "A02"] },
+  { code: "F02", titleDa: "Lineære funktioner", objectiveDa: "Fortolke hældning og skæring i en lineær funktion.", category: "Funktioner", activityKey: "G", prereqs: ["F01"] },
+  { code: "F03", titleDa: "En model fra to punkter", objectiveDa: "Bestemme en lineær forskrift ud fra observationer.", category: "Funktioner", activityKey: "M", prereqs: ["F02", "A06"] },
+  { code: "F04", titleDa: "Definitions- og værdimængde", objectiveDa: "Angive meningsfuld definitions- og værdimængde.", category: "Funktioner", activityKey: "G", prereqs: ["F01"] },
+  { code: "F05", titleDa: "Andengradspolynomier", objectiveDa: "Bestemme rødder, toppunkt og parameterbetydning.", category: "Funktioner", activityKey: "G", prereqs: ["F01", "A03", "A06"] },
+  { code: "F06", titleDa: "Eksponentiel udvikling", objectiveDa: "Fortolke begyndelsesværdi og vækstfaktor.", category: "Funktioner", activityKey: "M", prereqs: ["F01", "A05"] },
+  { code: "F07", titleDa: "Fordobling og halvering", objectiveDa: "Bestemme fordoblings- og halveringstid.", category: "Funktioner", activityKey: "M", prereqs: ["F06", "A09"] },
+  { code: "F08", titleDa: "Potensfunktioner", objectiveDa: "Fortolke skalering i potenssammenhænge.", category: "Funktioner", activityKey: "G", prereqs: ["F01", "A03"] },
+  { code: "F09", titleDa: "Regression og modelvalg", objectiveDa: "Tilpasse og begrunde en model til data.", category: "Funktioner", activityKey: "D", prereqs: ["F03", "F06"] },
+  { code: "F10", titleDa: "Residualer og korrelation", objectiveDa: "Vurdere residualer, korrelation og forklaringsgrad kritisk.", category: "Funktioner", activityKey: "D", prereqs: ["F09"] },
+  { code: "F11", titleDa: "Polynomier af højere grad", objectiveDa: "Analysere rødder og grafisk forløb for polynomier.", category: "Funktioner", activityKey: "G", prereqs: ["F05"] },
+  { code: "F12", titleDa: "Logaritmefunktioner", objectiveDa: "Fortolke log10 og ln med korrekte definitionsmængder.", category: "Funktioner", activityKey: "G", prereqs: ["A09", "F04"] },
+  { code: "F13", titleDa: "Sammensatte funktioner", objectiveDa: "Sammensætte og beregne funktioner.", category: "Funktioner", activityKey: "W", prereqs: ["F04"] },
+  { code: "F14", titleDa: "Stykkevise funktioner", objectiveDa: "Vælge korrekt gren og håndtere grænsepunkter.", category: "Funktioner", activityKey: "G", prereqs: ["F04", "F05"] },
+  { code: "F15", titleDa: "Omvendt lineær funktion", objectiveDa: "Invertere en lineær sammenhæng med enheder.", category: "Funktioner", activityKey: "M", prereqs: ["F02", "A06"] },
+  { code: "F16", titleDa: "Trigonometriske funktioner", objectiveDa: "Fortolke periodiske funktioner og radianer.", category: "Funktioner", activityKey: "G", prereqs: ["F01"] },
+  { code: "F17", titleDa: "Harmoniske svingninger", objectiveDa: "Forbinde amplitude, periode, fase og midterlinje.", category: "Funktioner", activityKey: "G", prereqs: ["F16"] },
+  { code: "F18", titleDa: "Parallelforskydning", objectiveDa: "Forudsige vandrette og lodrette parallelforskydninger.", category: "Funktioner", activityKey: "G", prereqs: ["F04"] },
 
   // Geometry and trigonometry
-  { code: "G01", titleDa: "Trekanter og ligedannethed", objectiveDa: "Use corresponding sides and scale factors.", category: "Geometri", activityKey: "G", prereqs: ["A06", "R03"] },
-  { code: "G02", titleDa: "Pythagoras", objectiveDa: "Select and calculate the unknown side.", category: "Geometri", activityKey: "G", prereqs: ["G01", "A03"] },
-  { code: "G03", titleDa: "Sinus, cosinus og tangens", objectiveDa: "Solve right triangles; check angle mode.", category: "Geometri", activityKey: "G", prereqs: ["G02"] },
-  { code: "G04", titleDa: "Sinusrelationen", objectiveDa: "Solve suitable general-triangle problems.", category: "Geometri", activityKey: "G", prereqs: ["G03"] },
-  { code: "G05", titleDa: "Cosinusrelationen", objectiveDa: "Determine sides/angles from appropriate data.", category: "Geometri", activityKey: "G", prereqs: ["G03"] },
-  { code: "G06", titleDa: "Trekantens areal", objectiveDa: "Calculate area from sides and angle.", category: "Geometri", activityKey: "M", prereqs: ["G03"] },
-  { code: "G07", titleDa: "Areal, overflade og rumfang", objectiveDa: "Model dimensions of plane/solid figures.", category: "Geometri", activityKey: "M", prereqs: ["G02", "R03"] },
-  { code: "G08", titleDa: "Afstand mellem punkter", objectiveDa: "Derive/use the coordinate distance formula.", category: "Geometri", activityKey: "E", prereqs: ["G02", "R04"] },
-  { code: "G09", titleDa: "Linjer og skæringer", objectiveDa: "Find line equations and intersections.", category: "Geometri", activityKey: "G", prereqs: ["F02", "A08"] },
-  { code: "G10", titleDa: "Ortogonalitet og hældningsvinkel", objectiveDa: "Relate slope, angle and perpendicularity.", category: "Geometri", activityKey: "G", prereqs: ["G03", "G09"] },
-  { code: "G11", titleDa: "Punkt til linje", objectiveDa: "Determine shortest point–line distance.", category: "Geometri", activityKey: "G", prereqs: ["G08", "G09"] },
-  { code: "G12", titleDa: "Cirklens ligning", objectiveDa: "Connect centre/radius with equation.", category: "Geometri", activityKey: "G", prereqs: ["G08"] },
-  { code: "G13", titleDa: "Linje og cirkel", objectiveDa: "Solve intersections and tangency.", category: "Geometri", activityKey: "G", prereqs: ["G09", "G12", "F05"] },
-  { code: "G14", titleDa: "Parablen i koordinatsystemet", objectiveDa: "Connect quadratic geometry and intersections.", category: "Geometri", activityKey: "G", prereqs: ["F05", "G09"] },
-  { code: "G15", titleDa: "Geometriske konstruktioner", objectiveDa: "Identify medians, bisectors and circle constructions.", category: "Geometri", activityKey: "E", prereqs: ["G01"] },
+  { code: "G01", titleDa: "Trekanter og ligedannethed", objectiveDa: "Bruge ensliggende sider og målestoksforhold.", category: "Geometri", activityKey: "G", prereqs: ["A06", "R03"] },
+  { code: "G02", titleDa: "Pythagoras", objectiveDa: "Vælge og beregne den ukendte side i en retvinklet trekant.", category: "Geometri", activityKey: "G", prereqs: ["G01", "A03"] },
+  { code: "G03", titleDa: "Sinus, cosinus og tangens", objectiveDa: "Løse retvinklede trekanter og kontrollere vinkelindstilling.", category: "Geometri", activityKey: "G", prereqs: ["G02"] },
+  { code: "G04", titleDa: "Sinusrelationen", objectiveDa: "Anvende sinusrelationen i egnede trekanter.", category: "Geometri", activityKey: "G", prereqs: ["G03"] },
+  { code: "G05", titleDa: "Cosinusrelationen", objectiveDa: "Bestemme sider og vinkler med cosinusrelationen.", category: "Geometri", activityKey: "G", prereqs: ["G03"] },
+  { code: "G06", titleDa: "Trekantens areal", objectiveDa: "Beregne trekantsareal ud fra sider og vinkel.", category: "Geometri", activityKey: "M", prereqs: ["G03"] },
+  { code: "G07", titleDa: "Areal, overflade og rumfang", objectiveDa: "Modellere længde, areal, overflade og rumfang.", category: "Geometri", activityKey: "M", prereqs: ["G02", "R03"] },
+  { code: "G08", titleDa: "Afstand mellem punkter", objectiveDa: "Udlede og anvende afstandsformlen.", category: "Geometri", activityKey: "E", prereqs: ["G02", "R04"] },
+  { code: "G09", titleDa: "Linjer og skæringer", objectiveDa: "Bestemme linjers ligninger og skæringer.", category: "Geometri", activityKey: "G", prereqs: ["F02", "A08"] },
+  { code: "G10", titleDa: "Ortogonalitet og hældningsvinkel", objectiveDa: "Forbinde hældning, vinkel og ortogonalitet.", category: "Geometri", activityKey: "G", prereqs: ["G03", "G09"] },
+  { code: "G11", titleDa: "Punkt til linje", objectiveDa: "Bestemme den korteste afstand fra punkt til linje.", category: "Geometri", activityKey: "G", prereqs: ["G08", "G09"] },
+  { code: "G12", titleDa: "Cirklens ligning", objectiveDa: "Forbinde en cirkels centrum og radius med dens ligning.", category: "Geometri", activityKey: "G", prereqs: ["G08"] },
+  { code: "G13", titleDa: "Linje og cirkel", objectiveDa: "Bestemme skæringer og tangens mellem linje og cirkel.", category: "Geometri", activityKey: "G", prereqs: ["G09", "G12", "F05"] },
+  { code: "G14", titleDa: "Parablen i koordinatsystemet", objectiveDa: "Forbinde parabelgeometri med andengradsligninger.", category: "Geometri", activityKey: "G", prereqs: ["F05", "G09"] },
+  { code: "G15", titleDa: "Geometriske konstruktioner", objectiveDa: "Konstruere og forklare medianer, halveringslinjer og cirkler.", category: "Geometri", activityKey: "E", prereqs: ["G01"] },
 
   // Vectors
-  { code: "V01", titleDa: "Vektorer og koordinater", objectiveDa: "Represent displacement with components.", category: "Vektorer", activityKey: "G", prereqs: ["R04"] },
-  { code: "V02", titleDa: "Vektorregning og længde", objectiveDa: "Add, scale and calculate vector lengths.", category: "Vektorer", activityKey: "G", prereqs: ["V01", "G02"] },
-  { code: "V03", titleDa: "Polære koordinater", objectiveDa: "Convert length/direction and Cartesian components.", category: "Vektorer", activityKey: "G", prereqs: ["V02", "G03"] },
-  { code: "V04", titleDa: "Skalarprodukt og vinkler", objectiveDa: "Calculate angles and test perpendicularity.", category: "Vektorer", activityKey: "W", prereqs: ["V02", "G03"] },
-  { code: "V05", titleDa: "Projektion", objectiveDa: "Resolve a vector along a direction.", category: "Vektorer", activityKey: "G", prereqs: ["V04"] },
-  { code: "V06", titleDa: "Determinant og areal", objectiveDa: "Interpret determinant as signed area.", category: "Vektorer", activityKey: "G", prereqs: ["V02"] },
-  { code: "V07", titleDa: "Linjer med vektorer", objectiveDa: "Use parametric and normal-vector descriptions.", category: "Vektorer", activityKey: "G", prereqs: ["V04", "G09"] },
-  { code: "V08", titleDa: "Cirklens parameterfremstilling", objectiveDa: "Connect parameter and circular position.", category: "Vektorer", activityKey: "G", prereqs: ["V01", "F16", "G12"] },
-  { code: "V09", titleDa: "Vektorer i rummet", objectiveDa: "Calculate spatial lengths and dot products.", category: "Vektorer", activityKey: "G", prereqs: ["V04"] },
-  { code: "V10", titleDa: "Vektorprodukt og planer", objectiveDa: "Construct normals and plane equations.", category: "Vektorer", activityKey: "G", prereqs: ["V09"] },
-  { code: "V11", titleDa: "Rumlige skæringer og afstande", objectiveDa: "Solve line/plane intersections and distances.", category: "Vektorer", activityKey: "W", prereqs: ["V07", "V10"] },
-  { code: "V12", titleDa: "Kugler og rumlige vinkler", objectiveDa: "Analyse spheres and geometric angles.", category: "Vektorer", activityKey: "G", prereqs: ["V09", "V10", "G12"] },
-  { code: "V13", titleDa: "Vektorfunktioner", objectiveDa: "Relate parameterized coordinates to a path.", category: "Vektorer", activityKey: "G", prereqs: ["V01", "F13"] },
-  { code: "V14", titleDa: "Hastighed, acceleration og fart", objectiveDa: "Differentiate motion; distinguish speed and velocity.", category: "Vektorer", activityKey: "G", prereqs: ["V13", "D03", "D05"] },
+  { code: "V01", titleDa: "Vektorer og koordinater", objectiveDa: "Beskrive en forskydning med vektorkomponenter.", category: "Vektorer", activityKey: "G", prereqs: ["R04"] },
+  { code: "V02", titleDa: "Vektorregning og længde", objectiveDa: "Addere, skalere og beregne længder af vektorer.", category: "Vektorer", activityKey: "G", prereqs: ["V01", "G02"] },
+  { code: "V03", titleDa: "Polære koordinater", objectiveDa: "Omsætte mellem polære og kartesiske koordinater.", category: "Vektorer", activityKey: "G", prereqs: ["V02", "G03"] },
+  { code: "V04", titleDa: "Skalarprodukt og vinkler", objectiveDa: "Beregne vinkler og teste ortogonalitet med skalarprodukt.", category: "Vektorer", activityKey: "W", prereqs: ["V02", "G03"] },
+  { code: "V05", titleDa: "Projektion", objectiveDa: "Projicere en vektor på en retning.", category: "Vektorer", activityKey: "G", prereqs: ["V04"] },
+  { code: "V06", titleDa: "Determinant og areal", objectiveDa: "Fortolke determinanten som orienteret areal.", category: "Vektorer", activityKey: "G", prereqs: ["V02"] },
+  { code: "V07", titleDa: "Linjer med vektorer", objectiveDa: "Bruge parameter- og normalvektorbeskrivelser af linjer.", category: "Vektorer", activityKey: "G", prereqs: ["V04", "G09"] },
+  { code: "V08", titleDa: "Cirklens parameterfremstilling", objectiveDa: "Forbinde en parameter med positionen på en cirkel.", category: "Vektorer", activityKey: "G", prereqs: ["V01", "F16", "G12"] },
+  { code: "V09", titleDa: "Vektorer i rummet", objectiveDa: "Beregne længder og skalarprodukter i rummet.", category: "Vektorer", activityKey: "G", prereqs: ["V04"] },
+  { code: "V10", titleDa: "Vektorprodukt og planer", objectiveDa: "Konstruere normalvektorer og planers ligninger.", category: "Vektorer", activityKey: "G", prereqs: ["V09"] },
+  { code: "V11", titleDa: "Rumlige skæringer og afstande", objectiveDa: "Bestemme skæringer og afstande mellem linjer og planer.", category: "Vektorer", activityKey: "W", prereqs: ["V07", "V10"] },
+  { code: "V12", titleDa: "Kugler og rumlige vinkler", objectiveDa: "Analysere kugler og vinkler i rummet.", category: "Vektorer", activityKey: "G", prereqs: ["V09", "V10", "G12"] },
+  { code: "V13", titleDa: "Vektorfunktioner", objectiveDa: "Forbinde parameterkurver med en bevægelsesbane.", category: "Vektorer", activityKey: "G", prereqs: ["V01", "F13"] },
+  { code: "V14", titleDa: "Hastighed, acceleration og fart", objectiveDa: "Differentiere bevægelse og skelne fart fra hastighed.", category: "Vektorer", activityKey: "G", prereqs: ["V13", "D03", "D05"] },
 
   // Differentiation
-  { code: "D01", titleDa: "Sekant og ændringshastighed", objectiveDa: "Calculate and interpret average change.", category: "Differentialregning", activityKey: "G", prereqs: ["F02", "F04"] },
-  { code: "D02", titleDa: "Differentialkvotient", objectiveDa: "Explain local rate through shrinking intervals.", category: "Differentialregning", activityKey: "G", prereqs: ["D01"] },
-  { code: "D03", titleDa: "Polynomiers afledte", objectiveDa: "Differentiate linear and polynomial expressions.", category: "Differentialregning", activityKey: "W", prereqs: ["D02", "A03"] },
-  { code: "D04", titleDa: "Sum, differens og konstant", objectiveDa: "Combine basic derivative rules.", category: "Differentialregning", activityKey: "W", prereqs: ["D03"] },
-  { code: "D05", titleDa: "Eksponentialfunktioners afledte", objectiveDa: "Differentiate exponential models.", category: "Differentialregning", activityKey: "W", prereqs: ["D02", "F06"] },
-  { code: "D06", titleDa: "Tangentens ligning", objectiveDa: "Determine a tangent at a specified input.", category: "Differentialregning", activityKey: "G", prereqs: ["D03", "F02"] },
-  { code: "D07", titleDa: "Monotoniforhold og ekstrema", objectiveDa: "Justify extrema using derivative signs.", category: "Differentialregning", activityKey: "W", prereqs: ["D04", "D06"] },
-  { code: "D08", titleDa: "Optimering", objectiveDa: "Optimize a model including boundaries.", category: "Differentialregning", activityKey: "M", prereqs: ["D07", "F04"] },
-  { code: "D09", titleDa: "Produktreglen", objectiveDa: "Differentiate a product and check expansion.", category: "Differentialregning", activityKey: "W", prereqs: ["D04"] },
-  { code: "D10", titleDa: "Kædereglen", objectiveDa: "Identify inner/outer functions and differentiate.", category: "Differentialregning", activityKey: "W", prereqs: ["D04", "F13"] },
-  { code: "D11", titleDa: "Potens- og logaritmeafledte", objectiveDa: "Apply derivatives with domain restrictions.", category: "Differentialregning", activityKey: "W", prereqs: ["D02", "F08", "F12"] },
-  { code: "D12", titleDa: "Trigonometriske afledte", objectiveDa: "Differentiate periodic models.", category: "Differentialregning", activityKey: "W", prereqs: ["D02", "F16"] },
-  { code: "D13", titleDa: "Grænseværdi og kontinuitet", objectiveDa: "Distinguish continuity from differentiability.", category: "Differentialregning", activityKey: "G", prereqs: ["D02", "F04"] },
-  { code: "D14", titleDa: "Anden afledede og krumning", objectiveDa: "Interpret curvature and inflection behaviour.", category: "Differentialregning", activityKey: "G", prereqs: ["D07"] },
+  { code: "D01", titleDa: "Sekant og ændringshastighed", objectiveDa: "Beregne og fortolke gennemsnitlig ændringshastighed.", category: "Differentialregning", activityKey: "G", prereqs: ["F02", "F04"] },
+  { code: "D02", titleDa: "Differentialkvotient", objectiveDa: "Forklare lokal ændringshastighed med mindre intervaller.", category: "Differentialregning", activityKey: "G", prereqs: ["D01"] },
+  { code: "D03", titleDa: "Polynomiers afledte", objectiveDa: "Differentiere lineære funktioner og polynomier.", category: "Differentialregning", activityKey: "W", prereqs: ["D02", "A03"] },
+  { code: "D04", titleDa: "Sum, differens og konstant", objectiveDa: "Kombinere sum-, differens- og konstantregler.", category: "Differentialregning", activityKey: "W", prereqs: ["D03"] },
+  { code: "D05", titleDa: "Eksponentialfunktioners afledte", objectiveDa: "Differentiere eksponentielle modeller.", category: "Differentialregning", activityKey: "W", prereqs: ["D02", "F06"] },
+  { code: "D06", titleDa: "Tangentens ligning", objectiveDa: "Bestemme tangentens ligning i et punkt.", category: "Differentialregning", activityKey: "G", prereqs: ["D03", "F02"] },
+  { code: "D07", titleDa: "Monotoniforhold og ekstrema", objectiveDa: "Begrunde monotoni og ekstrema med fortegnet af den afledede.", category: "Differentialregning", activityKey: "W", prereqs: ["D04", "D06"] },
+  { code: "D08", titleDa: "Optimering", objectiveDa: "Optimere en model og kontrollere randpunkter.", category: "Differentialregning", activityKey: "M", prereqs: ["D07", "F04"] },
+  { code: "D09", titleDa: "Produktreglen", objectiveDa: "Anvende produktreglen og kontrollere ved omskrivning.", category: "Differentialregning", activityKey: "W", prereqs: ["D04"] },
+  { code: "D10", titleDa: "Kædereglen", objectiveDa: "Identificere indre og ydre funktion og bruge kædereglen.", category: "Differentialregning", activityKey: "W", prereqs: ["D04", "F13"] },
+  { code: "D11", titleDa: "Potens- og logaritmeafledte", objectiveDa: "Differentiere potens- og logaritmefunktioner med domænekrav.", category: "Differentialregning", activityKey: "W", prereqs: ["D02", "F08", "F12"] },
+  { code: "D12", titleDa: "Trigonometriske afledte", objectiveDa: "Differentiere trigonometriske funktioner.", category: "Differentialregning", activityKey: "W", prereqs: ["D02", "F16"] },
+  { code: "D13", titleDa: "Grænseværdi og kontinuitet", objectiveDa: "Skelne mellem kontinuitet og differentiabilitet.", category: "Differentialregning", activityKey: "G", prereqs: ["D02", "F04"] },
+  { code: "D14", titleDa: "Anden afledede og krumning", objectiveDa: "Fortolke krumning og vendepunkter med anden afledede.", category: "Differentialregning", activityKey: "G", prereqs: ["D07"] },
 
   // Integration
-  { code: "I01", titleDa: "Stamfunktion og integrationsprøve", objectiveDa: "Check an antiderivative by differentiation.", category: "Integralregning", activityKey: "W", prereqs: ["D04"] },
-  { code: "I02", titleDa: "Areal under positiv graf", objectiveDa: "Calculate area using an antiderivative.", category: "Integralregning", activityKey: "G", prereqs: ["I01", "F04"] },
-  { code: "I03", titleDa: "Ubestemte integraler", objectiveDa: "Include integration constants and verify.", category: "Integralregning", activityKey: "W", prereqs: ["I01"] },
-  { code: "I04", titleDa: "Bestemt integral og fortegn", objectiveDa: "Distinguish signed accumulation from area.", category: "Integralregning", activityKey: "G", prereqs: ["I02"] },
-  { code: "I05", titleDa: "Integrationsregler", objectiveDa: "Integrate sums, differences and constant multiples.", category: "Integralregning", activityKey: "W", prereqs: ["I03", "D04"] },
-  { code: "I06", titleDa: "Flere stamfunktioner", objectiveDa: "Select antiderivatives from permitted families.", category: "Integralregning", activityKey: "W", prereqs: ["I05", "D05", "D11"] },
-  { code: "I07", titleDa: "Integration ved substitution", objectiveDa: "Choose substitution and transform bounds.", category: "Integralregning", activityKey: "W", prereqs: ["I05", "D10"] },
-  { code: "I08", titleDa: "Areal mellem grafer", objectiveDa: "Find intersections and integrate the difference.", category: "Integralregning", activityKey: "G", prereqs: ["I04", "A07"] },
-  { code: "I09", titleDa: "Rumfang ved integration", objectiveDa: "Calculate appropriate solids of revolution.", category: "Integralregning", activityKey: "M", prereqs: ["I04", "G07"] },
-  { code: "I10", titleDa: "Kurvelængde", objectiveDa: "Calculate length using the derivative.", category: "Integralregning", activityKey: "N", prereqs: ["I04", "D03"] },
+  { code: "I01", titleDa: "Stamfunktion og integrationsprøve", objectiveDa: "Kontrollere en stamfunktion ved differentiation.", category: "Integralregning", activityKey: "W", prereqs: ["D04"] },
+  { code: "I02", titleDa: "Areal under positiv graf", objectiveDa: "Beregne areal under en positiv graf med en stamfunktion.", category: "Integralregning", activityKey: "G", prereqs: ["I01", "F04"] },
+  { code: "I03", titleDa: "Ubestemte integraler", objectiveDa: "Bestemme ubestemte integraler med integrationskonstant.", category: "Integralregning", activityKey: "W", prereqs: ["I01"] },
+  { code: "I04", titleDa: "Bestemt integral og fortegn", objectiveDa: "Skelne mellem fortegnet integral og geometrisk areal.", category: "Integralregning", activityKey: "G", prereqs: ["I02"] },
+  { code: "I05", titleDa: "Integrationsregler", objectiveDa: "Integrere summer, differenser og konstante faktorer.", category: "Integralregning", activityKey: "W", prereqs: ["I03", "D04"] },
+  { code: "I06", titleDa: "Flere stamfunktioner", objectiveDa: "Vælge stamfunktioner fra relevante funktionsfamilier.", category: "Integralregning", activityKey: "W", prereqs: ["I05", "D05", "D11"] },
+  { code: "I07", titleDa: "Integration ved substitution", objectiveDa: "Vælge substitution og omforme grænser korrekt.", category: "Integralregning", activityKey: "W", prereqs: ["I05", "D10"] },
+  { code: "I08", titleDa: "Areal mellem grafer", objectiveDa: "Bestemme skæringer og integrere forskellen mellem grafer.", category: "Integralregning", activityKey: "G", prereqs: ["I04", "A07"] },
+  { code: "I09", titleDa: "Rumfang ved integration", objectiveDa: "Beregne rumfang af passende omdrejningslegemer.", category: "Integralregning", activityKey: "M", prereqs: ["I04", "G07"] },
+  { code: "I10", titleDa: "Kurvelængde", objectiveDa: "Beregne kurvelængde ved hjælp af den afledede.", category: "Integralregning", activityKey: "N", prereqs: ["I04", "D03"] },
 
   // Differential equations and numerical/discrete methods
-  { code: "E01", titleDa: "Differentialligninger og kontrol", objectiveDa: "Verify a proposed function by substitution.", category: "Differentialligninger", activityKey: "W", prereqs: ["D04", "I01"] },
-  { code: "E02", titleDa: "Begyndelsesbetingelser", objectiveDa: "Distinguish general and particular solutions.", category: "Differentialligninger", activityKey: "W", prereqs: ["E01", "A06"] },
-  { code: "E03", titleDa: "Vækstmodeller", objectiveDa: "Solve y'=f(x), y'=ky and y'=b-ay.", category: "Differentialligninger", activityKey: "M", prereqs: ["E02", "I06"] },
-  { code: "E04", titleDa: "Logistisk vækst", objectiveDa: "Interpret y'=ay(M-y) and equilibria.", category: "Differentialligninger", activityKey: "G", prereqs: ["E03"] },
-  { code: "E05", titleDa: "Separation af variable", objectiveDa: "Separate, integrate and check exclusions.", category: "Differentialligninger", activityKey: "W", prereqs: ["E02", "I07"] },
-  { code: "E06", titleDa: "Hældningsfelter", objectiveDa: "Read local slopes and solution behaviour.", category: "Differentialligninger", activityKey: "G", prereqs: ["E01", "D06"] },
-  { code: "E07", titleDa: "Eulers metode", objectiveDa: "Approximate a solution and compare step sizes.", category: "Differentialligninger", activityKey: "N", prereqs: ["E02"] },
-  { code: "N01", titleDa: "Newtons metode", objectiveDa: "Iterate roots; recognize failure conditions.", category: "Numeriske metoder", activityKey: "N", prereqs: ["D06", "A07"] },
-  { code: "N02", titleDa: "Talfølger og rekursion", objectiveDa: "Calculate and interpret sequence terms.", category: "Numeriske metoder", activityKey: "N", prereqs: ["A02"] },
-  { code: "N03", titleDa: "Diskrete modeller", objectiveDa: "Build and assess a recurrence model.", category: "Numeriske metoder", activityKey: "M", prereqs: ["N02", "A04"] },
+  { code: "E01", titleDa: "Differentialligninger og kontrol", objectiveDa: "Kontrollere en foreslået løsning ved indsættelse.", category: "Differentialligninger", activityKey: "W", prereqs: ["D04", "I01"] },
+  { code: "E02", titleDa: "Begyndelsesbetingelser", objectiveDa: "Skelne mellem generel og partikulær løsning.", category: "Differentialligninger", activityKey: "W", prereqs: ["E01", "A06"] },
+  { code: "E03", titleDa: "Vækstmodeller", objectiveDa: "Løse og fortolke grundlæggende vækstdifferentialligninger.", category: "Differentialligninger", activityKey: "M", prereqs: ["E02", "I06"] },
+  { code: "E04", titleDa: "Logistisk vækst", objectiveDa: "Fortolke logistisk vækst og ligevægte.", category: "Differentialligninger", activityKey: "G", prereqs: ["E03"] },
+  { code: "E05", titleDa: "Separation af variable", objectiveDa: "Separere variable, integrere og kontrollere udelukkelser.", category: "Differentialligninger", activityKey: "W", prereqs: ["E02", "I07"] },
+  { code: "E06", titleDa: "Hældningsfelter", objectiveDa: "Aflæse lokale hældninger og løsningsforløb.", category: "Differentialligninger", activityKey: "G", prereqs: ["E01", "D06"] },
+  { code: "E07", titleDa: "Eulers metode", objectiveDa: "Approksimere en løsning med Euler og sammenligne skridtlængder.", category: "Differentialligninger", activityKey: "N", prereqs: ["E02"] },
+  { code: "N01", titleDa: "Newtons metode", objectiveDa: "Iterere rødder med Newtons metode og genkende fejltilfælde.", category: "Numeriske metoder", activityKey: "N", prereqs: ["D06", "A07"] },
+  { code: "N02", titleDa: "Talfølger og rekursion", objectiveDa: "Beregne og fortolke led i talfølger.", category: "Numeriske metoder", activityKey: "N", prereqs: ["A02"] },
+  { code: "N03", titleDa: "Diskrete modeller", objectiveDa: "Opbygge og vurdere en rekursiv model.", category: "Numeriske metoder", activityKey: "M", prereqs: ["N02", "A04"] },
 
   // Statistics and probability
-  { code: "P01", titleDa: "Data og diagrammer", objectiveDa: "Organize observations and choose displays.", category: "Statistik", activityKey: "D", prereqs: ["R04"] },
-  { code: "P02", titleDa: "Statistiske deskriptorer", objectiveDa: "Interpret centre and spread in context.", category: "Statistik", activityKey: "D", prereqs: ["P01", "A01"] },
-  { code: "P03", titleDa: "Grupperede observationer", objectiveDa: "Work with intervals and grouped summaries.", category: "Statistik", activityKey: "D", prereqs: ["P02"] },
-  { code: "P04", titleDa: "Stikprøver og repræsentativitet", objectiveDa: "Identify selection bias and sampling limits.", category: "Statistik", activityKey: "D", prereqs: ["P01"] },
-  { code: "P05", titleDa: "Sandsynlighedsfelter", objectiveDa: "Define outcomes/events and calculate probabilities.", category: "Statistik", activityKey: "D", prereqs: ["A04"] },
-  { code: "P06", titleDa: "Kombinatorik", objectiveDa: "Count outcomes with combinations and factorials.", category: "Statistik", activityKey: "W", prereqs: ["P05", "A01"] },
-  { code: "P07", titleDa: "Betinget sandsynlighed", objectiveDa: "Use conditional information correctly.", category: "Statistik", activityKey: "D", prereqs: ["P05"] },
-  { code: "P08", titleDa: "Stokastiske variable", objectiveDa: "Interpret expectation and standard deviation.", category: "Statistik", activityKey: "D", prereqs: ["P05", "P02"] },
-  { code: "P09", titleDa: "Binomialfordelingen", objectiveDa: "Check assumptions and compute probabilities.", category: "Statistik", activityKey: "D", prereqs: ["P06", "P08"] },
-  { code: "P10", titleDa: "Estimation af sandsynlighed", objectiveDa: "Estimate a population proportion from observations.", category: "Statistik", activityKey: "D", prereqs: ["P09"] },
-  { code: "P11", titleDa: "Binomialtest", objectiveDa: "Form hypotheses and interpret rejection regions.", category: "Statistik", activityKey: "D", prereqs: ["P09", "P10"] },
-  { code: "P12", titleDa: "Konfidensinterval for andel", objectiveDa: "Construct and interpret interval estimates.", category: "Statistik", activityKey: "D", prereqs: ["P10"] },
-  { code: "P13", titleDa: "Normalfordelingen", objectiveDa: "Calculate and interpret normal probabilities.", category: "Statistik", activityKey: "G", prereqs: ["P08"] },
-  { code: "P14", titleDa: "Konfidensinterval for middelværdi", objectiveDa: "Estimate a mean with justified assumptions.", category: "Statistik", activityKey: "D", prereqs: ["P13", "P04"] },
-  { code: "P15", titleDa: "Chi-i-anden: fordeling", objectiveDa: "Compare observed and expected frequencies.", category: "Statistik", activityKey: "D", prereqs: ["P05", "P04"] },
-  { code: "P16", titleDa: "Chi-i-anden: uafhængighed", objectiveDa: "Test categorical association with a contingency table.", category: "Statistik", activityKey: "D", prereqs: ["P15"] },
-  { code: "P17", titleDa: "Usikkerhed på regressionshældning", objectiveDa: "Interpret a slope confidence interval.", category: "Statistik", activityKey: "D", prereqs: ["F10", "P14"] },
+  { code: "P01", titleDa: "Data og diagrammer", objectiveDa: "Organisere observationer og vælge egnede diagrammer.", category: "Statistik", activityKey: "D", prereqs: ["R04"] },
+  { code: "P02", titleDa: "Statistiske deskriptorer", objectiveDa: "Fortolke centrum og spredning i en kontekst.", category: "Statistik", activityKey: "D", prereqs: ["P01", "A01"] },
+  { code: "P03", titleDa: "Grupperede observationer", objectiveDa: "Arbejde med intervaller og grupperede observationer.", category: "Statistik", activityKey: "D", prereqs: ["P02"] },
+  { code: "P04", titleDa: "Stikprøver og repræsentativitet", objectiveDa: "Vurdere udvælgelsesbias og stikprøvens begrænsninger.", category: "Statistik", activityKey: "D", prereqs: ["P01"] },
+  { code: "P05", titleDa: "Sandsynlighedsfelter", objectiveDa: "Definere udfald og hændelser samt beregne sandsynligheder.", category: "Statistik", activityKey: "D", prereqs: ["A04"] },
+  { code: "P06", titleDa: "Kombinatorik", objectiveDa: "Tælle udfald med kombinationer og fakultet.", category: "Statistik", activityKey: "W", prereqs: ["P05", "A01"] },
+  { code: "P07", titleDa: "Betinget sandsynlighed", objectiveDa: "Anvende betinget sandsynlighed korrekt.", category: "Statistik", activityKey: "D", prereqs: ["P05"] },
+  { code: "P08", titleDa: "Stokastiske variable", objectiveDa: "Fortolke middelværdi og standardafvigelse for stokastiske variable.", category: "Statistik", activityKey: "D", prereqs: ["P05", "P02"] },
+  { code: "P09", titleDa: "Binomialfordelingen", objectiveDa: "Kontrollere antagelser og beregne binomialsandsynligheder.", category: "Statistik", activityKey: "D", prereqs: ["P06", "P08"] },
+  { code: "P10", titleDa: "Estimation af sandsynlighed", objectiveDa: "Estimere en populationsandel fra observationer.", category: "Statistik", activityKey: "D", prereqs: ["P09"] },
+  { code: "P11", titleDa: "Binomialtest", objectiveDa: "Opstille hypoteser og fortolke et forkastelsesområde.", category: "Statistik", activityKey: "D", prereqs: ["P09", "P10"] },
+  { code: "P12", titleDa: "Konfidensinterval for andel", objectiveDa: "Konstruere og fortolke et konfidensinterval for en andel.", category: "Statistik", activityKey: "D", prereqs: ["P10"] },
+  { code: "P13", titleDa: "Normalfordelingen", objectiveDa: "Beregne og fortolke normalfordelingssandsynligheder.", category: "Statistik", activityKey: "G", prereqs: ["P08"] },
+  { code: "P14", titleDa: "Konfidensinterval for middelværdi", objectiveDa: "Estimere en middelværdi med begrundede antagelser.", category: "Statistik", activityKey: "D", prereqs: ["P13", "P04"] },
+  { code: "P15", titleDa: "Chi-i-anden: fordeling", objectiveDa: "Sammenligne observerede og forventede hyppigheder.", category: "Statistik", activityKey: "D", prereqs: ["P05", "P04"] },
+  { code: "P16", titleDa: "Chi-i-anden: uafhængighed", objectiveDa: "Teste sammenhæng i en krydstabel.", category: "Statistik", activityKey: "D", prereqs: ["P15"] },
+  { code: "P17", titleDa: "Usikkerhed på regressionshældning", objectiveDa: "Fortolke et konfidensinterval for en regressionshældning.", category: "Statistik", activityKey: "D", prereqs: ["F10", "P14"] },
 
   // Finance and two-variable optimization
-  { code: "B01", titleDa: "Indekstal", objectiveDa: "Compare indexed changes against a base.", category: "Finans", activityKey: "M", prereqs: ["A04"] },
-  { code: "B02", titleDa: "Kapitalværdi og terminer", objectiveDa: "Relate money values across dates.", category: "Finans", activityKey: "M", prereqs: ["A05"] },
-  { code: "B03", titleDa: "Opsparingsannuitet", objectiveDa: "Calculate accumulated regular payments.", category: "Finans", activityKey: "M", prereqs: ["B02"] },
-  { code: "B04", titleDa: "Låneannuitet", objectiveDa: "Relate principal, payment, rate and periods.", category: "Finans", activityKey: "M", prereqs: ["B02", "A06"] },
-  { code: "B05", titleDa: "Amortisering og restgæld", objectiveDa: "Produce a schedule and outstanding balance.", category: "Finans", activityKey: "D", prereqs: ["B04"] },
-  { code: "B06", titleDa: "Effektiv og gennemsnitlig rente", objectiveDa: "Compare rates with consistent periods.", category: "Finans", activityKey: "M", prereqs: ["B02", "A09"] },
-  { code: "O01", titleDa: "Lineær optimering", objectiveDa: "Optimize an objective over feasible constraints.", category: "Optimering", activityKey: "G", prereqs: ["A08", "F02"] },
-  { code: "O02", titleDa: "Følsomhedsanalyse", objectiveDa: "Investigate changes to an optimum.", category: "Optimering", activityKey: "G", prereqs: ["O01"] },
-  { code: "O03", titleDa: "Kvadratisk optimering i to variable", objectiveDa: "Interpret level curves and constrained optima.", category: "Optimering", activityKey: "G", prereqs: ["O01", "F05"] },
+  { code: "B01", titleDa: "Indekstal", objectiveDa: "Sammenligne indekserede ændringer med et basisår.", category: "Finans", activityKey: "M", prereqs: ["A04"] },
+  { code: "B02", titleDa: "Kapitalværdi og terminer", objectiveDa: "Sammenholde pengeværdier på forskellige tidspunkter.", category: "Finans", activityKey: "M", prereqs: ["A05"] },
+  { code: "B03", titleDa: "Opsparingsannuitet", objectiveDa: "Beregne slutværdi af regelmæssige indbetalinger.", category: "Finans", activityKey: "M", prereqs: ["B02"] },
+  { code: "B04", titleDa: "Låneannuitet", objectiveDa: "Forbinde hovedstol, ydelse, rente og antal terminer.", category: "Finans", activityKey: "M", prereqs: ["B02", "A06"] },
+  { code: "B05", titleDa: "Amortisering og restgæld", objectiveDa: "Opstille amortiseringsplan og beregne restgæld.", category: "Finans", activityKey: "D", prereqs: ["B04"] },
+  { code: "B06", titleDa: "Effektiv og gennemsnitlig rente", objectiveDa: "Sammenligne renter med ens perioder og betingelser.", category: "Finans", activityKey: "M", prereqs: ["B02", "A09"] },
+  { code: "O01", titleDa: "Lineær optimering", objectiveDa: "Optimere en målfunktion under lineære begrænsninger.", category: "Optimering", activityKey: "G", prereqs: ["A08", "F02"] },
+  { code: "O02", titleDa: "Følsomhedsanalyse", objectiveDa: "Undersøge hvordan et optimum ændres med forudsætningerne.", category: "Optimering", activityKey: "G", prereqs: ["O01"] },
+  { code: "O03", titleDa: "Kvadratisk optimering i to variable", objectiveDa: "Fortolke niveaukurver og bundne optima i to variable.", category: "Optimering", activityKey: "G", prereqs: ["O01", "F05"] },
 
   // Communication, reasoning and modelling
-  { code: "Q01", titleDa: "En matematisk besvarelse", objectiveDa: "Present assumptions, method, working and conclusion.", category: "Kommunikation", activityKey: "E", prereqs: ["A06"] },
-  { code: "Q02", titleDa: "Forklaring, eksempel og bevis", objectiveDa: "Distinguish illustration from general argument.", category: "Kommunikation", activityKey: "E", prereqs: [] },
-  { code: "Q03", titleDa: "Mundtlig matematik", objectiveDa: "Explain a topic and answer follow-up questions.", category: "Kommunikation", activityKey: "E", prereqs: [] },
-  { code: "Q04", titleDa: "Fra situation til model", objectiveDa: "Define variables, assumptions and limitations.", category: "Kommunikation", activityKey: "M", prereqs: ["F09"] },
-  { code: "Q05", titleDa: "Digitale værktøjer med dokumentation", objectiveDa: "Explain commands, outputs and independent checks.", category: "Kommunikation", activityKey: "W", prereqs: ["A07"] },
-  { code: "Q06", titleDa: "Ukendt problem og faglig tekst", objectiveDa: "Extract meaning and transfer a known method.", category: "Kommunikation", activityKey: "E", prereqs: [] },
+  { code: "Q01", titleDa: "En matematisk besvarelse", objectiveDa: "Præsentere antagelser, metode, beregning og konklusion.", category: "Kommunikation", activityKey: "E", prereqs: ["A06"] },
+  { code: "Q02", titleDa: "Forklaring, eksempel og bevis", objectiveDa: "Skelne et eksempel fra et generelt argument eller bevis.", category: "Kommunikation", activityKey: "E", prereqs: [] },
+  { code: "Q03", titleDa: "Mundtlig matematik", objectiveDa: "Forklare et emne mundtligt og svare på opfølgning.", category: "Kommunikation", activityKey: "E", prereqs: [] },
+  { code: "Q04", titleDa: "Fra situation til model", objectiveDa: "Definere variable, antagelser og modelbegrænsninger.", category: "Kommunikation", activityKey: "M", prereqs: ["F09"] },
+  { code: "Q05", titleDa: "Digitale værktøjer med dokumentation", objectiveDa: "Dokumentere digitale kommandoer, output og egen kontrol.", category: "Kommunikation", activityKey: "W", prereqs: ["A07"] },
+  { code: "Q06", titleDa: "Ukendt problem og faglig tekst", objectiveDa: "Udtrække information og overføre en kendt metode til et ukendt problem.", category: "Kommunikation", activityKey: "E", prereqs: [] },
 ];
 
 const TRACKS = [
@@ -359,6 +359,7 @@ async function main() {
 
   const lessonIdByCode = new Map<string, string>();
   const skillIdByCode = new Map<string, string>();
+  let updatedCount = 0;
   for (const l of LESSONS) {
     let [lesson] = await db.select().from(lessons).where(eq(lessons.catalogueCode, l.code)).limit(1);
     if (!lesson) {
@@ -372,6 +373,22 @@ async function main() {
           activityKey: l.activityKey,
         })
         .returning();
+    } else if (
+      lesson.titleDa !== l.titleDa ||
+      lesson.objectiveDa !== l.objectiveDa ||
+      lesson.category !== l.category ||
+      lesson.activityKey !== l.activityKey
+    ) {
+      // Catalogue metadata (title/objective/category/activity) is owned by
+      // this seed and kept in sync on every run. Authored content — status,
+      // video, explanation, worked example, GeoGebra/written-practice config
+      // — belongs to the lesson-authoring scripts and is never touched here.
+      [lesson] = await db
+        .update(lessons)
+        .set({ titleDa: l.titleDa, objectiveDa: l.objectiveDa, category: l.category, activityKey: l.activityKey })
+        .where(eq(lessons.id, lesson.id))
+        .returning();
+      updatedCount++;
     }
     lessonIdByCode.set(l.code, lesson.id);
 
@@ -429,7 +446,7 @@ async function main() {
     }
   }
 
-  console.log(`Seeded curriculum catalogue: ${LESSONS.length} lessons, ${TRACKS.length} tracks, ${mappingCount} new track-lesson mappings, ${SOURCE_RECORDS.length} source records.`);
+  console.log(`Seeded curriculum catalogue: ${LESSONS.length} lessons (${updatedCount} metadata updates), ${TRACKS.length} tracks, ${mappingCount} new track-lesson mappings, ${SOURCE_RECORDS.length} source records.`);
 }
 
 main()

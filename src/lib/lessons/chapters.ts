@@ -1,0 +1,179 @@
+import { and, eq, inArray, asc } from "drizzle-orm";
+import { db } from "@/lib/db";
+import { chapters, lessons, lessonContentBlocks, lessonContentBlockCompletions, type LessonContentBlockContent } from "@/lib/db/schema";
+import { toClientContent, type ClientLessonContentBlockContent } from "@/lib/lessons/content-blocks";
+
+export type ChapterListItem = { id: string; category: string; titleDa: string };
+
+/** For the Courses page — which chapters exist per category, so lessons
+ * already grouped into one can be shown as a chapter card instead of in the
+ * flat per-category grid. */
+export async function getChaptersByCategory(): Promise<ChapterListItem[]> {
+  return db
+    .select({ id: chapters.id, category: chapters.category, titleDa: chapters.titleDa })
+    .from(chapters)
+    .orderBy(asc(chapters.sortOrder));
+}
+
+// One row per published content block in a lesson's step path — what the
+// chapter page's sidebar accordion lists under each Afsnit. Mirrors exactly
+// what LessonStepPath renders (same block types, same order), just summarized
+// for a list row instead of full content.
+export type AfsnitStep = {
+  id: string;
+  blockType: string;
+  titleDa: string | null;
+  durationMinutes: number | null;
+  questionCount: number | null;
+  videoUrl: string | null;
+  completed: boolean;
+  // Client-safe content (answer keys already stripped, same as
+  // getPublishedContentBlocks) — lets the chapter page render and grade the
+  // step directly instead of only linking out to /explore.
+  content: ClientLessonContentBlockContent;
+};
+
+export type AfsnitRow = {
+  lessonId: string;
+  catalogueCode: string;
+  titleDa: string;
+  objectiveDa: string;
+  videoCompleted: number;
+  videoTotal: number;
+  quizCompleted: number;
+  quizTotal: number;
+  steps: AfsnitStep[];
+  // Mirrors the lesson overview page's own branch (src/app/(app)/lessons/[lessonId]/page.tsx):
+  // written-practice lessons (Q01/Q03-style) only have "respond", never practise/demonstrate.
+  isWrittenPractice: boolean;
+};
+
+export type ChapterDetail = {
+  id: string;
+  category: string;
+  titleDa: string;
+  descriptionDa: string | null;
+  afsnit: AfsnitRow[];
+  // Fuldførelse — share of all blocks (any type) the student has completed.
+  completionPercent: number;
+  // Performance — accuracy across graded blocks only (knowledge_check/quiz_set).
+  // null when nothing graded has been attempted yet, distinct from 0% (attempted
+  // everything and got none right) — the chapter page shows a neutral state
+  // for null rather than implying a 0% score that was never earned.
+  performancePercent: number | null;
+};
+
+const QUIZ_LIKE_TYPES = new Set(["knowledge_check", "quiz_set"]);
+
+/** Video/quiz counts are real counts of `video` / `knowledge_check`+`quiz_set`
+ * content blocks per lesson (Afsnit), not total embedded questions — matches
+ * counting path *nodes*, same as the reference's "X/Y Videoer" / "X/Y Quiz". */
+export async function getChapterWithAfsnit(chapterId: string, userId: string): Promise<ChapterDetail | null> {
+  const [chapter] = await db.select().from(chapters).where(eq(chapters.id, chapterId)).limit(1);
+  if (!chapter) return null;
+
+  const chapterLessons = await db
+    .select({
+      id: lessons.id,
+      titleDa: lessons.titleDa,
+      objectiveDa: lessons.objectiveDa,
+      catalogueCode: lessons.catalogueCode,
+      writtenPracticeConfig: lessons.writtenPracticeConfig,
+    })
+    .from(lessons)
+    .where(eq(lessons.chapterId, chapterId))
+    .orderBy(asc(lessons.catalogueCode));
+
+  if (chapterLessons.length === 0) {
+    return {
+      id: chapter.id,
+      category: chapter.category,
+      titleDa: chapter.titleDa,
+      descriptionDa: chapter.descriptionDa,
+      afsnit: [],
+      completionPercent: 0,
+      performancePercent: null,
+    };
+  }
+
+  const lessonIds = chapterLessons.map((l) => l.id);
+  const blocks = await db
+    .select({
+      id: lessonContentBlocks.id,
+      lessonId: lessonContentBlocks.lessonId,
+      blockType: lessonContentBlocks.blockType,
+      titleDa: lessonContentBlocks.titleDa,
+      content: lessonContentBlocks.content,
+      sortOrder: lessonContentBlocks.sortOrder,
+    })
+    .from(lessonContentBlocks)
+    .where(and(inArray(lessonContentBlocks.lessonId, lessonIds), eq(lessonContentBlocks.publicationStatus, "published")))
+    .orderBy(asc(lessonContentBlocks.sortOrder));
+
+  const blockIds = blocks.map((b) => b.id);
+  const completions =
+    blockIds.length > 0
+      ? await db
+          .select({
+            blockId: lessonContentBlockCompletions.blockId,
+            correctCount: lessonContentBlockCompletions.correctCount,
+            totalCount: lessonContentBlockCompletions.totalCount,
+          })
+          .from(lessonContentBlockCompletions)
+          .where(and(eq(lessonContentBlockCompletions.userId, userId), inArray(lessonContentBlockCompletions.blockId, blockIds)))
+      : [];
+  const completedIds = new Set(completions.map((c) => c.blockId));
+
+  const afsnit: AfsnitRow[] = chapterLessons.map((lesson) => {
+    const lessonBlocks = blocks.filter((b) => b.lessonId === lesson.id);
+    const videoBlocks = lessonBlocks.filter((b) => b.blockType === "video");
+    const quizBlocks = lessonBlocks.filter((b) => QUIZ_LIKE_TYPES.has(b.blockType));
+    const steps: AfsnitStep[] = lessonBlocks.map((b) => {
+      const content = b.content as LessonContentBlockContent;
+      return {
+        id: b.id,
+        blockType: b.blockType,
+        titleDa: b.titleDa,
+        durationMinutes: content.type === "video" ? content.durationMinutes : null,
+        questionCount: content.type === "quiz_set" ? content.questions.length : null,
+        videoUrl: content.type === "video" ? content.videoUrl : null,
+        completed: completedIds.has(b.id),
+        content: toClientContent(content),
+      };
+    });
+    return {
+      lessonId: lesson.id,
+      catalogueCode: lesson.catalogueCode,
+      titleDa: lesson.titleDa,
+      objectiveDa: lesson.objectiveDa,
+      videoTotal: videoBlocks.length,
+      videoCompleted: videoBlocks.filter((b) => completedIds.has(b.id)).length,
+      quizTotal: quizBlocks.length,
+      quizCompleted: quizBlocks.filter((b) => completedIds.has(b.id)).length,
+      steps,
+      isWrittenPractice: lesson.writtenPracticeConfig !== null,
+    };
+  });
+
+  const completionPercent = blocks.length > 0 ? Math.round((completedIds.size / blocks.length) * 100) : 0;
+
+  const gradedCompletions = completions.filter((c) => c.totalCount != null && c.totalCount > 0);
+  const gradedCorrect = gradedCompletions.reduce((sum, c) => sum + (c.correctCount ?? 0), 0);
+  const gradedTotal = gradedCompletions.reduce((sum, c) => sum + (c.totalCount ?? 0), 0);
+  const performancePercent = gradedTotal > 0 ? Math.round((gradedCorrect / gradedTotal) * 100) : null;
+
+  return {
+    id: chapter.id,
+    category: chapter.category,
+    titleDa: chapter.titleDa,
+    descriptionDa: chapter.descriptionDa,
+    afsnit,
+    completionPercent,
+    performancePercent,
+  };
+}
+
+export async function getChapterTitle(chapterId: string): Promise<string | null> {
+  const [chapter] = await db.select({ titleDa: chapters.titleDa }).from(chapters).where(eq(chapters.id, chapterId)).limit(1);
+  return chapter?.titleDa ?? null;
+}
