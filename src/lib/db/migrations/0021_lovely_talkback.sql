@@ -1,0 +1,1 @@
+ALTER TYPE "public"."lesson_content_block_type" ADD VALUE 'interactive_exercise';

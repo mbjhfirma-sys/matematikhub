@@ -1,0 +1,1 @@
+ALTER TYPE "public"."lesson_status" ADD VALUE 'validation_failed';

@@ -10,12 +10,17 @@ import {
   unique,
 } from "drizzle-orm/pg-core";
 import { tracks } from "./curriculum";
+import { chapters } from "./chapters";
 
 export const lessonStatusEnum = pgEnum("lesson_status", [
   "draft_requires_educator_review",
   "review",
   "published",
   "unpublished",
+  // The curriculum pipeline's deterministic publish-gate rejected a
+  // generated draft — distinct from the default "nothing has touched this
+  // yet" state. See src/lib/curriculum-pipeline/status.ts.
+  "validation_failed",
 ]);
 export const activityKeyEnum = pgEnum("activity_key", [
   "W",
@@ -97,6 +102,9 @@ export const lessons = pgTable("lessons", {
   workedExampleDa: text("worked_example_da"),
   exploreGeogebraConfig: jsonb("explore_geogebra_config").$type<ExploreGeoGebraConfig>(),
   writtenPracticeConfig: jsonb("written_practice_config").$type<WrittenPracticeConfig>(),
+  // Nullable — only a pilot subset of lessons are grouped into a chapter so
+  // far; see the comment on `chapters` for why there's no backfill migration.
+  chapterId: uuid("chapter_id").references(() => chapters.id, { onDelete: "set null" }),
 });
 
 export const skills = pgTable("skills", {

@@ -20,10 +20,19 @@ import { users } from "./auth";
 // ErrorCorrectionConfig below — it only changes what's displayed, not how
 // an answer is validated. "expression_simplify" (Phase 4, skill A02) is a
 // second, independent reliable subset — see validateExpressionSimplification.
+// "tangent_line" (D06, Opgaveløser) reuses expression_simplify's exact
+// grading contract too — the student only ever submits the right-hand side
+// of "y = …", so it's graded as a simplified-expression match against the
+// generator's derived slope/intercept (see TangentLineAnswerKey below).
+// "modelling_task" (F06) is the first delprøve-2-style activity type —
+// real-world, multi-part, data-table-driven, unlike every type above
+// (all delprøve-1-style symbolic drills) — see ModellingTaskAnswerKey.
 export const activityTypeEnum = pgEnum("activity_type", [
   "equation_transform",
   "error_correction",
   "expression_simplify",
+  "tangent_line",
+  "modelling_task",
 ]);
 export const questionVersionStatusEnum = pgEnum("question_version_status", [
   "draft",
@@ -35,6 +44,7 @@ export const hintTierEnum = pgEnum("hint_tier", [
   "next_step",
   "similar_example",
 ]);
+export const difficultyEnum = pgEnum("difficulty", ["easy", "medium", "hard"]);
 // Explore has no session/question-bank mechanics (static content + one
 // GeoGebra activity, rendered directly from the lesson) so it's never a
 // practice_sessions.mode value — only these two ever create a session.
@@ -80,6 +90,48 @@ export type ExpressionSimplifyAnswerKey = {
   targetSimplifiedLatex: string;
 };
 
+// The real generated numbers (a, b, c, x₀) — public, not secret: the
+// problem text itself shows f(x) and the point, the student is meant to
+// read them directly off the card to draw their own tangent. Only the
+// derived slope/intercept (the actual answer) stay server-only, in
+// TangentLineAnswerKey below.
+export type TangentLineConfig = {
+  a: number;
+  b: number;
+  c: number;
+  x0: number;
+};
+// Deliberately the same shape as ExpressionSimplifyAnswerKey — the student
+// only ever submits the right-hand side of "y = …", so grading it is
+// exactly the "does this simplify to the same expression" check A02 already
+// does, just against the generator's derived mx + k instead of an authored
+// target. Kept as a distinct name for readability at the call sites.
+export type TangentLineAnswerKey = {
+  targetSimplifiedLatex: string;
+};
+
+// One real-world data point as the student sees it (already rounded, the
+// way actual observed data is — never the generator's exact hidden
+// parameters, which only the answer key below carries).
+export type ModellingDataPoint = { x: number; y: number };
+export type ModellingTaskConfig = {
+  scenarioDa: string;
+  variableLabel: string;
+  variableUnit: string;
+  dataPoints: ModellingDataPoint[];
+  predictionX: number;
+};
+// Deliberately derived from the *given, rounded* dataPoints (not the
+// generator's original hidden a/b) — see generateModellingTask — so a
+// student working correctly from what's actually shown always lands within
+// grading tolerance, the same way a real teacher re-derives the expected
+// answer from the data a real exam prints, not from an unseen "true" model.
+export type ModellingTaskAnswerKey = {
+  growthRatePercent: number;
+  predictedValue: number;
+  isGrowth: boolean;
+};
+
 // Presence of generatorConfig on a row marks it as a *template*, not a
 // servable question — Demonstrate mode generates a fresh concrete instance
 // from it on the fly (src/lib/practice/generate.ts) rather than serving the
@@ -98,7 +150,33 @@ export type ExpressionSimplifyGeneratorConfig = {
   innerRange: [number, number];
   extraRange: [number, number];
 };
-export type GeneratorConfig = LinearEquationGeneratorConfig | ExpressionSimplifyGeneratorConfig;
+// f(x) = ax² + bx + c, tangent requested at x₀. aRange excludes 0 (the
+// generator also rejects a=0 defensively) so the curve is always a genuine
+// parabola, never degenerating to a line.
+export type TangentLineGeneratorConfig = {
+  kind: "tangent_line";
+  aRange: [number, number];
+  bRange: [number, number];
+  cRange: [number, number];
+  x0Range: [number, number];
+};
+// Growth RATE (percent), not the raw factor — matches how a student picks
+// a scenario's number in practice (Danish "vækstrate" convention, same as
+// A04/A05/F06's own authored material). periodRange is how many steps
+// ahead the second (rounded) data point sits; predictionAheadRange is how
+// much further still the prediction question asks for.
+export type ModellingTaskGeneratorConfig = {
+  kind: "modelling_task";
+  ratePercentRange: [number, number];
+  startValueRange: [number, number];
+  periodRange: [number, number];
+  predictionAheadRange: [number, number];
+};
+export type GeneratorConfig =
+  | LinearEquationGeneratorConfig
+  | ExpressionSimplifyGeneratorConfig
+  | TangentLineGeneratorConfig
+  | ModellingTaskGeneratorConfig;
 
 export const questionVersions = pgTable("question_versions", {
   id: uuid("id").primaryKey().defaultRandom(),
@@ -110,13 +188,31 @@ export const questionVersions = pgTable("question_versions", {
     .notNull()
     .default("equation_transform"),
   config: jsonb("config")
-    .$type<EquationTransformConfig | ErrorCorrectionConfig | ExpressionSimplifyConfig>()
+    .$type<
+      | EquationTransformConfig
+      | ErrorCorrectionConfig
+      | ExpressionSimplifyConfig
+      | TangentLineConfig
+      | ModellingTaskConfig
+    >()
     .notNull(),
   answerKey: jsonb("answer_key")
-    .$type<EquationTransformAnswerKey | ExpressionSimplifyAnswerKey>()
+    .$type<
+      | EquationTransformAnswerKey
+      | ExpressionSimplifyAnswerKey
+      | TangentLineAnswerKey
+      | ModellingTaskAnswerKey
+    >()
     .notNull(),
   status: questionVersionStatusEnum("status").notNull().default("draft"),
   isAiGenerated: boolean("is_ai_generated").notNull().default(false),
+  // Both nullable/false by default — existing generator-backed rows (which
+  // accumulate unbounded "published" instances over time, e.g. every
+  // modelling_task/tangent_line practice attempt) are never counted or
+  // constrained by the round-bank's 100-cap trigger unless explicitly opted
+  // in. Only a finite, hand-authored round-bank skill sets this true.
+  difficulty: difficultyEnum("difficulty"),
+  includeInRoundBank: boolean("include_in_round_bank").notNull().default(false),
   generatorConfig: jsonb("generator_config").$type<GeneratorConfig>(),
   generatedFromTemplateId: uuid("generated_from_template_id").references(
     (): AnyPgColumn => questionVersions.id,
@@ -191,5 +287,45 @@ export const exerciseAttemptSteps = pgTable("exercise_attempt_steps", {
   stepNumber: integer("step_number").notNull(),
   content: jsonb("content").$type<{ latex: string }>().notNull(),
   validationResult: validationResultEnum("validation_result").notNull(),
+  createdAt: timestamp("created_at", { mode: "date" }).notNull().defaultNow(),
+});
+
+// One row per correctly solved question, app-wide (every activity type) —
+// not a cached running total, so it stays trivially consistent with
+// finalizeAndAdvance's write and is simply summed on read. The unique
+// constraint on practiceSessionQuestionId alone (that id already belongs to
+// exactly one user) is what makes awarding idempotent against the same
+// double-submit race finalizeAndAdvance already guards for evidence/streak.
+export const xpEvents = pgTable(
+  "xp_events",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    practiceSessionQuestionId: uuid("practice_session_question_id")
+      .notNull()
+      .references(() => practiceSessionQuestions.id, { onDelete: "cascade" }),
+    amount: integer("amount").notNull(),
+    createdAt: timestamp("created_at", { mode: "date" }).notNull().defaultNow(),
+  },
+  (table) => [unique("xp_events_practice_session_question_unique").on(table.practiceSessionQuestionId)],
+);
+
+// Free-text tutor Q&A, separate from ai_explanations (ai-explain.ts) — that
+// table explains one already-classified wrong step; this is a general
+// "how do I..." conversation turn. Not persisted across page loads (no
+// conversation id) — each row is one independent request/response pair,
+// same single-shot spirit as explainStep, just free-text instead of a step.
+export const aiTutorMessages = pgTable("ai_tutor_messages", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  userId: uuid("user_id")
+    .notNull()
+    .references(() => users.id, { onDelete: "cascade" }),
+  practiceSessionQuestionId: uuid("practice_session_question_id")
+    .notNull()
+    .references(() => practiceSessionQuestions.id, { onDelete: "cascade" }),
+  studentMessage: text("student_message").notNull(),
+  responseText: text("response_text").notNull(),
   createdAt: timestamp("created_at", { mode: "date" }).notNull().defaultNow(),
 });

@@ -1,6 +1,6 @@
 import { pgTable, uuid, text, date, pgEnum, unique } from "drizzle-orm/pg-core";
 
-export const programmeEnum = pgEnum("programme", ["stx", "hhx", "htx"]);
+export const programmeEnum = pgEnum("programme", ["stx", "hhx", "htx", "hf"]);
 export const levelEnum = pgEnum("level", ["c", "b", "a"]);
 
 export const curriculumVersions = pgTable("curriculum_versions", {

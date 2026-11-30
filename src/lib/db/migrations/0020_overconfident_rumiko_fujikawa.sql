@@ -1,0 +1,1 @@
+ALTER TYPE "public"."programme" ADD VALUE 'hf';

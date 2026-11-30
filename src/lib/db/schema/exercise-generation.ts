@@ -1,0 +1,69 @@
+import { pgTable, uuid, text, jsonb, timestamp, boolean, integer } from "drizzle-orm/pg-core";
+import { users } from "./auth";
+import { lessons, reviewDecisionEnum } from "./lessons";
+
+/**
+ * Family-level review (master prompt's own explicit instruction: review and
+ * approve an exercise *family* — its generation rules, constraints, learning
+ * objective alignment — once, not every individual generated numerical
+ * variation). Mirrors `review_decisions`'s own append-only audit pattern
+ * (never updated/deleted, latest row for a given family+version wins) —
+ * kept as its own table rather than reusing `review_decisions` because
+ * `targetId` there is a `uuid` referencing a real row elsewhere, and a
+ * family id is a stable string, not a database row.
+ */
+export const exerciseFamilyApprovals = pgTable("exercise_family_approvals", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  familyId: text("family_id").notNull(),
+  generatorVersion: text("generator_version").notNull(),
+  decision: reviewDecisionEnum("decision").notNull(),
+  reviewer: text("reviewer").notNull(),
+  decidedAt: timestamp("decided_at", { mode: "date" }).notNull().defaultNow(),
+  notes: text("notes"),
+});
+
+/**
+ * One student's assigned, persisted, dynamically-generated exercise —
+ * the shared persistence contract every exercise family's widget reads
+ * and writes through, instead of each exercise kind inventing its own
+ * ad hoc client-side state. Generation happens once (seed -> params are
+ * fixed at insert time); everything after that — stage, partial answers,
+ * hint usage — is mutated in place on the same row, so a browser refresh
+ * resumes the identical instance and the student's progress on it,
+ * rather than silently generating a new one.
+ *
+ * `studentState` is deliberately a generic jsonb blob, not a typed column
+ * per field — each family's own widget owns the shape of its in-progress
+ * state (e.g. triangle_task stores `{ step, calcValue, feedbackText }`);
+ * the shared table only needs to persist and return it, never interpret
+ * it. That is what keeps this one shared mechanism instead of a parallel
+ * bespoke persistence implementation per exercise kind.
+ */
+export const exerciseInstances = pgTable("exercise_instances", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  userId: uuid("user_id")
+    .notNull()
+    .references(() => users.id, { onDelete: "cascade" }),
+  lessonId: uuid("lesson_id")
+    .notNull()
+    .references(() => lessons.id, { onDelete: "cascade" }),
+  familyId: text("family_id").notNull(),
+  generatorVersion: text("generator_version").notNull(),
+  seed: text("seed").notNull(),
+  params: jsonb("params").notNull().$type<unknown>(),
+  promptDa: text("prompt_da").notNull(),
+  hintsDa: jsonb("hints_da").notNull().$type<string[]>(),
+  explanationDa: text("explanation_da").notNull(),
+  // Protected — never sent to the client as-is; the server action that
+  // reads this row strips it before returning, the same discipline
+  // already used for the static answer-field grader (answer-kinds.ts).
+  answerKey: jsonb("answer_key").notNull().$type<unknown>(),
+  stage: text("stage").notNull(),
+  studentState: jsonb("student_state").notNull().$type<Record<string, unknown>>(),
+  hintUsed: boolean("hint_used").notNull().default(false),
+  isComplete: boolean("is_complete").notNull().default(false),
+  correctCount: integer("correct_count"),
+  totalCount: integer("total_count"),
+  createdAt: timestamp("created_at", { mode: "date" }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { mode: "date" }).notNull().defaultNow(),
+});
