@@ -7,17 +7,26 @@ QA report) hold the reasoning and evidence behind these facts; this file holds t
 themselves, kept current. When this file and another document disagree, trust this one and fix
 the other.
 
-Last updated: 2026-11-30 (sixth pass — **Batch A is now fully complete**: chapters 02
-"Brøkregning", 03 "Potenser og rødder", and 04 "Algebra og bogstavregning" each went from
-lesson-context-only to a real, registered, unit-tested, DB-verified, and (per distinct widget
-shape) browser-verified dynamic family, for all 21 of their lessons combined. Also: the 188
-previously-uncommitted files accumulated across this and prior sessions (everything since commit
-`4332948`) were reviewed for secrets, verified (tsc/lint/build/118 unit tests all clean), and
-committed in 10 logical, subsystem-grouped commits — a real, previously-unaddressed risk (months
-of work existing only on disk) now resolved. See "Batch A — fractions, powers/roots, and algebra
-domain exercise families" below for exactly what's built, what's genuinely new vs. reused, three
-real bugs this pass's own test suites caught and fixed before they could reach students, and what
-is deliberately NOT yet done.
+Last updated: 2026-11-30 (seventh pass — **Exercise Studio v2 shipped**: reviewers can now
+generate a reproducible, seeded instance of any registered family — approved or not — and
+interact with the exact production generator/validator/widget (never a mock), inspect the
+expected answer/worked solution/hints directly, scan a batch of fresh random variants, and
+approve or reject the family with an audited reviewer identity, all server-enforced
+independently of the page gate. Preview is entirely stateless (no `exercise_instances` row is
+ever written for a preview, by construction, not by a flag) — verified end-to-end in
+`e2e/exercise-studio-preview.spec.ts` that a completed preview interaction leaves zero database
+rows. Also found and reported (not fixed — the user's call): **this repository has no git
+remote configured at all** (`git remote -v` is empty) — every commit, including all of Batch A,
+exists only on this one machine with no off-device backup. See "Exercise Studio" and "Known
+defects" below.
+
+Prior pass (sixth): **Batch A completed** — chapters 02 "Brøkregning", 03 "Potenser og rødder",
+and 04 "Algebra og bogstavregning" each went from lesson-context-only to a real, registered,
+unit-tested, DB-verified, and (per distinct widget shape) browser-verified dynamic family, for
+all 21 of their lessons combined, plus 188 previously-uncommitted files reviewed and committed in
+10 logical commits. See "Batch A — fractions, powers/roots, and algebra domain exercise
+families" below for exactly what's built, three real bugs that pass's own test suites caught and
+fixed before they could reach students, and what was deliberately not yet done.
 
 ---
 
@@ -551,36 +560,71 @@ chapter 06's 6) have a context only, forward-declaring a family that doesn't exi
 
 ## Exercise Studio (master prompt item 5)
 
-**v1 shipped this pass — read-only, real data, explicitly not the full spec yet.** New route
-group `src/app/(internal)/`, gated by a new `requireReviewer()` (`src/lib/auth/reviewer.ts`) — a
-plain server-side email allowlist read from `EXERCISE_STUDIO_REVIEWER_EMAILS`, since no
-role/admin concept existed anywhere in this app before now (checked: `users` has no role column).
-Deliberately the smallest authorization primitive that's still real and server-enforced, not a
-stored role/permissions table — revisit if this tool grows real write actions.
+**v1** (prior pass) — read-only inspector: `/admin/exercise-studio` (all 287 lessons, grouped by
+chapter, static pipeline stage + lesson-context + family-approval status shown side by side,
+never conflated) and `/admin/exercise-studio/[catalogueCode]` (manuscript, learning objective,
+full lesson-context record, registered family details). Gated by `requireReviewer()`
+(`src/lib/auth/reviewer.ts`) — a server-side email allowlist from `EXERCISE_STUDIO_REVIEWER_EMAILS`,
+since no role/admin concept exists anywhere else in this app.
 
-- `/admin/exercise-studio` — all 287 lessons, grouped by the real 24 chapters (read from
-  `tools/data/hf-matematik-c-287.json` via the new `src/lib/exercise-studio/manifest.ts`, the
-  same source file the context pipeline reads), each row showing its REAL static pipeline stage
-  (`getLessonPipelineStage`), lesson-context presence + `reviewStatus`, and registered-family +
-  live approval status (`getFamilyApprovalStatus`) — the two review systems shown side by side,
-  never conflated, per the master prompt's own explicit instruction.
-- `/admin/exercise-studio/[catalogueCode]` — full real manuscript text + `laeringsmaal`, the full
-  lesson-context record field-by-field (when one exists), and the registered family's id/
-  generator version/required concepts/approval status (when one exists). An empty section is
-  rendered as that honest fact ("ingen struktureret lesson context... endnu"), never a fabricated
-  placeholder.
-- **Explicitly NOT built in v1** (so this isn't silently mistaken for the full spec): no seed/
-  difficulty selection, no live instance generation or interaction inside the studio itself, no
-  approve/reject button — those remain the existing scripts/direct DB actions. This is a real,
-  honest first slice (inspection), not the complete "Exercise Studio" the master prompt describes
-  — the remaining capabilities are substantial, acknowledged, future work, not forgotten.
+**v2 (this pass)** — adds real generation, interaction, and an audited approve/reject workflow,
+on top of v1's inspector:
 
-**Verification**: `e2e/exercise-studio.spec.ts` (new, real browser, against the isolated branch)
-— confirms a non-allowlisted signed-in student is redirected away (the gate actually works, not
-just reads like it should), and confirms an allowlisted account sees genuinely real data: the
-exact known 7/7 chapter-01 coverage figures, HF-MAT-C-01-01's real opening manuscript sentence,
-and `number-sets.classify.v1`'s real registered family details — not a mock screen. 2/2 passing.
-`npx tsc --noEmit` / `npm run lint` clean.
+- **Stateless preview** (`src/lib/exercise-generation/preview.ts`): generation is already a pure
+  function of `(familyId, generatorVersion, catalogueCode, seed)` everywhere else in this
+  codebase, so previewing needed no new persistence at all — a preview "instance id" is a
+  self-describing token (`preview:<familyId>:<catalogueCode>:<seed>`), not a database key.
+  `getOrCreateActiveInstance`/`submitGeneratedSingleAnswer`/`submitGeneratedTriangleAnswer`/
+  `submitGeneratedEquationStep`/`markGeneratedHintUsed` (all in `actions.ts`) each recognize this
+  token and short-circuit to the stateless path, reusing the exact same pure grading logic
+  (`gradeSingleAnswerKey`, `isTriangleStepCorrect`, `validateLinearEquationStep`) as the real,
+  persisted path — extracted once, called from both, never duplicated. This is also what makes
+  the guarantee "preview must not affect real student mastery" true BY CONSTRUCTION: there is no
+  row for it to affect, not a flag that something must remember to check.
+- **The real student-facing widgets, unmodified in substance**: all 8 `Generated*Exercise`
+  components gained one optional `preview?: { familyId, seed }` prop, threaded into their existing
+  `getOrCreateActiveInstance` call — zero other lines changed in any widget, since every
+  subsequent call already just forwards whatever instance id the initial fetch returned. This is
+  the literal same component a student sees, per the master prompt's own "do not build separate
+  mock exercise components for the administrative interface."
+- **`ExercisePreviewPanel.tsx`**: reproducible seed input (type a specific seed to reproduce an
+  exact past instance, or randomize), a "generate 8 examples" batch scan (fresh random seeds,
+  prompt + expected answer side by side — the family's real natural spread, not a fabricated
+  "boundary case" taxonomy no family's generator model actually has), the live interactive widget,
+  an always-visible expected-answer/worked-solution/hints inspector (unlike the student view,
+  which only reveals these after a correct answer), and the approve/request-changes controls.
+- **`src/lib/exercise-studio/actions.ts`**: `previewInspectInstance`, `previewBatch`,
+  `approveExerciseFamily`, `requestExerciseFamilyChanges` — every export independently calls
+  `requireReviewer()` (never relies on the page itself being gated), and the two review actions
+  record the real signed-in reviewer's email (never a client-supplied value) plus a timestamp via
+  the existing `exerciseFamilyApprovals` table/`approveFamily`/`requestFamilyChanges` functions —
+  no new write path, no new table.
+- **Search/filter**: `ExerciseStudioBrowser.tsx` — client-side substring filter across all 287
+  lessons' code/title/chapter name, over the same server-computed status rows v1 already
+  produced (no second data source).
+- **Deliberately NOT built** (faking either would violate "no fake functionality," since neither
+  concept exists in the generator model today): difficulty-tier selection (every family draws
+  from one flat parameter pool — there is no tier to select), misconception-specific feedback
+  inspection (a wrong answer's `reason` string is a generic correctness message today, not tagged
+  to a misconception category). Also not built: a live link to the actual `npm test` suite results
+  inside the Studio UI — the panel instead shows whether the CURRENTLY generated preview instance
+  passed its own real runtime validation, which is genuine, not a stand-in number from nowhere.
+  Family selection is effectively one-family-per-lesson today (same pre-existing limitation
+  `DYNAMIC_LESSON_WIDGETS` already documented) — a real selector becomes worth building once a
+  lesson genuinely has more than one registered family.
+
+**Verification**: `tests/exercise-studio-preview.test.ts` (6 new pure unit tests — token
+round-tripping, never mistaking a real UUID for a preview token, determinism, incompatible-family
+rejection, no answer-key leak into the client shape) — 267/267 full suite green. New
+`e2e/exercise-studio-preview.spec.ts` (2 tests, real browser, isolated branch): completing a
+preview exercise end-to-end and then directly querying `exercise_instances` for that reviewer's
+account confirms **zero rows** were written; a second test drives reject-without-notes (refused
+client-side), reject-with-notes, and approve through the real UI and confirms the resulting
+`exercise_family_approvals` rows carry the real reviewer email, cleaning up afterward so no
+family is left looking approved on the isolated branch. Full isolated e2e suite: 22/22 (one
+pre-existing flaky timeout in `statistics-task.spec.ts`, unrelated to this pass's changes,
+confirmed to pass cleanly in isolation — resource contention under the full suite, not a
+regression). `npx tsc --noEmit` / `npm run lint` / `npm run build` all clean.
 
 ## Remaining GeoGebra dependencies
 
@@ -653,10 +697,20 @@ remaining work, not resolved by building the new mechanism alone.
 - No HF-C-specific adaptive learning exists (the only generator with real seeded,
   difficulty-banded generation — `src/lib/practice/generate.ts` — serves the separate STX
   A-niveau skill roster, not HF-C).
-- Exercise Studio v1 is read-only (inspection only) — no approve/reject/generate/seed/difficulty
-  controls exist in it yet; see "Exercise Studio" above for exactly what v1 covers and doesn't.
-- Exercise Studio's authorization is a plain env-var email allowlist, not a stored role — fine
-  for a read-only tool, worth revisiting before any write action is added to it.
+- **Resolved this pass**: Exercise Studio is no longer read-only — v2 adds stateless preview
+  generation/interaction and an audited approve/reject workflow; see "Exercise Studio" above.
+  Difficulty-tier selection and misconception-tagged feedback remain genuinely unbuilt (not a
+  Studio gap — neither concept exists in the generator model for the Studio to expose yet).
+- Exercise Studio's authorization is still a plain env-var email allowlist, not a stored role —
+  now carrying real write actions (approve/reject a family) on top of the original read-only
+  inspection, which makes this worth revisiting sooner than "eventually": a leaked or
+  misconfigured allowlist entry could now actually approve a family, not just view data.
+- **New finding this pass, reported per this directive's own explicit ask, not yet acted on**:
+  `git remote -v` returns nothing — this repository has no remote configured at all. Every
+  commit (all of Batch A, this pass's Studio v2 work, everything) exists only on this one local
+  machine. There is no off-device backup; a lost/damaged machine means losing the entire project
+  history with no recovery path. This is the user's decision to resolve (add a remote and push,
+  or accept the risk), not something resolved automatically — no push was attempted.
 - **Resolved this pass**: 188 files accumulated uncommitted across this and prior sessions
   (everything since commit `4332948`, spanning the curriculum pipeline, exercise-generation
   engine, mock/oral exams, placement, rounds, formelsamling, marketing redesign, and more) were a
@@ -687,41 +741,42 @@ remaining work, not resolved by building the new mechanism alone.
 
 ## Exact next development action
 
-Per the active directive's own explicit ordering ("then continue expanding linear equations and
-formula rearrangement" immediately after algebra; Exercise Studio v2 as a "now-mandatory
-development priority, not deferred"; context extraction into chapters 07/08; GeoGebra/persistence
-as ongoing, lower-urgency threads):
+Exercise Studio v2 (the active directive's own top priority, "before expanding significantly
+beyond the current 30 exercise families") is done — see "Exercise Studio" above. Per that same
+directive's own remaining ordering:
 
-1. Build exercise families for the REMAINING 12 lessons of chapter 05 "Lineære ligninger"
+1. **Internal educational-quality audit of the existing 30 families** (this directive's own item
+   4) — not yet started this pass. Needs: re-reading each family against its real manuscript for
+   alignment/difficulty/Danish phrasing/terminology, identifying any family that only varies
+   numbers without real educational depth, and identifying any component that's an illustration
+   bolted onto a bare input field where real mathematical interaction would teach better. This is
+   explicitly an internal check, not independent human educational approval.
+2. Build exercise families for the REMAINING 12 lessons of chapter 05 "Lineære ligninger"
    (contexts already written and waiting — `linear-equation.one-step-additive/multiplicative.v1`,
    `.recognize-form.v1`, `.identify-solution.v1`, `.verify-solution.v1`, `.balance-principle.v1`,
    `.both-sides.v1`, `.parentheses.v1`, `.fractions.v1`, `.graphical-solve.v1`,
    `.word-problem.v1`, `.cas-workflow.v1` — HF-MAT-C-05-06's own `linear-equation.two-step.v1` is
    already built). Then chapter 06 "Formler og formelomskrivning" (6 contexts already written:
    `formula-basics.identify-components.v1`, `.substitute.v1`, `.model.from-text.v1`,
-   `formula-rearrange.isolate-linear/fraction/power-root.v1`). Together these complete the
-   master prompt's "equations and formulas" macro-batch, the natural continuation after Batch A.
-2. Build Exercise Studio v2 (this directive's own item 5, explicitly "not deferred"): in-studio
-   generation of a representative instance with a chosen seed, and an audited approve/reject
-   action for `exercise_family_approvals` — both reusing `instance-store.ts`/`family-approval.ts`
-   functions directly (the same functions `verify-*-families.ts` already call), never a new
-   write path. Preview must use the same generators/validators/widgets students see; previewing
-   an unapproved family must never publish it.
+   `formula-rearrange.isolate-linear/fraction/power-root.v1`). This directive's own item 5 asks
+   these go beyond "enter the final value of x" — consider a genuine equation-balance component
+   (operate on both sides, see the solution set preserved) for at least one lesson in this batch,
+   rather than reusing `GeneratedEquationStepsExercise` unchanged for all 17.
 3. Continue the curriculum-context extraction pipeline into chapter 07 "Procentregning" and 08
    "Rentesregning" — both manuscripts are already in `tools/data/hf-matematik-c-287.json`.
-4. Investigate the `Agent`/`subagent_type: "fork"` hook-blocking issue (this directive's own item
-   9) — determine root cause from the installed plugin configuration, without disabling any
-   security control; report precisely what, if anything, needs the user's own configuration
-   change. Not urgent for correctness (all of Batch A was built sequentially without it), but an
-   open item this directive explicitly asks be looked at.
-5. Strengthen Neon test-branch safety beyond host-endpoint comparison (this directive's own item
-   2) — verify no unnecessary private/production-derived data sits on the `e2e-test` branch, and
-   consider what else "tighten preflight checks" should mean beyond the existing
-   `assertRunningAgainstIsolatedBranch` id check.
-6. Upgrade `NumberLineDiagram.tsx` to a real draggable interaction (category 18's own
+4. **Report the missing git remote to the user and act on their decision** (see "Known defects")
+   — all work currently has zero off-device backup.
+5. Investigate the `Agent`/`subagent_type: "fork"` hook-blocking issue — determine root cause from
+   the installed plugin configuration, without disabling any security control; report precisely
+   what, if anything, needs the user's own configuration change. Not urgent for correctness (all
+   of Batch A and Studio v2 were built sequentially without it).
+6. Strengthen Neon test-branch safety beyond host-endpoint comparison — verify no unnecessary
+   private/production-derived data sits on the `e2e-test` branch, and consider what else "tighten
+   preflight checks" should mean beyond the existing `assertRunningAgainstIsolatedBranch` id check.
+7. Upgrade `NumberLineDiagram.tsx` to a real draggable interaction (category 18's own
    requirement) once there's a second number-line-shaped lesson to justify the extra engineering
    — not urgent on its own.
-7. Separately, when time allows: migrate one more exercise-rendering component off GeoGebra
+8. Separately, when time allows: migrate one more exercise-rendering component off GeoGebra
    (Pythagoras exploration is the next-smallest, single-lesson scope) or begin threading
    `exercise_instances`-style persistence into one more static widget — both explicitly
    deferred, not forgotten.
