@@ -102,6 +102,7 @@ export const negativeNumbersSignRulesFamily: ExerciseFamilyDefinition<NegativeNu
   supportedLessonCodes: ["HF-MAT-C-01-04"],
   requiredConcepts: ["fortegnsregel-multiplikation-division", "dobbelt-fortegn-ved-subtraktion"],
   initialStage: "answer",
+  pedagogicalPurpose: ["independent_practice"],
 
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   generateParams(rng: Rng, context: ExerciseLessonContext): NegativeNumbersParams {

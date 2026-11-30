@@ -1,7 +1,7 @@
 import { pick, type Rng } from "../rng";
 import type { ExerciseFamilyDefinition, ExerciseLessonContext } from "../types";
 import type { RationalField } from "@/lib/curriculum-pipeline/answer-kinds";
-import { makeFraction, reduceFraction } from "@/lib/math/fraction";
+import { makeFraction, reduceFraction, divideFractions, formatFraction } from "@/lib/math/fraction";
 
 /**
  * power-exponents.zero-negative.v1 — HF-MAT-C-03-03 ("Nulte og negative
@@ -51,6 +51,29 @@ function formatSigned(n: number): string {
   return n < 0 ? `(${n})` : `${n}`;
 }
 
+/**
+ * The manuscript's own derivation (educational-quality audit finding,
+ * fixed this pass): a descending table — "to i tredje, to i anden, to i
+ * første... hver gang jeg sænker eksponenten med én, dividerer vi med 2"
+ * — continued past 0 into negative exponents, NOT a stated rule. Walks
+ * the magnitude down from exponent 1 to the actual (possibly negative)
+ * exponent, dividing by the base's magnitude at each step, exactly
+ * mirroring the video's own table. The base's sign is handled separately
+ * (`buildExplanationDa` below), matching the manuscript's own explicit
+ * point: "Det er grundtallet og potensens almindelige fortegnsregler, der
+ * afgør fortegnet, ikke blot om eksponenten er negativ."
+ */
+function buildPatternDerivation(params: PowerExponentsParams): string {
+  const magnitude = Math.abs(params.base);
+  const steps = [`${magnitude}^1 = ${magnitude}`];
+  let current = makeFraction(magnitude, 1);
+  for (let exp = 1; exp > params.exponent; exp--) {
+    current = divideFractions(current, makeFraction(magnitude, 1));
+    steps.push(`${magnitude}^${exp - 1} = ${formatFraction(current)}`);
+  }
+  return `Hver gang eksponenten sænkes med 1, dividerer vi med grundtallet ${magnitude}: ${steps.join(", ")}.`;
+}
+
 const MAX_GENERATION_ATTEMPTS = 20;
 
 export const powerExponentsZeroNegativeFamily: ExerciseFamilyDefinition<PowerExponentsParams, RationalField> = {
@@ -59,6 +82,7 @@ export const powerExponentsZeroNegativeFamily: ExerciseFamilyDefinition<PowerExp
   supportedLessonCodes: ["HF-MAT-C-03-03"],
   requiredConcepts: ["nulte-eksponent", "negativ-eksponent", "reciprok-vaerdi"],
   initialStage: "answer",
+  pedagogicalPurpose: ["independent_practice"],
 
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   generateParams(rng: Rng, context: ExerciseLessonContext): PowerExponentsParams {
@@ -82,15 +106,36 @@ export const powerExponentsZeroNegativeFamily: ExerciseFamilyDefinition<PowerExp
 
   buildExplanationDa(params) {
     const value = computeValue(params);
-    if (params.exponent === 0) {
-      return `Et grundtal forskelligt fra 0 opløftet i 0 giver altid 1: ${formatSigned(params.base)}^0 = 1.`;
+    const pattern = buildPatternDerivation(params);
+    const resultDa = `${formatSigned(params.base)}^${formatSigned(params.exponent)} = ${formatFraction(value)}`;
+
+    if (params.base > 0) {
+      return `${pattern} Derfor er ${resultDa}.`;
     }
-    const positivePower = Math.pow(params.base, Math.abs(params.exponent));
-    return `En negativ eksponent svarer til den reciprokke værdi: ${formatSigned(params.base)}^${formatSigned(params.exponent)} = 1/${formatSigned(params.base)}^${Math.abs(params.exponent)} = 1/${positivePower} = ${value.n}/${value.d}.`;
+
+    // Negative base: the magnitude-based pattern above gives the correct
+    // SIZE, but the sign needs its own reasoning — the manuscript's own
+    // explicit point that the ordinary sign rules for a power (does the
+    // base get multiplied an even or odd number of times), not the
+    // exponent's own negativity, decide the sign.
+    const positiveExponentMagnitude = Math.abs(params.exponent);
+    const signedBasePower = Math.pow(params.base, positiveExponentMagnitude);
+    const parity = positiveExponentMagnitude % 2 === 0 ? "lige" : "ulige";
+    return (
+      `${pattern} Grundtallet er negativt, så fortegnet afhænger af de almindelige fortegnsregler for potenser, ikke af om eksponenten er negativ: ` +
+      `${formatSigned(params.base)}^${positiveExponentMagnitude} = ${signedBasePower} (eksponenten ${positiveExponentMagnitude} er ${parity}). ` +
+      `Den reciprokke værdi er derfor ${resultDa}.`
+    );
   },
 
   buildHintsDa(params) {
-    if (params.exponent === 0) return ["a^0 = 1, for ethvert grundtal a forskelligt fra 0."];
+    if (params.base < 0) {
+      return [
+        "Udregn først den positive potens af grundtallet (med dets eget fortegn), og tag derefter den reciprokke værdi.",
+        "Et negativt grundtal giver et positivt resultat ved lige eksponent-størrelse, og et negativt resultat ved ulige — uanset om eksponenten selv er negativ.",
+      ];
+    }
+    if (params.exponent === 0) return ["a^0 = 1, for ethvert grundtal a forskelligt fra 0 — tænk på mønstret: hver gang eksponenten sænkes 1, dividerer du med a."];
     return ["Udregn først den positive potens, og tag derefter den reciprokke (omvendte) værdi."];
   },
 };

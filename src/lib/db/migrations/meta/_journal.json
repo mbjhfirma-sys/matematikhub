@@ -169,6 +169,13 @@
       "when": 1795950687375,
       "tag": "0023_dark_the_order",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1796067198089,
+      "tag": "0024_swift_impossible_man",
+      "breakpoints": true
     }
   ]
 }

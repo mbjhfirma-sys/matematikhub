@@ -89,6 +89,7 @@ export const numberRepresentationsConvertFamily: ExerciseFamilyDefinition<
   supportedLessonCodes: ["HF-MAT-C-01-06"],
   requiredConcepts: ["brøk-decimal-procent-samme-værdi", "forkortning-af-brøker"],
   initialStage: "answer",
+  pedagogicalPurpose: ["independent_practice"],
 
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   generateParams(rng: Rng, context: ExerciseLessonContext): NumberRepresentationsParams {

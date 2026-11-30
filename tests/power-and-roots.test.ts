@@ -180,6 +180,21 @@ void test("power-exponents.zero-negative.v1: a negative base to an odd negative 
   assert.ok(foundCase, "expected at least one negative-base/odd-negative-exponent instance across 150 seeds");
 });
 
+void test("power-exponents.zero-negative.v1: the explanation's own derivation ends at the exact same value as the answer key (fixed this pass: was a stated rule, now the manuscript's own descending pattern)", () => {
+  const context = getLessonContext("HF-MAT-C-03-03");
+  for (let i = 0; i < 60; i++) {
+    const rng = createRng(`explanation-matches-answer:${i}`);
+    const params = powerExponentsZeroNegativeFamily.generateParams(rng, context);
+    const key = powerExponentsZeroNegativeFamily.buildAnswerKey(params);
+    const explanation = powerExponentsZeroNegativeFamily.buildExplanationDa(params);
+    const match = explanation.match(/=\s*(-?\d+)(?:\/(\d+))?\.$/);
+    if (!match) throw new Error(`could not find a final stated value in explanation: "${explanation}"`);
+    const statedNumerator = Number(match[1]);
+    const statedDenominator = match[2] ? Number(match[2]) : 1;
+    assert.equal(statedNumerator * key.denominator, key.numerator * statedDenominator, `explanation "${explanation}" states a value inconsistent with answer key ${JSON.stringify(key)} for ${JSON.stringify(params)}`);
+  }
+});
+
 checkFamily(rootMeaningSquareRootFamily, (p) => Math.sqrt(p.radicand), 10);
 
 void test("root-meaning.square-root.v1: the radicand is always a perfect square", () => {

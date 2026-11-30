@@ -1,0 +1,1 @@
+ALTER TABLE "exercise_family_approvals" ADD COLUMN "content_hash" text;

@@ -50,6 +50,7 @@ export const fractionSimplifyReduceFamily: ExerciseFamilyDefinition<FractionSimp
   supportedLessonCodes: ["HF-MAT-C-02-02"],
   requiredConcepts: ["forkorte-broek", "faelles-divisor"],
   initialStage: "answer",
+  pedagogicalPurpose: ["independent_practice"],
 
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   generateParams(rng: Rng, context: ExerciseLessonContext): FractionSimplifyParams {

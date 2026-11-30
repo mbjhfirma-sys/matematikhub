@@ -63,6 +63,32 @@ export type ExerciseLessonContext = z.infer<typeof lessonContextSchema>;
 export type ExerciseFamilyId = string;
 
 /**
+ * The 11 educational activity types this directive's own §2 asks every
+ * family to declare itself as. Not every activity type a lesson needs has
+ * a family built for it yet — most of today's 30 (and the 2 pre-existing)
+ * families are "guided_practice"/"independent_practice"/"mastery_
+ * assessment" by honest necessity: they ASSESS, they don't yet TEACH
+ * (that gap is exactly what dedicated teaching-mode components, started
+ * this pass with powers, are for — see `src/components/teaching/`).
+ * `concept_introduction` and `interactive_exploration` are listed here
+ * because the type exists for when a family genuinely earns it, not
+ * because any assessment family should be mislabeled as one to pad
+ * coverage numbers.
+ */
+export type PedagogicalActivityType =
+  | "concept_introduction"
+  | "interactive_exploration"
+  | "mathematical_prediction"
+  | "mathematical_construction"
+  | "guided_practice"
+  | "independent_practice"
+  | "error_identification"
+  | "error_correction"
+  | "real_world_application"
+  | "mathematical_reasoning"
+  | "mastery_assessment";
+
+/**
  * Everything a family must supply so the generation+persistence pipeline
  * can turn one rng draw into a complete, gradeable exercise instance,
  * without the pipeline needing to know anything family-specific. `TParams`
@@ -102,6 +128,30 @@ export type ExerciseFamilyDefinition<TParams, TAnswerKey> = {
   buildAnswerKey: (params: TParams) => TAnswerKey;
   buildExplanationDa: (params: TParams) => string;
   buildHintsDa: (params: TParams) => string[];
+  /**
+   * What kind of learning activity this family actually is — required
+   * (not optional) so every family makes an honest, explicit claim rather
+   * than silently defaulting to one. An array, not a single value: a few
+   * families genuinely serve more than one purpose at once (e.g.
+   * constructing a simplified expression IS both guided practice and
+   * mathematical construction); most declare exactly one.
+   */
+  pedagogicalPurpose: readonly PedagogicalActivityType[];
+  /**
+   * Optional, systematic misconception-specific feedback (educational-
+   * quality audit): called with the real params AND the student's actual
+   * submission only once the generic grader has already said "incorrect"
+   * — a family defines this ONLY when it can identify a SPECIFIC likely
+   * mistake from the expression's own structure (e.g. "you computed this
+   * left-to-right, ignoring operator precedence"), returning `undefined`
+   * for any other wrong answer so the generic retry message still applies.
+   * Most families need nothing here: a cross-cutting mistake like
+   * right-magnitude-wrong-sign is already caught generically, for every
+   * family, inside `gradeAnswerField` itself (`answer-kinds.ts`) — this
+   * hook exists for the mistakes that genuinely need the family's own
+   * mathematical structure to recognize.
+   */
+  buildMisconceptionFeedbackDa?: (params: TParams, studentValue: unknown) => string | undefined;
 };
 
 /**

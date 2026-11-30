@@ -73,6 +73,7 @@ export const roundingPrecisionFamily: ExerciseFamilyDefinition<RoundingPrecision
   supportedLessonCodes: ["HF-MAT-C-01-07"],
   requiredConcepts: ["afrundingsregel", "eksakt-vs-tilnaermet-vaerdi"],
   initialStage: "answer",
+  pedagogicalPurpose: ["independent_practice"],
 
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   generateParams(rng: Rng, context: ExerciseLessonContext): RoundingPrecisionParams {

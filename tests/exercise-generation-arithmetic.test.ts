@@ -139,6 +139,50 @@ checkFamily(
   10,
 );
 
+void test("order-of-operations.evaluate.v1: names the precedence mistake specifically when it was actually made, and only then", () => {
+  const context = getLessonContext("HF-MAT-C-01-05");
+  let checkedVariant1or2 = false;
+  let checkedVariant4 = false;
+  for (let i = 0; i < 100; i++) {
+    const rng = createRng(`misconception-check:${i}`);
+    const params = orderOfOperationsEvaluateFamily.generateParams(rng, context);
+    const correct = orderOfOperationsEvaluateFamily.buildAnswerKey(params).expected;
+
+    // A genuinely unrelated wrong answer must never get the specific message.
+    const unrelated = orderOfOperationsEvaluateFamily.buildMisconceptionFeedbackDa?.(params, correct + 9999);
+    assert.equal(unrelated, undefined);
+
+    if (params.variant === 1) {
+      checkedVariant1or2 = true;
+      const mistake = (params.a + params.b) * params.c;
+      if (mistake !== correct) {
+        const feedback = orderOfOperationsEvaluateFamily.buildMisconceptionFeedbackDa?.(params, mistake);
+        assert.match(feedback ?? "", /venstre mod højre/i);
+      }
+    }
+    if (params.variant === 2) {
+      checkedVariant1or2 = true;
+      const mistake = params.a + params.b * params.c;
+      if (mistake !== correct) {
+        const feedback = orderOfOperationsEvaluateFamily.buildMisconceptionFeedbackDa?.(params, mistake);
+        assert.match(feedback ?? "", /venstre mod højre/i);
+      }
+    }
+    if (params.variant === 4) {
+      checkedVariant4 = true;
+      const mistake = params.a / (params.b * params.c);
+      if (mistake !== correct) {
+        const feedback = orderOfOperationsEvaluateFamily.buildMisconceptionFeedbackDa?.(params, mistake);
+        assert.match(feedback ?? "", /ganget de to sidste tal sammen/i);
+      }
+    }
+    if (params.variant === 3) {
+      assert.equal(orderOfOperationsEvaluateFamily.buildMisconceptionFeedbackDa?.(params, correct), undefined);
+    }
+  }
+  assert.ok(checkedVariant1or2 && checkedVariant4, "expected to see variants 1/2 and 4 across 100 seeds");
+});
+
 checkFamily(
   roundingPrecisionFamily,
   (p) => {

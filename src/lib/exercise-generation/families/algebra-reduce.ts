@@ -72,6 +72,7 @@ export const algebraCombineLikeTermsFamily: ExerciseFamilyDefinition<CombineLike
   supportedLessonCodes: ["HF-MAT-C-04-03"],
   requiredConcepts: ["ens-led", "reduktion"],
   initialStage: "answer",
+  pedagogicalPurpose: ["mathematical_construction"],
 
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   generateParams(rng: Rng, context: ExerciseLessonContext): CombineLikeTermsParams {

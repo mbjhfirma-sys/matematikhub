@@ -53,6 +53,7 @@ export const fractionAlgebraSimplifyFamily: ExerciseFamilyDefinition<FractionAlg
   supportedLessonCodes: ["HF-MAT-C-02-07"],
   requiredConcepts: ["forkorte-algebraisk-broek", "faktor-vs-led"],
   initialStage: "answer",
+  pedagogicalPurpose: ["independent_practice"],
 
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   generateParams(rng: Rng, context: ExerciseLessonContext): FractionAlgebraParams {

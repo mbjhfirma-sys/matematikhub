@@ -88,6 +88,28 @@ function validateParams(params: OrderOfOperationsParams): string[] {
   return issues;
 }
 
+/**
+ * The one specific, identifiable mistake this lesson's own point is about:
+ * ignoring operator precedence and evaluating strictly left-to-right (or,
+ * for variant 4 where ÷ and · are already same-priority, grouping the
+ * multiplication first instead of working left-to-right as the lesson
+ * teaches). `null` for variant 3 — too many distinct plausible wrong paths
+ * through five operators to single one out with confidence; a generic
+ * retry message is more honest there than guessing.
+ */
+function commonPrecedenceMistakeValue(params: OrderOfOperationsParams): number | null {
+  switch (params.variant) {
+    case 1:
+      return (params.a + params.b) * params.c;
+    case 2:
+      return params.a + params.b * params.c;
+    case 3:
+      return null;
+    case 4:
+      return params.a / (params.b * params.c);
+  }
+}
+
 const MAX_GENERATION_ATTEMPTS = 20;
 
 export const orderOfOperationsEvaluateFamily: ExerciseFamilyDefinition<OrderOfOperationsParams, DecimalField> = {
@@ -96,6 +118,7 @@ export const orderOfOperationsEvaluateFamily: ExerciseFamilyDefinition<OrderOfOp
   supportedLessonCodes: ["HF-MAT-C-01-05"],
   requiredConcepts: ["regnerækkefølge", "parenteser-aendrer-raekkefoelge", "venstre-mod-hoejre-ved-samme-prioritet"],
   initialStage: "answer",
+  pedagogicalPurpose: ["independent_practice"],
 
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   generateParams(rng: Rng, context: ExerciseLessonContext): OrderOfOperationsParams {
@@ -139,5 +162,16 @@ export const orderOfOperationsEvaluateFamily: ExerciseFamilyDefinition<OrderOfOp
     if (params.variant === 3) return ["Regn i rækkefølgen: parentes, så potens, så ÷ og ·, og til sidst + og − fra venstre mod højre."];
     if (params.variant === 4) return ["÷ og · har samme prioritet — regn dem i den rækkefølge de står, fra venstre mod højre."];
     return ["Multiplikation regnes før addition, selv uden parentes."];
+  },
+
+  buildMisconceptionFeedbackDa(params, studentValue) {
+    const commonMistake = commonPrecedenceMistakeValue(params);
+    if (commonMistake === null) return undefined;
+    const num = typeof studentValue === "number" ? studentValue : parseFloat(String(studentValue).replace(",", "."));
+    if (!Number.isFinite(num) || Math.abs(num - commonMistake) > 1e-9) return undefined;
+    if (params.variant === 4) {
+      return "Det ligner, du har ganget de to sidste tal sammen først. ÷ og · har samme prioritet og skal regnes fra venstre mod højre, i den rækkefølge de står.";
+    }
+    return "Det ligner, du har regnet fra venstre mod højre uden at tage højde for regningsarternes hierarki (eller parentesen). Multiplikation/division regnes før addition/subtraktion.";
   },
 };

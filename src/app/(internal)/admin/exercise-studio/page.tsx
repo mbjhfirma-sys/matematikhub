@@ -51,6 +51,7 @@ export default async function ExerciseStudioIndexPage() {
     approved: "godkendt",
     unreviewed: "registreret, uvurderet",
     needs_changes: "afvist, skal ændres",
+    stale: "godkendt indhold er ændret siden",
   };
   const familyStatusByCode = new Map<string, string>();
   await Promise.all(

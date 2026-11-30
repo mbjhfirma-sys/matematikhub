@@ -42,6 +42,7 @@ export const algebraDistributeFamily: ExerciseFamilyDefinition<DistributeParams,
   supportedLessonCodes: ["HF-MAT-C-04-04"],
   requiredConcepts: ["distributiv-lov", "multiplikation-ind-i-parentes"],
   initialStage: "answer",
+  pedagogicalPurpose: ["mathematical_construction"],
 
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   generateParams(rng: Rng, context: ExerciseLessonContext): DistributeParams {
@@ -101,6 +102,7 @@ export const algebraNegativeSignFamily: ExerciseFamilyDefinition<NegativeSignPar
   supportedLessonCodes: ["HF-MAT-C-04-05"],
   requiredConcepts: ["minus-foran-parentes", "fortegnsskift"],
   initialStage: "answer",
+  pedagogicalPurpose: ["mathematical_construction"],
 
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   generateParams(rng: Rng, context: ExerciseLessonContext): NegativeSignParams {
@@ -155,6 +157,7 @@ export const algebraBinomialProductFamily: ExerciseFamilyDefinition<BinomialProd
   supportedLessonCodes: ["HF-MAT-C-04-06"],
   requiredConcepts: ["multiplikation-af-parenteser", "arealmodel"],
   initialStage: "answer",
+  pedagogicalPurpose: ["mathematical_construction"],
 
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   generateParams(rng: Rng, context: ExerciseLessonContext): BinomialProductParams {

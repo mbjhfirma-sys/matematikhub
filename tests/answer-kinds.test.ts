@@ -18,6 +18,24 @@ void test("decimal: within tolerance, including the half-ULP rounding allowance"
   assert.equal(gradeAnswerField(field, 3.2).correct, false);
 });
 
+void test("rational/decimal: a right-magnitude-wrong-sign answer gets a specific misconception message, not the generic 'wrong' outcome", () => {
+  const rationalField: AnswerField = { kind: "rational", numerator: -1, denominator: 8 };
+  const signFlipped = gradeAnswerField(rationalField, "1/8");
+  assert.equal(signFlipped.correct, false);
+  assert.match(signFlipped.reason ?? "", /fortegn/i);
+  assert.equal(gradeAnswerField(rationalField, "-1/8").correct, true);
+
+  const decimalField: AnswerField = { kind: "decimal", expected: -9, decimalPlaces: 0, absoluteTolerance: 0 };
+  const signFlippedDecimal = gradeAnswerField(decimalField, 9);
+  assert.equal(signFlippedDecimal.correct, false);
+  assert.match(signFlippedDecimal.reason ?? "", /fortegn/i);
+
+  // A genuinely wrong magnitude must NOT be mistaken for a sign-flip.
+  const unrelatedWrong = gradeAnswerField(rationalField, "3/8");
+  assert.equal(unrelatedWrong.correct, false);
+  assert.equal(unrelatedWrong.reason, undefined);
+});
+
 void test("equation: validates the specific stage, not just an equivalent solution", () => {
   // From the supplied package, HF-MAT-C-05-06-independent-03: solving
   // 2x-9=1, the required intermediate stage is "2*x = 10".

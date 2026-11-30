@@ -43,6 +43,7 @@ export const fractionMeaningVisualizeFamily: ExerciseFamilyDefinition<FractionMe
   supportedLessonCodes: ["HF-MAT-C-02-01"],
   requiredConcepts: ["broek-som-del-af-helhed", "taeller-og-naevner"],
   initialStage: "answer",
+  pedagogicalPurpose: ["guided_practice"],
 
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   generateParams(rng: Rng, context: ExerciseLessonContext): FractionMeaningParams {

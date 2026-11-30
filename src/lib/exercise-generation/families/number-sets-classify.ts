@@ -111,6 +111,7 @@ export const numberSetsClassifyFamily: ExerciseFamilyDefinition<NumberSetClassif
   supportedLessonCodes: ["HF-MAT-C-01-01"],
   requiredConcepts: ["talmaengder", "naturlige-hele-rationale-reelle-tal", "rodtegn-goer-ikke-automatisk-irrationalt"],
   initialStage: "answer",
+  pedagogicalPurpose: ["mathematical_reasoning"],
 
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   generateParams(rng: Rng, context: ExerciseLessonContext): NumberSetClassifyParams {

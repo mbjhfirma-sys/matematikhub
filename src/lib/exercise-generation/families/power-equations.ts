@@ -58,6 +58,7 @@ export const powerEquationsIsolateRootFamily: ExerciseFamilyDefinition<PowerEqua
   supportedLessonCodes: ["HF-MAT-C-03-06"],
   requiredConcepts: ["isolere-potens", "antal-reelle-loesninger"],
   initialStage: "answer",
+  pedagogicalPurpose: ["mathematical_reasoning"],
 
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   generateParams(rng: Rng, context: ExerciseLessonContext): PowerEquationParams {

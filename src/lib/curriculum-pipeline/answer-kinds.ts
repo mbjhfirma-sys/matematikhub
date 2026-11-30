@@ -152,13 +152,28 @@ export function gradeAnswerField(field: AnswerField, studentValue: unknown): Gra
       const [n, d] = parsed;
       // Cross-multiplication compares the two fractions exactly without
       // needing either side pre-reduced to lowest terms.
-      return { correct: n * field.denominator === field.numerator * d };
+      if (n * field.denominator === field.numerator * d) return { correct: true };
+      // Misconception-specific feedback (educational-quality audit): a
+      // right-magnitude-wrong-sign answer is a specific, common mistake
+      // (e.g. forgetting a negative exponent doesn't make the RESULT
+      // negative) — worth naming directly rather than a generic retry
+      // message, and this check is generic enough to help every family
+      // using this answer kind, not just one.
+      if (n !== 0 && field.numerator !== 0 && Math.abs(n) * field.denominator === Math.abs(field.numerator) * d) {
+        return { correct: false, reason: "Størrelsen er rigtig, men fortegnet er forkert — tjek om svaret skal være positivt eller negativt." };
+      }
+      return { correct: false };
     }
 
     case "decimal": {
       const num = typeof studentValue === "number" ? studentValue : parseFloat(String(studentValue).replace(",", "."));
       if (!Number.isFinite(num)) return { correct: false, reason: "Kunne ikke tolkes som et decimaltal." };
-      return { correct: Math.abs(num - field.expected) <= field.absoluteTolerance + 0.5 * 10 ** -field.decimalPlaces };
+      const tolerance = field.absoluteTolerance + 0.5 * 10 ** -field.decimalPlaces;
+      if (Math.abs(num - field.expected) <= tolerance) return { correct: true };
+      if (field.expected !== 0 && Math.abs(num - -field.expected) <= tolerance) {
+        return { correct: false, reason: "Størrelsen er rigtig, men fortegnet er forkert — tjek om svaret skal være positivt eller negativt." };
+      }
+      return { correct: false };
     }
 
     case "expression": {

@@ -57,6 +57,7 @@ export const scientificNotationConvertFamily: ExerciseFamilyDefinition<Scientifi
   supportedLessonCodes: ["HF-MAT-C-03-07"],
   requiredConcepts: ["videnskabelig-notation", "tierpotenser"],
   initialStage: "answer",
+  pedagogicalPurpose: ["independent_practice"],
 
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   generateParams(rng: Rng, context: ExerciseLessonContext): ScientificNotationParams {

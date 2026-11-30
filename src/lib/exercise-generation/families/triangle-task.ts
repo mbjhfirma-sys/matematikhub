@@ -80,6 +80,7 @@ export const triangleTaskSinFamily: ExerciseFamilyDefinition<TriangleTaskGivens,
   supportedLessonCodes: ["HF-MAT-C-17-07"],
   requiredConcepts: ["sinus-i-retvinklet-trekant", "forhold-mellem-modstaaende-katete-og-hypotenuse"],
   initialStage: "identify",
+  pedagogicalPurpose: ["guided_practice", "mathematical_reasoning"],
 
   // `context` isn't consulted yet — this family's only lesson (HF-MAT-C-17-07)
   // has one fixed scope (sin only), already enforced by validateParams below.

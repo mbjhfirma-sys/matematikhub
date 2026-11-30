@@ -30,10 +30,16 @@ import { eq } from "drizzle-orm";
 import { db } from "../../src/lib/db";
 import { lessons, users } from "../../src/lib/db/schema";
 import { exerciseFamilyApprovals, exerciseInstances } from "../../src/lib/db/schema/exercise-generation";
-import { getActiveExerciseInstance, completeInstance, getInstanceAnswerKey } from "../../src/lib/exercise-generation/instance-store";
+import {
+  getActiveExerciseInstance,
+  completeInstance,
+  getInstanceAnswerKey,
+  getInstanceFamilyIdAndParams,
+} from "../../src/lib/exercise-generation/instance-store";
 import { gradeAnswerField, type AnswerField } from "../../src/lib/curriculum-pipeline/answer-kinds";
 import { registerAllFamilies } from "../../src/lib/exercise-generation/families/index";
 import { numberSetsClassifyFamily } from "../../src/lib/exercise-generation/families/number-sets-classify";
+import { orderOfOperationsEvaluateFamily, type OrderOfOperationsParams } from "../../src/lib/exercise-generation/families/order-of-operations";
 
 registerAllFamilies();
 
@@ -78,6 +84,25 @@ async function verifyOne(familyId: string, generatorVersion: string, catalogueCo
       ? { correct: false }
       : gradeAnswerField(answerKey as AnswerField, wrongValue);
     if (wrongOutcome.correct) throw new Error(`${familyId}: a clearly-wrong answer was graded correct`);
+
+    // Misconception-feedback wiring (educational-quality audit, this
+    // pass): uses the REAL params round-tripped through the database's
+    // jsonb column (not a freshly in-memory-generated copy), which is the
+    // one thing a pure unit test can't exercise — this is what
+    // actions.ts's submitGeneratedSingleAnswer actually reads before
+    // calling the family's own buildMisconceptionFeedbackDa hook.
+    if (familyId === "order-of-operations.evaluate.v1") {
+      const { familyId: storedFamilyId, params: storedParams } = await getInstanceFamilyIdAndParams(result.instance.id, userId);
+      if (storedFamilyId !== familyId) throw new Error(`${familyId}: stored familyId mismatch`);
+      const p = storedParams as OrderOfOperationsParams;
+      const correct = orderOfOperationsEvaluateFamily.buildAnswerKey(p).expected;
+      const mistakeValue =
+        p.variant === 1 ? (p.a + p.b) * p.c : p.variant === 2 ? p.a + p.b * p.c : p.variant === 4 ? p.a / (p.b * p.c) : null;
+      if (mistakeValue !== null && mistakeValue !== correct) {
+        const feedback = orderOfOperationsEvaluateFamily.buildMisconceptionFeedbackDa?.(p, mistakeValue);
+        if (!feedback) throw new Error(`${familyId}: expected specific misconception feedback for the common mistake value, got none (params: ${JSON.stringify(p)})`);
+      }
+    }
 
     // Correct answer — read back the persisted answer key itself (what a
     // real student's correct submission would be graded against) and

@@ -99,6 +99,7 @@ export const basicArithmeticFourOperationsFamily: ExerciseFamilyDefinition<Basic
   supportedLessonCodes: ["HF-MAT-C-01-03"],
   requiredConcepts: ["de-fire-regningsarter", "modsatte-regningsarter"],
   initialStage: "answer",
+  pedagogicalPurpose: ["independent_practice"],
 
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   generateParams(rng: Rng, context: ExerciseLessonContext): BasicArithmeticParams {

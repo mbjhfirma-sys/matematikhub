@@ -184,6 +184,13 @@ export async function getInstanceParams(instanceId: string, userId: string): Pro
   return row.params;
 }
 
+/** One combined read for the misconception-feedback hook, which needs
+ * both which family generated this instance and its real params. */
+export async function getInstanceFamilyIdAndParams(instanceId: string, userId: string): Promise<{ familyId: string; params: unknown }> {
+  const row = await getOwnInstanceRow(instanceId, userId);
+  return { familyId: row.familyId, params: row.params };
+}
+
 export async function getInstanceHintUsed(instanceId: string, userId: string): Promise<boolean> {
   const row = await getOwnInstanceRow(instanceId, userId);
   return row.hintUsed;

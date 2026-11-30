@@ -20,6 +20,16 @@ export const exerciseFamilyApprovals = pgTable("exercise_family_approvals", {
   reviewer: text("reviewer").notNull(),
   decidedAt: timestamp("decided_at", { mode: "date" }).notNull().defaultNow(),
   notes: text("notes"),
+  /**
+   * A deterministic hash of what was actually reviewed (educational-
+   * quality audit: "verify that content changes trigger re-review" —
+   * `generatorVersion` alone depends on a human remembering to bump it;
+   * this makes a silent content change detectable even when they don't).
+   * Nullable because approval rows from before this column existed have
+   * no hash on file — `getFamilyApprovalStatus` treats a null hash as
+   * "nothing to compare against" rather than a forced re-review.
+   */
+  contentHash: text("content_hash"),
 });
 
 /**

@@ -51,6 +51,7 @@ export const algebraVariableMeaningFamily: ExerciseFamilyDefinition<VariableMean
   supportedLessonCodes: ["HF-MAT-C-04-01"],
   requiredConcepts: ["variabel", "indsaettelse"],
   initialStage: "answer",
+  pedagogicalPurpose: ["real_world_application"],
 
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   generateParams(rng: Rng, context: ExerciseLessonContext): VariableMeaningParams {
@@ -155,6 +156,7 @@ export const algebraIdentifyTermsFamily: ExerciseFamilyDefinition<IdentifyTermsP
   supportedLessonCodes: ["HF-MAT-C-04-02"],
   requiredConcepts: ["led", "koefficient", "konstant-led"],
   initialStage: "answer",
+  pedagogicalPurpose: ["mathematical_reasoning"],
 
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   generateParams(rng: Rng, context: ExerciseLessonContext): IdentifyTermsParams {
@@ -227,6 +229,7 @@ export const algebraSubstituteValueFamily: ExerciseFamilyDefinition<SubstituteVa
   supportedLessonCodes: ["HF-MAT-C-04-07"],
   requiredConcepts: ["indsaettelse-af-tal", "negative-tal-i-parentes"],
   initialStage: "answer",
+  pedagogicalPurpose: ["independent_practice"],
 
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   generateParams(rng: Rng, context: ExerciseLessonContext): SubstituteValueParams {

@@ -86,6 +86,7 @@ export const powerRulesSimplifyFamily: ExerciseFamilyDefinition<PowerRulesParams
   supportedLessonCodes: ["HF-MAT-C-03-02"],
   requiredConcepts: ["potensregneregler", "samme-grundtal"],
   initialStage: "answer",
+  pedagogicalPurpose: ["independent_practice"],
 
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   generateParams(rng: Rng, context: ExerciseLessonContext): PowerRulesParams {

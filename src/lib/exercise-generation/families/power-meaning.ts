@@ -74,6 +74,7 @@ export const powerMeaningEvaluateFamily: ExerciseFamilyDefinition<PowerMeaningPa
   supportedLessonCodes: ["HF-MAT-C-03-01"],
   requiredConcepts: ["grundtal-og-eksponent", "fortegnsregler-for-potenser"],
   initialStage: "answer",
+  pedagogicalPurpose: ["guided_practice"],
 
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   generateParams(rng: Rng, context: ExerciseLessonContext): PowerMeaningParams {

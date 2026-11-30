@@ -35,6 +35,7 @@ export const rootMeaningSquareRootFamily: ExerciseFamilyDefinition<SquareRootPar
   supportedLessonCodes: ["HF-MAT-C-03-04"],
   requiredConcepts: ["kvadratrod", "ikke-negativ-vaerdi"],
   initialStage: "answer",
+  pedagogicalPurpose: ["independent_practice"],
 
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   generateParams(rng: Rng, context: ExerciseLessonContext): SquareRootParams {
@@ -94,6 +95,7 @@ export const rootMeaningNthRootFamily: ExerciseFamilyDefinition<NthRootParams, D
   supportedLessonCodes: ["HF-MAT-C-03-05"],
   requiredConcepts: ["kubikrod", "nte-rod", "lige-og-ulige-rod"],
   initialStage: "answer",
+  pedagogicalPurpose: ["independent_practice"],
 
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   generateParams(rng: Rng, context: ExerciseLessonContext): NthRootParams {

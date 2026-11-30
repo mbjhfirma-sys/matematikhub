@@ -126,6 +126,7 @@ export const fractionAdditionFamily: ExerciseFamilyDefinition<FractionBinaryOpPa
   supportedLessonCodes: ["HF-MAT-C-02-03"],
   requiredConcepts: ["faellesnaevner", "addition-af-broeker"],
   initialStage: "answer",
+  pedagogicalPurpose: ["guided_practice"],
 
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   generateParams: (rng: Rng, context: ExerciseLessonContext) => generateWithRetry(rng, buildAdditionSubtractionCandidate),
@@ -164,6 +165,7 @@ export const fractionSubtractionFamily: ExerciseFamilyDefinition<FractionBinaryO
   supportedLessonCodes: ["HF-MAT-C-02-04"],
   requiredConcepts: ["faellesnaevner", "subtraktion-af-broeker"],
   initialStage: "answer",
+  pedagogicalPurpose: ["guided_practice"],
 
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   generateParams: (rng: Rng, context: ExerciseLessonContext) => generateWithRetry(rng, buildAdditionSubtractionCandidate),
@@ -201,6 +203,7 @@ export const fractionMultiplicationFamily: ExerciseFamilyDefinition<FractionBina
   supportedLessonCodes: ["HF-MAT-C-02-05"],
   requiredConcepts: ["multiplikation-af-broeker", "arealmodel"],
   initialStage: "answer",
+  pedagogicalPurpose: ["guided_practice"],
 
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   generateParams: (rng: Rng, context: ExerciseLessonContext) => generateWithRetry(rng, buildMultiplicationCandidate),
@@ -230,6 +233,7 @@ export const fractionDivisionFamily: ExerciseFamilyDefinition<FractionBinaryOpPa
   supportedLessonCodes: ["HF-MAT-C-02-06"],
   requiredConcepts: ["division-af-broeker", "omvendt-broek"],
   initialStage: "answer",
+  pedagogicalPurpose: ["guided_practice"],
 
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   generateParams: (rng: Rng, context: ExerciseLessonContext) => generateWithRetry(rng, buildDivisionCandidate),

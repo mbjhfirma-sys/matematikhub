@@ -12,12 +12,14 @@ import type { LabelSetAnswerKey } from "./families/number-sets-classify";
 import { gradeAnswerField, type AnswerField } from "@/lib/curriculum-pipeline/answer-kinds";
 import { gradeExactFraction, type ExactFractionAnswerKey } from "@/lib/math/fraction";
 import { decodePreviewInstanceId, resolvePreviewInstance, buildPreviewClientInstance } from "./preview";
+import { hasFamily, getFamily } from "./registry";
 import {
   getActiveExerciseInstance,
   updateInstanceState,
   completeInstance,
   getInstanceParams,
   getInstanceAnswerKey,
+  getInstanceFamilyIdAndParams,
   getInstanceHintUsed,
   getInstanceStudentState,
   type ActiveInstanceResult,
@@ -226,7 +228,10 @@ export async function submitGeneratedSingleAnswer(
     const { family, params } = resolvePreviewInstance(previewSpec);
     const answerKey = family.buildAnswerKey(params);
     const outcome = gradeSingleAnswerKey(answerKey, studentValue);
-    if (!outcome.correct) return { correct: false, reason: outcome.reason, isComplete: false };
+    if (!outcome.correct) {
+      const specific = family.buildMisconceptionFeedbackDa?.(params, studentValue);
+      return { correct: false, reason: specific ?? outcome.reason, isComplete: false };
+    }
     return { correct: true, isComplete: true, explanationDa: family.buildExplanationDa(params) };
   }
 
@@ -237,7 +242,9 @@ export async function submitGeneratedSingleAnswer(
   if (hintUsed) await updateInstanceState(instanceId, user.id, { hintUsed: true });
 
   if (!outcome.correct) {
-    return { correct: false, reason: outcome.reason, isComplete: false };
+    const { familyId, params } = await getInstanceFamilyIdAndParams(instanceId, user.id);
+    const specific = hasFamily(familyId) ? getFamily(familyId).buildMisconceptionFeedbackDa?.(params, studentValue) : undefined;
+    return { correct: false, reason: specific ?? outcome.reason, isComplete: false };
   }
 
   const finalHintUsed = hintUsed || (await getInstanceHintUsed(instanceId, user.id));

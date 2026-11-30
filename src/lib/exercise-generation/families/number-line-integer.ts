@@ -60,6 +60,7 @@ export const numberLineIntegerArithmeticFamily: ExerciseFamilyDefinition<NumberL
   supportedLessonCodes: ["HF-MAT-C-01-02"],
   requiredConcepts: ["tallinje", "positive-og-negative-tal", "stoerrelse-efter-position"],
   initialStage: "answer",
+  pedagogicalPurpose: ["guided_practice"],
 
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   generateParams(rng: Rng, context: ExerciseLessonContext): NumberLineParams {

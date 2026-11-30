@@ -78,6 +78,7 @@ export const linearEquationTwoStepFamily: ExerciseFamilyDefinition<LinearEquatio
   supportedLessonCodes: ["HF-MAT-C-05-06"],
   requiredConcepts: ["loesning-af-ax-plus-b-er-lig-c", "fjern-konstant-foerst-divider-bagefter"],
   initialStage: "solving",
+  pedagogicalPurpose: ["mathematical_construction"],
 
   generateParams(rng) {
     for (let attempt = 0; attempt < MAX_GENERATION_ATTEMPTS; attempt++) {

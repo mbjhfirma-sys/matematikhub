@@ -253,6 +253,7 @@ const APPROVAL_LABELS_DA: Record<FamilyApprovalStatus, string> = {
   approved: "godkendt",
   unreviewed: "registreret, uvurderet",
   needs_changes: "afvist, skal ændres",
+  stale: "godkendt indhold er ændret siden — skal gennemgås igen",
 };
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
