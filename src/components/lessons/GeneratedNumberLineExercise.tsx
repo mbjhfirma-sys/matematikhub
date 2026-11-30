@@ -14,7 +14,15 @@ import type { ClientExerciseInstance } from "@/lib/exercise-generation/instance-
  * family-specific NumberLineDiagram visualization (read directly from
  * `instance.params`, the same pattern GeneratedTriangleExercise uses for
  * its own geometry). */
-export function GeneratedNumberLineExercise({ catalogueCode, onGraded }: { catalogueCode: string; onGraded?: () => void }) {
+export function GeneratedNumberLineExercise({
+  catalogueCode,
+  onGraded,
+  preview,
+}: {
+  catalogueCode: string;
+  onGraded?: () => void;
+  preview?: { familyId: string; seed: string };
+}) {
   const [loadState, setLoadState] = useState<"loading" | "not_approved" | "ready">("loading");
   const [instance, setInstance] = useState<ClientExerciseInstance | null>(null);
   const [answerText, setAnswerText] = useState("");
@@ -30,7 +38,7 @@ export function GeneratedNumberLineExercise({ catalogueCode, onGraded }: { catal
 
   useEffect(() => {
     let cancelled = false;
-    getOrCreateActiveInstance(catalogueCode).then((result) => {
+    getOrCreateActiveInstance(catalogueCode, preview).then((result) => {
       if (cancelled) return;
       if (result.status === "not_approved") {
         setLoadState("not_approved");
@@ -45,7 +53,8 @@ export function GeneratedNumberLineExercise({ catalogueCode, onGraded }: { catal
     return () => {
       cancelled = true;
     };
-  }, [catalogueCode]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `preview` is a fresh object literal on every parent render; its own familyId/seed fields are the real, stable dependency
+  }, [catalogueCode, preview?.familyId, preview?.seed]);
 
   if (loadState === "loading") {
     return (

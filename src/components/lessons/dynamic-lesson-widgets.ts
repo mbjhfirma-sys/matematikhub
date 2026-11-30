@@ -20,7 +20,7 @@ import { GeneratedExpressionExercise } from "@/components/lessons/GeneratedExpre
 // do yet (CLAUDE.md: don't build for a case that doesn't exist).
 export const DYNAMIC_LESSON_WIDGETS: Record<
   string,
-  React.ComponentType<{ catalogueCode: string; onGraded?: () => void }>
+  React.ComponentType<{ catalogueCode: string; onGraded?: () => void; preview?: { familyId: string; seed: string } }>
 > = {
   "HF-MAT-C-17-07": GeneratedTriangleExercise,
   "HF-MAT-C-05-06": GeneratedEquationStepsExercise,

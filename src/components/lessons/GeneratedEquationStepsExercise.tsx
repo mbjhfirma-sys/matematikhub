@@ -57,12 +57,14 @@ const RESULT_ICON: Record<ValidationResult, typeof CheckCircle2> = {
 export function GeneratedEquationStepsExercise({
   catalogueCode,
   onGraded,
+  preview,
 }: {
   catalogueCode: string;
   /** Called once completion is reached (including a resumed, already-complete
    * instance) — lets a host step tracker (LessonStepPath) mark this step done
    * without needing its own copy of the completion logic. */
   onGraded?: () => void;
+  preview?: { familyId: string; seed: string };
 }) {
   const [loadState, setLoadState] = useState<"loading" | "not_approved" | "ready">("loading");
   const [instance, setInstance] = useState<ClientExerciseInstance | null>(null);
@@ -79,7 +81,7 @@ export function GeneratedEquationStepsExercise({
 
   useEffect(() => {
     let cancelled = false;
-    getOrCreateActiveInstance(catalogueCode).then((result) => {
+    getOrCreateActiveInstance(catalogueCode, preview).then((result) => {
       if (cancelled) return;
       if (result.status === "not_approved") {
         setLoadState("not_approved");
@@ -98,7 +100,8 @@ export function GeneratedEquationStepsExercise({
     return () => {
       cancelled = true;
     };
-  }, [catalogueCode]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `preview` is a fresh object literal on every parent render; its own familyId/seed fields are the real, stable dependency
+  }, [catalogueCode, preview?.familyId, preview?.seed]);
 
   if (loadState === "loading") {
     return (

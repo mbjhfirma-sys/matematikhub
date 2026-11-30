@@ -25,7 +25,18 @@ import type { ClientExerciseInstance } from "@/lib/exercise-generation/instance-
  * per-family difference is WHICH visual aid (if any) is shown, decided
  * here from `instance.familyId`.
  */
-export function GeneratedFractionExercise({ catalogueCode, onGraded }: { catalogueCode: string; onGraded?: () => void }) {
+export function GeneratedFractionExercise({
+  catalogueCode,
+  onGraded,
+  preview,
+}: {
+  catalogueCode: string;
+  onGraded?: () => void;
+  /** Exercise Studio v2 only — renders this exact widget against a
+   * stateless, non-persisted preview instance instead of the student's
+   * real one; see preview.ts's own header comment. */
+  preview?: { familyId: string; seed: string };
+}) {
   const [loadState, setLoadState] = useState<"loading" | "not_approved" | "ready">("loading");
   const [instance, setInstance] = useState<ClientExerciseInstance | null>(null);
   const [numeratorText, setNumeratorText] = useState("");
@@ -42,7 +53,7 @@ export function GeneratedFractionExercise({ catalogueCode, onGraded }: { catalog
 
   useEffect(() => {
     let cancelled = false;
-    getOrCreateActiveInstance(catalogueCode).then((result) => {
+    getOrCreateActiveInstance(catalogueCode, preview).then((result) => {
       if (cancelled) return;
       if (result.status === "not_approved") {
         setLoadState("not_approved");
@@ -57,7 +68,8 @@ export function GeneratedFractionExercise({ catalogueCode, onGraded }: { catalog
     return () => {
       cancelled = true;
     };
-  }, [catalogueCode]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `preview` is a fresh object literal on every parent render; its own familyId/seed fields are the real, stable dependency
+  }, [catalogueCode, preview?.familyId, preview?.seed]);
 
   if (loadState === "loading") {
     return (

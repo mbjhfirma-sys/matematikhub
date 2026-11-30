@@ -33,7 +33,15 @@ declare module "react" {
  * (its `gradeAnswerField` fallback branch already handles `expression`
  * — no action code changes were needed for this family group).
  */
-export function GeneratedExpressionExercise({ catalogueCode, onGraded }: { catalogueCode: string; onGraded?: () => void }) {
+export function GeneratedExpressionExercise({
+  catalogueCode,
+  onGraded,
+  preview,
+}: {
+  catalogueCode: string;
+  onGraded?: () => void;
+  preview?: { familyId: string; seed: string };
+}) {
   const [loadState, setLoadState] = useState<"loading" | "not_approved" | "ready">("loading");
   const [instance, setInstance] = useState<ClientExerciseInstance | null>(null);
   const [feedback, setFeedback] = useState<{ correct: boolean; reason?: string } | null>(null);
@@ -49,7 +57,7 @@ export function GeneratedExpressionExercise({ catalogueCode, onGraded }: { catal
 
   useEffect(() => {
     let cancelled = false;
-    getOrCreateActiveInstance(catalogueCode).then((result) => {
+    getOrCreateActiveInstance(catalogueCode, preview).then((result) => {
       if (cancelled) return;
       if (result.status === "not_approved") {
         setLoadState("not_approved");
@@ -64,7 +72,8 @@ export function GeneratedExpressionExercise({ catalogueCode, onGraded }: { catal
     return () => {
       cancelled = true;
     };
-  }, [catalogueCode]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `preview` is a fresh object literal on every parent render; its own familyId/seed fields are the real, stable dependency
+  }, [catalogueCode, preview?.familyId, preview?.seed]);
 
   if (loadState === "loading") {
     return (

@@ -13,7 +13,15 @@ import type { ClientExerciseInstance } from "@/lib/exercise-generation/instance-
  * interaction (toggle chips), not a single typed value, since the lesson's
  * own point is that one number can belong to several sets at once.
  */
-export function GeneratedNumberSetExercise({ catalogueCode, onGraded }: { catalogueCode: string; onGraded?: () => void }) {
+export function GeneratedNumberSetExercise({
+  catalogueCode,
+  onGraded,
+  preview,
+}: {
+  catalogueCode: string;
+  onGraded?: () => void;
+  preview?: { familyId: string; seed: string };
+}) {
   const [loadState, setLoadState] = useState<"loading" | "not_approved" | "ready">("loading");
   const [instance, setInstance] = useState<ClientExerciseInstance | null>(null);
   const [selected, setSelected] = useState<Set<NumberSetLabel>>(new Set());
@@ -29,7 +37,7 @@ export function GeneratedNumberSetExercise({ catalogueCode, onGraded }: { catalo
 
   useEffect(() => {
     let cancelled = false;
-    getOrCreateActiveInstance(catalogueCode).then((result) => {
+    getOrCreateActiveInstance(catalogueCode, preview).then((result) => {
       if (cancelled) return;
       if (result.status === "not_approved") {
         setLoadState("not_approved");
@@ -44,7 +52,8 @@ export function GeneratedNumberSetExercise({ catalogueCode, onGraded }: { catalo
     return () => {
       cancelled = true;
     };
-  }, [catalogueCode]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `preview` is a fresh object literal on every parent render; its own familyId/seed fields are the real, stable dependency
+  }, [catalogueCode, preview?.familyId, preview?.seed]);
 
   if (loadState === "loading") {
     return (

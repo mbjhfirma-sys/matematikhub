@@ -9,6 +9,7 @@ import { hasFamily, getFamily } from "@/lib/exercise-generation/registry";
 import { registerAllFamilies } from "@/lib/exercise-generation/families/index";
 import { getFamilyApprovalStatus } from "@/lib/exercise-generation/family-approval";
 import { getManuscriptEntry } from "@/lib/exercise-studio/manifest";
+import { ExercisePreviewPanel } from "@/components/exercise-studio/ExercisePreviewPanel";
 
 registerAllFamilies();
 
@@ -95,6 +96,17 @@ export default async function ExerciseStudioLessonPage({ params }: { params: Pro
           <p className="text-sm text-neutral-500 dark:text-neutral-400">Ingen lesson context, derfor ingen familie endnu.</p>
         )}
       </Section>
+
+      {family && (
+        <Section title="Forhåndsvisning, afprøvning og godkendelse">
+          <ExercisePreviewPanel
+            familyId={family.familyId}
+            generatorVersion={family.generatorVersion}
+            catalogueCode={catalogueCode}
+            initialApprovalStatus={approvalStatus ?? "unreviewed"}
+          />
+        </Section>
+      )}
     </div>
   );
 }

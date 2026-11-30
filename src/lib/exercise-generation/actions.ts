@@ -4,12 +4,14 @@ import { eq } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { skills } from "@/lib/db/schema/lessons";
 import { requireUser } from "@/lib/auth/session";
+import { requireReviewer } from "@/lib/auth/reviewer";
 import { recordPractiseResult } from "@/lib/evidence/recompute";
 import { correctRelationship, validateTriangleTaskAnswer, type TriangleTaskGivens, type TriangleSideRole } from "@/lib/validation/triangle-task";
 import { validateLinearEquationStep, type LinearEquationParams } from "./families/linear-equation";
 import type { LabelSetAnswerKey } from "./families/number-sets-classify";
 import { gradeAnswerField, type AnswerField } from "@/lib/curriculum-pipeline/answer-kinds";
 import { gradeExactFraction, type ExactFractionAnswerKey } from "@/lib/math/fraction";
+import { decodePreviewInstanceId, resolvePreviewInstance, buildPreviewClientInstance } from "./preview";
 import {
   getActiveExerciseInstance,
   updateInstanceState,
@@ -31,16 +33,38 @@ import {
  * `exercise_instances` instead of a fixed `lesson_content_blocks` row.
  */
 
-/** Generic over family — the caller already knows which lesson it's asking
+/**
+ * Generic over family — the caller already knows which lesson it's asking
  * about, and the result's `familyId` tells it which widget to render.
  * Used by every family's widget instead of each having its own identical
- * one-line wrapper. */
-export async function getOrCreateActiveInstance(catalogueCode: string): Promise<ActiveInstanceResult> {
+ * one-line wrapper.
+ *
+ * The optional `preview` argument is Exercise Studio v2's own entry point:
+ * a reviewer previewing a (possibly still-unapproved) family bypasses the
+ * normal "only an approved family can be delivered" gate entirely — that
+ * gate exists to protect students, not reviewers — and gets back a
+ * stateless, non-persisted instance instead of a real database row. Every
+ * other exported action below recognizes the resulting instance id and
+ * stays stateless too, so a preview never touches `exercise_instances` or
+ * a student's mastery evidence.
+ */
+export async function getOrCreateActiveInstance(
+  catalogueCode: string,
+  preview?: { familyId: string; seed: string },
+): Promise<ActiveInstanceResult> {
+  if (preview) {
+    await requireReviewer();
+    return { status: "active", instance: buildPreviewClientInstance({ familyId: preview.familyId, catalogueCode, seed: preview.seed }) };
+  }
   const user = await requireUser();
   return getActiveExerciseInstance(user.id, catalogueCode);
 }
 
 export async function markGeneratedHintUsed(instanceId: string): Promise<void> {
+  if (decodePreviewInstanceId(instanceId)) {
+    await requireReviewer();
+    return; // nothing is persisted for a stateless preview — hint usage has no mastery consequence to record
+  }
   const user = await requireUser();
   await updateInstanceState(instanceId, user.id, { hintUsed: true });
 }
@@ -55,22 +79,30 @@ export type SubmitGeneratedTriangleAnswerInput =
   | { step: "relationship"; value: "sin" | "cos" | "tan" }
   | { step: "calculate"; value: string };
 
+function isTriangleStepCorrect(params: TriangleTaskGivens, answer: SubmitGeneratedTriangleAnswerInput): boolean {
+  if (answer.step === "identify") return answer.value === params.unknownSideRole;
+  if (answer.step === "relationship") return answer.value === correctRelationship(params.knownSideRole, params.unknownSideRole);
+  return validateTriangleTaskAnswer(params, parseFloat(answer.value.replace(",", ".")));
+}
+
 export async function submitGeneratedTriangleAnswer(
   instanceId: string,
   answer: SubmitGeneratedTriangleAnswerInput,
 ): Promise<{ step: SubmitGeneratedTriangleAnswerInput["step"]; isCorrect: boolean; isComplete: boolean; explanationDa?: string }> {
+  const previewSpec = decodePreviewInstanceId(instanceId);
+  if (previewSpec) {
+    await requireReviewer();
+    const { family, params } = resolvePreviewInstance<TriangleTaskGivens>(previewSpec);
+    const isCorrect = isTriangleStepCorrect(params, answer);
+    if (!isCorrect || answer.step !== "calculate") {
+      return { step: answer.step, isCorrect, isComplete: false };
+    }
+    return { step: answer.step, isCorrect: true, isComplete: true, explanationDa: family.buildExplanationDa(params) };
+  }
+
   const user = await requireUser();
   const params = (await getInstanceParams(instanceId, user.id)) as TriangleTaskGivens;
-
-  let isCorrect: boolean;
-  if (answer.step === "identify") {
-    isCorrect = answer.value === params.unknownSideRole;
-  } else if (answer.step === "relationship") {
-    isCorrect = answer.value === correctRelationship(params.knownSideRole, params.unknownSideRole);
-  } else {
-    const numeric = parseFloat(answer.value.replace(",", "."));
-    isCorrect = validateTriangleTaskAnswer(params, numeric);
-  }
+  const isCorrect = isTriangleStepCorrect(params, answer);
 
   if (!isCorrect) {
     return { step: answer.step, isCorrect: false, isComplete: false };
@@ -108,6 +140,15 @@ export async function submitGeneratedEquationStep(
   stepLatex: string,
   hintUsed: boolean,
 ): Promise<{ result: ReturnType<typeof validateLinearEquationStep>["result"]; detailDa: string; isComplete: boolean; explanationDa?: string }> {
+  const previewSpec = decodePreviewInstanceId(instanceId);
+  if (previewSpec) {
+    await requireReviewer();
+    const { family, params } = resolvePreviewInstance<LinearEquationParams>(previewSpec);
+    const outcome = validateLinearEquationStep({ studentStepLatex: stepLatex, correctSolutionX: params.solutionX });
+    const isComplete = outcome.result === "correct";
+    return { result: outcome.result, detailDa: outcome.detailDa, isComplete, explanationDa: isComplete ? family.buildExplanationDa(params) : undefined };
+  }
+
   const user = await requireUser();
   const params = (await getInstanceParams(instanceId, user.id)) as LinearEquationParams;
   const outcome = validateLinearEquationStep({ studentStepLatex: stepLatex, correctSolutionX: params.solutionX });
@@ -146,6 +187,23 @@ function isExactFractionAnswerKey(key: unknown): key is ExactFractionAnswerKey {
 
 export type SingleAnswerSubmission = string | number | string[];
 
+/** The pure grading dispatch every self-describing answer key goes
+ * through — extracted so the stateless preview path and the real,
+ * persisted path grade a submission through the exact same logic, never
+ * a second copy of it. */
+function gradeSingleAnswerKey(answerKey: unknown, studentValue: SingleAnswerSubmission): { correct: boolean; reason?: string } {
+  if (isLabelSetAnswerKey(answerKey)) {
+    const submitted = (Array.isArray(studentValue) ? [...studentValue] : []).sort();
+    const accepted = [...answerKey.accepted].sort();
+    const correct = submitted.length === accepted.length && submitted.every((v, i) => v === accepted[i]);
+    return { correct, reason: correct ? undefined : "Vælg alle de talmængder tallet hører til — ikke flere, ikke færre." };
+  }
+  if (isExactFractionAnswerKey(answerKey)) {
+    return gradeExactFraction(answerKey, String(studentValue));
+  }
+  return gradeAnswerField(answerKey as AnswerField, studentValue);
+}
+
 /**
  * Generic over any family whose answer key is self-describing — either a
  * plain `AnswerField` (`answer-kinds.ts`'s existing decimal/rational/etc.
@@ -162,20 +220,19 @@ export async function submitGeneratedSingleAnswer(
   studentValue: SingleAnswerSubmission,
   hintUsed: boolean,
 ): Promise<{ correct: boolean; reason?: string; isComplete: boolean; explanationDa?: string }> {
+  const previewSpec = decodePreviewInstanceId(instanceId);
+  if (previewSpec) {
+    await requireReviewer();
+    const { family, params } = resolvePreviewInstance(previewSpec);
+    const answerKey = family.buildAnswerKey(params);
+    const outcome = gradeSingleAnswerKey(answerKey, studentValue);
+    if (!outcome.correct) return { correct: false, reason: outcome.reason, isComplete: false };
+    return { correct: true, isComplete: true, explanationDa: family.buildExplanationDa(params) };
+  }
+
   const user = await requireUser();
   const answerKey = await getInstanceAnswerKey(instanceId, user.id);
-
-  let outcome: { correct: boolean; reason?: string };
-  if (isLabelSetAnswerKey(answerKey)) {
-    const submitted = (Array.isArray(studentValue) ? [...studentValue] : []).sort();
-    const accepted = [...answerKey.accepted].sort();
-    const correct = submitted.length === accepted.length && submitted.every((v, i) => v === accepted[i]);
-    outcome = { correct, reason: correct ? undefined : "Vælg alle de talmængder tallet hører til — ikke flere, ikke færre." };
-  } else if (isExactFractionAnswerKey(answerKey)) {
-    outcome = gradeExactFraction(answerKey, String(studentValue));
-  } else {
-    outcome = gradeAnswerField(answerKey as AnswerField, studentValue);
-  }
+  const outcome = gradeSingleAnswerKey(answerKey, studentValue);
 
   if (hintUsed) await updateInstanceState(instanceId, user.id, { hintUsed: true });
 
