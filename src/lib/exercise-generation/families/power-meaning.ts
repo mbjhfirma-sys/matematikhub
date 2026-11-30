@@ -43,6 +43,29 @@ function buildExpression(params: PowerMeaningParams): string {
   return `(-${params.magnitude})^${params.exponent}`;
 }
 
+/**
+ * The repeated-multiplication expansion — the entire teaching point of
+ * this lesson ("a power IS repeated multiplication of the base"). Exported
+ * so `GeneratedNumericExercise`'s illustration can show it ALONGSIDE the
+ * input, not only inside `buildExplanationDa` after the student has
+ * already answered — showing the definition being applied while the
+ * student still has to do the arithmetic, not just naming the formula
+ * after the fact (master prompt's own "help understand WHY, not just show
+ * the final answer"). Both call sites share this one function so the
+ * expansion shown before answering and the one shown in the worked
+ * solution can never silently disagree.
+ */
+export function formatExpandedForm(params: PowerMeaningParams): string {
+  if (params.sign === "bare") {
+    const repeated = Array.from({ length: params.exponent }, () => params.magnitude).join(" · ");
+    return `-(${repeated})`;
+  }
+  if (params.sign === "parenthesized") {
+    return Array.from({ length: params.exponent }, () => `(-${params.magnitude})`).join(" · ");
+  }
+  return Array.from({ length: params.exponent }, () => params.magnitude).join(" · ");
+}
+
 const MAX_GENERATION_ATTEMPTS = 20;
 
 export const powerMeaningEvaluateFamily: ExerciseFamilyDefinition<PowerMeaningParams, DecimalField> = {
@@ -73,15 +96,14 @@ export const powerMeaningEvaluateFamily: ExerciseFamilyDefinition<PowerMeaningPa
 
   buildExplanationDa(params) {
     const value = computeValue(params);
-    const repeated = Array.from({ length: params.exponent }, () => params.magnitude).join("·");
+    const expanded = formatExpandedForm(params);
     if (params.sign === "bare") {
-      return `Uden parentes hører minusset ikke til grundtallet: -${params.magnitude}^${params.exponent} = -(${repeated}) = ${value}.`;
+      return `Uden parentes hører minusset ikke til grundtallet: -${params.magnitude}^${params.exponent} = ${expanded} = ${value}.`;
     }
     if (params.sign === "parenthesized") {
-      const repeatedNegative = Array.from({ length: params.exponent }, () => `(-${params.magnitude})`).join("·");
-      return `Med parentes hører minusset til grundtallet: (-${params.magnitude})^${params.exponent} = ${repeatedNegative} = ${value}.`;
+      return `Med parentes hører minusset til grundtallet: (-${params.magnitude})^${params.exponent} = ${expanded} = ${value}.`;
     }
-    return `${params.magnitude}^${params.exponent} = ${repeated} = ${value}.`;
+    return `${params.magnitude}^${params.exponent} = ${expanded} = ${value}.`;
   },
 
   buildHintsDa(params) {

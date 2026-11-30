@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/Button";
 import { ExerciseLabel, FeedbackLine, HintBlock } from "@/components/lessons/exercise-ui";
 import { getOrCreateActiveInstance, submitGeneratedSingleAnswer, markGeneratedHintUsed } from "@/lib/exercise-generation/actions";
 import type { ClientExerciseInstance } from "@/lib/exercise-generation/instance-store";
+import { formatExpandedForm, type PowerMeaningParams } from "@/lib/exercise-generation/families/power-meaning";
 
 /**
  * The shared widget for every single-numeric-answer dynamic family in the
@@ -100,6 +101,7 @@ export function GeneratedNumericExercise({
     <div className="flex flex-col gap-4">
       <ExerciseLabel label={`${instance.familyId} (dynamisk genereret)`} />
       <p className="font-medium text-neutral-900 dark:text-white">{instance.promptDa}</p>
+      <NumericVisualAid familyId={instance.familyId} params={instance.params} />
 
       {isComplete ? (
         <>
@@ -127,7 +129,7 @@ export function GeneratedNumericExercise({
             <FeedbackLine isCorrect={false} text={feedback.reason ?? "Ikke helt rigtigt endnu — prøv igen."} />
           )}
           <HintBlock
-            hintDa={instance.hintsDa[0]}
+            hints={instance.hintsDa}
             onShow={() => {
               if (!hintUsed) {
                 setHintUsed(true);
@@ -142,4 +144,31 @@ export function GeneratedNumericExercise({
       )}
     </div>
   );
+}
+
+/**
+ * Most families sharing this widget are a bare "type one number" task by
+ * design (the manuscript itself asks for direct computation, nothing to
+ * visualize). `power-meaning.evaluate.v1` is the exception found during
+ * this pass's educational-quality audit: the lesson's entire point is
+ * "a power IS repeated multiplication," but the exercise only showed that
+ * fact AFTER the student answered (inside the worked solution), never
+ * while they were still doing the arithmetic — exactly the "feels like a
+ * traditional Q&A page" pattern the audit was asked to find. Showing the
+ * real expansion here (same `formatExpandedForm` the worked solution
+ * itself uses, so the two can never disagree) reinforces the definition
+ * WHILE the student works, not only after. Extend this switch for another
+ * family only once a second one in this shared widget has a comparably
+ * concrete, lesson-defining visual to show — not speculatively now.
+ */
+function NumericVisualAid({ familyId, params }: { familyId: string; params: unknown }) {
+  if (familyId === "power-meaning.evaluate.v1") {
+    const p = params as PowerMeaningParams;
+    return (
+      <p className="rounded-xl border border-neutral-200 p-4 text-center font-mono text-base text-neutral-700 dark:border-neutral-800 dark:text-neutral-300">
+        {formatExpandedForm(p)}
+      </p>
+    );
+  }
+  return null;
 }

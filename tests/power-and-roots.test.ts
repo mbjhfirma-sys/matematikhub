@@ -4,7 +4,7 @@ import fc from "fast-check";
 import { createRng } from "../src/lib/exercise-generation/rng";
 import { getLessonContext } from "../src/lib/exercise-generation/lesson-contexts";
 import { gradeAnswerField } from "../src/lib/curriculum-pipeline/answer-kinds";
-import { powerMeaningEvaluateFamily } from "../src/lib/exercise-generation/families/power-meaning";
+import { powerMeaningEvaluateFamily, formatExpandedForm } from "../src/lib/exercise-generation/families/power-meaning";
 import { powerRulesSimplifyFamily } from "../src/lib/exercise-generation/families/power-rules";
 import { powerExponentsZeroNegativeFamily } from "../src/lib/exercise-generation/families/power-exponents";
 import { rootMeaningSquareRootFamily, rootMeaningNthRootFamily } from "../src/lib/exercise-generation/families/root-meaning";
@@ -119,6 +119,24 @@ void test("power-meaning.evaluate.v1: a 'parenthesized' negative base with an od
       const expectedSign = params.exponent % 2 === 0 ? 1 : -1;
       assert.equal(Math.sign(key.expected), expectedSign, `parenthesized instance ${JSON.stringify(params)}`);
     }
+  }
+});
+
+void test("formatExpandedForm: the minus sign's placement matches which sign variant is shown, for all three", () => {
+  assert.equal(formatExpandedForm({ magnitude: 5, exponent: 3, sign: "positive" }), "5 · 5 · 5");
+  assert.equal(formatExpandedForm({ magnitude: 5, exponent: 3, sign: "bare" }), "-(5 · 5 · 5)");
+  assert.equal(formatExpandedForm({ magnitude: 5, exponent: 3, sign: "parenthesized" }), "(-5) · (-5) · (-5)");
+});
+
+void test("formatExpandedForm: evaluating the expansion as a plain arithmetic string always reproduces the family's own answer key", () => {
+  const context = getLessonContext("HF-MAT-C-03-01");
+  for (let i = 0; i < 50; i++) {
+    const rng = createRng(`expanded-form-matches-answer:${i}`);
+    const params = powerMeaningEvaluateFamily.generateParams(rng, context);
+    const key = powerMeaningEvaluateFamily.buildAnswerKey(params);
+    const expanded = formatExpandedForm(params);
+    const recomputed = new Function(`return ${expanded.replace(/·/g, "*")}`)() as number; // test-only: evaluating the exact displayed expansion string is the point of this check
+    assert.equal(recomputed, key.expected, `expansion "${expanded}" does not evaluate to the answer key for ${JSON.stringify(params)}`);
   }
 });
 
