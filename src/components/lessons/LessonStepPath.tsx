@@ -21,6 +21,7 @@ import { VideoOrPlaceholder } from "@/components/lessons/VideoOrPlaceholder";
 import { KnowledgeCheckStep, QuizSetStep } from "@/components/lessons/GradedBlockSteps";
 import { InteractiveExerciseStep } from "@/components/lessons/InteractiveExercises";
 import { DYNAMIC_LESSON_WIDGETS } from "@/components/lessons/dynamic-lesson-widgets";
+import { TEACHING_MODE_WIDGETS } from "@/components/teaching/teaching-mode-widgets";
 import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 
@@ -35,6 +36,7 @@ export const STEP_ICONS: Record<string, React.ComponentType<{ size?: number; cla
   summary: BookOpen,
   interactive_exercise: Puzzle,
   generated_practice: Shuffle,
+  teaching_explore: Compass,
 };
 
 // Reading steps (no answer to grade) complete as soon as the student
@@ -226,6 +228,17 @@ export function StepBody({ block, onGraded }: { block: ClientLessonContentBlock;
         <div className="flex flex-col gap-2">
           <h2 className="font-medium text-neutral-900 dark:text-white">{block.titleDa ?? "Øv dig"}</h2>
           <Widget catalogueCode={content.catalogueCode} onGraded={onGraded} />
+        </div>
+      );
+    }
+
+    case "teaching_explore": {
+      const TeachingWidget = TEACHING_MODE_WIDGETS[content.catalogueCode];
+      if (!TeachingWidget) return null; // mapping got out of sync — fail quietly rather than crash the lesson
+      return (
+        <div className="flex flex-col gap-2">
+          <h2 className="font-medium text-neutral-900 dark:text-white">{block.titleDa ?? "Udforsk"}</h2>
+          <TeachingWidget />
         </div>
       );
     }

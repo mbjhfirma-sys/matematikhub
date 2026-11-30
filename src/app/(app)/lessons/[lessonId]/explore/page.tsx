@@ -8,6 +8,7 @@ import { requireUser } from "@/lib/auth/session";
 import { getPublishedContentBlocks, getCompletedBlockIds, type ClientLessonContentBlock } from "@/lib/lessons/content-blocks";
 import { pickApprovedFamily } from "@/lib/exercise-generation/instance-store";
 import { DYNAMIC_LESSON_WIDGETS } from "@/components/lessons/dynamic-lesson-widgets";
+import { TEACHING_MODE_WIDGETS } from "@/components/teaching/teaching-mode-widgets";
 import { GeoGebraApplet } from "@/components/geogebra/GeoGebraApplet";
 import { LessonStepPath } from "@/components/lessons/LessonStepPath";
 import { Card } from "@/components/ui/Card";
@@ -40,6 +41,24 @@ export default async function ExplorePage({
   // synthetic, non-UUID id is never passed into that DB query.
   const approvedFamily = lesson.catalogueCode ? await pickApprovedFamily(lesson.catalogueCode) : null;
   const allBlocks: ClientLessonContentBlock[] = [...contentBlocks];
+
+  // A teaching-mode activity (master prompt: "separate teaching mode from
+  // assessment mode") always precedes the assessment step when both exist
+  // — "explore the concept" before "now answer independently", never the
+  // other way around. Not gated on family approval the way
+  // generated_practice is below: there's no answer key here to protect,
+  // nothing is persisted, and it's shown even if no assessment family is
+  // approved yet for this lesson (exploring the concept doesn't depend on
+  // whether the independent-practice step is ready).
+  if (lesson.catalogueCode && TEACHING_MODE_WIDGETS[lesson.catalogueCode]) {
+    allBlocks.push({
+      id: `teaching-explore:${lesson.catalogueCode}`,
+      blockType: "teaching_explore",
+      titleDa: "Udforsk",
+      content: { type: "teaching_explore", catalogueCode: lesson.catalogueCode },
+    });
+  }
+
   if (approvedFamily && lesson.catalogueCode && DYNAMIC_LESSON_WIDGETS[lesson.catalogueCode]) {
     allBlocks.push({
       id: `generated-practice:${lesson.catalogueCode}`,

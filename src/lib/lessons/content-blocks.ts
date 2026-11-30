@@ -170,7 +170,18 @@ export type ClientLessonContentBlockContent =
   // approved dynamic family exists for the lesson, so the runtime-generated
   // exercise appears as a natural step in the lesson flow rather than only
   // through the separate /practice-dynamic preview route.
-  | { type: "generated_practice"; catalogueCode: string; familyId: string };
+  | { type: "generated_practice"; catalogueCode: string; familyId: string }
+  // Same synthesis pattern as generated_practice, but for a TEACHING-mode
+  // activity (student freely manipulates parameters, sees relationships,
+  // gets a natural explanation) rather than an assessed one — inserted
+  // BEFORE the assessment step when both exist for a lesson, so "explore
+  // the concept" always precedes "now answer independently" (master
+  // prompt's own "separate teaching mode from assessment mode"). Not
+  // gated on family approval the way generated_practice is: there is no
+  // family/answer key here to approve, no mastery evidence is ever
+  // recorded for it — it's new, not-yet-human-reviewed educational
+  // content, same as any other content block before publication.
+  | { type: "teaching_explore"; catalogueCode: string };
 
 // Answers the client submits for grading, and the (also answer-free until
 // graded) result content-block-actions.ts's submitInteractiveExercise sends
