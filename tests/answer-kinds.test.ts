@@ -1,0 +1,101 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { gradeAnswerField, type AnswerField } from "../src/lib/curriculum-pipeline/answer-kinds";
+
+void test("rational: exact fraction comparison, any equivalent form", () => {
+  const field: AnswerField = { kind: "rational", numerator: -5, denominator: 1 };
+  assert.equal(gradeAnswerField(field, "-5").correct, true);
+  assert.equal(gradeAnswerField(field, "-10/2").correct, true);
+  assert.equal(gradeAnswerField(field, "-5,0").correct, true);
+  assert.equal(gradeAnswerField(field, "5").correct, false);
+  assert.equal(gradeAnswerField(field, "not a number").correct, false);
+});
+
+void test("decimal: within tolerance, including the half-ULP rounding allowance", () => {
+  const field: AnswerField = { kind: "decimal", expected: 3.14, decimalPlaces: 2, absoluteTolerance: 1e-9 };
+  assert.equal(gradeAnswerField(field, 3.14).correct, true);
+  assert.equal(gradeAnswerField(field, "3,14").correct, true);
+  assert.equal(gradeAnswerField(field, 3.2).correct, false);
+});
+
+void test("equation: validates the specific stage, not just an equivalent solution", () => {
+  // From the supplied package, HF-MAT-C-05-06-independent-03: solving
+  // 2x-9=1, the required intermediate stage is "2*x = 10".
+  const field: AnswerField = { kind: "equation", lhs: "2*x", rhs: "10", allowSideSwap: true };
+  assert.equal(gradeAnswerField(field, "2*x=10").correct, true);
+  assert.equal(gradeAnswerField(field, "2x=10").correct, true, "2x and 2*x parse the same");
+  assert.equal(gradeAnswerField(field, "10=2*x").correct, true, "side swap allowed");
+  assert.equal(gradeAnswerField(field, "x=5").correct, false, "right final answer, wrong stage");
+  assert.equal(gradeAnswerField(field, "2*x=11").correct, false);
+  assert.equal(gradeAnswerField(field, "not an equation").correct, false);
+});
+
+void test("equation: side swap can be disallowed when a task requires order", () => {
+  const field: AnswerField = { kind: "equation", lhs: "x", rhs: "5", allowSideSwap: false };
+  assert.equal(gradeAnswerField(field, "x=5").correct, true);
+  assert.equal(gradeAnswerField(field, "5=x").correct, false);
+});
+
+void test("expression: symbolic equivalence, not string equality", () => {
+  const field: AnswerField = { kind: "expression", expected: "2*x+4" };
+  assert.equal(gradeAnswerField(field, "4+2*x").correct, true);
+  assert.equal(gradeAnswerField(field, "2*(x+2)").correct, true);
+  assert.equal(gradeAnswerField(field, "2*x+5").correct, false);
+});
+
+void test("expression: variables beyond the old x/y/a/b/c/d whitelist are detected", () => {
+  // Real bug: HF-MAT-C-03-xx content package fields use A (area), K
+  // (principal), r, s, t, v — the previous hardcoded variable list left
+  // these unsubstituted, so no student answer could ever grade correct.
+  const field: AnswerField = { kind: "expression", expected: "A^2" };
+  assert.equal(gradeAnswerField(field, "A*A").correct, true);
+  assert.equal(gradeAnswerField(field, "A^3").correct, false);
+});
+
+void test("equation: variables beyond the old whitelist work the same way", () => {
+  // Mirrors the package's own exponential-growth stage fields, e.g.
+  // "(11/10)**t = 2" (imported with ** normalized to ^).
+  const field: AnswerField = { kind: "equation", lhs: "(11/10)^t", rhs: "2", allowSideSwap: true };
+  assert.equal(gradeAnswerField(field, "(11/10)^t=2").correct, true);
+  assert.equal(gradeAnswerField(field, "2=(11/10)^t").correct, true, "side swap allowed");
+  assert.equal(gradeAnswerField(field, "(11/10)^t=3").correct, false);
+});
+
+void test("categorical: case-insensitive, accepts any listed alternative", () => {
+  const field: AnswerField = { kind: "categorical", accepted: ["Z", "ja"], caseInsensitive: true };
+  assert.equal(gradeAnswerField(field, "z").correct, true);
+  assert.equal(gradeAnswerField(field, "JA").correct, true);
+  assert.equal(gradeAnswerField(field, "N").correct, false);
+});
+
+void test("ordered_list: every position must match, in order", () => {
+  const field: AnswerField = {
+    kind: "ordered_list",
+    expected: [
+      { kind: "categorical", accepted: ["N"], caseInsensitive: true },
+      { kind: "categorical", accepted: ["Z"], caseInsensitive: true },
+    ],
+  };
+  assert.equal(gradeAnswerField(field, ["N", "Z"]).correct, true);
+  assert.equal(gradeAnswerField(field, ["Z", "N"]).correct, false, "wrong order");
+  assert.equal(gradeAnswerField(field, ["N"]).correct, false, "wrong length");
+});
+
+void test("unordered_set: same elements regardless of order, each used once", () => {
+  const field: AnswerField = {
+    kind: "unordered_set",
+    expected: [
+      { kind: "rational", numerator: 1, denominator: 2 },
+      { kind: "rational", numerator: 1, denominator: 3 },
+    ],
+  };
+  assert.equal(gradeAnswerField(field, ["1/3", "1/2"]).correct, true, "order doesn't matter");
+  assert.equal(gradeAnswerField(field, ["1/2", "1/2"]).correct, false, "each expected element used once");
+});
+
+void test("rubric: never auto-graded, always flagged for human review", () => {
+  const field: AnswerField = { kind: "rubric" };
+  const outcome = gradeAnswerField(field, "any student text, even a seemingly perfect proof");
+  assert.equal(outcome.correct, false);
+  assert.equal(outcome.needsHumanReview, true);
+});
