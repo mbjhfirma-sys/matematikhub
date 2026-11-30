@@ -16,12 +16,23 @@ export async function getOrCreateNote(lessonId: string) {
 
   if (existing) return existing;
 
+  // onConflictDoNothing rather than a bare insert: a concurrent first-visit
+  // to this lesson (two tabs) would otherwise throw on the (userId, lessonId)
+  // unique constraint instead of losing the race harmlessly.
   const [created] = await db
     .insert(notes)
     .values({ userId: user.id, lessonId, content: "" })
+    .onConflictDoNothing({ target: [notes.userId, notes.lessonId] })
     .returning();
 
-  return created;
+  if (created) return created;
+
+  const [row] = await db
+    .select()
+    .from(notes)
+    .where(and(eq(notes.userId, user.id), eq(notes.lessonId, lessonId)))
+    .limit(1);
+  return row!;
 }
 
 export async function saveNote(lessonId: string, content: string) {

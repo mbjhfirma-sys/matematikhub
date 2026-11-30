@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { eq } from "drizzle-orm";
 import { db } from "@/lib/db";
@@ -28,7 +29,18 @@ export default async function RespondPage({
 
   return (
     <div className="mx-auto flex max-w-5xl flex-col gap-8">
-      <h1 className="text-2xl font-semibold">{lesson.titleDa}</h1>
+      <div>
+        <p className="text-sm text-neutral-400">
+          <Link href={`/lessons/${lesson.id}`} className="hover:text-neutral-600 dark:hover:text-neutral-300">
+            {lesson.titleDa}
+          </Link>
+          <span className="mx-1.5">›</span>
+          <span className="text-neutral-600 dark:text-neutral-300">Besvar opgaven</span>
+        </p>
+        <h1 className="mt-3 font-display text-2xl font-bold text-neutral-900 dark:text-white">
+          {lesson.titleDa}
+        </h1>
+      </div>
 
       <div className="grid gap-8 md:grid-cols-[2fr_1fr]">
         <WrittenPracticeForm

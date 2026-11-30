@@ -2,7 +2,9 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { Check } from "lucide-react";
 import { updateProfile } from "@/lib/auth/actions";
+import { Button } from "@/components/ui/Button";
 
 export function ProfileForm({
   tracksList,
@@ -33,7 +35,7 @@ export function ProfileForm({
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-      <div className="flex flex-col gap-1">
+      <div className="flex flex-col gap-1.5">
         <label htmlFor="track" className="text-sm font-medium">
           Spor
         </label>
@@ -42,7 +44,7 @@ export function ProfileForm({
           required
           value={trackId}
           onChange={(e) => setTrackId(e.target.value)}
-          className="rounded-md border border-neutral-300 px-3 py-2 dark:border-neutral-700 dark:bg-neutral-900"
+          className="rounded-lg border border-neutral-300 px-3 py-2.5 text-sm transition-colors focus:border-brand-400 focus:outline-none dark:border-neutral-700 dark:bg-neutral-900"
         >
           <option value="">Vælg dit spor</option>
           {tracksList.map((t) => (
@@ -53,7 +55,7 @@ export function ProfileForm({
         </select>
       </div>
 
-      <div className="flex flex-col gap-1">
+      <div className="flex flex-col gap-1.5">
         <label htmlFor="schoolYear" className="text-sm font-medium">
           Årgang
         </label>
@@ -61,7 +63,7 @@ export function ProfileForm({
           id="schoolYear"
           value={schoolYear}
           onChange={(e) => setSchoolYear(e.target.value as typeof schoolYear)}
-          className="rounded-md border border-neutral-300 px-3 py-2 dark:border-neutral-700 dark:bg-neutral-900"
+          className="rounded-lg border border-neutral-300 px-3 py-2.5 text-sm transition-colors focus:border-brand-400 focus:outline-none dark:border-neutral-700 dark:bg-neutral-900"
         >
           <option value="">Vælg årgang (valgfrit)</option>
           <option value="1g">1.g</option>
@@ -70,15 +72,15 @@ export function ProfileForm({
         </select>
       </div>
 
-      <div className="flex items-center gap-3">
-        <button
-          type="submit"
-          disabled={status === "saving" || !trackId}
-          className="self-start rounded-md bg-brand-600 px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
-        >
-          {status === "saving" ? "Gemmer…" : "Gem"}
-        </button>
-        {status === "saved" && <span className="text-sm text-neutral-500">Gemt.</span>}
+      <div className="flex items-center gap-3 pt-1">
+        <Button type="submit" isLoading={status === "saving"} disabled={!trackId} className="self-start">
+          Gem
+        </Button>
+        {status === "saved" && (
+          <span className="inline-flex items-center gap-1 text-sm text-emerald-600 dark:text-emerald-400">
+            <Check size={15} /> Gemt
+          </span>
+        )}
         {status === "error" && (
           <span className="text-sm text-red-600 dark:text-red-400">Der opstod en fejl. Prøv igen.</span>
         )}

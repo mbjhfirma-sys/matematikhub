@@ -8,38 +8,25 @@ import {
   questionVersions,
   exerciseAttemptSteps,
   hints,
-  type EquationTransformAnswerKey,
-  type ExpressionSimplifyAnswerKey,
+  xpEvents,
+  type ModellingTaskAnswerKey,
 } from "@/lib/db/schema";
 import { requireUser } from "@/lib/auth/session";
-import { validateLinearEquationStep } from "@/lib/validation/linear-equations";
-import { validateExpressionSimplification } from "@/lib/validation/expression-simplify";
+import { validateModellingTask } from "@/lib/validation/modelling-task";
+import { gradeSingleFieldSubmission } from "./grading";
 import {
-  pickNextQuestion,
   pickOrGenerateForDemonstrate,
+  pickOrGenerateForPractise,
   toClientQuestion,
   exclusionSetFor,
+  getOrStartPracticeSession,
 } from "./service";
 import { recordPractiseResult, recordDemonstrateResult } from "@/lib/evidence/recompute";
 import { getSuggestedHintTier } from "./failure-patterns";
 import { recordActivity } from "@/lib/streaks/recompute";
+import { XP_PER_CORRECT_ANSWER } from "@/lib/xp/constants";
 
 const HINT_TIER_RANK = { concept: 1, next_step: 2, similar_example: 3 } as const;
-
-/** Dispatches to the right "reliable subset" validator for this question's
- * activityType. error_correction reuses equation_transform's grading
- * (only its display differs — see ErrorCorrectionConfig). */
-function gradeSubmission(question: typeof questionVersions.$inferSelect, latex: string) {
-  if (question.activityType === "expression_simplify") {
-    const answerKey = question.answerKey as ExpressionSimplifyAnswerKey;
-    return validateExpressionSimplification({
-      studentExpressionLatex: latex,
-      targetSimplifiedLatex: answerKey.targetSimplifiedLatex,
-    });
-  }
-  const answerKey = question.answerKey as EquationTransformAnswerKey;
-  return validateLinearEquationStep({ studentStepLatex: latex, correctSolutionX: answerKey.solutionX });
-}
 
 async function getPendingContext(practiceSessionQuestionId: string, userId: string) {
   const [row] = await db
@@ -78,15 +65,43 @@ async function finalizeAndAdvance(params: {
 }) {
   const { row, session, userId, isCorrect, questionId } = params;
 
-  await db
+  // Guard the transition atomically on the row still being "pending" — a
+  // double-click or two tabs can both pass getPendingContext's earlier read
+  // before either write lands. Only the request whose UPDATE actually
+  // affects a row gets to record evidence/streaks and advance the session;
+  // the loser reports the state the winner already produced instead of
+  // double-processing (double-counted evidence, two "next question" rows).
+  const [updated] = await db
     .update(practiceSessionQuestions)
     .set({ status: isCorrect ? "answered_correct" : "answered_incorrect", answeredAt: new Date() })
-    .where(eq(practiceSessionQuestions.id, row.id));
+    .where(and(eq(practiceSessionQuestions.id, row.id), eq(practiceSessionQuestions.status, "pending")))
+    .returning();
+
+  if (!updated) {
+    const state = await getOrStartPracticeSession(session.skillId, userId, session.mode);
+    return {
+      sessionCompleted: state.session.status === "completed",
+      exhausted: state.exhausted,
+      correctCount: state.correctCount,
+      targetCount: state.session.targetCorrectCount,
+      nextPracticeSessionQuestionId: state.practiceSessionQuestionId,
+      nextQuestion: state.currentQuestion,
+    };
+  }
 
   if (session.mode === "practise") {
     await recordPractiseResult(userId, session.skillId, row.hintTierUsed > 0);
   } else {
     await recordDemonstrateResult(userId, session.skillId, questionId, isCorrect);
+  }
+
+  if (isCorrect) {
+    // onConflictDoNothing is defense in depth, not the only guard — the
+    // UPDATE above already only lets one of a racing double-submit through.
+    await db
+      .insert(xpEvents)
+      .values({ userId, practiceSessionQuestionId: row.id, amount: XP_PER_CORRECT_ANSWER })
+      .onConflictDoNothing({ target: xpEvents.practiceSessionQuestionId });
   }
 
   const answeredRows = await db
@@ -115,8 +130,8 @@ async function finalizeAndAdvance(params: {
   const excludeIds = await exclusionSetFor(session.mode, userId, session.skillId, withinSessionIds);
   const next =
     session.mode === "demonstrate"
-      ? await pickOrGenerateForDemonstrate(session.skillId, excludeIds)
-      : await pickNextQuestion(session.skillId, excludeIds);
+      ? await pickOrGenerateForDemonstrate(session.skillId, excludeIds, userId)
+      : await pickOrGenerateForPractise(session.skillId, excludeIds, userId);
 
   if (!next) {
     return {
@@ -163,7 +178,7 @@ export async function checkStep(input: {
     throw new Error("Trin-for-trin tjek er kun tilgængeligt i øvetilstand.");
   }
 
-  const { result, detailDa } = gradeSubmission(question, input.latex);
+  const { result, detailDa } = gradeSingleFieldSubmission(question, input.latex);
 
   await db.insert(exerciseAttemptSteps).values({
     practiceSessionQuestionId: row.id,
@@ -218,7 +233,7 @@ export async function submitAnswer(input: {
     user.id,
   );
 
-  const { result, detailDa } = gradeSubmission(question, input.latex);
+  const { result, detailDa } = gradeSingleFieldSubmission(question, input.latex);
 
   await db.insert(exerciseAttemptSteps).values({
     practiceSessionQuestionId: row.id,
@@ -260,6 +275,72 @@ export async function submitAnswer(input: {
   return {
     validationResult: result,
     detailDa,
+    isCorrect,
+    canRetry: false as const,
+    suggestedHintTier: null,
+    ...advance,
+  };
+}
+
+/** modelling_task's own submit path — a different input shape (three
+ * fields, not one LaTeX string) than every other activity type, so it
+ * can't share submitAnswer's signature, but reuses the exact same
+ * getPendingContext/finalizeAndAdvance plumbing so it participates in the
+ * same session/XP/streak/evidence pipeline as everything else. */
+export async function submitModellingAnswer(input: {
+  practiceSessionQuestionId: string;
+  ratePercentRaw: string;
+  predictedValueRaw: string;
+  isGrowth: boolean | null;
+}) {
+  const user = await requireUser();
+  const { row, session, question } = await getPendingContext(input.practiceSessionQuestionId, user.id);
+  if (question.activityType !== "modelling_task") {
+    throw new Error("Denne opgave er ikke en modelleringsopgave.");
+  }
+
+  const answerKey = question.answerKey as ModellingTaskAnswerKey;
+  const { result, detailDa, fieldResults } = validateModellingTask(
+    { ratePercentRaw: input.ratePercentRaw, predictedValueRaw: input.predictedValueRaw, isGrowth: input.isGrowth },
+    answerKey,
+  );
+
+  await db.insert(exerciseAttemptSteps).values({
+    practiceSessionQuestionId: row.id,
+    stepNumber: 1,
+    content: {
+      latex: `r=${input.ratePercentRaw}%, forudsigelse=${input.predictedValueRaw}, ${input.isGrowth ? "vækst" : "aftagende"}`,
+    },
+    validationResult: result,
+  });
+
+  const isCorrect = result === "correct";
+  await recordActivity(user.id);
+
+  if (!isCorrect && session.mode === "practise") {
+    const suggestedHintTier = await getSuggestedHintTier(user.id, session.skillId);
+    return {
+      validationResult: result,
+      detailDa,
+      fieldResults,
+      isCorrect: false as const,
+      canRetry: true as const,
+      suggestedHintTier,
+    };
+  }
+
+  const advance = await finalizeAndAdvance({
+    row,
+    session,
+    userId: user.id,
+    isCorrect,
+    questionId: question.id,
+  });
+
+  return {
+    validationResult: result,
+    detailDa,
+    fieldResults,
     isCorrect,
     canRetry: false as const,
     suggestedHintTier: null,

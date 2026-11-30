@@ -2,11 +2,34 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { MathWorkspace, type ValidationResult } from "@/components/workspace/MathWorkspace";
+import dynamic from "next/dynamic";
+import {
+  ArrowLeft,
+  CircleCheck,
+  XCircle,
+  RotateCcw,
+  SkipForward,
+  PartyPopper,
+  Inbox,
+} from "lucide-react";
+import type { ValidationResult } from "@/components/workspace/MathWorkspace";
+
+// mathlive's SSR bundle doesn't export MathfieldElement — a plain static
+// import of a component that imports mathlive can crash the *entire app's*
+// server render, not just this page (confirmed directly: fixing the same
+// issue in the Lessons system's equivalent components took down "/",
+// "/signup" and "/signin" until they were made client-only too).
+const MathWorkspace = dynamic(() => import("@/components/workspace/MathWorkspace").then((m) => m.MathWorkspace), {
+  ssr: false,
+});
+import { ModellingTaskWorkspace } from "@/components/workspace/ModellingTaskWorkspace";
 import { HintPanel } from "@/components/hints/HintPanel";
-import { checkStep, submitAnswer, skipQuestion } from "@/lib/practice/actions";
+import { checkStep, submitAnswer, skipQuestion, submitModellingAnswer } from "@/lib/practice/actions";
 import { explainStep } from "@/lib/practice/ai-explain";
 import type { ClientQuestion } from "@/lib/practice/service";
+import { IconBox } from "@/components/ui/Card";
+import { Button } from "@/components/ui/Button";
+import { EmptyState } from "@/components/ui/EmptyState";
 
 type AdvanceResult = {
   sessionCompleted: boolean;
@@ -106,6 +129,39 @@ export function PracticeRunner({
     return { validationResult: res.validationResult, detailDa: res.detailDa, canRetry: false };
   }
 
+  async function handleSubmitModelling(ratePercentRaw: string, predictedValueRaw: string, isGrowth: boolean | null) {
+    if (!practiceSessionQuestionId) throw new Error("Ingen aktiv opgave.");
+    const res = await submitModellingAnswer({
+      practiceSessionQuestionId,
+      ratePercentRaw,
+      predictedValueRaw,
+      isGrowth,
+    });
+
+    if (res.canRetry) {
+      setCanRetry(true);
+      setSuggestedHintTier(res.suggestedHintTier);
+      setLastFeedback(null);
+      return { validationResult: res.validationResult, detailDa: res.detailDa, fieldResults: res.fieldResults, canRetry: true };
+    }
+
+    const advance: AdvanceResult = {
+      sessionCompleted: res.sessionCompleted,
+      exhausted: res.exhausted,
+      correctCount: res.correctCount,
+      nextPracticeSessionQuestionId: res.nextPracticeSessionQuestionId,
+      nextQuestion: res.nextQuestion,
+    };
+
+    setLastFeedback({ isCorrect: res.isCorrect });
+    setTimeout(() => {
+      setLastFeedback(null);
+      applyAdvance(advance);
+    }, 1200);
+
+    return { validationResult: res.validationResult, detailDa: res.detailDa, fieldResults: res.fieldResults, canRetry: false };
+  }
+
   async function handleExplainStep(latex: string) {
     if (!practiceSessionQuestionId) return { explanation: null };
     const res = await explainStep({ practiceSessionQuestionId, latex });
@@ -124,15 +180,20 @@ export function PracticeRunner({
 
   if (completed) {
     return (
-      <div className="flex flex-col items-center gap-4 py-12 text-center">
-        <h2 className="text-2xl font-semibold">
-          {mode === "practise" ? "Godt gået!" : "Færdig!"}
-        </h2>
-        <p className="text-neutral-500">
-          Du svarede rigtigt på {correctCount} af {targetCount} opgaver.
-        </p>
-        <Link href={`/lessons/${lessonId}`} className="underline">
-          Tilbage til lektionen
+      <div className="mx-auto flex max-w-md flex-col items-center gap-4 py-12 text-center">
+        <IconBox icon={PartyPopper} tone="emerald" size={56} />
+        <div>
+          <h2 className="font-display text-2xl font-bold text-neutral-900 dark:text-white">
+            {mode === "practise" ? "Godt gået!" : "Færdig!"}
+          </h2>
+          <p className="mt-1 text-neutral-500">
+            Du svarede rigtigt på {correctCount} af {targetCount} opgaver.
+          </p>
+        </div>
+        <Link href={`/lessons/${lessonId}`}>
+          <Button variant="secondary">
+            <ArrowLeft size={15} /> Tilbage til lektionen
+          </Button>
         </Link>
       </div>
     );
@@ -140,80 +201,105 @@ export function PracticeRunner({
 
   if (exhausted || !question || !practiceSessionQuestionId) {
     return (
-      <div className="flex flex-col items-center gap-4 py-12 text-center">
-        <h2 className="text-xl font-semibold">Ingen flere opgaver lige nu</h2>
-        <p className="text-neutral-500">
-          Du har besvaret alle tilgængelige opgaver i denne omgang.
-        </p>
-        <Link href={`/lessons/${lessonId}`} className="underline">
-          Tilbage til lektionen
-        </Link>
-      </div>
+      <EmptyState
+        icon={Inbox}
+        title="Ingen flere opgaver lige nu"
+        body="Du har besvaret alle tilgængelige opgaver i denne omgang."
+        action={
+          <Link href={`/lessons/${lessonId}`} className="mt-2">
+            <Button variant="secondary">
+              <ArrowLeft size={15} /> Tilbage til lektionen
+            </Button>
+          </Link>
+        }
+      />
     );
   }
 
   const shownSolutionSteps =
     question.activityType === "error_correction" ? question.config.shownSolutionSteps : undefined;
+  const progressPercent = targetCount > 0 ? Math.min(100, Math.round((correctCount / targetCount) * 100)) : 0;
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex items-center justify-between text-sm text-neutral-500">
-        <span>
-          {modeLabel}: {correctCount} af {targetCount} rigtige
-        </span>
-        <Link href={`/lessons/${lessonId}`} className="underline">
-          Tilbage til lektionen
-        </Link>
+      <div className="flex flex-col gap-2">
+        <div className="flex items-center justify-between text-sm">
+          <span className="font-medium text-neutral-700 dark:text-neutral-200">
+            {modeLabel}: {correctCount} af {targetCount} rigtige
+          </span>
+          <Link
+            href={`/lessons/${lessonId}`}
+            className="inline-flex items-center gap-1 text-neutral-400 transition-colors hover:text-brand-600 dark:hover:text-brand-300"
+          >
+            <ArrowLeft size={14} /> Tilbage til lektionen
+          </Link>
+        </div>
+        <div className="h-1.5 w-full overflow-hidden rounded-full bg-neutral-100 dark:bg-neutral-800">
+          <div
+            className="h-full rounded-full bg-brand-500 transition-[width] duration-500"
+            style={{ width: `${progressPercent}%` }}
+          />
+        </div>
       </div>
 
-      <h2 className="text-lg font-medium">{question.promptDa}</h2>
+      <h2 className="font-display text-lg font-semibold text-neutral-900 dark:text-white">
+        {question.promptDa}
+      </h2>
 
       {/* Keyed on the active question so switching questions resets the
           transcript and input, while a Mistake Clinic retry (same id) keeps
           both — see MathWorkspace's own local state. */}
-      <MathWorkspace
-        key={practiceSessionQuestionId}
-        mode={mode}
-        shownSolutionSteps={shownSolutionSteps}
-        onCheckStep={handleCheckStep}
-        onSubmit={handleSubmit}
-        onExplainStep={aiExplainAvailable ? handleExplainStep : undefined}
-      />
+      {question.activityType === "modelling_task" ? (
+        <ModellingTaskWorkspace
+          key={practiceSessionQuestionId}
+          config={question.config}
+          onSubmit={handleSubmitModelling}
+        />
+      ) : (
+        <MathWorkspace
+          key={practiceSessionQuestionId}
+          mode={mode}
+          shownSolutionSteps={shownSolutionSteps}
+          onCheckStep={handleCheckStep}
+          onSubmit={handleSubmit}
+          onExplainStep={aiExplainAvailable ? handleExplainStep : undefined}
+        />
+      )}
 
       {lastFeedback && (
-        <p
-          className={
+        <div
+          className={`flex items-center gap-2 rounded-xl border px-4 py-3 text-sm font-medium ${
             lastFeedback.isCorrect
-              ? "text-green-600 dark:text-green-400"
-              : "text-red-600 dark:text-red-400"
-          }
+              ? "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-900 dark:bg-emerald-950 dark:text-emerald-300"
+              : "border-red-200 bg-red-50 text-red-700 dark:border-red-900 dark:bg-red-950 dark:text-red-300"
+          }`}
         >
+          {lastFeedback.isCorrect ? <CircleCheck size={17} /> : <XCircle size={17} />}
           {lastFeedback.isCorrect
             ? "Rigtigt!"
             : "Ikke helt — her er en ny opgave, der tester det samme."}
-        </p>
+        </div>
       )}
 
       {mode === "practise" && canRetry && (
-        <div className="flex flex-wrap items-center gap-3 rounded-md border border-neutral-200 p-3 text-sm dark:border-neutral-800">
-          <p className="text-neutral-600 dark:text-neutral-400">
-            Ret din fejl ovenfor, og aflever igen.
+        <div className="flex flex-wrap items-center gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm dark:border-amber-900 dark:bg-amber-950">
+          <p className="flex items-center gap-1.5 text-amber-800 dark:text-amber-300">
+            <RotateCcw size={15} /> Ret din fejl ovenfor, og aflever igen.
           </p>
-          <button
-            type="button"
-            onClick={handleSkip}
-            disabled={isSkipping}
-            className="ml-auto underline disabled:opacity-50"
-          >
-            {isSkipping ? "Springer over…" : "Spring over, få et nyt spørgsmål"}
-          </button>
+          <Button variant="ghost" onClick={handleSkip} isLoading={isSkipping} className="ml-auto">
+            <SkipForward size={14} /> Spring over, få et nyt spørgsmål
+          </Button>
         </div>
       )}
 
       {/* error_correction already shows the flawed worked solution as its own
-          scaffolding — no hints are authored for it, so skip a button that
-          would silently do nothing (HintPanel swallows a missing-hint error). */}
-      {mode === "practise" && question.activityType !== "error_correction" && (
+          scaffolding, and modelling_task has no authored hints (it's a
+          generator-only activity type, like tangent_line) — skip a button
+          that would silently do nothing (HintPanel swallows a missing-hint
+          error). */}
+      {mode === "practise" &&
+        question.activityType !== "error_correction" &&
+        question.activityType !== "modelling_task" && (
         <HintPanel
           practiceSessionQuestionId={practiceSessionQuestionId}
           suggestedTier={suggestedHintTier}

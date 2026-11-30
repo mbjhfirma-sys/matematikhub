@@ -25,10 +25,15 @@ export default async function NotesPage() {
 
   return (
     <div className="mx-auto max-w-4xl">
-      <h1 className="text-2xl font-semibold print:hidden">Mine noter</h1>
+      <p className="text-sm text-neutral-400 print:hidden">
+        Dit læringsrum <span className="mx-1.5">›</span>{" "}
+        <span className="text-neutral-600 dark:text-neutral-300">Noter</span>
+      </p>
+      <h1 className="mt-4 font-display text-2xl font-bold text-neutral-900 print:hidden dark:text-white">
+        Mine noter
+      </h1>
       <p className="mt-1 text-neutral-500 print:hidden">
-        Alle dine noter samlet ét sted — gennemgå og udskriv til
-        eksamensforberedelse.
+        Alle dine noter samlet ét sted — gennemgå og udskriv til eksamensforberedelse.
       </p>
 
       <div className="mt-6">

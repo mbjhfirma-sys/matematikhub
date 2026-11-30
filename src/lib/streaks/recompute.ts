@@ -32,13 +32,20 @@ export async function recordActivity(userId: string): Promise<void> {
     .limit(1);
 
   if (!existing) {
-    await db.insert(practiceStreaks).values({
-      userId,
-      currentStreak: 1,
-      longestStreak: 1,
-      freezesAvailable: 0,
-      lastActiveDate: new Date(today),
-    });
+    // onConflictDoNothing rather than a bare insert: a concurrent first-ever
+    // call for this user (two tabs racing on the same day) would otherwise
+    // throw on the userId unique constraint instead of just losing the race
+    // harmlessly — both calls want the same end state (streak = 1, today).
+    await db
+      .insert(practiceStreaks)
+      .values({
+        userId,
+        currentStreak: 1,
+        longestStreak: 1,
+        freezesAvailable: 0,
+        lastActiveDate: new Date(today),
+      })
+      .onConflictDoNothing({ target: practiceStreaks.userId });
     return;
   }
 

@@ -7,10 +7,17 @@ import {
   type EquationTransformConfig,
   type ErrorCorrectionConfig,
   type ExpressionSimplifyConfig,
+  type TangentLineConfig,
+  type ModellingTaskConfig,
 } from "@/lib/db/schema";
 import { generateInstance, countGeneratedInstances, MAX_GENERATED_PER_TEMPLATE } from "./generate";
 
-export type ActivityType = "equation_transform" | "error_correction" | "expression_simplify";
+export type ActivityType =
+  | "equation_transform"
+  | "error_correction"
+  | "expression_simplify"
+  | "tangent_line"
+  | "modelling_task";
 
 // A real discriminated union (not a flat type with a unioned config field)
 // so `question.activityType === "error_correction"` narrows `question.config`
@@ -18,32 +25,67 @@ export type ActivityType = "equation_transform" | "error_correction" | "expressi
 export type ClientQuestion =
   | { id: string; promptDa: string; activityType: "equation_transform"; config: EquationTransformConfig }
   | { id: string; promptDa: string; activityType: "error_correction"; config: ErrorCorrectionConfig }
-  | { id: string; promptDa: string; activityType: "expression_simplify"; config: ExpressionSimplifyConfig };
+  | { id: string; promptDa: string; activityType: "expression_simplify"; config: ExpressionSimplifyConfig }
+  | { id: string; promptDa: string; activityType: "tangent_line"; config: TangentLineConfig }
+  | { id: string; promptDa: string; activityType: "modelling_task"; config: ModellingTaskConfig };
 
 export function toClientQuestion(q: {
   id: string;
   promptDa: string;
   activityType: ActivityType;
-  config: EquationTransformConfig | ErrorCorrectionConfig | ExpressionSimplifyConfig;
+  config:
+    | EquationTransformConfig
+    | ErrorCorrectionConfig
+    | ExpressionSimplifyConfig
+    | TangentLineConfig
+    | ModellingTaskConfig;
 }): ClientQuestion {
   return { id: q.id, promptDa: q.promptDa, activityType: q.activityType, config: q.config } as ClientQuestion;
 }
 
 // Demonstrate must stay a pure, independently-gradable check — error_correction
 // is Practise-only (inherently scaffolded, shows the flawed solution).
-// equation_transform and expression_simplify are both fully self-contained
-// (fresh prompt in, objective grade out), so both are fair game for Demonstrate.
-// Exported so practice/actions.ts's mid-session advance uses the same
-// restriction as session start, not a second copy of the literal.
+// equation_transform, expression_simplify, tangent_line and modelling_task
+// are all fully self-contained (fresh prompt in, objective grade out), so
+// all four are fair game for Demonstrate. Exported so practice/actions.ts's
+// mid-session advance uses the same restriction as session start, not a
+// second copy of the literal.
 export const DEMONSTRATE_ACTIVITY_TYPES: readonly ActivityType[] = [
   "equation_transform",
   "expression_simplify",
+  "tangent_line",
+  "modelling_task",
 ];
+
+// Practise draws from the curated, hand-authored pool for every other
+// activity type — its hints are written against those specific questions.
+// tangent_line and modelling_task have no such pool by design (the
+// generator is the whole point, infinite variants rather than a fixed
+// hand-authored set), so they're the activity types allowed to generate on
+// demand in Practise too, via pickOrGenerateForPractise below. Scoped
+// narrowly and explicitly here rather than generalizing the fallback to
+// every activity type — A02/A06's Practise pools must keep reporting
+// "exhausted" once used up, not start silently generating fresh instances
+// the day their authored bank runs out.
+const PRACTISE_GENERATION_ACTIVITY_TYPES: readonly ActivityType[] = ["tangent_line", "modelling_task"];
 
 const PRACTISE_TARGET = 5;
 // Matches the independent-evidence threshold in src/lib/evidence/recompute.ts
 // so a completed Demonstrate session is exactly what "independent" requires.
 const DEMONSTRATE_TARGET = 3;
+
+/** Which runner UI a lesson's practise/demonstrate pages should mount —
+ * independent of session state (the exhausted/completed screens have no
+ * currentQuestion to read activityType off), so this checks the skill's
+ * question bank directly rather than the active session. */
+export async function skillHasActivityType(skillId: string, activityType: ActivityType): Promise<boolean> {
+  const [row] = await db
+    .select({ id: questionVersions.id })
+    .from(questionVersions)
+    .where(and(eq(questionVersions.skillId, skillId), eq(questionVersions.activityType, activityType)))
+    .limit(1);
+  return !!row;
+}
 
 export async function getAllServedQuestionIds(
   userId: string,
@@ -107,7 +149,7 @@ export async function pickNextQuestion(
  * written. Practise mode never generates — it wants the curated pool its
  * hints are actually written against.
  */
-export async function pickOrGenerateForDemonstrate(skillId: string, excludeIds: string[]) {
+export async function pickOrGenerateForDemonstrate(skillId: string, excludeIds: string[], userId: string) {
   const picked = await pickNextQuestion(skillId, excludeIds, DEMONSTRATE_ACTIVITY_TYPES);
   if (picked) return picked;
 
@@ -124,7 +166,39 @@ export async function pickOrGenerateForDemonstrate(skillId: string, excludeIds: 
   for (const template of templates) {
     const count = await countGeneratedInstances(template.id);
     if (count < MAX_GENERATED_PER_TEMPLATE) {
-      return generateInstance(template);
+      return generateInstance(template, userId);
+    }
+  }
+  return null;
+}
+
+/**
+ * Practise mode's counterpart to pickOrGenerateForDemonstrate — same
+ * exhausted-pool-falls-back-to-generation shape, but filtered to
+ * PRACTISE_GENERATION_ACTIVITY_TYPES instead of DEMONSTRATE_ACTIVITY_TYPES,
+ * and with no exclusion of previously-served questions within the session
+ * (Practise's own exclusionSetFor already handles that — see its mode
+ * branch). For tangent_line specifically there's no curated pool at all, so
+ * this generates from the very first question, every time.
+ */
+export async function pickOrGenerateForPractise(skillId: string, excludeIds: string[], userId: string) {
+  const picked = await pickNextQuestion(skillId, excludeIds);
+  if (picked) return picked;
+
+  const templates = await db
+    .select()
+    .from(questionVersions)
+    .where(
+      and(
+        eq(questionVersions.skillId, skillId),
+        isNotNull(questionVersions.generatorConfig),
+        inArray(questionVersions.activityType, PRACTISE_GENERATION_ACTIVITY_TYPES),
+      ),
+    );
+  for (const template of templates) {
+    const count = await countGeneratedInstances(template.id);
+    if (count < MAX_GENERATED_PER_TEMPLATE) {
+      return generateInstance(template, userId);
     }
   }
   return null;
@@ -203,8 +277,8 @@ export async function getOrStartPracticeSession(
     const excludeIds = await exclusionSetFor(mode, userId, skillId, withinSessionIds);
     const next =
       mode === "demonstrate"
-        ? await pickOrGenerateForDemonstrate(skillId, excludeIds)
-        : await pickNextQuestion(skillId, excludeIds);
+        ? await pickOrGenerateForDemonstrate(skillId, excludeIds, userId)
+        : await pickOrGenerateForPractise(skillId, excludeIds, userId);
 
     if (next) {
       [pendingRow] = await db
