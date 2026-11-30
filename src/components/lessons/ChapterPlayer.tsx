@@ -1,0 +1,449 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import {
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  Clock,
+  CheckCircle2,
+  Sparkles,
+  Users,
+  MessageCircle,
+  NotebookText,
+  Calculator,
+  ArrowRight,
+} from "lucide-react";
+import type { ChapterDetail, AfsnitRow, AfsnitStep } from "@/lib/lessons/chapters";
+import { STEP_ICONS, StepBody } from "@/components/lessons/LessonStepPath";
+import { markStepRead } from "@/lib/lessons/content-block-actions";
+import { NotesEditor } from "@/components/notes/NotesEditor";
+import { LessonDiscuss, type DiscussMessage } from "@/components/lessons/LessonDiscuss";
+import { getOrCreateNote } from "@/lib/notes/actions";
+import { getLessonDiscussionHistory } from "@/lib/lessons/discuss-actions";
+import { getRelatedCalculators } from "@/lib/calculators/related";
+import { Card } from "@/components/ui/Card";
+import { Button } from "@/components/ui/Button";
+import { EmptyState } from "@/components/ui/EmptyState";
+
+const TYPE_LABELS: Record<string, string> = {
+  video: "Video",
+  text_explanation: "Læsning",
+  definition: "Begreb",
+  worked_example: "Eksempel",
+  interactive_explore: "Udforsk",
+  knowledge_check: "Tjek",
+  quiz_set: "Quiz",
+  summary: "Opsummering",
+  interactive_exercise: "Øvelse",
+};
+
+// Grading (and recording it) happens inside StepBody's own
+// KnowledgeCheckStep/QuizSetStep/InteractiveExerciseStep, via onGraded below
+// — these are the only types NOT auto-marked "done" just by selecting them.
+const GRADED_TYPES = new Set(["knowledge_check", "quiz_set", "interactive_exercise"]);
+
+// A secondary tag under the step's title — only shown when it adds
+// information beyond the title itself. A step with no custom titleDa
+// already falls back to showing its type label (e.g. "Læsning") as the
+// title, so repeating that same word underneath would just look broken.
+function stepMeta(step: AfsnitStep): string | null {
+  if (step.durationMinutes != null) return `${step.durationMinutes} min`;
+  if (step.questionCount != null) return `${step.questionCount} spørgsmål`;
+  if (step.titleDa) return TYPE_LABELS[step.blockType] ?? null;
+  return null;
+}
+
+export function ChapterPlayer({
+  chapter,
+  initialLessonId,
+  initialNoteContent,
+  initialDiscussHistory,
+}: {
+  chapter: ChapterDetail;
+  initialLessonId: string;
+  initialNoteContent: string;
+  initialDiscussHistory: DiscussMessage[];
+}) {
+  const [openLessonIds, setOpenLessonIds] = useState<Set<string>>(new Set([initialLessonId]));
+  const [selectedLessonId, setSelectedLessonId] = useState(initialLessonId);
+  const [selectedStepId, setSelectedStepId] = useState<string | null>(
+    chapter.afsnit.find((a) => a.lessonId === initialLessonId)?.steps[0]?.id ?? null,
+  );
+  const [sideTab, setSideTab] = useState<"path" | "learners" | "discuss">("path");
+  const [stageTab, setStageTab] = useState<"content" | "notes" | "resources">("content");
+
+  const [noteCache, setNoteCache] = useState<Record<string, string>>({ [initialLessonId]: initialNoteContent });
+  const [discussCache, setDiscussCache] = useState<Record<string, DiscussMessage[]>>({
+    [initialLessonId]: initialDiscussHistory,
+  });
+
+  // Single source of truth for "done" from here on — seeded from the
+  // server, then kept current locally as the student reads/answers steps
+  // right here on the page, without a full reload.
+  const [completedStepIds, setCompletedStepIds] = useState<Set<string>>(
+    () => new Set(chapter.afsnit.flatMap((a) => a.steps.filter((s) => s.completed).map((s) => s.id))),
+  );
+
+  const selectedAfsnitForEffect = chapter.afsnit.find((a) => a.lessonId === selectedLessonId);
+  useEffect(() => {
+    const step = selectedAfsnitForEffect?.steps.find((s) => s.id === selectedStepId);
+    if (!step || GRADED_TYPES.has(step.blockType) || completedStepIds.has(step.id)) return;
+    let cancelled = false;
+    markStepRead(step.id).then(() => {
+      if (!cancelled) setCompletedStepIds((prev) => new Set(prev).add(step.id));
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [selectedStepId, selectedAfsnitForEffect, completedStepIds]);
+
+  useEffect(() => {
+    if (stageTab !== "notes" || noteCache[selectedLessonId] !== undefined) return;
+    let cancelled = false;
+    getOrCreateNote(selectedLessonId).then((note) => {
+      if (!cancelled) setNoteCache((c) => ({ ...c, [selectedLessonId]: note.content }));
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [selectedLessonId, stageTab, noteCache]);
+
+  useEffect(() => {
+    if (sideTab !== "discuss" || discussCache[selectedLessonId] !== undefined) return;
+    let cancelled = false;
+    getLessonDiscussionHistory(selectedLessonId).then((history) => {
+      if (!cancelled) setDiscussCache((c) => ({ ...c, [selectedLessonId]: history }));
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [selectedLessonId, sideTab, discussCache]);
+
+  const totalSteps = chapter.afsnit.reduce((n, a) => n + a.steps.length, 0);
+  const completedSteps = chapter.afsnit.reduce(
+    (n, a) => n + a.steps.filter((s) => completedStepIds.has(s.id)).length,
+    0,
+  );
+  const progressPercent = totalSteps > 0 ? Math.round((completedSteps / totalSteps) * 100) : 0;
+
+  const selectedAfsnit = chapter.afsnit.find((a) => a.lessonId === selectedLessonId) ?? chapter.afsnit[0];
+  const selectedStep = selectedAfsnit?.steps.find((s) => s.id === selectedStepId) ?? selectedAfsnit?.steps[0] ?? null;
+
+  // Flattened across all afsnit, in order — lets "Forrige"/"Næste" walk
+  // straight through the whole chapter, crossing from one afsnit's last step
+  // into the next afsnit's first step, instead of stopping at afsnit edges.
+  const flatSteps = chapter.afsnit.flatMap((a) => a.steps.map((s) => ({ lessonId: a.lessonId, stepId: s.id })));
+  const currentFlatIndex = selectedStep
+    ? flatSteps.findIndex((s) => s.lessonId === selectedLessonId && s.stepId === selectedStep.id)
+    : -1;
+  const prevFlatStep = currentFlatIndex > 0 ? flatSteps[currentFlatIndex - 1] : null;
+  const nextFlatStep =
+    currentFlatIndex >= 0 && currentFlatIndex < flatSteps.length - 1 ? flatSteps[currentFlatIndex + 1] : null;
+  // Graded steps gate "Næste" until answered — mirrors LessonStepPath's own
+  // Forrige/Næste bar, so a quiz can't be skipped past unanswered.
+  const canAdvancePastSelected = !selectedStep || !GRADED_TYPES.has(selectedStep.blockType) || completedStepIds.has(selectedStep.id);
+
+  function toggleLesson(lessonId: string) {
+    setOpenLessonIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(lessonId)) next.delete(lessonId);
+      else next.add(lessonId);
+      return next;
+    });
+  }
+
+  function selectStep(lessonId: string, stepId: string) {
+    setSelectedLessonId(lessonId);
+    setSelectedStepId(stepId);
+    setOpenLessonIds((prev) => new Set(prev).add(lessonId));
+  }
+
+  return (
+    <div className="grid gap-6 lg:grid-cols-[360px_1fr] lg:items-start">
+      {/* ---------- sidebar: progress + Sti/Elever/Diskussion ---------- */}
+      <Card className="flex flex-col gap-0 p-0">
+        <div className="p-5">
+          <h2 className="font-display text-base font-bold text-neutral-900 dark:text-white">Kapitelindhold</h2>
+
+          <div className="mt-4">
+            <div className="flex items-baseline justify-between">
+              <span className="text-sm font-medium text-neutral-700 dark:text-neutral-200">Din fremgang</span>
+              <span className="text-xs text-neutral-400">
+                {completedSteps} af {totalSteps} trin
+              </span>
+            </div>
+            <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-neutral-100 dark:bg-neutral-800">
+              <div className="h-full rounded-full bg-brand-600 transition-all" style={{ width: `${progressPercent}%` }} />
+            </div>
+            <div className="mt-1.5 flex items-center justify-between text-xs">
+              <span className="text-neutral-400">{progressPercent}% gennemført</span>
+              {chapter.performancePercent !== null && (
+                <span className="flex items-center gap-1 text-neutral-500">
+                  <Sparkles size={12} className="text-brand-500" /> {chapter.performancePercent}% rigtige
+                </span>
+              )}
+            </div>
+          </div>
+        </div>
+
+        <div className="flex gap-5 border-b border-neutral-200 px-5 dark:border-neutral-800">
+          {(["path", "learners", "discuss"] as const).map((tab) => (
+            <button
+              key={tab}
+              type="button"
+              onClick={() => setSideTab(tab)}
+              className={`-mb-px border-b-2 pb-2.5 text-sm font-medium transition-colors ${
+                sideTab === tab
+                  ? "border-brand-600 text-neutral-900 dark:text-white"
+                  : "border-transparent text-neutral-400 hover:text-neutral-600 dark:hover:text-neutral-300"
+              }`}
+            >
+              {tab === "path" ? "Sti" : tab === "learners" ? "Elever" : "Diskussion"}
+            </button>
+          ))}
+        </div>
+
+        <div className="max-h-[560px] overflow-y-auto p-2">
+          {sideTab === "path" && (
+            <div>
+              {chapter.afsnit.map((afsnit, i) => (
+                <AfsnitAccordion
+                  key={afsnit.lessonId}
+                  index={i}
+                  afsnit={afsnit}
+                  isOpen={openLessonIds.has(afsnit.lessonId)}
+                  onToggle={() => toggleLesson(afsnit.lessonId)}
+                  selectedStepId={selectedLessonId === afsnit.lessonId ? selectedStepId : null}
+                  onSelectStep={(stepId) => selectStep(afsnit.lessonId, stepId)}
+                  completedStepIds={completedStepIds}
+                />
+              ))}
+            </div>
+          )}
+
+          {sideTab === "learners" && (
+            <EmptyState
+              icon={Users}
+              title="Ingen delt klasseoversigt endnu"
+              body="MatematikHub er bygget til selvstændigt arbejde — der er ikke en social elevliste her endnu."
+            />
+          )}
+
+          {sideTab === "discuss" &&
+            (discussCache[selectedLessonId] !== undefined ? (
+              <div className="p-3">
+                <LessonDiscuss
+                  key={selectedLessonId}
+                  lessonId={selectedLessonId}
+                  lessonTitle={selectedAfsnit?.titleDa ?? ""}
+                  initialHistory={discussCache[selectedLessonId]}
+                />
+              </div>
+            ) : (
+              <p className="p-5 text-sm text-neutral-400">Henter…</p>
+            ))}
+        </div>
+      </Card>
+
+      {/* ---------- stage: selected step preview + Indhold/Noter/Ressourcer ---------- */}
+      <div className="flex flex-col gap-4">
+        {selectedAfsnit && selectedStep ? (
+          <>
+            <div className="flex gap-1 rounded-lg bg-neutral-100 p-1 dark:bg-neutral-900" style={{ width: "fit-content" }}>
+              {(["content", "notes", "resources"] as const).map((tab) => (
+                <button
+                  key={tab}
+                  type="button"
+                  onClick={() => setStageTab(tab)}
+                  className={`rounded-md px-4 py-1.5 text-sm font-medium transition-colors ${
+                    stageTab === tab
+                      ? "bg-white text-neutral-900 shadow-sm dark:bg-neutral-800 dark:text-white"
+                      : "text-neutral-500 hover:text-neutral-700 dark:hover:text-neutral-300"
+                  }`}
+                >
+                  {tab === "content" ? "Indhold" : tab === "notes" ? "Noter" : "Ressourcer"}
+                </button>
+              ))}
+            </div>
+
+            {stageTab === "content" && (
+              <>
+                <Card>
+                  <StepBody
+                    key={selectedStep.id}
+                    block={selectedStep}
+                    onGraded={() => setCompletedStepIds((prev) => new Set(prev).add(selectedStep.id))}
+                  />
+                </Card>
+
+                <div className="flex items-center justify-between">
+                  <Button
+                    variant="secondary"
+                    disabled={!prevFlatStep}
+                    onClick={() => prevFlatStep && selectStep(prevFlatStep.lessonId, prevFlatStep.stepId)}
+                  >
+                    <ChevronLeft size={15} /> Forrige
+                  </Button>
+
+                  {nextFlatStep ? (
+                    canAdvancePastSelected && (
+                      <Button onClick={() => selectStep(nextFlatStep.lessonId, nextFlatStep.stepId)}>
+                        Næste <ChevronRight size={15} />
+                      </Button>
+                    )
+                  ) : (
+                    canAdvancePastSelected && (
+                      <span className="flex items-center gap-1.5 text-sm font-medium text-emerald-600 dark:text-emerald-400">
+                        <CheckCircle2 size={15} /> Kapitel gennemført
+                      </span>
+                    )
+                  )}
+                </div>
+              </>
+            )}
+
+            {stageTab === "notes" &&
+              (noteCache[selectedLessonId] !== undefined ? (
+                <NotesEditor key={selectedLessonId} lessonId={selectedLessonId} initialContent={noteCache[selectedLessonId]} />
+              ) : (
+                <Card>
+                  <p className="text-sm text-neutral-400">Henter…</p>
+                </Card>
+              ))}
+
+            {stageTab === "resources" && <ResourcesPanel afsnit={selectedAfsnit} />}
+          </>
+        ) : (
+          <EmptyState icon={MessageCircle} title="Ingen afsnit i dette kapitel endnu" />
+        )}
+      </div>
+    </div>
+  );
+}
+
+function AfsnitAccordion({
+  index,
+  afsnit,
+  isOpen,
+  onToggle,
+  selectedStepId,
+  onSelectStep,
+  completedStepIds,
+}: {
+  index: number;
+  afsnit: AfsnitRow;
+  isOpen: boolean;
+  onToggle: () => void;
+  selectedStepId: string | null;
+  onSelectStep: (stepId: string) => void;
+  completedStepIds: Set<string>;
+}) {
+  return (
+    <div className="border-b border-neutral-100 last:border-b-0 dark:border-neutral-800/60">
+      <button
+        type="button"
+        onClick={onToggle}
+        aria-expanded={isOpen}
+        className="flex w-full items-center gap-2.5 px-3 py-3 text-left"
+      >
+        <ChevronDown
+          size={15}
+          className={`shrink-0 text-neutral-400 transition-transform ${isOpen ? "rotate-180" : ""}`}
+        />
+        <span className="flex-1 truncate text-sm font-semibold text-neutral-900 dark:text-white">
+          {String(index + 1).padStart(2, "0")} {afsnit.titleDa}
+        </span>
+        <span className="shrink-0 text-xs text-neutral-400">{afsnit.steps.length} trin</span>
+      </button>
+
+      {isOpen && (
+        <div className="pb-2">
+          {afsnit.steps.map((step) => {
+            const Icon = STEP_ICONS[step.blockType] ?? CheckCircle2;
+            const isCurrent = step.id === selectedStepId;
+            return (
+              <button
+                key={step.id}
+                type="button"
+                onClick={() => onSelectStep(step.id)}
+                className={`flex w-full items-center gap-2.5 border-l-[3px] px-3 py-2 pl-4 text-left ${
+                  isCurrent
+                    ? "border-brand-600 bg-brand-50 dark:bg-brand-900/30"
+                    : "border-transparent hover:bg-neutral-50 dark:hover:bg-neutral-900"
+                }`}
+              >
+                {completedStepIds.has(step.id) ? (
+                  <CheckCircle2 size={15} className="shrink-0 text-emerald-500" />
+                ) : (
+                  <Icon size={15} className={`shrink-0 ${isCurrent ? "text-brand-600" : "text-neutral-400"}`} />
+                )}
+                <span className="min-w-0 flex-1">
+                  <span
+                    className={`block truncate text-sm ${isCurrent ? "font-medium text-brand-700 dark:text-brand-300" : "text-neutral-700 dark:text-neutral-300"}`}
+                  >
+                    {step.titleDa ?? TYPE_LABELS[step.blockType]}
+                  </span>
+                  <span className="flex items-center gap-1 text-xs text-neutral-400">
+                    {step.durationMinutes != null && <Clock size={10} />}
+                    {stepMeta(step)}
+                  </span>
+                </span>
+              </button>
+            );
+          })}
+
+          {/* Exercises (knowledge_check/quiz_set) are steps in the list
+              above and are answered right here in the stage — no hand-off
+              to a separate Practise/Demonstrate page. Written-practice
+              lessons (Q01/Q03-style) are the one exception: that response
+              form only exists on its own /respond page. */}
+          {afsnit.isWrittenPractice && (
+            <div className="mt-1 flex flex-col gap-0.5 px-3">
+              <Link
+                href={`/lessons/${afsnit.lessonId}/respond`}
+                className="rounded-md px-1 py-1.5 text-xs font-medium text-brand-600 hover:underline dark:text-brand-300"
+              >
+                Besvar opgaven →
+              </Link>
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function ResourcesPanel({ afsnit }: { afsnit: AfsnitRow }) {
+  const calculators = getRelatedCalculators(afsnit.catalogueCode);
+  if (calculators.length === 0) {
+    return (
+      <EmptyState
+        icon={Calculator}
+        title="Ingen ressourcer tilknyttet endnu"
+        body="Lommeregnere, der er relevante for dette afsnit, vises her, når de er koblet til."
+      />
+    );
+  }
+  return (
+    <Card className="flex flex-col gap-2">
+      <p className="flex items-center gap-2 text-sm font-medium text-neutral-700 dark:text-neutral-200">
+        <NotebookText size={15} className="text-brand-500" /> Tjek dine svar med
+      </p>
+      {calculators.map((calc) => (
+        <Link
+          key={calc.slug}
+          href={`/calculators/${calc.slug}`}
+          className="flex items-center justify-between rounded-lg border border-neutral-200 px-3 py-2.5 text-sm hover:border-brand-200 dark:border-neutral-800"
+        >
+          <span>
+            <span className="block font-medium text-neutral-900 dark:text-white">{calc.titleDa}</span>
+            <span className="block text-xs text-neutral-500">{calc.descriptionDa}</span>
+          </span>
+          <ArrowRight size={14} className="shrink-0 text-neutral-300" />
+        </Link>
+      ))}
+    </Card>
+  );
+}

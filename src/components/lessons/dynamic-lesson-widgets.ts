@@ -1,0 +1,31 @@
+import type React from "react";
+import { GeneratedTriangleExercise } from "@/components/lessons/GeneratedTriangleExercise";
+import { GeneratedEquationStepsExercise } from "@/components/lessons/GeneratedEquationStepsExercise";
+import { GeneratedNumericExercise } from "@/components/lessons/GeneratedNumericExercise";
+import { GeneratedNumberSetExercise } from "@/components/lessons/GeneratedNumberSetExercise";
+import { GeneratedNumberLineExercise } from "@/components/lessons/GeneratedNumberLineExercise";
+
+// Shared by the protected preview route (practice-dynamic/page.tsx) and the
+// real lesson practise flow (LessonStepPath.tsx's "generated_practice" step)
+// — one map, not two, so a new family's widget is wired into both places by
+// construction rather than by remembering to update both.
+//
+// Each lesson currently has exactly one compatible dynamic family (see each
+// lesson context's own `compatibleFamilyIds`), so a simple map is enough —
+// this becomes a real "ask which family is active, then pick a widget"
+// dispatch only once a lesson genuinely offers more than one, which none
+// do yet (CLAUDE.md: don't build for a case that doesn't exist).
+export const DYNAMIC_LESSON_WIDGETS: Record<
+  string,
+  React.ComponentType<{ catalogueCode: string; onGraded?: () => void }>
+> = {
+  "HF-MAT-C-17-07": GeneratedTriangleExercise,
+  "HF-MAT-C-05-06": GeneratedEquationStepsExercise,
+  "HF-MAT-C-01-01": GeneratedNumberSetExercise,
+  "HF-MAT-C-01-02": GeneratedNumberLineExercise,
+  "HF-MAT-C-01-03": GeneratedNumericExercise,
+  "HF-MAT-C-01-04": GeneratedNumericExercise,
+  "HF-MAT-C-01-05": GeneratedNumericExercise,
+  "HF-MAT-C-01-06": GeneratedNumericExercise,
+  "HF-MAT-C-01-07": GeneratedNumericExercise,
+};

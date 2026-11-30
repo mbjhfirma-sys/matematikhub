@@ -1,7 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import { Lightbulb, Sparkles } from "lucide-react";
 import { useHint as requestHint } from "@/lib/practice/actions";
+import { Button } from "@/components/ui/Button";
 
 const TIERS = ["concept", "next_step", "similar_example"] as const;
 type Tier = (typeof TIERS)[number];
@@ -43,26 +45,23 @@ export function HintPanel({
   return (
     <div className="flex flex-col gap-2">
       {revealed.length > 0 && (
-        <div className="flex flex-col gap-2 rounded-md border border-neutral-200 p-3 text-sm dark:border-neutral-800">
+        <div className="flex flex-col gap-2.5 rounded-xl border border-brand-100 bg-brand-50/60 p-4 text-sm text-neutral-700 dark:border-brand-900 dark:bg-brand-900/20 dark:text-neutral-300">
           {revealed.map((r) => (
-            <p key={r.tier}>{r.contentDa}</p>
+            <p key={r.tier} className="flex items-start gap-2">
+              <Lightbulb size={15} className="mt-0.5 shrink-0 text-brand-500" />
+              {r.contentDa}
+            </p>
           ))}
         </div>
       )}
       {nextTier && (
         <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={handleReveal}
-            disabled={isLoading}
-            className="self-start text-sm underline disabled:opacity-50"
-          >
-            {isLoading
-              ? "Henter…"
-              : revealed.length === 0
-                ? `Få et hint (${TIER_LABELS[nextTier]})`
-                : `Få endnu et hint (${TIER_LABELS[nextTier]})`}
-          </button>
+          <Button variant="ghost" onClick={handleReveal} isLoading={isLoading} className="self-start">
+            <Sparkles size={14} />
+            {revealed.length === 0
+              ? `Få et hint (${TIER_LABELS[nextTier]})`
+              : `Få endnu et hint (${TIER_LABELS[nextTier]})`}
+          </Button>
           {isSuggested && (
             <span className="rounded-full bg-blue-100 px-2 py-0.5 text-xs font-medium text-blue-800 dark:bg-blue-950 dark:text-blue-300">
               Anbefalet
