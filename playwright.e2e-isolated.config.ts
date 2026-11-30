@@ -13,6 +13,17 @@ export default defineConfig({
   workers: 1,
   retries: 0,
   reporter: [["list"]],
+  // Measured, not guessed: two independent, unrelated specs
+  // (statistics-task.spec.ts, practice-dynamic-gated.spec.ts) have each hit
+  // Playwright's 30s default mid-navigation, both only ~5-6 minutes into a
+  // long continuous full-suite run, both with a server-side "destination
+  // stream closed early" error, both passing in well under 15s when re-run
+  // alone immediately after. `next dev` (this config's own webServer)
+  // compiles each route on demand; under sustained load that occasionally
+  // exceeds 30s even though the route itself is fast once warm. This
+  // doubles the ceiling rather than removing it, so a genuinely hanging
+  // request still fails loudly instead of being hidden.
+  timeout: 60_000,
   use: {
     baseURL: "http://localhost:3100",
     trace: "retain-on-failure",
