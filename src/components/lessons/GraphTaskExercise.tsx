@@ -98,7 +98,7 @@ export function GraphTaskExercise({
 
           {feedbackText && <FeedbackLine isCorrect={false} text={feedbackText} />}
 
-          <HintBlock hintDa={content.hintDa} onShow={() => setHintUsed(true)} />
+          <HintBlock hints={[content.hintDa]} onShow={() => setHintUsed(true)} />
 
           <Button onClick={handleCheck} disabled={isChecking} isLoading={isChecking} className="self-start">
             <ListChecks size={15} /> Tjek grafen

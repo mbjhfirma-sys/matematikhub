@@ -123,7 +123,7 @@ export function GeneratedNumberLineExercise({
             <FeedbackLine isCorrect={false} text={feedback.reason ?? "Ikke helt rigtigt endnu — prøv igen."} />
           )}
           <HintBlock
-            hintDa={instance.hintsDa[0]}
+            hints={instance.hintsDa}
             onShow={() => {
               if (!hintUsed) {
                 setHintUsed(true);

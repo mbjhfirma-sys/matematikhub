@@ -228,7 +228,7 @@ export function GeneratedTriangleExercise({
 
           {feedbackText && <FeedbackLine isCorrect={false} text={feedbackText} />}
           <HintBlock
-            hintDa={instance.hintsDa[0]}
+            hints={instance.hintsDa}
             onShow={() => {
               if (!hintUsed) {
                 setHintUsed(true);

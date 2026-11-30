@@ -133,7 +133,7 @@ export function EquationStepsExercise({
             suppressHydrationWarning
             className="w-full rounded-xl border border-neutral-300 px-4 py-3 text-xl transition-colors focus:border-brand-400 focus:outline-none dark:border-neutral-700 dark:bg-neutral-900"
           />
-          <HintBlock hintDa={content.hintDa} onShow={() => setHintUsed(true)} />
+          <HintBlock hints={[content.hintDa]} onShow={() => setHintUsed(true)} />
           <Button onClick={handleCheckStep} disabled={isChecking} isLoading={isChecking} className="self-start">
             <ListChecks size={15} /> Tjek trin
           </Button>

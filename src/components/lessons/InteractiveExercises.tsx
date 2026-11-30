@@ -324,7 +324,7 @@ function SetMembershipExercise({
       />
 
       {result && <FeedbackLine isCorrect={result.isCorrect} text={result.explanationDa} />}
-      <HintBlock hintDa={content.hintDa} />
+      <HintBlock hints={[content.hintDa]} />
       {!locked && (
         <Button onClick={handleSubmit} disabled={!selectedSetId} isLoading={isSubmitting} className="self-start">
           Tjek svar
@@ -394,7 +394,7 @@ function VisualChoiceExercise({
       </div>
 
       {result && <FeedbackLine isCorrect={result.isCorrect} text={result.explanationDa} />}
-      <HintBlock hintDa={content.hintDa} />
+      <HintBlock hints={[content.hintDa]} />
       {!locked && (
         <Button onClick={handleSubmit} disabled={!selectedId} isLoading={isSubmitting} className="self-start">
           Tjek svar
@@ -464,7 +464,7 @@ function CardSelectExercise({
       </div>
 
       {result && <FeedbackLine isCorrect={result.isCorrect} text={result.explanationDa} />}
-      <HintBlock hintDa={content.hintDa} />
+      <HintBlock hints={[content.hintDa]} />
       {!locked && (
         <Button onClick={handleSubmit} disabled={!selectedId} isLoading={isSubmitting} className="self-start">
           Tjek svar
@@ -544,7 +544,7 @@ function SentenceCompletionExercise({
         })}
       </div>
 
-      <HintBlock hintDa={content.hintDa} />
+      <HintBlock hints={[content.hintDa]} />
       {!locked && (
         <Button onClick={handleSubmit} disabled={!allChosen} isLoading={isSubmitting} className="self-start">
           Tjek svar
@@ -649,7 +649,7 @@ function ClassificationExercise({
         })}
       </div>
 
-      <HintBlock hintDa={content.hintDa} />
+      <HintBlock hints={[content.hintDa]} />
       {!locked && (
         <Button onClick={handleSubmit} disabled={!allChosen} isLoading={isSubmitting} className="self-start">
           Tjek svar
@@ -778,7 +778,7 @@ function OrderingExercise({
         </div>
       )}
 
-      <HintBlock hintDa={content.hintDa} />
+      <HintBlock hints={[content.hintDa]} />
       {!locked && (
         <Button onClick={handleSubmit} isLoading={isSubmitting} className="self-start">
           Tjek svar

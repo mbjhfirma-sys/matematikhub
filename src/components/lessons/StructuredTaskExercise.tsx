@@ -161,7 +161,7 @@ export function StructuredTaskExercise({
             ))}
           </div>
 
-          {content.hintsDa[0] && <HintBlock hintDa={content.hintsDa[0]} onShow={() => setHintUsed(true)} />}
+          {content.hintsDa.length > 0 && <HintBlock hints={content.hintsDa} onShow={() => setHintUsed(true)} />}
 
           <Button onClick={handleCheck} disabled={isChecking} isLoading={isChecking} className="self-start">
             <ListChecks size={15} /> Tjek svar

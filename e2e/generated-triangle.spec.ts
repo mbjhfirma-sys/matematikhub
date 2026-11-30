@@ -109,9 +109,19 @@ test.describe("dynamically generated triangle_task, via /practice-dynamic (HF-MA
     await page.getByRole("button", { name: identifyAnswer, exact: true }).click();
     await expect(page.getByText(new RegExp(`Side ${parsed.unknownLetter} er`))).toBeVisible();
 
-    // 10: request a hint before continuing.
-    await page.getByText(/vis hint/i).click();
-    await expect(page.getByText(/sinus/i).first()).toBeVisible();
+    // 10: request a hint before continuing — this family authors two
+    // genuinely distinct hint tiers (role-identification, then the
+    // sin-relationship itself); both must become reachable, in order, and
+    // both must stay visible together once revealed (progressive reveal,
+    // not a single hint or a show/hide toggle).
+    await expect(page.getByText(/ukendte side rører ved vinkel/i)).not.toBeVisible();
+    await page.getByRole("button", { name: /vis hint \(1\/2\)/i }).click();
+    await expect(page.getByText(/ukendte side rører ved vinkel/i)).toBeVisible();
+    await expect(page.getByText(/bruger kun sinus/i)).not.toBeVisible();
+    await page.getByRole("button", { name: /vis endnu et hint \(2\/2\)/i }).click();
+    await expect(page.getByText(/bruger kun sinus/i)).toBeVisible();
+    await expect(page.getByText(/ukendte side rører ved vinkel/i)).toBeVisible(); // first hint stays shown, not replaced
+    await expect(page.getByRole("button", { name: /vis.*hint/i })).toHaveCount(0); // no more tiers left to reveal
 
     // 11-12: refresh the browser MID-exercise (relationship stage, not yet
     // complete) and confirm the exact same instance (same prompt, same

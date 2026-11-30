@@ -35,34 +35,56 @@ export function FeedbackLine({ isCorrect, text }: { isCorrect: boolean; text: st
   );
 }
 
-// Static authored text, never derived from the correct answer, so it's safe
-// to ship in the initial client payload — unlike explanationDa, which only
-// ever arrives after grading.
-export function HintBlock({ hintDa, onShow }: { hintDa: string; onShow?: () => void }) {
-  const [shown, setShown] = useState(false);
+/**
+ * Static authored text, never derived from the correct answer, so it's safe
+ * to ship in the initial client payload — unlike explanationDa, which only
+ * ever arrives after grading.
+ *
+ * Takes the FULL hint array and reveals it progressively, one tier per
+ * click, each staying visible once shown — not a single hint. A family (or
+ * static content block) that only ever authors one hint behaves exactly as
+ * before (`hints={[hintDa]}` degenerates to the old single-reveal button);
+ * one that authors several (e.g. `linear-equation.two-step.v1`'s "undo the
+ * constant" then "divide by the coefficient", or
+ * `triangle-task.sin.right-triangle.v1`'s role-identification hint then its
+ * relationship hint) now actually reaches a student instead of having its
+ * second tier silently unreachable.
+ */
+export function HintBlock({ hints, onShow }: { hints: string[]; onShow?: () => void }) {
+  const [revealedCount, setRevealedCount] = useState(0);
+  const hasMore = revealedCount < hints.length;
   return (
     <div className="flex flex-col gap-2">
-      {shown && (
-        <p className="flex items-start gap-1.5 rounded-lg bg-blue-50 p-3 text-sm text-blue-800 dark:bg-blue-950/60 dark:text-blue-300">
-          <Lightbulb size={15} className="mt-0.5 shrink-0" /> {hintDa}
+      {hints.slice(0, revealedCount).map((hint, i) => (
+        <p
+          key={i}
+          className="flex items-start gap-1.5 rounded-lg bg-blue-50 p-3 text-sm text-blue-800 dark:bg-blue-950/60 dark:text-blue-300"
+        >
+          <Lightbulb size={15} className="mt-0.5 shrink-0" /> {hint}
         </p>
+      ))}
+      {hasMore && (
+        <Button
+          variant="ghost"
+          type="button"
+          onClick={() => {
+            // Call onShow as a plain synchronous side effect of the click,
+            // only on the very first reveal (matches the existing "mark
+            // hint used" semantics — used once a hint was requested at
+            // all, not once per tier) — not from inside setRevealedCount's
+            // updater, since a parent's setState called from within
+            // another component's state updater trips React's "Cannot
+            // update a component while rendering a different component"
+            // warning.
+            if (revealedCount === 0) onShow?.();
+            setRevealedCount((c) => c + 1);
+          }}
+          className="w-fit"
+        >
+          <Lightbulb size={14} /> {revealedCount === 0 ? "Vis hint" : "Vis endnu et hint"}
+          {hints.length > 1 ? ` (${revealedCount + 1}/${hints.length})` : ""}
+        </Button>
       )}
-      <Button
-        variant="ghost"
-        type="button"
-        onClick={() => {
-          // Call onShow as a plain synchronous side effect of the click, not
-          // from inside setShown's updater — a parent's setState (as
-          // GeneratedEquationStepsExercise's onShow does) called from within
-          // another component's state updater trips React's "Cannot update a
-          // component while rendering a different component" warning.
-          if (!shown) onShow?.();
-          setShown((s) => !s);
-        }}
-        className="w-fit"
-      >
-        <Lightbulb size={14} /> {shown ? "Skjul hint" : "Vis hint"}
-      </Button>
     </div>
   );
 }

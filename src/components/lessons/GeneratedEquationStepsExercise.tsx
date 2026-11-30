@@ -167,7 +167,7 @@ export function GeneratedEquationStepsExercise({
         <>
           <math-field ref={fieldRef} suppressHydrationWarning className="w-full rounded-xl border border-neutral-300 px-4 py-3 text-xl transition-colors focus:border-brand-400 focus:outline-none dark:border-neutral-700 dark:bg-neutral-900" />
           <HintBlock
-            hintDa={instance.hintsDa[0]}
+            hints={instance.hintsDa}
             onShow={() => {
               if (!hintUsed) {
                 setHintUsed(true);
