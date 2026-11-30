@@ -1,14 +1,17 @@
 "use client";
 
 import { signOut } from "next-auth/react";
+import { LogOut } from "lucide-react";
+import { Button } from "@/components/ui/Button";
 
 export function SignOutButton() {
   return (
-    <button
+    <Button
+      variant="secondary"
       onClick={() => signOut({ callbackUrl: "/signin" })}
-      className="rounded-md border border-neutral-300 px-3 py-1.5 text-sm font-medium dark:border-neutral-700"
+      className="w-full"
     >
-      Log ud
-    </button>
+      <LogOut size={15} /> Log ud
+    </Button>
   );
 }

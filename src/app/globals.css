@@ -1,16 +1,10 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
   --font-display: var(--font-space-grotesk);
+  --font-heading: var(--font-sans);
 }
 
 /* App shell (logged-in product) palette — separate from .marketing's own
@@ -35,23 +29,82 @@
   --mkt-ink: #16233f;
   --mkt-ink-soft: #48566e;
   --mkt-paper: #f3f5f6;
+  --mkt-white: #ffffff;
   --mkt-teal: #1f7a6c;
   --mkt-teal-dark: #175e53;
   --mkt-gold: #d9a62e;
   --mkt-grid: #c9d3dc;
+  /* Alternating section tints, mixed from tones already defined above
+     rather than new hues — gives section rhythm real color variety while
+     staying inside the established palette. */
+  --mkt-wash: color-mix(in srgb, var(--mkt-ink) 5%, var(--mkt-paper));
+  --mkt-wash-teal: color-mix(in srgb, var(--mkt-teal) 9%, var(--mkt-paper));
+  --mkt-wash-gold: color-mix(in srgb, var(--mkt-gold) 12%, var(--mkt-paper));
   color-scheme: light;
+
+  /* One typeface for everything on this page (headings and body alike),
+     overriding the app shell's Geist/Space Grotesk pairing within this
+     scope only. */
+  --font-display: var(--font-jakarta);
+  font-family: var(--font-jakarta), system-ui, Arial, sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* Coordinate-plane backdrop for the hero's demo panel — the grid motif
+   made literal where an actual graph sits, not applied as decoration
+   elsewhere on the page. */
+.marketing .mkt-grid-bg {
+  background-image:
+    linear-gradient(
+      to right,
+      color-mix(in srgb, var(--mkt-grid) 70%, transparent) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      to bottom,
+      color-mix(in srgb, var(--mkt-grid) 70%, transparent) 1px,
+      transparent 1px
+    );
+  background-size: 28px 28px;
+}
+
+/* Opgaveløser palette — the "Nordic Precision & Warmth" system from the
+   Stitch design reference, scoped the same way .marketing scopes its own
+   fixed palette: plain custom properties, consumed via arbitrary-value
+   Tailwind utilities (bg-[var(--opg-…)]), not @theme tokens (those would be
+   global utilities and this system is deliberately only for this page
+   family, not a replacement for --color-brand-*). Deliberately not
+   dark-mode aware yet, same as .marketing. */
+.opgaveloeser {
+  --opg-primary: #0037b0;
+  --opg-primary-container: #1d4ed8;
+  --opg-on-primary: #ffffff;
+  --opg-primary-fixed: #dce1ff;
+  --opg-on-primary-fixed: #001551;
+  --opg-secondary: #006c4a;
+  --opg-secondary-fixed: #85f8c4;
+  --opg-on-secondary-fixed: #002114;
+  --opg-tertiary: #0f4967;
+  --opg-tertiary-fixed: #c8e6ff;
+  --opg-on-tertiary-fixed: #001e2e;
+  --opg-surface: #faf8ff;
+  --opg-surface-warm: #f8fafc;
+  --opg-surface-container-lowest: #ffffff;
+  --opg-surface-container-low: #f2f3ff;
+  --opg-surface-container: #eaedff;
+  --opg-surface-container-high: #e2e7ff;
+  --opg-on-surface: #131b2e;
+  --opg-on-surface-variant: #434655;
+  --opg-outline-variant: #c4c5d7;
+  --opg-error-alert: #eb4335;
+  --opg-trustpilot-green: #00b67a;
+  color-scheme: light;
+
+  --font-display: var(--font-jakarta);
+  font-family: var(--font-jakarta), system-ui, Arial, sans-serif;
+  background: var(--opg-surface);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
   font-family: var(--font-sans), Arial, Helvetica, sans-serif;
 }
 

@@ -3,6 +3,8 @@
 import "mathlive";
 import { MathfieldElement } from "mathlive";
 import { useRef, useState } from "react";
+import { CheckCircle2, ArrowRightCircle, AlertTriangle, XCircle, HelpCircle, Plus, Send, Sparkles } from "lucide-react";
+import { Button } from "@/components/ui/Button";
 
 // Danish decimal convention — a class-wide (static) setting, not per-instance.
 if (typeof window !== "undefined") {
@@ -44,11 +46,19 @@ const FEEDBACK_LABELS: Record<ValidationResult, string> = {
 };
 
 const FEEDBACK_COLOR: Record<ValidationResult, string> = {
-  correct: "text-green-600 dark:text-green-400",
+  correct: "text-emerald-600 dark:text-emerald-400",
   valid_incomplete: "text-blue-600 dark:text-blue-400",
   arithmetic_slip: "text-amber-600 dark:text-amber-400",
   invalid_transformation: "text-red-600 dark:text-red-400",
   uncertain: "text-neutral-500",
+};
+
+const FEEDBACK_ICON: Record<ValidationResult, React.ComponentType<{ size?: number; className?: string }>> = {
+  correct: CheckCircle2,
+  valid_incomplete: ArrowRightCircle,
+  arithmetic_slip: AlertTriangle,
+  invalid_transformation: XCircle,
+  uncertain: HelpCircle,
 };
 
 export function MathWorkspace({
@@ -129,9 +139,10 @@ export function MathWorkspace({
   return (
     <div className="flex flex-col gap-3">
       {shownSolutionSteps && shownSolutionSteps.length > 0 && (
-        <div className="rounded-md border border-amber-200 bg-amber-50 p-3 text-sm dark:border-amber-900 dark:bg-amber-950">
-          <p className="mb-1 font-medium text-amber-800 dark:text-amber-300">
-            Et af trinene nedenfor indeholder en fejl. Find fejlen, og skriv det rigtige trin.
+        <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm dark:border-amber-900 dark:bg-amber-950">
+          <p className="mb-2 flex items-center gap-1.5 font-medium text-amber-800 dark:text-amber-300">
+            <AlertTriangle size={15} /> Et af trinene nedenfor indeholder en fejl. Find fejlen, og skriv det
+            rigtige trin.
           </p>
           <ol className="flex flex-col gap-0.5 font-mono text-neutral-700 dark:text-neutral-300">
             {shownSolutionSteps.map((step, i) => (
@@ -142,78 +153,68 @@ export function MathWorkspace({
       )}
 
       {mode === "practise" && steps.length > 0 && (
-        <ol className="flex flex-col gap-1.5 text-sm">
-          {steps.map((s) => (
-            <li key={s.stepNumber} className="flex flex-col gap-0.5">
-              <div className="flex items-baseline gap-2">
-                <span className="font-mono">{s.latex}</span>
-                <span className={FEEDBACK_COLOR[s.validationResult]}>
-                  {FEEDBACK_LABELS[s.validationResult]}
-                </span>
-              </div>
-              <span className="text-xs text-neutral-500">{s.detailDa}</span>
-              {onExplainStep && s.validationResult !== "correct" && (
-                <>
-                  {explanations[s.stepNumber] ? (
-                    <p className="mt-1 rounded-md bg-neutral-50 p-2 text-xs text-neutral-600 dark:bg-neutral-900 dark:text-neutral-400">
-                      {explanations[s.stepNumber]}
-                    </p>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={() => handleExplainStep(s)}
-                      disabled={explainingStep === s.stepNumber}
-                      className="mt-0.5 self-start text-xs underline text-neutral-500 disabled:opacity-50"
-                    >
-                      {explainingStep === s.stepNumber ? "Spørger…" : "Forklar hvorfor"}
-                    </button>
-                  )}
-                </>
-              )}
-            </li>
-          ))}
+        <ol className="flex flex-col gap-2 rounded-xl border border-neutral-200 p-3 text-sm dark:border-neutral-800">
+          {steps.map((s) => {
+            const Icon = FEEDBACK_ICON[s.validationResult];
+            return (
+              <li key={s.stepNumber} className="flex flex-col gap-0.5">
+                <div className="flex items-center gap-2">
+                  <Icon size={15} className={`shrink-0 ${FEEDBACK_COLOR[s.validationResult]}`} />
+                  <span className="font-mono">{s.latex}</span>
+                  <span className={`text-xs ${FEEDBACK_COLOR[s.validationResult]}`}>
+                    {FEEDBACK_LABELS[s.validationResult]}
+                  </span>
+                </div>
+                <span className="pl-[23px] text-xs text-neutral-500">{s.detailDa}</span>
+                {onExplainStep && s.validationResult !== "correct" && (
+                  <div className="pl-[23px]">
+                    {explanations[s.stepNumber] ? (
+                      <p className="mt-1 flex items-start gap-1.5 rounded-lg bg-brand-50 p-2.5 text-xs text-neutral-700 dark:bg-brand-900/20 dark:text-neutral-300">
+                        <Sparkles size={13} className="mt-0.5 shrink-0 text-brand-500" />
+                        {explanations[s.stepNumber]}
+                      </p>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => handleExplainStep(s)}
+                        disabled={explainingStep === s.stepNumber}
+                        className="mt-0.5 inline-flex items-center gap-1 text-xs font-medium text-brand-600 transition-colors hover:text-brand-700 disabled:opacity-50 dark:text-brand-300"
+                      >
+                        <Sparkles size={12} />
+                        {explainingStep === s.stepNumber ? "Spørger…" : "Forklar hvorfor"}
+                      </button>
+                    )}
+                  </div>
+                )}
+              </li>
+            );
+          })}
         </ol>
       )}
 
       <math-field
         ref={fieldRef}
-        style={{
-          fontSize: "1.25rem",
-          border: "1px solid var(--workspace-border, #d4d4d4)",
-          borderRadius: "0.375rem",
-          padding: "0.5rem 0.75rem",
-          width: "100%",
-        }}
+        // MathLive upgrades this custom element client-side only, setting
+        // contenteditable/tabindex itself post-hydration — an unavoidable,
+        // known-safe SSR/client attribute mismatch on this one node.
+        suppressHydrationWarning
+        className="w-full rounded-xl border border-neutral-300 px-4 py-3 text-xl transition-colors focus:border-brand-400 focus:outline-none dark:border-neutral-700 dark:bg-neutral-900"
       />
 
       <div className="flex flex-wrap gap-2">
         {mode === "practise" && (
           <>
-            <button
-              type="button"
-              onClick={handleCheckStep}
-              disabled={isChecking}
-              className="rounded-md border border-neutral-300 px-4 py-2 text-sm font-medium disabled:opacity-50 dark:border-neutral-700"
-            >
-              {isChecking ? "Tjekker…" : "Tjek trin"}
-            </button>
-            <button
-              type="button"
-              onClick={handleAddStep}
-              className="rounded-md border border-neutral-300 px-4 py-2 text-sm font-medium dark:border-neutral-700"
-            >
-              Tilføj trin
-            </button>
+            <Button variant="secondary" onClick={handleCheckStep} isLoading={isChecking}>
+              <CheckCircle2 size={15} /> Tjek trin
+            </Button>
+            <Button variant="secondary" onClick={handleAddStep}>
+              <Plus size={15} /> Tilføj trin
+            </Button>
           </>
         )}
-        <button
-          type="button"
-          onClick={handleSubmit}
-          disabled={isSubmitting}
-          className="rounded-md bg-neutral-900 px-4 py-2 text-sm font-medium text-white disabled:opacity-50 dark:bg-white dark:text-neutral-900"
-        >
-          {isSubmitting ? "Afleverer…" : "Aflever"}
-        </button>
+        <Button onClick={handleSubmit} isLoading={isSubmitting}>
+          <Send size={15} /> Aflever
+        </Button>
       </div>
     </div>
   );

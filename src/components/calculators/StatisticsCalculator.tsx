@@ -42,14 +42,14 @@ export function StatisticsCalculator() {
       steps={steps}
       error={error}
     >
-      <label className="flex flex-col gap-1 text-sm">
-        <span className="font-medium">Tal</span>
+      <label className="flex flex-col gap-1.5 text-sm">
+        <span className="font-medium text-neutral-700 dark:text-neutral-200">Tal</span>
         <textarea
           value={input}
           onChange={(e) => setInput(e.target.value)}
           placeholder="fx 4, 8, 6, 5, 3, 8"
           rows={3}
-          className="rounded-md border border-neutral-300 px-3 py-2 dark:border-neutral-700 dark:bg-neutral-900"
+          className="rounded-lg border border-neutral-300 px-3 py-2.5 transition-colors focus:border-brand-400 focus:outline-none dark:border-neutral-700 dark:bg-neutral-900"
         />
       </label>
     </CalculatorShell>

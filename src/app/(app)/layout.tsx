@@ -6,6 +6,7 @@ import { db } from "@/lib/db";
 import { users, tracks } from "@/lib/db/schema";
 import { requireUser } from "@/lib/auth/session";
 import { SidebarNav } from "@/components/layout/SidebarNav";
+import { MobileNavBar } from "@/components/layout/MobileNavBar";
 import { SignOutButton } from "./SignOutButton";
 
 export default async function AppLayout({ children }: { children: ReactNode }) {
@@ -18,12 +19,17 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
   const initial = (user.name ?? user.email ?? "?").trim().charAt(0).toUpperCase();
 
   return (
-    <div className="flex min-h-screen bg-neutral-50 dark:bg-neutral-950">
+    <div className="flex min-h-screen flex-col bg-neutral-50 lg:flex-row dark:bg-neutral-950">
+      {/* Below lg, the sidebar is replaced by MobileNavBar's top bar +
+          slide-over drawer (same content) — confirmed broken at 390px
+          width with no responsive handling at all before this fix. */}
+      <MobileNavBar initial={initial} trackDisplayName={track?.displayName} />
+
       {/* Pinned to the viewport (not stretched to the page's full scroll
           height) — without sticky+h-screen, a tall page like the dashboard
           stretches this to match, leaving a large empty gap before the
           profile block and letting it scroll out of view. */}
-      <aside className="sticky top-0 flex h-screen w-64 flex-shrink-0 flex-col overflow-y-auto border-r border-neutral-200 bg-white print:hidden dark:border-neutral-800 dark:bg-neutral-900">
+      <aside className="sticky top-0 hidden h-screen w-64 flex-shrink-0 flex-col overflow-y-auto border-r border-neutral-200 bg-white print:hidden lg:flex dark:border-neutral-800 dark:bg-neutral-900">
         <Link href="/dashboard" className="flex items-center gap-2 px-5 py-5">
           <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-600 font-display text-base font-bold text-white">
             m
@@ -72,7 +78,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
         </div>
       </aside>
 
-      <main className="min-w-0 flex-1 px-8 py-8">{children}</main>
+      <main className="min-w-0 flex-1 px-4 py-6 lg:px-8 lg:py-8">{children}</main>
     </div>
   );
 }

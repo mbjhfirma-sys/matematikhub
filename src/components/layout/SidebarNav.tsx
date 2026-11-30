@@ -2,13 +2,14 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LayoutGrid, BookOpen, PenLine, GraduationCap, TrendingUp, NotebookText } from "lucide-react";
+import { LayoutGrid, BookOpen, PenLine, GraduationCap, TrendingUp, NotebookText, Sigma } from "lucide-react";
 
 const NAV_ITEMS = [
   { href: "/dashboard", label: "Overblik", icon: LayoutGrid },
   { href: "/courses", label: "Mine kurser", icon: BookOpen },
   { href: "/practice", label: "Øvelser", icon: PenLine },
   { href: "/exam-center", label: "Eksamenscenter", icon: GraduationCap },
+  { href: "/formelsamling", label: "Formelsamling", icon: Sigma },
   { href: "/progress", label: "Min udvikling", icon: TrendingUp },
   { href: "/notes", label: "Noter", icon: NotebookText },
 ] as const;
