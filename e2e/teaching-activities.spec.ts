@@ -5,12 +5,14 @@ import { lessons } from "../src/lib/db/schema";
 import { signUpTestUser } from "./helpers";
 
 /**
- * Real-browser coverage for the two new teaching activities built on the
- * reusable registry introduced this pass (`fraction-equivalence.extend.v1`,
- * `equation-balance.preserve-equality.v1`) — confirms each is genuinely
- * interactive (changing a control changes the displayed mathematics, not
- * a static illustration) via the same `teaching_explore` step mechanism
- * `power-explorer.spec.ts` already proved for Powers.
+ * Real-browser coverage for the teaching activities built on the reusable
+ * registry (`fraction-equivalence.extend.v1`, `equation-balance.preserve-
+ * equality.v1`, Batch C's `percentage-bar.part-whole.v1` and
+ * `growth-factor.explore.v1`, and the chapter-05 coverage-reconciliation
+ * activity `cas-workflow.solve-and-verify.v1`) — confirms each is
+ * genuinely interactive (changing a control changes the displayed
+ * mathematics, not a static illustration) via the same `teaching_explore`
+ * step mechanism `power-explorer.spec.ts` already proved for Powers.
  */
 
 async function findStepByText(page: import("@playwright/test").Page, text: string | RegExp) {
@@ -71,4 +73,58 @@ test("HF-MAT-C-05-03: the equation-balance explorer steps through subtract-then-
 
   await page.getByRole("button", { name: "Divider begge sider med 3" }).click();
   await expect(equationDisplay).toHaveText("x = 4");
+});
+
+test("HF-MAT-C-07-02: the percentage-bar explorer updates the shaded-field count and amount when the percent changes", async ({ page }) => {
+  await signUpTestUser(page, "pct-bar-e2e");
+  const [lesson] = await db.select().from(lessons).where(eq(lessons.catalogueCode, "HF-MAT-C-07-02")).limit(1);
+  if (!lesson) throw new Error("HF-MAT-C-07-02 not found");
+  await page.goto(`/lessons/${lesson.id}/explore`);
+
+  const found = await findStepByText(page, /Prøv selv: skift procentdelen/);
+  if (!found) throw new Error("teaching_explore step for HF-MAT-C-07-02 not found");
+
+  await expect(page.getByText("25 felter markeret af 100")).toBeVisible();
+  await expect(page.getByText("25 % af 100 kr.")).toBeVisible();
+
+  await page.getByRole("button", { name: "Forøg procent" }).click();
+  await expect(page.getByText("30 felter markeret af 100")).toBeVisible();
+  await expect(page.getByText("25 felter markeret af 100")).not.toBeVisible();
+});
+
+test("HF-MAT-C-07-06: the growth-factor explorer switches between vækst and fald as r crosses zero", async ({ page }) => {
+  await signUpTestUser(page, "growth-factor-e2e");
+  const [lesson] = await db.select().from(lessons).where(eq(lessons.catalogueCode, "HF-MAT-C-07-06")).limit(1);
+  if (!lesson) throw new Error("HF-MAT-C-07-06 not found");
+  await page.goto(`/lessons/${lesson.id}/explore`);
+
+  const found = await findStepByText(page, /Prøv selv: skift den procentvise ændring/);
+  if (!found) throw new Error("teaching_explore step for HF-MAT-C-07-06 not found");
+
+  await expect(page.getByText("Nu: 120 kr. (vokset)")).toBeVisible();
+
+  for (let i = 0; i < 8; i++) {
+    await page.getByRole("button", { name: "Formindsk ændring r" }).click();
+  }
+  await expect(page.getByText("Nu: 80 kr. (faldet)")).toBeVisible();
+});
+
+test("HF-MAT-C-05-12: the CAS-workflow explorer shows both solutions of x²=16 and filters the negative root in the square-side context", async ({ page }) => {
+  await signUpTestUser(page, "cas-workflow-e2e");
+  const [lesson] = await db.select().from(lessons).where(eq(lessons.catalogueCode, "HF-MAT-C-05-12")).limit(1);
+  if (!lesson) throw new Error("HF-MAT-C-05-12 not found");
+  await page.goto(`/lessons/${lesson.id}/explore`);
+
+  const found = await findStepByText(page, /Prøv selv: vælg en ligning/);
+  if (!found) throw new Error("teaching_explore step for HF-MAT-C-05-12 not found");
+
+  await expect(page.getByText("Resultat: x = 5")).toBeVisible();
+
+  await page.getByRole("button", { name: "x² = 16", exact: true }).click();
+  await expect(page.getByText("Resultat: x = -4 eller 4")).toBeVisible();
+  await expect(page.getByText("x = -4: går op i den oprindelige ligning")).toBeVisible();
+  await expect(page.getByText(/giver ikke fysisk mening her/)).not.toBeVisible();
+
+  await page.getByRole("button", { name: /hvor x er sidelængden/ }).click();
+  await expect(page.getByText("x = -4: går op i den oprindelige ligning — men giver ikke fysisk mening her")).toBeVisible();
 });

@@ -2,6 +2,10 @@ import type React from "react";
 import { PowerExplorer } from "@/components/teaching/PowerExplorer";
 import { FractionEquivalenceExplorer } from "@/components/teaching/FractionEquivalenceExplorer";
 import { EquationBalanceExplorer } from "@/components/teaching/EquationBalanceExplorer";
+import { PercentageBarExplorer } from "@/components/teaching/PercentageBarExplorer";
+import { GrowthFactorExplorer } from "@/components/teaching/GrowthFactorExplorer";
+import { InterestTimelineExplorer } from "@/components/teaching/InterestTimelineExplorer";
+import { CasWorkflowExplorer } from "@/components/teaching/CasWorkflowExplorer";
 import { registerAllTeachingActivities } from "@/lib/teaching/activities/index";
 
 registerAllTeachingActivities();
@@ -24,4 +28,11 @@ export const TEACHING_MODE_WIDGETS: Record<string, React.ComponentType> = {
   "HF-MAT-C-03-01": PowerExplorer,
   "HF-MAT-C-02-02": FractionEquivalenceExplorer,
   "HF-MAT-C-05-03": EquationBalanceExplorer,
+  "HF-MAT-C-07-01": PercentageBarExplorer,
+  "HF-MAT-C-07-02": PercentageBarExplorer,
+  "HF-MAT-C-07-06": GrowthFactorExplorer,
+  "HF-MAT-C-07-07": GrowthFactorExplorer,
+  "HF-MAT-C-08-02": InterestTimelineExplorer,
+  "HF-MAT-C-08-03": InterestTimelineExplorer,
+  "HF-MAT-C-05-12": CasWorkflowExplorer,
 };

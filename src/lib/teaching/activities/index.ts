@@ -3,9 +3,21 @@ import type { TeachingActivityDefinition } from "../types";
 import { powerExploreActivity } from "./power-explore";
 import { fractionEquivalenceActivity } from "./fraction-equivalence";
 import { equationBalanceActivity } from "./equation-balance";
+import { percentageBarActivity } from "./percentage-bar";
+import { growthFactorExploreActivity } from "./growth-factor-explore";
+import { interestTimelineActivity } from "./interest-timeline";
+import { casWorkflowActivity } from "./cas-workflow";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- heterogeneous over each activity's own TState/TModel, same necessity as registry.ts's own map.
-const ALL_ACTIVITIES: TeachingActivityDefinition<any, any>[] = [powerExploreActivity, fractionEquivalenceActivity, equationBalanceActivity];
+const ALL_ACTIVITIES: TeachingActivityDefinition<any, any>[] = [
+  powerExploreActivity,
+  fractionEquivalenceActivity,
+  equationBalanceActivity,
+  percentageBarActivity,
+  growthFactorExploreActivity,
+  interestTimelineActivity,
+  casWorkflowActivity,
+];
 
 /** Mirrors `registerAllFamilies()`'s exact idempotency pattern (checks
  * the registry's own current state, not a local module-level flag — safe

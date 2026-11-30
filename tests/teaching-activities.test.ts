@@ -6,12 +6,16 @@ import { TEACHING_MODE_WIDGETS } from "../src/components/teaching/teaching-mode-
 import type { PowerExploreState, PowerExploreModel } from "../src/lib/teaching/activities/power-explore";
 import type { FractionEquivalenceState, FractionEquivalenceModel } from "../src/lib/teaching/activities/fraction-equivalence";
 import type { EquationBalanceState, EquationBalanceModel } from "../src/lib/teaching/activities/equation-balance";
+import type { PercentageBarState, PercentageBarModel } from "../src/lib/teaching/activities/percentage-bar";
+import type { GrowthFactorState, GrowthFactorModel } from "../src/lib/teaching/activities/growth-factor-explore";
+import type { InterestTimelineState, InterestTimelineModel } from "../src/lib/teaching/activities/interest-timeline";
+import { CAS_EQUATIONS, type CasWorkflowState, type CasWorkflowModel } from "../src/lib/teaching/activities/cas-workflow";
 
 registerAllTeachingActivities();
 
 void test("registry: every registered activity declares the core fields and a non-empty compatibleLessonCodes", () => {
   const activities = listTeachingActivities();
-  assert.ok(activities.length >= 3);
+  assert.ok(activities.length >= 7);
   for (const a of activities) {
     assert.ok(a.activityId.length > 0);
     assert.ok(a.learningObjectiveDa.length > 0);
@@ -107,4 +111,100 @@ void test("equation-balance.preserve-equality.v1: every step keeps the equation 
   // The whole point: plugging the wrong x back into the ORIGINAL equation must NOT check out.
   assert.notEqual(broken.checkLeft, broken.checkRight);
   assert.equal(broken.checkLeft, 2 * broken.wrongX + 6);
+});
+
+void test("percentage-bar.part-whole.v1: the amount always matches an independently recomputed percent-of-quantity", () => {
+  const activity = getTeachingActivity<PercentageBarState, PercentageBarModel>("percentage-bar.part-whole.v1");
+  for (let percent = 0; percent <= 100; percent += 5) {
+    for (let presetIndex = 0; presetIndex < 4; presetIndex++) {
+      const model = activity.computeModel({ percent, presetIndex });
+      assert.equal(model.percent, percent);
+      // Independent recomputation via plain division, not the activity's own multiplication order.
+      const independentAmount = model.baseAmount / (100 / percent || Infinity);
+      if (percent === 0) {
+        assert.equal(model.amount, 0);
+      } else {
+        assert.ok(Math.abs(model.amount - independentAmount) < 1e-9);
+      }
+    }
+  }
+});
+
+void test("percentage-bar.part-whole.v1: explainDa reflects the current percent and amount", () => {
+  const activity = getTeachingActivity<PercentageBarState, PercentageBarModel>("percentage-bar.part-whole.v1");
+  const state = { percent: 40, presetIndex: 1 };
+  const model = activity.computeModel(state);
+  const explanation = activity.explainDa(state, model);
+  assert.ok(explanation.includes("40") && explanation.includes(String(model.amount)));
+});
+
+void test("growth-factor.explore.v1: the factor and new amount always match an independently recomputed value", () => {
+  const activity = getTeachingActivity<GrowthFactorState, GrowthFactorModel>("growth-factor.explore.v1");
+  for (let percentSigned = -50; percentSigned <= 100; percentSigned += 5) {
+    for (let presetIndex = 0; presetIndex < 3; presetIndex++) {
+      const model = activity.computeModel({ percentSigned, presetIndex });
+      const independentFactor = (100 + percentSigned) / 100;
+      assert.ok(Math.abs(model.factor - independentFactor) < 1e-9);
+      const independentNewAmount = model.baseAmount + (model.baseAmount * percentSigned) / 100;
+      assert.ok(Math.abs(model.newAmount - independentNewAmount) < 1e-9);
+    }
+  }
+});
+
+void test("growth-factor.explore.v1: explainDa names the correct growth/decline direction", () => {
+  const activity = getTeachingActivity<GrowthFactorState, GrowthFactorModel>("growth-factor.explore.v1");
+  const growth = activity.computeModel({ percentSigned: 20, presetIndex: 0 });
+  assert.match(activity.explainDa({ percentSigned: 20, presetIndex: 0 }, growth), /vækst/);
+  const decline = activity.computeModel({ percentSigned: -20, presetIndex: 0 });
+  assert.match(activity.explainDa({ percentSigned: -20, presetIndex: 0 }, decline), /fald/);
+});
+
+void test("interest-timeline.compound-growth.v1: the compound series always matches an independently reimplemented loop, and strictly exceeds the simple series after year 1 for a positive rate", () => {
+  const activity = getTeachingActivity<InterestTimelineState, InterestTimelineModel>("interest-timeline.compound-growth.v1");
+  for (let startPresetIndex = 0; startPresetIndex < 3; startPresetIndex++) {
+    for (const percent of [1, 5, 10, 20]) {
+      const years = 8;
+      const model = activity.computeModel({ startPresetIndex, percent, years });
+      let compoundIndependent = model.startCapital;
+      for (let year = 0; year <= years; year++) {
+        assert.ok(Math.abs(model.compoundSeries[year] - compoundIndependent) < 0.01, `year ${year}: ${model.compoundSeries[year]} vs ${compoundIndependent}`);
+        compoundIndependent = model.startCapital * Math.pow(1 + percent / 100, year + 1);
+      }
+      for (let year = 2; year <= years; year++) {
+        assert.ok(model.compoundSeries[year] > model.simpleSeries[year], `year ${year}: compound ${model.compoundSeries[year]} should exceed simple ${model.simpleSeries[year]} for a positive rate`);
+      }
+    }
+  }
+});
+
+void test("cas-workflow.solve-and-verify.v1: every stated solution independently checks out in its own equation, and the square-side example filters out the negative root", () => {
+  const activity = getTeachingActivity<CasWorkflowState, CasWorkflowModel>("cas-workflow.solve-and-verify.v1");
+  for (let equationIndex = 0; equationIndex < CAS_EQUATIONS.length; equationIndex++) {
+    const model = activity.computeModel({ equationIndex });
+    for (const v of model.verifications) {
+      // Independent recomputation: evaluate the equation's own lhs/rhs directly, not trusting `checksOut`.
+      const independentCheck = Math.abs(model.equation.lhs(v.value) - model.equation.rhs(v.value)) < 1e-9;
+      assert.equal(v.checksOut, independentCheck);
+      assert.equal(v.checksOut, true, `solution ${v.value} of "${model.equation.labelDa}" must actually satisfy the equation`);
+    }
+  }
+  const squareSide = activity.computeModel({ equationIndex: 2 });
+  assert.deepEqual(
+    squareSide.verifications.filter((v) => v.isMeaningful).map((v) => v.value),
+    [4],
+  );
+  assert.equal(
+    squareSide.verifications.find((v) => v.value === -4)?.isMeaningful,
+    false,
+  );
+});
+
+void test("cas-workflow.solve-and-verify.v1: explainDa names every returned solution and, when a context exists, explains which is relevant", () => {
+  const activity = getTeachingActivity<CasWorkflowState, CasWorkflowModel>("cas-workflow.solve-and-verify.v1");
+  const twoSolutions = activity.computeModel({ equationIndex: 1 });
+  const explanation = activity.explainDa({ equationIndex: 1 }, twoSolutions);
+  assert.ok(explanation.includes("-4") && explanation.includes("4"));
+  const withContext = activity.computeModel({ equationIndex: 2 });
+  const contextExplanation = activity.explainDa({ equationIndex: 2 }, withContext);
+  assert.match(contextExplanation, /relevante løsning her er 4/);
 });
