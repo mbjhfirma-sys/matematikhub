@@ -1,24 +1,16 @@
 "use client";
 
 import { useState } from "react";
-import { Minus, Plus, ArrowRight } from "lucide-react";
+import { Minus, Plus } from "lucide-react";
 import { Button } from "@/components/ui/Button";
-import { formatExpandedForm, type PowerMeaningParams } from "@/lib/exercise-generation/families/power-meaning";
-
-const MIN_BASE = 2;
-const MAX_BASE = 9;
-const MIN_EXPONENT = 1;
-const MAX_EXPONENT = 5;
+import { powerExploreActivity, MIN_BASE, MAX_BASE, MIN_EXPONENT, MAX_EXPONENT } from "@/lib/teaching/activities/power-explore";
 
 /**
- * Teaching mode for HF-MAT-C-03-01 ("Hvad er en potens?") — the first
- * genuine "interactive_exploration" activity in this codebase (the
- * educational-quality audit's own finding that zero families were this
- * type until now). The student freely changes the base and exponent and
- * watches the repeated-multiplication expansion update live, using
- * `formatExpandedForm` — the SAME function `power-meaning.evaluate.v1`'s
- * worked solution uses, so the explanation taught here can never silently
- * disagree with the one the assessment step shows afterward.
+ * Renders `powerExploreActivity` (registered in `teaching/activities/`) —
+ * the mathematical model, explanation and discovery questions all live
+ * in that pure definition, not here; this component is purely the
+ * interaction/representation layer, matching the same split
+ * `GeneratedFractionExercise.tsx` already keeps from its own family.
  *
  * Deliberately stateful only in this component's own local React state —
  * (base, exponent) here have NO connection whatsoever to the separate,
@@ -30,12 +22,10 @@ const MAX_EXPONENT = 5;
  * could be wrong.
  */
 export function PowerExplorer() {
-  const [base, setBase] = useState(3);
-  const [exponent, setExponent] = useState(3);
-
-  const params: PowerMeaningParams = { magnitude: base, exponent, sign: "positive" };
-  const expansion = formatExpandedForm(params);
-  const value = Math.pow(base, exponent);
+  const [state, setState] = useState(powerExploreActivity.initialState);
+  const [exploredBase, setExploredBase] = useState(false);
+  const [exploredExponent, setExploredExponent] = useState(false);
+  const model = powerExploreActivity.computeModel(state);
 
   return (
     <div className="flex flex-col gap-4">
@@ -44,37 +34,57 @@ export function PowerExplorer() {
       </p>
 
       <div className="flex flex-wrap gap-6">
-        <Stepper label="Grundtal" value={base} min={MIN_BASE} max={MAX_BASE} onChange={setBase} />
-        <Stepper label="Eksponent" value={exponent} min={MIN_EXPONENT} max={MAX_EXPONENT} onChange={setExponent} />
+        <Stepper
+          label="Grundtal"
+          value={state.base}
+          min={MIN_BASE}
+          max={MAX_BASE}
+          onChange={(base) => {
+            setExploredBase(true);
+            setState((s) => ({ ...s, base }));
+          }}
+        />
+        <Stepper
+          label="Eksponent"
+          value={state.exponent}
+          min={MIN_EXPONENT}
+          max={MAX_EXPONENT}
+          onChange={(exponent) => {
+            setExploredExponent(true);
+            setState((s) => ({ ...s, exponent }));
+          }}
+        />
       </div>
 
       <div className="rounded-xl border border-neutral-200 p-4 text-center dark:border-neutral-800">
         <p className="font-mono text-2xl text-neutral-900 dark:text-white">
-          {base}<sup>{exponent}</sup> = {expansion} = {value}
+          {state.base}
+          <sup>{state.exponent}</sup> = {model.expansion} = {model.value}
         </p>
       </div>
 
-      <p className="leading-relaxed text-neutral-700 dark:text-neutral-300">
-        {explainDa(base, exponent, value)}
-      </p>
+      <p className="leading-relaxed text-neutral-700 dark:text-neutral-300">{powerExploreActivity.explainDa(state, model)}</p>
+
+      {exploredBase && exploredExponent && (
+        <ul className="list-inside list-disc text-sm text-neutral-500 dark:text-neutral-400">
+          {powerExploreActivity.discoveryQuestionsDa?.(state, model).map((q, i) => <li key={i}>{q}</li>)}
+        </ul>
+      )}
 
       {/* Shown unconditionally, regardless of what the student explored —
        * reaching this point has no bearing on whether they can
        * independently demonstrate the skill, so nothing here is gated on
        * any interaction above. */}
-      <p className="flex items-center gap-1.5 text-sm text-neutral-500 dark:text-neutral-400">
-        <ArrowRight size={14} /> Nu skal du selv udregne nogle potenser — uden at kunne se udregningen først.
-      </p>
+      <TransitionNote />
     </div>
   );
 }
 
-function explainDa(base: number, exponent: number, value: number): string {
-  const gangeText = exponent === 1 ? "slet ikke ganget med sig selv — det er bare tallet selv" : `ganget med sig selv ${exponent} gange`;
+function TransitionNote() {
   return (
-    `Grundtallet ${base} fortæller dig, hvilket tal der bliver ganget med sig selv. Eksponenten ${exponent} fortæller dig, hvor mange gange. ` +
-    `Her bliver ${base} ${gangeText}, og resultatet er ${value}. ` +
-    `Prøv at ændre eksponenten med 1 og se, hvor meget hurtigere tallet vokser — det er grunden til, at potenser er så nyttige til at beskrive hurtig vækst.`
+    <p className="flex items-center gap-1.5 text-sm text-neutral-500 dark:text-neutral-400">
+      Nu skal du selv udregne nogle potenser — uden at kunne se udregningen først.
+    </p>
   );
 }
 
