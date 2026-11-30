@@ -7,18 +7,34 @@ QA report) hold the reasoning and evidence behind these facts; this file holds t
 themselves, kept current. When this file and another document disagree, trust this one and fix
 the other.
 
-Last updated: 2026-11-30 (seventh pass — **Exercise Studio v2 shipped**: reviewers can now
-generate a reproducible, seeded instance of any registered family — approved or not — and
-interact with the exact production generator/validator/widget (never a mock), inspect the
-expected answer/worked solution/hints directly, scan a batch of fresh random variants, and
-approve or reject the family with an audited reviewer identity, all server-enforced
-independently of the page gate. Preview is entirely stateless (no `exercise_instances` row is
-ever written for a preview, by construction, not by a flag) — verified end-to-end in
-`e2e/exercise-studio-preview.spec.ts` that a completed preview interaction leaves zero database
-rows. Also found and reported (not fixed — the user's call): **this repository has no git
-remote configured at all** (`git remote -v` is empty) — every commit, including all of Batch A,
-exists only on this one machine with no off-device backup. See "Exercise Studio" and "Known
-defects" below.
+Last updated: 2026-11-30 (eighth pass — **private GitHub backup established, Studio v2 audited,
+educational-quality audit of all 30 families completed**). `git remote -v` was empty at the start
+of this pass (confirmed in pass seven, see below) — inspected the full git history for secrets/
+PII/oversized assets (none found), confirmed `gh` was already authenticated to the user's own
+account, found a PRE-EXISTING private repo named `MathHub` under that account but containing a
+single, unrelated commit sharing no history with this repo (an abandoned earlier prototype — a
+separate `web/` Next.js app with shadcn/mock data, last touched 2026-08-28) — left that repo
+untouched rather than overwriting it, and instead created a NEW private repo,
+`github.com/mbjhfirma-sys/matematikhub`, and pushed this repository's full history there. All
+work through this pass is now backed up off-device. Then audited Exercise Studio v2 against the
+directive's own checklist (all properties hold; see "Exercise Studio" below for the two genuine,
+belt-and-suspenders mechanisms — not luck — that make cross-lesson approval leakage structurally
+impossible today) and ran a real educational-quality audit of all 30 Batch A families, written up
+in the new `MATHHUB_EDUCATIONAL_QUALITY_AUDIT.md` — found and fixed two concrete "feels like a
+traditional Q&A page" defects (hints silently stuck at their first tier platform-wide despite two
+families already authoring a second tier; `power-meaning.evaluate.v1` only showing its defining
+repeated-multiplication expansion AFTER the student answered, never before). Also investigated
+(not just re-ran) two independent e2e flakes from this and the prior pass with real evidence
+(both reproduced only deep into a long continuous suite run, both passing cleanly standalone) and
+applied a measured, reasoned fix (doubled the isolated-config test timeout, with the evidence
+written into the config's own comment) rather than guessing.
+
+Prior pass (seventh): **Exercise Studio v2 shipped** — reviewers can generate a reproducible,
+seeded instance of any registered family (approved or not) and interact with the exact production
+generator/validator/widget, inspect the expected answer/worked solution/hints directly, scan a
+batch of fresh random variants, and approve or reject the family with an audited reviewer
+identity. Preview is entirely stateless (no `exercise_instances` row is ever written for a
+preview) — verified end-to-end that a completed preview interaction leaves zero database rows.
 
 Prior pass (sixth): **Batch A completed** — chapters 02 "Brøkregning", 03 "Potenser og rødder",
 and 04 "Algebra og bogstavregning" each went from lesson-context-only to a real, registered,
@@ -613,6 +629,27 @@ on top of v1's inspector:
   `DYNAMIC_LESSON_WIDGETS` already documented) — a real selector becomes worth building once a
   lesson genuinely has more than one registered family.
 
+**v2 audit (this pass)**, against the directive's own checklist: approval records attribute to
+the real signed-in reviewer's email, never client input (unchanged from v2, re-confirmed). Expected
+answers stay protected from unauthorized access (only `requireReviewer()`-gated actions can see an
+answer key before completion; a real student's `getActiveExerciseInstance` path still never
+returns one). Unapproved families stay unavailable to ordinary students (`practice-dynamic-
+gated.spec.ts`, 2/2 passing). **"Approval of a family for one lesson must not automatically
+approve incompatible mappings to other lessons"**: confirmed true by TWO independent mechanisms,
+not one — every one of the 30 registered families declares exactly one lesson code in its own
+`supportedLessonCodes` (checked directly: `grep -n "supportedLessonCodes:" families/*.ts`, no
+family lists more than one), AND even if a lesson context's `compatibleFamilyIds` were ever
+misconfigured to also name a family it shouldn't, `pickApprovedFamily` independently requires
+`family.supportedLessonCodes.includes(catalogueCode)` before ever considering it — so a
+misconfigured context alone could never leak an approval to the wrong lesson. **Re-review on
+generation/validation/content change**: real but still a human-discipline, not an enforced check —
+`generatorVersion` is what resets a family to `unreviewed`, but nothing stops a content/logic
+edit from shipping without a version bump (flagged as a real gap, with a concrete fix idea, in the
+educational-quality audit document's "re-review on content change" note — not fixed this pass,
+deliberately: it's its own scope, not a quick addition). **Progressive hints**: this pass's own
+audit found they were NOT genuinely progressive — found and fixed (see the educational-quality
+audit document and the "Reveal hints progressively" commit).
+
 **Verification**: `tests/exercise-studio-preview.test.ts` (6 new pure unit tests — token
 round-tripping, never mistaking a real UUID for a preview token, determinism, incompatible-family
 rejection, no answer-key leak into the client shape) — 267/267 full suite green. New
@@ -705,12 +742,16 @@ remaining work, not resolved by building the new mechanism alone.
   now carrying real write actions (approve/reject a family) on top of the original read-only
   inspection, which makes this worth revisiting sooner than "eventually": a leaked or
   misconfigured allowlist entry could now actually approve a family, not just view data.
-- **New finding this pass, reported per this directive's own explicit ask, not yet acted on**:
-  `git remote -v` returns nothing — this repository has no remote configured at all. Every
-  commit (all of Batch A, this pass's Studio v2 work, everything) exists only on this one local
-  machine. There is no off-device backup; a lost/damaged machine means losing the entire project
-  history with no recovery path. This is the user's decision to resolve (add a remote and push,
-  or accept the risk), not something resolved automatically — no push was attempted.
+- **Resolved this pass**: the missing git remote found last pass. A pre-existing `MathHub` repo
+  under the user's GitHub account was found to contain a single, unrelated commit (an abandoned
+  earlier prototype, no shared history) — left untouched rather than risked. A NEW private repo,
+  `github.com/mbjhfirma-sys/matematikhub`, was created and this repository's full history pushed
+  to it (`isPrivate: true` confirmed via `gh repo view`). The old `MathHub` repo's fate (keep,
+  rename, or delete) is still the user's own decision — not touched, not decided here.
+- `generatorVersion`-based re-review has no automated enforcement that a content/logic change
+  actually bumped it — see "Exercise Studio"'s v2 audit note above and the educational-quality
+  audit document's own recommendation (a content-hash check). Not fixed this pass; real scope of
+  its own.
 - **Resolved this pass**: 188 files accumulated uncommitted across this and prior sessions
   (everything since commit `4332948`, spanning the curriculum pipeline, exercise-generation
   engine, mock/oral exams, placement, rounds, formelsamling, marketing redesign, and more) were a
@@ -741,16 +782,16 @@ remaining work, not resolved by building the new mechanism alone.
 
 ## Exact next development action
 
-Exercise Studio v2 (the active directive's own top priority, "before expanding significantly
-beyond the current 30 exercise families") is done — see "Exercise Studio" above. Per that same
-directive's own remaining ordering:
+Exercise Studio v2, its own audit, the GitHub backup, and the educational-quality audit of all 30
+Batch A families are all done — see "Exercise Studio" and the new
+`MATHHUB_EDUCATIONAL_QUALITY_AUDIT.md` above/alongside. Remaining, in order:
 
-1. **Internal educational-quality audit of the existing 30 families** (this directive's own item
-   4) — not yet started this pass. Needs: re-reading each family against its real manuscript for
-   alignment/difficulty/Danish phrasing/terminology, identifying any family that only varies
-   numbers without real educational depth, and identifying any component that's an illustration
-   bolted onto a bare input field where real mathematical interaction would teach better. This is
-   explicitly an internal check, not independent human educational approval.
+1. **Act on the educational-quality audit's own prioritized list** before (or alongside) new
+   family work: (a) rewrite `power-exponents.zero-negative.v1`'s explanation to teach the
+   manuscript's own descending-pattern derivation instead of just stating the rule — same shape as
+   the power-meaning fix this pass; (b) add real misconception-specific `reason` text to the
+   "thin" numeric families where a wrong answer has an identifiable likely cause; (c) consider a
+   content-hash/CI check for the generatorVersion re-review gap.
 2. Build exercise families for the REMAINING 12 lessons of chapter 05 "Lineære ligninger"
    (contexts already written and waiting — `linear-equation.one-step-additive/multiplicative.v1`,
    `.recognize-form.v1`, `.identify-solution.v1`, `.verify-solution.v1`, `.balance-principle.v1`,
