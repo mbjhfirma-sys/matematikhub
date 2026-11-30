@@ -7,13 +7,17 @@ QA report) hold the reasoning and evidence behind these facts; this file holds t
 themselves, kept current. When this file and another document disagree, trust this one and fix
 the other.
 
-Last updated: 2026-11-29 (fifth pass, same day — context-extraction pipeline scaled from 9 to 48
-of 287 (chapters 01–06 fully done), and Batch A's first full exercise-family slice shipped: all 7
-HF-MAT-C-01 "arithmetic chapter" lessons now have a real, registered, tested, browser-verified
-dynamic family — not just a context. See "Curriculum-context extraction pipeline" and "Batch A —
-arithmetic domain exercise families" below for exactly what's built, what's genuinely new vs.
-reused, and what's deliberately NOT yet done (per item 9's own instruction: a context is not a
-family, and a family mapping is not the same as a browser-verified family).
+Last updated: 2026-11-30 (sixth pass — **Batch A is now fully complete**: chapters 02
+"Brøkregning", 03 "Potenser og rødder", and 04 "Algebra og bogstavregning" each went from
+lesson-context-only to a real, registered, unit-tested, DB-verified, and (per distinct widget
+shape) browser-verified dynamic family, for all 21 of their lessons combined. Also: the 188
+previously-uncommitted files accumulated across this and prior sessions (everything since commit
+`4332948`) were reviewed for secrets, verified (tsc/lint/build/118 unit tests all clean), and
+committed in 10 logical, subsystem-grouped commits — a real, previously-unaddressed risk (months
+of work existing only on disk) now resolved. See "Batch A — fractions, powers/roots, and algebra
+domain exercise families" below for exactly what's built, what's genuinely new vs. reused, three
+real bugs this pass's own test suites caught and fixed before they could reach students, and what
+is deliberately NOT yet done.
 
 ---
 
@@ -69,12 +73,14 @@ against the production database.
 
 ## Current development batch
 
-Batch A is now underway. Its first chapter — "01 Tal og grundlæggende regning" (number sets,
-number line, four operations, negative-number sign rules, order of operations, number
-representations, rounding) — is fully done: 7 of 7 lessons each have a real, registered, unit-
-tested, DB-verified, and (for every distinct widget shape) browser-verified dynamic family. See
-"Batch A — arithmetic domain exercise families" below. The rest of Batch A (fractions, powers,
-roots, algebra — chapters 02–04, whose lesson contexts already exist) is not yet built; see
+**Batch A is now fully complete.** All 4 of its chapters — "01 Tal og grundlæggende regning"
+(arithmetic), "02 Brøkregning" (fractions), "03 Potenser og rødder" (powers/roots), and "04
+Algebra og bogstavregning" (algebra) — have every one of their lessons (28 total) backed by a
+real, registered, unit-tested, DB-verified, and (per distinct widget shape) browser-verified
+dynamic exercise family. See "Batch A — arithmetic domain exercise families" and "Batch A —
+fractions, powers/roots, and algebra domain exercise families" below. The next macro-batch per
+the master prompt's own ordering — continuing linear equations (chapter 05, 12 of 13 lessons
+still only have a context) and formula rearrangement (chapter 06, all 6) — is not yet built; see
 "Exact next development action."
 
 ## Completed technical milestones (this development track — not the earlier static-import work)
@@ -113,10 +119,36 @@ roots, algebra — chapters 02–04, whose lesson contexts already exist) is not
 | `order-of-operations.evaluate.v1` | `order-of-operations-v1` | HF-MAT-C-01-05 | Built, tested, DB-verified, same widget-sharing note as above, **not reviewed** |
 | `number-representations.convert.v1` | `number-representations-v1` | HF-MAT-C-01-06 | Built, tested, DB-verified, same widget-sharing note as above, **not reviewed** |
 | `rounding.precision.v1` | `rounding-precision-v1` | HF-MAT-C-01-07 | Built, tested, DB-verified, browser-verified, **not reviewed** |
+| `fraction-meaning.visualize.v1` | `fraction-meaning-v1` | HF-MAT-C-02-01 | Built, tested, DB-verified, browser-verified, **not reviewed** |
+| `fraction-simplify.reduce.v1` | `fraction-simplify-v1` | HF-MAT-C-02-02 | Built, tested, DB-verified, browser-verified, **not reviewed** |
+| `fraction-arithmetic.addition.v1` | `fraction-arithmetic-v1` | HF-MAT-C-02-03 | Built, tested, DB-verified, same widget-sharing note as rounding's group, **not reviewed** |
+| `fraction-arithmetic.subtraction.v1` | `fraction-arithmetic-v1` | HF-MAT-C-02-04 | Built, tested, DB-verified, same widget-sharing note, **not reviewed** |
+| `fraction-arithmetic.multiplication.v1` | `fraction-arithmetic-v1` | HF-MAT-C-02-05 | Built, tested, DB-verified, same widget-sharing note, **not reviewed** |
+| `fraction-arithmetic.division.v1` | `fraction-arithmetic-v1` | HF-MAT-C-02-06 | Built, tested, DB-verified, same widget-sharing note, **not reviewed** |
+| `fraction-algebra.simplify.v1` | `fraction-algebra-v1` | HF-MAT-C-02-07 | Built, tested, DB-verified, same widget-sharing note, **not reviewed** (x in numerator only — see "Batch A — fractions, powers/roots, and algebra" for the documented scope limit) |
+| `power-meaning.evaluate.v1` | `power-meaning-v1` | HF-MAT-C-03-01 | Built, tested, DB-verified, shares `GeneratedNumericExercise` widget, **not reviewed** |
+| `power-rules.simplify.v1` | `power-rules-v1` | HF-MAT-C-03-02 | Built, tested, DB-verified, same widget-sharing note, **not reviewed** |
+| `power-exponents.zero-negative.v1` | `power-exponents-v1` | HF-MAT-C-03-03 | Built, tested, DB-verified, same widget-sharing note, **not reviewed** |
+| `root-meaning.square-root.v1` | `root-meaning-square-root-v1` | HF-MAT-C-03-04 | Built, tested, DB-verified, same widget-sharing note, **not reviewed** (perfect squares only — scope limit documented) |
+| `root-meaning.nth-root.v1` | `root-meaning-nth-root-v1` | HF-MAT-C-03-05 | Built, tested, DB-verified, same widget-sharing note, **not reviewed** (perfect roots only — scope limit documented) |
+| `power-equations.isolate-root.v1` | `power-equations-v1` | HF-MAT-C-03-06 | Built, tested, DB-verified, browser-verified (its own bespoke widget), **not reviewed** |
+| `scientific-notation.convert.v1` | `scientific-notation-v1` | HF-MAT-C-03-07 | Built, tested, DB-verified, shares `GeneratedNumericExercise` widget, **not reviewed** (to-decimal direction only — scope limit documented) |
+| `algebra-basics.variable-meaning.v1` | `algebra-basics-variable-meaning-v1` | HF-MAT-C-04-01 | Built, tested, DB-verified, shares `GeneratedNumericExercise` widget, **not reviewed** (substitution only, not open-ended expression authoring — scope limit documented) |
+| `algebra-basics.identify-terms.v1` | `algebra-basics-identify-terms-v1` | HF-MAT-C-04-02 | Built, tested, DB-verified, same widget-sharing note, **not reviewed** |
+| `algebra-basics.combine-like-terms.v1` | `algebra-reduce-v1` | HF-MAT-C-04-03 | Built, tested, DB-verified, browser-verified (shares `GeneratedExpressionExercise`), **not reviewed** |
+| `algebra-expand.distribute.v1` | `algebra-expand-v1` | HF-MAT-C-04-04 | Built, tested, DB-verified, browser-verified (its own bespoke widget, see note below), **not reviewed** |
+| `algebra-expand.negative-sign.v1` | `algebra-expand-v1` | HF-MAT-C-04-05 | Built, tested, DB-verified, shares `GeneratedExpressionExercise` widget, **not reviewed** |
+| `algebra-expand.binomial-product.v1` | `algebra-expand-v1` | HF-MAT-C-04-06 | Built, tested, DB-verified, same widget-sharing note, **not reviewed** |
+| `algebra-basics.substitute-value.v1` | `algebra-basics-substitute-value-v1` | HF-MAT-C-04-07 | Built, tested, DB-verified, shares `GeneratedNumericExercise` widget, **not reviewed** |
 
-See "Batch A — arithmetic domain exercise families" below for exactly what "DB-verified" vs.
-"browser-verified" means here and why 4 of the 7 new families share the first's browser proof
-rather than each having its own spec (same shared widget component, not a gap in rigor).
+30 families registered in total (the 2 original + 28 across Batch A's 4 chapters). See "Batch A —
+arithmetic domain exercise families" and "Batch A — fractions, powers/roots, and algebra domain
+exercise families" below for exactly what "DB-verified" vs. "browser-verified" means here and why
+several families within each chapter share one widget's browser proof rather than each having its
+own spec (same shared component, not a gap in rigor) — `algebra-expand.distribute.v1` is the one
+browser-verified representative for the 4 `GeneratedExpressionExercise`-sharing algebra families,
+the same role `rounding.precision.v1` and `power-equations.isolate-root.v1` play for their own
+chapters.
 
 Both `triangle-task.sin.right-triangle.v1` and `linear-equation.two-step.v1` reuse pre-existing,
 already-tested math (`src/lib/validation/triangle-task.ts`, `src/lib/validation/
@@ -140,7 +172,7 @@ A-niveau roster — not part of this architecture, not connected to the 287-less
 
 ## Exercise family review status
 
-All 9 registered families (table above): **unreviewed in production**. Confirmed directly
+All 30 registered families (table above): **unreviewed in production**. Confirmed directly
 against the live database. No family has ever been approved against production by the agent,
 and none should be — this remains a human decision, with no exception the agent can construct
 around it (see "Known defects and open items" for the precise, now-tested boundary between the
@@ -152,21 +184,28 @@ Using master prompt §1280's own 23-category list and its per-category requireme
 (checked against each, not assumed from the family's existence alone — per item 9's own
 instruction not to count a family mapping as a fully implemented category):
 
-4 — **Triangle** (category 2), **Algebra** (category 3, `equation_steps`), **Arithmetic**
+5 — **Triangle** (category 2), **Algebra** (category 3, `equation_steps`), **Arithmetic**
 (category 11: order of operations, negative numbers, decimal calculations, rounding are all now
 real, graded interactions — "place-value representations" and "mental calculation strategies"
 are not separately modeled, a reasonable basic-but-genuine reading of the category, same bar as
-Algebra's own), and **Sorting and classification** (category 20: `number-sets.classify.v1`
-matches this category's own "multiple valid memberships" requirement precisely).
+Algebra's own), **Sorting and classification** (category 20: `number-sets.classify.v1` matches
+this category's own "multiple valid memberships" requirement precisely), and, new this pass,
+**Fractions** (category 17: `FractionBarDiagram.tsx` provides real fraction bars and, via
+`FractionAreaModel.tsx` for multiplication, real area models; `GeneratedFractionExercise.tsx`'s
+tæller/nævner input pair IS numerator/denominator manipulation, not a plain text box standing in
+for one — matching this category's own description, as already spelled out in this ledger before
+this pass, term for term).
 
 **Explicitly NOT counted**, to avoid overclaiming: category 18 "Number line" — its own first
 requirement is "draggable numerical markers"; `NumberLineDiagram.tsx` is an accurate, correctly-
 labeled visual (students genuinely use it to find the answer, matching the lesson's own taught
 method), but it is not draggable/interactive, so this category stays logged as a known gap, not
-done. Category 17 "Fractions" (fraction bars, area models, numerator/denominator manipulation)
-is also not implemented — `number-representations.convert.v1` only converts between written
-forms with a plain text answer, no fraction-bar visual, so it does not satisfy this category
-either, despite touching fraction values.
+done. The new algebra chapter's `GeneratedExpressionExercise.tsx` uses a real MathLive `math-field`
+for symbolic input — plausibly relevant to a "Mathematical writing" category if one exists in the
+master prompt's own 23-item list, but that category's own specific requirement bullets were not
+re-checked against it this pass (the list itself wasn't reloaded into context this session), so it
+is deliberately left uncounted rather than guessed at — a future pass should check it properly
+before claiming it.
 
 The remaining categories are either unimplemented, or rendered through the generic
 `StructuredTaskExercise` fallback (31 package-imported lessons, componentKey set but not acted
@@ -174,13 +213,17 @@ on by the renderer — a known, documented gap, not a secret).
 
 ## Mathematical test results
 
-`npm test` (`tests/*.test.ts`, pure-function, no server/DB): **85/85 passing**, including:
+`npm test` (`tests/*.test.ts`, pure-function, no server/DB): **261/261 passing** (118 going into
+this pass + 58 fraction + 43 power-and-roots + 42 algebra), including:
 - `tests/exercise-generation.test.ts` — RNG reproducibility, family reproducibility/diversity,
   manuscript-scope enforcement (200 seeds), an independently-recomputed answer-key cross-check
   (not validated against the generator's own solver), prompt/explanation/hint sync, and a
   `fast-check` property test (200 runs).
 - `tests/triangle-task.test.ts` — includes a new test confirming the explanation framing
   genuinely differs across instances.
+- `tests/fraction.test.ts`, `tests/power-and-roots.test.ts`, `tests/algebra.test.ts` (new, this
+  pass) — see "Batch A — fractions, powers/roots, and algebra domain exercise families" below for
+  what each actually checks and the 3 real bugs they caught before this pass ended.
 
 ## Lesson-flow integration
 
@@ -403,13 +446,108 @@ failures, not dismiss them). `npm test`: 118/118. Production's `exercise_family_
 and the context-pipeline's own consistency check both re-confirmed clean/green after all of the
 above.
 
+## Batch A — fractions, powers/roots, and algebra domain exercise families
+
+Built this pass (continuing master prompt item 4 past the arithmetic chapter, per this
+directive's own explicit "do not stop after a pilot batch passed" and "then continue with
+Potenser og rødder, Algebra og bogstavregning"). All 21 lessons across chapters 02–04 now have a
+real, registered family — not just a context, mirroring the arithmetic chapter's own rigor
+(unit-tested, DB-verified against the isolated branch, browser-verified per distinct widget
+shape).
+
+**Chapter 02 — Brøkregning (fractions)**: the first new shared primitive this pass needed —
+`src/lib/math/fraction.ts` — exact rational arithmetic (`gcd`/`lcm`/`reduceFraction`/`addFractions`
+/`subtractFractions`/`multiplyFractions`/`divideFractions`), never floats as the authority for an
+exact result, the same discipline `rounding.precision.v1` already applied via integer
+"thousandths" arithmetic, generalized here to arbitrary rationals. It also defines
+`ExactFractionAnswerKey` + `gradeExactFraction` — a NEW answer-key kind, distinct from the
+existing `RationalField` (value equivalence): five of the seven fraction lessons are specifically
+teaching "reduce it to lowest terms," so an equivalent-but-unreduced answer must be REJECTED with
+feedback saying so, which value-equivalence grading can never do. `fraction-meaning.visualize.v1`
+(the one lesson that hasn't taught reduction yet) correctly uses the existing `RationalField`
+instead — a deliberate, documented difference, not an inconsistency. Two new reusable SVG
+visualizations — `FractionBarDiagram.tsx` (fraction bars / area models, also doubling as the
+question itself for fraction-meaning) and `FractionAreaModel.tsx` (the 2D grid model for
+multiplication, matching the manuscript's own "1 row of 2 out of 2 rows of 3" description) — are
+what makes category 17 "Fractions" newly functional (see "Functional interaction categories"
+above). One shared widget, `GeneratedFractionExercise.tsx` (a tæller/nævner input pair), serves
+all 7 families. `fraction-algebra.simplify.v1` is deliberately scoped to x appearing in the
+numerator only (never the denominator) — the manuscript's own harder "6x/3x=2, valid for x≠0"
+case needs a domain restriction this answer-key shape has no way to express yet; documented, not
+silently mishandled.
+
+**Chapter 03 — Potenser og rødder (powers and roots)**: 7 families
+(`power-meaning.evaluate.v1`, `power-rules.simplify.v1`, `power-exponents.zero-negative.v1`,
+`root-meaning.square-root.v1`, `root-meaning.nth-root.v1`, `power-equations.isolate-root.v1`,
+`scientific-notation.convert.v1`). `root-meaning.*` are deliberately scoped to PERFECT roots only
+(the manuscript's own squeeze-between-two-integers estimation method for non-perfect roots is a
+taught METHOD, not one of these lessons' `expectedAbilities` — documented scope limit, not a
+secret). `scientific-notation.convert.v1` is scoped to the to-decimal direction only for v1 (the
+reverse direction needs a genuinely different two-field interaction). `power-equations.
+isolate-root.v1` needed the one new widget this chapter: an order-2 equation (x²=k) genuinely has
+TWO real solutions, which the EXISTING generic answer-kind machinery already supports via
+`UnorderedSetField` (no new answer-key kind, no actions.ts changes) —
+`GeneratedPowerEquationExercise.tsx` just renders one or two numeric inputs depending on
+`params.order`.
+
+**Chapter 04 — Algebra og bogstavregning (algebra)**: 7 families
+(`algebra-basics.variable-meaning.v1`, `.identify-terms.v1`, `.combine-like-terms.v1`,
+`algebra-expand.distribute.v1`, `.negative-sign.v1`, `.binomial-product.v1`,
+`algebra-basics.substitute-value.v1`). The four "reduce/expand" families are the first dynamic
+families whose answer is a genuine ALGEBRAIC EXPRESSION, not a number — graded via the EXISTING
+`ExpressionField` (symbolic equivalence through the compute-engine grader, already
+production-proven by the OLDER static-content pipeline's `structured_task` kind, reused
+unchanged — no new grading code at all). The one new widget, `GeneratedExpressionExercise.tsx`,
+reuses the exact same MathLive `math-field` element and LaTeX-reading convention
+`StructuredTaskExercise.tsx` already established, with zero changes to `actions.ts`.
+`algebra-basics.variable-meaning.v1` is deliberately scoped to substitution only, not this
+lesson's OTHER ability of open-ended expression authoring for a word problem (free-form answer
+validation this generator doesn't attempt yet) — documented, not silently skipped.
+
+**Three real bugs these pass's own test suites caught and fixed before any of this reached
+students** (verification discipline working as intended, not merely performed):
+1. `gradeExactFraction` originally reduced the STUDENT's submitted fraction before comparing it
+   to the expected value — which always matches for any numerically-correct answer, silently
+   accepting unreduced-but-equal submissions and defeating the entire point of the five
+   lowest-terms families. Fixed to compare the raw submitted terms directly.
+2. `power-exponents.zero-negative.v1` originally allowed bases like 3 and 6, whose negative
+   powers (e.g. 1/216 = 0,0046296296…) are non-terminating decimals — `RationalField`'s exact
+   cross-multiplication grading can never match such a value against a student's typed decimal
+   approximation (confirmed via `String()`'s own shortest-round-trip float representation not
+   equalling the true fraction). Restricted the base pool to {2, 4, 5, 8}, whose powers all
+   terminate cleanly in decimal, matching the manuscript's own base-2/base-5 examples.
+3. A coefficient of exactly 1 or −1 directly in front of a variable term rendered as the literal
+   "1x"/"−1x" instead of "x"/"−x" in several algebra prompts and explanations (reachable with the
+   real parameter pools used, not a hypothetical) — fixed with a shared, reusable
+   "omit-the-literal-1" formatter (`algebra-format.ts`'s `formatVariableCoefficient`), applied
+   everywhere a coefficient multiplies x or x² across all three new chapters' files, not just
+   where first noticed.
+
+**Verification, per chapter**: `tests/fraction.test.ts` (58 tests), `tests/power-and-roots.test.ts`
+(43 tests), `tests/algebra.test.ts` (42 tests) — reproducibility, diversity, the `validateParams`
+property test, and an answer-key cross-check INDEPENDENT of each family's own formatting/solver
+code (for the algebra `ExpressionField` families specifically: the compute-engine grader is fed
+an unreduced/unexpanded expression built straight from raw params, e.g. the literal product
+`"(x+(2))*(x+(3))"`, never expanded — genuinely independent of `formatPolynomial`, not a
+restatement of it). `tools/curriculum-pipeline/verify-fraction-families.ts`,
+`verify-power-and-roots-families.ts`, and `verify-algebra-families.ts` (new) — database-level
+checks against the isolated branch, mirroring `verify-arithmetic-families.ts`'s own structure;
+all 21 families passing. `e2e/generated-fraction.spec.ts` (2 tests — the visualize and
+exact-term-rejection cases), `e2e/generated-power-equation.spec.ts` (1 test, both the one- and
+two-solution shapes exercised via repeated DB-script runs), and
+`e2e/generated-algebra-expression.spec.ts` (1 test, a real MathLive `math-field` in a browser) —
+new, all passing. Full isolated e2e suite re-run after each chapter (18/18, then 19/19, then
+20/20 — the only growth is each chapter's own new spec; zero regressions in the pre-existing
+specs at any point).
+
 ## Manuscript-alignment coverage
 
 48 of 287 lessons have a real, schema-validated lesson context record (chapters 01–06, fully —
 see "Curriculum-context extraction pipeline" above for the exact breakdown). The other 239 do
-not yet — real, substantial, acknowledged remaining work. Of those 48, 9 also have an actually
-registered, working exercise family behind them (the 2 original + chapter 01's 7, "Batch A"
-above); the other 39 have a context only, forward-declaring a family that doesn't exist yet.
+not yet — real, substantial, acknowledged remaining work. Of those 48, **30** also have an
+actually registered, working exercise family behind them (the 2 original + all 28 of Batch A's
+chapters 01–04, "Batch A" above, now fully complete); the other 18 (chapter 05's remaining 12 +
+chapter 06's 6) have a context only, forward-declaring a family that doesn't exist yet.
 
 ## Exercise Studio (master prompt item 5)
 
@@ -490,14 +628,17 @@ remaining work, not resolved by building the new mechanism alone.
   own `setShown` updater function, tripping React's "Cannot update a component while rendering a
   different component" warning — fixed by calling `onShow` as a plain synchronous side effect of
   the click handler instead, before the separate `setShown` call.
-- 239 of 287 lessons have no lesson-context record yet (down from 278, then 286 — see
-  "Curriculum-context extraction pipeline"; the pipeline tooling exists now, the remaining
-  reading/extraction work does not have a shortcut).
-- 278 of 287 lessons have a context but no registered exercise family yet (only chapter 01's 7
-  do, beyond the original 2) — see "Batch A" above for exactly what's required to add one.
-- 19 of 23 interaction categories have no genuine implementation (up from 21 — Arithmetic and
-  Sorting/classification added this pass; Number line is a known partial, not counted — see
-  "Functional interaction categories" above for the precise, category-by-category reasoning).
+- 239 of 287 lessons have no lesson-context record yet (unchanged this pass — context extraction
+  into chapters 07/08 was not worked this pass; family-building for the already-extracted
+  chapters 02–04 was prioritized instead, per this directive's own explicit ordering). See
+  "Curriculum-context extraction pipeline"; the pipeline tooling exists, the remaining
+  reading/extraction work does not have a shortcut.
+- 257 of 287 lessons have a context but no registered exercise family yet (down from 278 — only
+  chapter 05's remaining 12 lessons and chapter 06's 6 lessons are still context-only among the
+  48 extracted so far) — see "Batch A" above for exactly what's required to add one.
+- 18 of 23 interaction categories have no genuine implementation (down from 19 — Fractions added
+  this pass; Number line is a known partial, not counted — see "Functional interaction
+  categories" above for the precise, category-by-category reasoning).
 - `NumberLineDiagram.tsx` is a static, accurately-labeled visual, not an interactive draggable
   number line — category 18's own first requirement ("draggable numerical markers") is not met.
   A real future upgrade, not urgent: the current visual is pedagogically sound as far as it goes.
@@ -516,6 +657,24 @@ remaining work, not resolved by building the new mechanism alone.
   controls exist in it yet; see "Exercise Studio" above for exactly what v1 covers and doesn't.
 - Exercise Studio's authorization is a plain env-var email allowlist, not a stored role — fine
   for a read-only tool, worth revisiting before any write action is added to it.
+- **Resolved this pass**: 188 files accumulated uncommitted across this and prior sessions
+  (everything since commit `4332948`, spanning the curriculum pipeline, exercise-generation
+  engine, mock/oral exams, placement, rounds, formelsamling, marketing redesign, and more) were a
+  real, previously-unflagged risk — a disk failure or bad `git clean` would have lost months of
+  work with no way to recover it. Reviewed for secrets (none found; `.env` confirmed untracked
+  and gitignored), fully verified (tsc/lint/build/118 unit tests clean before any commit), and
+  committed in 10 logical, subsystem-grouped commits. Not independently bisectable (the backlog
+  was too large and too interdependent to split into buildable intermediate states without
+  disproportionate effort), but each commit groups a coherent concern for future readability.
+- The parallel-agent/subagent blocker (the `Agent` tool with `subagent_type: "fork"` being denied
+  by a hook rewriting its input, confirmed and documented in an earlier pass) was not
+  investigated further this pass — this directive's own item 9 asks for that investigation;
+  not yet started. All of this pass's work was done sequentially instead, as that same item
+  explicitly allows ("parallel execution is an optimization, not a prerequisite").
+- Neon testing-branch safety (this directive's own item 2: verify no unnecessary private data on
+  the test branch, tighten preflight checks beyond host comparison) was not strengthened further
+  this pass — still only the existing branch-endpoint-id comparison in
+  `tools/run-e2e-isolated.ts`/the `verify-*.ts` scripts' own `assertRunningAgainstIsolatedBranch`.
 - **Important scope note, confirmed this pass via `tools/curriculum-pipeline/status-report.ts`**:
   60 of 287 lessons are already `published`, with real content — but through the *older*,
   separate static-import system (`tools/curriculum-pipeline/import-package-lesson.ts`,
@@ -528,33 +687,41 @@ remaining work, not resolved by building the new mechanism alone.
 
 ## Exact next development action
 
-1. Build exercise families for chapter 02 "Brøkregning" (7 lesson contexts already written and
-   waiting: `fraction-meaning.visualize.v1`, `fraction-simplify.reduce.v1`,
-   `fraction-arithmetic.addition/subtraction/multiplication/division.v1`,
-   `fraction-algebra.simplify.v1`). This is explicitly next in the master prompt's own Batch A
-   ordering (arithmetic → fractions → powers → algebra) and is the natural home for the "reusable
-   fraction bars / area model" component named in item 6 — category 17 "Fractions" is currently
-   entirely unimplemented and this is the chapter that would implement it, done properly (not
-   reusing the plain-text `GeneratedNumericExercise` the way the arithmetic chapter's
-   representation-conversion family did, which deliberately did NOT attempt a fraction-bar visual
-   and should not be mistaken for one).
-2. Then chapters 03 "Potenser og rødder" and 04 "Algebra og bogstavregning" (7 contexts each,
-   also already written), completing Batch A's full "arithmetic, fractions, powers and algebra"
-   scope per the master prompt's own macro-batch ordering.
-3. Continue the curriculum-context pipeline into chapter 07 "Procentregning" and 08
-   "Rentesregning" (the master prompt's next macro-batch, "percentages and interest") — both
-   manuscripts are already in `tools/data/hf-matematik-c-287.json`.
-4. Extend Exercise Studio past v1 (read-only inspection, shipped this pass — see "Exercise
-   Studio" above): next real increments are (a) generate a representative instance of a
-   registered family in-studio with a chosen seed (reusing `instance-store.ts` functions
-   directly, same as `verify-arithmetic-families.ts` already does, not a new generation path),
-   and (b) an audited approve/reject action for `exercise_family_approvals`, gated by the same
-   `requireReviewer` and writing through the existing `approveFamily`/`requestFamilyChanges`
-   functions rather than a new write path. Both are real scope, not done yet — v1 is read-only.
-5. Upgrade `NumberLineDiagram.tsx` to a real draggable interaction (category 18's own
+Per the active directive's own explicit ordering ("then continue expanding linear equations and
+formula rearrangement" immediately after algebra; Exercise Studio v2 as a "now-mandatory
+development priority, not deferred"; context extraction into chapters 07/08; GeoGebra/persistence
+as ongoing, lower-urgency threads):
+
+1. Build exercise families for the REMAINING 12 lessons of chapter 05 "Lineære ligninger"
+   (contexts already written and waiting — `linear-equation.one-step-additive/multiplicative.v1`,
+   `.recognize-form.v1`, `.identify-solution.v1`, `.verify-solution.v1`, `.balance-principle.v1`,
+   `.both-sides.v1`, `.parentheses.v1`, `.fractions.v1`, `.graphical-solve.v1`,
+   `.word-problem.v1`, `.cas-workflow.v1` — HF-MAT-C-05-06's own `linear-equation.two-step.v1` is
+   already built). Then chapter 06 "Formler og formelomskrivning" (6 contexts already written:
+   `formula-basics.identify-components.v1`, `.substitute.v1`, `.model.from-text.v1`,
+   `formula-rearrange.isolate-linear/fraction/power-root.v1`). Together these complete the
+   master prompt's "equations and formulas" macro-batch, the natural continuation after Batch A.
+2. Build Exercise Studio v2 (this directive's own item 5, explicitly "not deferred"): in-studio
+   generation of a representative instance with a chosen seed, and an audited approve/reject
+   action for `exercise_family_approvals` — both reusing `instance-store.ts`/`family-approval.ts`
+   functions directly (the same functions `verify-*-families.ts` already call), never a new
+   write path. Preview must use the same generators/validators/widgets students see; previewing
+   an unapproved family must never publish it.
+3. Continue the curriculum-context extraction pipeline into chapter 07 "Procentregning" and 08
+   "Rentesregning" — both manuscripts are already in `tools/data/hf-matematik-c-287.json`.
+4. Investigate the `Agent`/`subagent_type: "fork"` hook-blocking issue (this directive's own item
+   9) — determine root cause from the installed plugin configuration, without disabling any
+   security control; report precisely what, if anything, needs the user's own configuration
+   change. Not urgent for correctness (all of Batch A was built sequentially without it), but an
+   open item this directive explicitly asks be looked at.
+5. Strengthen Neon test-branch safety beyond host-endpoint comparison (this directive's own item
+   2) — verify no unnecessary private/production-derived data sits on the `e2e-test` branch, and
+   consider what else "tighten preflight checks" should mean beyond the existing
+   `assertRunningAgainstIsolatedBranch` id check.
+6. Upgrade `NumberLineDiagram.tsx` to a real draggable interaction (category 18's own
    requirement) once there's a second number-line-shaped lesson to justify the extra engineering
    — not urgent on its own.
-6. Separately, when time allows: migrate one more exercise-rendering component off GeoGebra
+7. Separately, when time allows: migrate one more exercise-rendering component off GeoGebra
    (Pythagoras exploration is the next-smallest, single-lesson scope) or begin threading
    `exercise_instances`-style persistence into one more static widget — both explicitly
    deferred, not forgotten.
