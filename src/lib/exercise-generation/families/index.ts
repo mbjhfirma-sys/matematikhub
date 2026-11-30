@@ -27,6 +27,14 @@ import { scientificNotationConvertFamily } from "./scientific-notation";
 import { algebraVariableMeaningFamily, algebraIdentifyTermsFamily, algebraSubstituteValueFamily } from "./algebra-basics";
 import { algebraCombineLikeTermsFamily } from "./algebra-reduce";
 import { algebraDistributeFamily, algebraNegativeSignFamily, algebraBinomialProductFamily } from "./algebra-expand";
+import { linearEquationIdentifySolutionFamily, linearEquationRecognizeFormFamily } from "./linear-equation-basics";
+import { linearEquationOneStepAdditiveFamily, linearEquationOneStepMultiplicativeFamily } from "./linear-equation-onestep";
+import { linearEquationBothSidesFamily, linearEquationParenthesesFamily, linearEquationFractionsFamily } from "./linear-equation-advanced";
+import { linearEquationVerifySolutionFamily } from "./linear-equation-verify";
+import { linearEquationWordProblemFamily } from "./linear-equation-word-problem";
+import { formulaBasicsIdentifyComponentsFamily, formulaBasicsSubstituteFamily } from "./formula-basics";
+import { formulaRearrangeIsolateLinearFamily, formulaRearrangeIsolateFractionFamily, formulaRearrangeIsolatePowerRootFamily } from "./formula-rearrange";
+import { formulaModelFromTextFamily } from "./formula-model";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- heterogeneous over each family's own TParams/TAnswerKey, same necessity as registry.ts's own map.
 const ALL_FAMILIES: ExerciseFamilyDefinition<any, any>[] = [
@@ -60,6 +68,21 @@ const ALL_FAMILIES: ExerciseFamilyDefinition<any, any>[] = [
   algebraDistributeFamily,
   algebraNegativeSignFamily,
   algebraBinomialProductFamily,
+  linearEquationIdentifySolutionFamily,
+  linearEquationRecognizeFormFamily,
+  linearEquationOneStepAdditiveFamily,
+  linearEquationOneStepMultiplicativeFamily,
+  linearEquationBothSidesFamily,
+  linearEquationParenthesesFamily,
+  linearEquationFractionsFamily,
+  linearEquationVerifySolutionFamily,
+  linearEquationWordProblemFamily,
+  formulaBasicsIdentifyComponentsFamily,
+  formulaBasicsSubstituteFamily,
+  formulaRearrangeIsolateLinearFamily,
+  formulaRearrangeIsolateFractionFamily,
+  formulaRearrangeIsolatePowerRootFamily,
+  formulaModelFromTextFamily,
 ];
 
 /** Side-effect import point — every registered family is wired in here,

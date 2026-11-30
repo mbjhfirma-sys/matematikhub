@@ -1,0 +1,190 @@
+import { randInt, pick, type Rng } from "../rng";
+import type { ExerciseFamilyDefinition, ExerciseLessonContext } from "../types";
+import type { EquationField } from "@/lib/curriculum-pipeline/answer-kinds";
+
+/**
+ * Three HF-MAT-C-06 "rearrange a formula" families sharing this file —
+ * the student writes the REARRANGED FORMULA itself as a full equation
+ * ("h = A/b"), graded as an `EquationField` (lhs/rhs compared separately,
+ * the SAME existing kind/grader the static curriculum pipeline's own
+ * equation-shaped answers already use). Deliberately NOT `ExpressionField`
+ * — that kind's grader subtracts the student's and expected's PARSED
+ * expressions and checks the difference is 0, which breaks the moment
+ * either side contains its own "=" (subtracting two relational/equation
+ * nodes is not a meaningful numeric comparison) — caught by this file's
+ * own test suite before it reached students, not a hypothetical concern.
+ * Not a numeric substitution either — a different skill from
+ * `formula-basics.substitute.v1`: producing a reusable formula.
+ *
+ * None of the three needs a generation retry loop — each draws from a
+ * small, fixed set of templates/letters, every one of which is already a
+ * valid instance (`validateParams` always passes), unlike the numeric
+ * families elsewhere in this codebase that must reject degenerate
+ * random draws (e.g. a zero coefficient).
+ */
+
+// ---------------------------------------------------------------------------
+// formula-rearrange.isolate-linear.v1 — HF-MAT-C-06-03: A = b·h -> h = A/b,
+// or P = a + b·x -> x = (P-a)/b
+// ---------------------------------------------------------------------------
+
+export type IsolateLinearParams =
+  | { template: "product"; letters: { result: string; factor1: string; factor2: string } }
+  | { template: "sum-then-product"; letters: { result: string; constant: string; coefficient: number; unknown: string } };
+
+function buildIsolateLinearCandidate(rng: Rng): IsolateLinearParams {
+  if (rng() < 0.5) return { template: "product", letters: { result: "A", factor1: "b", factor2: "h" } };
+  return { template: "sum-then-product", letters: { result: "P", constant: "a", coefficient: randInt(rng, 2, 9), unknown: "x" } };
+}
+
+export const formulaRearrangeIsolateLinearFamily: ExerciseFamilyDefinition<IsolateLinearParams, EquationField> = {
+  familyId: "formula-rearrange.isolate-linear.v1",
+  generatorVersion: "formula-rearrange-v1",
+  supportedLessonCodes: ["HF-MAT-C-06-03"],
+  requiredConcepts: ["isolere-variabel-i-formel", "almindelige-ligningsregler-gaelder-ogsaa-her"],
+  initialStage: "answer",
+  pedagogicalPurpose: ["mathematical_construction"],
+
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  generateParams(rng: Rng, context: ExerciseLessonContext): IsolateLinearParams {
+    return buildIsolateLinearCandidate(rng);
+  },
+
+  validateParams() {
+    return [];
+  },
+
+  buildPromptDa(params) {
+    if (params.template === "product") {
+      const { result, factor1, factor2 } = params.letters;
+      return `Formlen ${result} = ${factor1}·${factor2} beskriver et rektangels areal. Omskriv formlen, så den giver ${factor2} alene (isolér ${factor2}).`;
+    }
+    const { result, constant, coefficient, unknown } = params.letters;
+    return `Formlen ${result} = ${constant} + ${coefficient}${unknown} beskriver en pris. Omskriv formlen, så den giver ${unknown} alene (isolér ${unknown}).`;
+  },
+
+  buildAnswerKey(params): EquationField {
+    if (params.template === "product") {
+      const { factor1, factor2, result } = params.letters;
+      return { kind: "equation", lhs: factor2, rhs: `${result}/${factor1}`, allowSideSwap: true };
+    }
+    const { result, constant, coefficient, unknown } = params.letters;
+    return { kind: "equation", lhs: unknown, rhs: `(${result}-${constant})/${coefficient}`, allowSideSwap: true };
+  },
+
+  buildExplanationDa(params) {
+    if (params.template === "product") {
+      const { result, factor1, factor2 } = params.letters;
+      return `${factor2} er ganget med ${factor1}, så vi dividerer begge sider med ${factor1}: ${result}/${factor1} = ${factor2}, altså ${factor2} = ${result}/${factor1}.`;
+    }
+    const { result, constant, coefficient, unknown } = params.letters;
+    return `Vi trækker ${constant} fra på begge sider: ${result} − ${constant} = ${coefficient}${unknown}. Derefter dividerer vi med ${coefficient}: ${unknown} = (${result} − ${constant})/${coefficient}.`;
+  },
+
+  buildHintsDa(params) {
+    if (params.template === "product") return ["Den modsatte regneart til at gange med en faktor er at dividere med den samme faktor — på begge sider."];
+    return ["Fjern først det konstante led fra begge sider, og dividér derefter med koefficienten foran den ubekendte."];
+  },
+};
+
+// ---------------------------------------------------------------------------
+// formula-rearrange.isolate-fraction.v1 — HF-MAT-C-06-04:
+// A = (1/2)·h·g -> h = 2A/g, or v = s/t -> t = s/v
+// ---------------------------------------------------------------------------
+
+export type IsolateFractionParams = { template: "half-product" } | { template: "quotient" };
+
+function buildIsolateFractionCandidate(rng: Rng): IsolateFractionParams {
+  return { template: pick(rng, ["half-product", "quotient"] as const) };
+}
+
+export const formulaRearrangeIsolateFractionFamily: ExerciseFamilyDefinition<IsolateFractionParams, EquationField> = {
+  familyId: "formula-rearrange.isolate-fraction.v1",
+  generatorVersion: "formula-rearrange-v1",
+  supportedLessonCodes: ["HF-MAT-C-06-04"],
+  requiredConcepts: ["fjern-brøk-ved-at-gange-med-naevner", "isolere-ukendt-i-naevner"],
+  initialStage: "answer",
+  pedagogicalPurpose: ["mathematical_construction"],
+
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  generateParams(rng: Rng, context: ExerciseLessonContext): IsolateFractionParams {
+    return buildIsolateFractionCandidate(rng);
+  },
+
+  validateParams() {
+    return [];
+  },
+
+  buildPromptDa(params) {
+    if (params.template === "half-product") return "Formlen A = ½·h·g beskriver en trekants areal. Omskriv formlen, så den giver h alene (isolér h).";
+    return "Formlen v = s/t beskriver en hastighed. Omskriv formlen, så den giver t alene (isolér t).";
+  },
+
+  buildAnswerKey(params): EquationField {
+    if (params.template === "half-product") return { kind: "equation", lhs: "h", rhs: "2*A/g", allowSideSwap: true };
+    return { kind: "equation", lhs: "t", rhs: "s/v", allowSideSwap: true };
+  },
+
+  buildExplanationDa(params) {
+    if (params.template === "half-product") {
+      return "Vi ganger først begge sider med 2 for at fjerne brøken en halv: 2A = h·g. Derefter dividerer vi begge sider med g: h = 2A/g.";
+    }
+    return "Vi ganger begge sider med t: v·t = s. Derefter dividerer vi begge sider med v: t = s/v.";
+  },
+
+  buildHintsDa(params) {
+    if (params.template === "half-product") return ["Gang først med 2 for at fjerne brøken en halv (det ophæver 'gange en halv'), og dividér derefter med den anden faktor."];
+    return ["Gang begge sider med nævneren for at få den ukendte ud af nævneren, og isolér den derefter som normalt."];
+  },
+};
+
+// ---------------------------------------------------------------------------
+// formula-rearrange.isolate-power-root.v1 — HF-MAT-C-06-05:
+// A = pi*r^2 -> r = sqrt(A/pi), or V = l^3 -> l = cbrt(V)
+// ---------------------------------------------------------------------------
+
+export type IsolatePowerRootParams = { template: "circle-area" } | { template: "cube-volume" };
+
+function buildIsolatePowerRootCandidate(rng: Rng): IsolatePowerRootParams {
+  return { template: pick(rng, ["circle-area", "cube-volume"] as const) };
+}
+
+export const formulaRearrangeIsolatePowerRootFamily: ExerciseFamilyDefinition<IsolatePowerRootParams, EquationField> = {
+  familyId: "formula-rearrange.isolate-power-root.v1",
+  generatorVersion: "formula-rearrange-v1",
+  supportedLessonCodes: ["HF-MAT-C-06-05"],
+  requiredConcepts: ["isolere-potens-foerst", "brug-den-modsvarende-rod", "vaelg-den-fysisk-meningsfulde-loesning"],
+  initialStage: "answer",
+  pedagogicalPurpose: ["mathematical_construction"],
+
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  generateParams(rng: Rng, context: ExerciseLessonContext): IsolatePowerRootParams {
+    return buildIsolatePowerRootCandidate(rng);
+  },
+
+  validateParams() {
+    return [];
+  },
+
+  buildPromptDa(params) {
+    if (params.template === "circle-area") return "Formlen A = π·r² beskriver en cirkels areal. Omskriv formlen, så den giver r alene (isolér r, r > 0).";
+    return "Formlen V = l³ beskriver en ternings rumfang. Omskriv formlen, så den giver l alene (isolér l).";
+  },
+
+  buildAnswerKey(params): EquationField {
+    if (params.template === "circle-area") return { kind: "equation", lhs: "r", rhs: "\\sqrt{A/\\pi}", allowSideSwap: true };
+    return { kind: "equation", lhs: "l", rhs: "\\sqrt[3]{V}", allowSideSwap: true };
+  },
+
+  buildExplanationDa(params) {
+    if (params.template === "circle-area") {
+      return "Vi dividerer først begge sider med π: A/π = r². For at få r (ikke r²) tager vi kvadratroden på begge sider: r = √(A/π). Radius er en længde, så vi vælger kun den positive rod.";
+    }
+    return "Rumfanget er sidelængden i tredje potens. Kubikroden ophæver tredje potens, så vi tager kubikroden på begge sider: l = ∛V.";
+  },
+
+  buildHintsDa(params) {
+    if (params.template === "circle-area") return ["Isolér først r² ved at dividere med π, og brug derefter kvadratroden — kun den positive, fordi r er en længde."];
+    return ["Kig på eksponenten i den oprindelige formel, og brug den rod, der netop ophæver den."];
+  },
+};
