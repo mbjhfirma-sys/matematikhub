@@ -103,7 +103,20 @@ function numericEquivalentOverSamples(studentExpr: string, expectedExpr: string,
   const samplePoints = [0, 1, 2, -1, 0.5];
   for (const s of samplePoints) {
     const subs: Record<string, BoxedExpression> = {};
-    for (const v of variables) subs[v] = ce().number(s);
+    // Every distinct variable used to get the SAME value `s` — fine for
+    // the common single-variable case (kept byte-identical here: index 0
+    // still gets exactly `s`), but for a genuinely multi-variable formula
+    // (e.g. isolating h in "h = A/b") it collapsed A and b to the same
+    // number, including 0 at the first sample point — a real division-
+    // by-zero that silently failed even the EXACT correct answer (caught
+    // by this module's own test suite). It could just as easily have
+    // produced a false POSITIVE instead: "A+b" and "2A" agree at every
+    // sample point whenever A and b are forced equal. Offsetting each
+    // variable beyond the first by a distinct, non-zero amount fixes
+    // both failure modes without changing single-variable behavior at all.
+    variables.forEach((v, i) => {
+      subs[v] = ce().number(i === 0 ? s : s + i * 1.3);
+    });
     try {
       const value = diff.subs(subs).N();
       if (!value.isEqual(ce().box(0))) return false;

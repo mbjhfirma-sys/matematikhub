@@ -79,6 +79,28 @@ void test("equation: variables beyond the old whitelist work the same way", () =
   assert.equal(gradeAnswerField(field, "(11/10)^t=3").correct, false);
 });
 
+void test("equation/expression: two genuinely independent variables are each sampled at a DIFFERENT value, not collapsed to the same number", () => {
+  // Real bug, found while building the chapter 06 formula-rearrangement
+  // families: substituting the SAME sample value for every variable
+  // (the previous behavior) sent h=A/b's A and b to the identical
+  // number at every sample point, including 0 at the first one — a
+  // division by zero that silently failed even the EXACT correct
+  // answer, for ANY two-or-more-variable formula with a variable in a
+  // denominator.
+  const divisionField: AnswerField = { kind: "equation", lhs: "h", rhs: "A/b", allowSideSwap: true };
+  assert.equal(gradeAnswerField(divisionField, "h=A/b").correct, true, "the exact correct answer, against itself, must grade correct");
+  assert.equal(gradeAnswerField(divisionField, "h=A*(1/b)").correct, true);
+  assert.equal(gradeAnswerField(divisionField, "h=A*b").correct, false);
+
+  // The same same-value-per-variable scheme could also produce a FALSE
+  // POSITIVE: two expressions that only happen to agree when every
+  // variable is forced equal (A+b and 2A, say) must NOT be accepted —
+  // a real correctness risk for any future multi-variable family, not
+  // just a crash.
+  const sumField: AnswerField = { kind: "expression", expected: "2*A" };
+  assert.equal(gradeAnswerField(sumField, "A+b").correct, false, "A+b must not be mistaken for 2A just because A and b were sampled at the same value");
+});
+
 void test("categorical: case-insensitive, accepts any listed alternative", () => {
   const field: AnswerField = { kind: "categorical", accepted: ["Z", "ja"], caseInsensitive: true };
   assert.equal(gradeAnswerField(field, "z").correct, true);
