@@ -3,10 +3,17 @@
 import "mathlive";
 import { MathfieldElement } from "mathlive";
 import { useEffect, useRef, useState } from "react";
-import { CheckCircle2, ArrowRightCircle, AlertTriangle, XCircle, HelpCircle, ListChecks, Clock } from "lucide-react";
+import { CheckCircle2, ArrowRightCircle, AlertTriangle, XCircle, HelpCircle, ListChecks, Clock, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { ExerciseLabel, FeedbackLine, HintBlock } from "@/components/lessons/exercise-ui";
-import { getOrCreateActiveInstance, submitGeneratedEquationStep, markGeneratedHintUsed, type GeneratedEquationStep } from "@/lib/exercise-generation/actions";
+import { RemediationPanel } from "@/components/lessons/RemediationPanel";
+import {
+  getOrCreateActiveInstance,
+  submitGeneratedEquationStep,
+  markGeneratedHintUsed,
+  type GeneratedEquationStep,
+  type RemediationPayload,
+} from "@/lib/exercise-generation/actions";
 import type { ClientExerciseInstance } from "@/lib/exercise-generation/instance-store";
 import type { ValidationResult } from "@/lib/validation/linear-equations";
 
@@ -73,35 +80,59 @@ export function GeneratedEquationStepsExercise({
   const [explanationDa, setExplanationDa] = useState<string | null>(null);
   const [hintUsed, setHintUsed] = useState(false);
   const [isChecking, setIsChecking] = useState(false);
+  const [remediation, setRemediation] = useState<RemediationPayload | null>(null);
+  const [remediationOccurred, setRemediationOccurred] = useState(false);
+  const [lastWrongLatex, setLastWrongLatex] = useState("");
+  const [isLoadingFollowUp, setIsLoadingFollowUp] = useState(false);
   const fieldRef = useRef<MathfieldElement>(null);
 
   useEffect(() => {
     if (isComplete) onGraded?.();
   }, [isComplete, onGraded]);
 
+  function applyActiveInstanceResult(result: Awaited<ReturnType<typeof getOrCreateActiveInstance>>) {
+    if (result.status === "not_approved") {
+      setLoadState("not_approved");
+      return;
+    }
+    setInstance(result.instance);
+    const priorSteps = Array.isArray(result.instance.studentState.steps)
+      ? (result.instance.studentState.steps as GeneratedEquationStep[])
+      : [];
+    setSteps(priorSteps);
+    setIsComplete(result.instance.isComplete);
+    setHintUsed(result.instance.hintUsed);
+    setExplanationDa(result.instance.explanationDa ?? null);
+    setLoadState("ready");
+  }
+
   useEffect(() => {
     let cancelled = false;
     getOrCreateActiveInstance(catalogueCode, preview).then((result) => {
-      if (cancelled) return;
-      if (result.status === "not_approved") {
-        setLoadState("not_approved");
-        return;
-      }
-      setInstance(result.instance);
-      const priorSteps = Array.isArray(result.instance.studentState.steps)
-        ? (result.instance.studentState.steps as GeneratedEquationStep[])
-        : [];
-      setSteps(priorSteps);
-      setIsComplete(result.instance.isComplete);
-      setHintUsed(result.instance.hintUsed);
-      if (result.instance.explanationDa) setExplanationDa(result.instance.explanationDa);
-      setLoadState("ready");
+      if (!cancelled) applyActiveInstanceResult(result);
     });
     return () => {
       cancelled = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- `preview` is a fresh object literal on every parent render; its own familyId/seed fields are the real, stable dependency
   }, [catalogueCode, preview?.familyId, preview?.seed]);
+
+  async function handleFreshFollowUp() {
+    setIsLoadingFollowUp(true);
+    try {
+      setSteps([]);
+      setRemediation(null);
+      setRemediationOccurred(false);
+      setLastWrongLatex("");
+      setIsComplete(false);
+      setExplanationDa(null);
+      setHintUsed(false);
+      applyActiveInstanceResult(await getOrCreateActiveInstance(catalogueCode, preview));
+      fieldRef.current?.setValue("");
+    } finally {
+      setIsLoadingFollowUp(false);
+    }
+  }
 
   if (loadState === "loading") {
     return (
@@ -126,6 +157,11 @@ export function GeneratedEquationStepsExercise({
     try {
       const res = await submitGeneratedEquationStep(instance!.id, latex, hintUsed);
       setSteps((prev) => [...prev, { stepNumber: prev.length + 1, latex, result: res.result, detailDa: res.detailDa }]);
+      setRemediation(res.remediation ?? null);
+      if (res.remediation) {
+        setRemediationOccurred(true);
+        setLastWrongLatex(latex);
+      }
       if (res.isComplete) {
         setIsComplete(true);
         if (res.explanationDa) setExplanationDa(res.explanationDa);
@@ -162,10 +198,18 @@ export function GeneratedEquationStepsExercise({
       )}
 
       {isComplete ? (
-        explanationDa && <FeedbackLine isCorrect text={explanationDa} />
+        <>
+          {explanationDa && <FeedbackLine isCorrect text={explanationDa} />}
+          {remediationOccurred && (
+            <Button variant="secondary" type="button" onClick={handleFreshFollowUp} disabled={isLoadingFollowUp} isLoading={isLoadingFollowUp} className="w-fit">
+              <RefreshCw size={14} /> Prøv en ny, lignende ligning
+            </Button>
+          )}
+        </>
       ) : (
         <>
           <math-field ref={fieldRef} suppressHydrationWarning className="w-full rounded-xl border border-neutral-300 px-4 py-3 text-xl transition-colors focus:border-brand-400 focus:outline-none dark:border-neutral-700 dark:bg-neutral-900" />
+          {remediation && <RemediationPanel instanceId={instance.id} remediation={remediation} params={instance.params} studentValue={lastWrongLatex} />}
           <HintBlock
             hints={instance.hintsDa}
             onShow={() => {

@@ -7,6 +7,7 @@ import {
   formatMixedNumber,
   leastCommonDenominator,
   multiplyFractions,
+  parseFractionInput,
   reduceFraction,
   subtractFractions,
   type ExactFractionAnswerKey,
@@ -157,6 +158,21 @@ export const fractionAdditionFamily: ExerciseFamilyDefinition<FractionBinaryOpPa
   buildHintsDa() {
     return ["Omskriv begge brøker til samme nævner (fællesnævneren), og læg derefter tællerne sammen."];
   },
+
+  // The classic "add straight across" mistake — only a real misconception
+  // when the denominators actually differ (when they're equal, adding
+  // numerators straight across IS the correct method, so this can never
+  // false-positive on a correct-method answer).
+  buildMisconceptionFeedbackDa(params, studentValue) {
+    if (params.aD === params.bD) return undefined;
+    const parsed = parseFractionInput(String(studentValue));
+    if (!parsed) return undefined;
+    const [n, d] = parsed;
+    if (n === params.aN + params.bN && d === params.aD + params.bD) {
+      return `Det ligner, du har lagt tællere og nævnere sammen hver for sig (${params.aN}+${params.bN} over ${params.aD}+${params.bD}) — det er kun gyldigt når nævnerne allerede er ens. Find fællesnævneren først.`;
+    }
+    return undefined;
+  },
 };
 
 export const fractionSubtractionFamily: ExerciseFamilyDefinition<FractionBinaryOpParams, ExactFractionAnswerKey> = {
@@ -194,6 +210,17 @@ export const fractionSubtractionFamily: ExerciseFamilyDefinition<FractionBinaryO
 
   buildHintsDa() {
     return ["Omskriv begge brøker til samme nævner (fællesnævneren), og træk derefter tællerne fra hinanden."];
+  },
+
+  buildMisconceptionFeedbackDa(params, studentValue) {
+    if (params.aD === params.bD) return undefined;
+    const parsed = parseFractionInput(String(studentValue));
+    if (!parsed) return undefined;
+    const [n, d] = parsed;
+    if (n === params.aN - params.bN && d === params.aD - params.bD) {
+      return `Det ligner, du har trukket tællere og nævnere fra hinanden hver for sig (${params.aN}-${params.bN} over ${params.aD}-${params.bD}) — det er kun gyldigt når nævnerne allerede er ens. Find fællesnævneren først.`;
+    }
+    return undefined;
   },
 };
 

@@ -9,6 +9,7 @@ import { recordPractiseResult } from "@/lib/evidence/recompute";
 import { correctRelationship, validateTriangleTaskAnswer, type TriangleTaskGivens, type TriangleSideRole } from "@/lib/validation/triangle-task";
 import { validateLinearEquationStep, type LinearEquationParams } from "./families/linear-equation";
 import { gradeSingleAnswerKey, type SingleAnswerSubmission } from "./grade-single-answer";
+import { classifyMisconception, illustrationKeyForFamily } from "./misconception";
 import { decodePreviewInstanceId, resolvePreviewInstance, buildPreviewClientInstance } from "./preview";
 import { hasFamily, getFamily } from "./registry";
 import {
@@ -74,6 +75,25 @@ async function getSkillIdForLesson(lessonId: string): Promise<string | null> {
   return skill?.id ?? null;
 }
 
+/**
+ * The deterministic, free half of the intelligent feedback loop (master
+ * prompt §1) — only computed from the SECOND consecutive wrong attempt
+ * onward, since a single wrong answer is "insufficient evidence" of a
+ * real misunderstanding (could be a typo). The personalized AI paragraph
+ * is a separate, explicitly requested step (`requestRemediationExplanation`
+ * in `ai-remediation.ts`), not triggered here.
+ */
+export type RemediationPayload = {
+  misconceptionLabel: string;
+  misconceptionConfidence: "specific" | "uncertain";
+  illustrationKey: string | null;
+  attemptNumber: number;
+};
+
+function getWrongAttempts(studentState: Record<string, unknown>): number {
+  return typeof studentState.wrongAttempts === "number" ? studentState.wrongAttempts : 0;
+}
+
 export type SubmitGeneratedTriangleAnswerInput =
   | { step: "identify"; value: TriangleSideRole }
   | { step: "relationship"; value: "sin" | "cos" | "tan" }
@@ -135,11 +155,39 @@ export type GeneratedEquationStep = { stepNumber: number; latex: string; result:
  * exercise refresh resumes with every prior line still shown, not just the
  * completion flag.
  */
+// The validator only knows the submitted line's own root count and root
+// value (never the previous line's structure). "invalid_transformation"
+// (more than one root — the equation is no longer linear) is a verified
+// structural fact, so it's reported as "specific". "arithmetic_slip" (one
+// root, just the wrong one) cannot actually rule out a one-sided-operation
+// mistake — its label says so honestly instead of naming a cause the
+// classifier never verified, and it's reported as "uncertain".
+const EQUATION_STEP_MISCONCEPTION_LABELS: Partial<Record<ReturnType<typeof validateLinearEquationStep>["result"], { label: string; confidence: "specific" | "uncertain" }>> = {
+  arithmetic_slip: {
+    label: "Linjen har kun én løsning, men ikke den rigtige — tjek både om du har udført den samme operation på BEGGE sider, og om selve udregningen er korrekt.",
+    confidence: "uncertain",
+  },
+  invalid_transformation: {
+    label: "Denne omskrivning giver ikke længere den samme ligning — det sker typisk, hvis en operation ikke er udført ens på begge sider.",
+    confidence: "specific",
+  },
+  uncertain: {
+    label: "Linjen kunne ikke tolkes som et gyldigt udtryk med et lighedstegn — skriv den om med '=' og tjek notationen.",
+    confidence: "uncertain",
+  },
+};
+
 export async function submitGeneratedEquationStep(
   instanceId: string,
   stepLatex: string,
   hintUsed: boolean,
-): Promise<{ result: ReturnType<typeof validateLinearEquationStep>["result"]; detailDa: string; isComplete: boolean; explanationDa?: string }> {
+): Promise<{
+  result: ReturnType<typeof validateLinearEquationStep>["result"];
+  detailDa: string;
+  isComplete: boolean;
+  explanationDa?: string;
+  remediation?: RemediationPayload;
+}> {
   const previewSpec = decodePreviewInstanceId(instanceId);
   if (previewSpec) {
     await requireReviewer();
@@ -163,16 +211,32 @@ export async function submitGeneratedEquationStep(
 
   if (hintUsed) await updateInstanceState(instanceId, user.id, { hintUsed: true });
 
+  // "valid_incomplete" is a correct move that just isn't the final answer
+  // yet — not evidence of a misunderstanding, so it never counts toward
+  // the remediation escalation.
+  const isWrongStep = outcome.result === "arithmetic_slip" || outcome.result === "invalid_transformation" || outcome.result === "uncertain";
+  const wrongAttempts = isWrongStep ? getWrongAttempts(priorState) + 1 : getWrongAttempts(priorState);
+
   if (!isComplete) {
-    await updateInstanceState(instanceId, user.id, { studentState: { steps } });
-    return { result: outcome.result, detailDa: outcome.detailDa, isComplete: false };
+    await updateInstanceState(instanceId, user.id, { studentState: { steps, wrongAttempts } });
+    let remediation: RemediationPayload | undefined;
+    if (isWrongStep && wrongAttempts >= 2) {
+      const classification = EQUATION_STEP_MISCONCEPTION_LABELS[outcome.result];
+      remediation = {
+        misconceptionLabel: classification?.label ?? outcome.detailDa,
+        misconceptionConfidence: classification?.confidence ?? "uncertain",
+        illustrationKey: illustrationKeyForFamily("linear-equation.two-step.v1"),
+        attemptNumber: wrongAttempts,
+      };
+    }
+    return { result: outcome.result, detailDa: outcome.detailDa, isComplete: false, remediation };
   }
 
-  await updateInstanceState(instanceId, user.id, { studentState: { steps } });
+  await updateInstanceState(instanceId, user.id, { studentState: { steps, wrongAttempts } });
   const finalHintUsed = hintUsed || (await getInstanceHintUsed(instanceId, user.id));
   const { explanationDa, lessonId } = await completeInstance(instanceId, user.id, 1, 1);
   const skillId = await getSkillIdForLesson(lessonId);
-  if (skillId) await recordPractiseResult(user.id, skillId, finalHintUsed);
+  if (skillId) await recordPractiseResult(user.id, skillId, finalHintUsed || wrongAttempts >= 2);
 
   return { result: outcome.result, detailDa: outcome.detailDa, isComplete: true, explanationDa };
 }
@@ -192,7 +256,7 @@ export async function submitGeneratedSingleAnswer(
   instanceId: string,
   studentValue: SingleAnswerSubmission,
   hintUsed: boolean,
-): Promise<{ correct: boolean; reason?: string; isComplete: boolean; explanationDa?: string }> {
+): Promise<{ correct: boolean; reason?: string; isComplete: boolean; explanationDa?: string; remediation?: RemediationPayload }> {
   const previewSpec = decodePreviewInstanceId(instanceId);
   if (previewSpec) {
     await requireReviewer();
@@ -200,6 +264,9 @@ export async function submitGeneratedSingleAnswer(
     const answerKey = family.buildAnswerKey(params);
     const outcome = gradeSingleAnswerKey(answerKey, studentValue);
     if (!outcome.correct) {
+      // Previews never accumulate wrongAttempts (stateless) or trigger
+      // remediation — a reviewer testing a family shouldn't see or pay for
+      // the student-facing escalation path (master prompt §8).
       const specific = family.buildMisconceptionFeedbackDa?.(params, studentValue);
       return { correct: false, reason: specific ?? outcome.reason, isComplete: false };
     }
@@ -215,13 +282,31 @@ export async function submitGeneratedSingleAnswer(
   if (!outcome.correct) {
     const { familyId, params } = await getInstanceFamilyIdAndParams(instanceId, user.id);
     const specific = hasFamily(familyId) ? getFamily(familyId).buildMisconceptionFeedbackDa?.(params, studentValue) : undefined;
-    return { correct: false, reason: specific ?? outcome.reason, isComplete: false };
+
+    const priorState = await getInstanceStudentState(instanceId, user.id);
+    const wrongAttempts = getWrongAttempts(priorState) + 1;
+    await updateInstanceState(instanceId, user.id, { studentState: { ...priorState, wrongAttempts } });
+
+    let remediation: RemediationPayload | undefined;
+    if (wrongAttempts >= 2) {
+      const assessment = classifyMisconception(specific, outcome.reason);
+      remediation = {
+        misconceptionLabel: assessment.label,
+        misconceptionConfidence: assessment.confidence,
+        illustrationKey: illustrationKeyForFamily(familyId),
+        attemptNumber: wrongAttempts,
+      };
+    }
+
+    return { correct: false, reason: specific ?? outcome.reason, isComplete: false, remediation };
   }
 
+  const priorState = await getInstanceStudentState(instanceId, user.id);
+  const neededRemediation = getWrongAttempts(priorState) >= 2;
   const finalHintUsed = hintUsed || (await getInstanceHintUsed(instanceId, user.id));
   const { explanationDa, lessonId } = await completeInstance(instanceId, user.id, 1, 1);
   const skillId = await getSkillIdForLesson(lessonId);
-  if (skillId) await recordPractiseResult(user.id, skillId, finalHintUsed);
+  if (skillId) await recordPractiseResult(user.id, skillId, finalHintUsed || neededRemediation);
 
   return { correct: true, isComplete: true, explanationDa };
 }

@@ -1,10 +1,16 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Clock, CheckCircle2 } from "lucide-react";
+import { Clock, CheckCircle2, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { ExerciseLabel, FeedbackLine, HintBlock } from "@/components/lessons/exercise-ui";
-import { getOrCreateActiveInstance, submitGeneratedSingleAnswer, markGeneratedHintUsed } from "@/lib/exercise-generation/actions";
+import { RemediationPanel } from "@/components/lessons/RemediationPanel";
+import {
+  getOrCreateActiveInstance,
+  submitGeneratedSingleAnswer,
+  markGeneratedHintUsed,
+  type RemediationPayload,
+} from "@/lib/exercise-generation/actions";
 import type { ClientExerciseInstance } from "@/lib/exercise-generation/instance-store";
 import { formatExpandedForm, type PowerMeaningParams } from "@/lib/exercise-generation/families/power-meaning";
 
@@ -41,30 +47,59 @@ export function GeneratedNumericExercise({
   const [explanationDa, setExplanationDa] = useState<string | null>(null);
   const [hintUsed, setHintUsed] = useState(false);
   const [isChecking, setIsChecking] = useState(false);
+  const [remediation, setRemediation] = useState<RemediationPayload | null>(null);
+  const [remediationOccurred, setRemediationOccurred] = useState(false);
+  const [isLoadingFollowUp, setIsLoadingFollowUp] = useState(false);
 
   useEffect(() => {
     if (isComplete) onGraded?.();
   }, [isComplete, onGraded]);
 
+  function applyActiveInstanceResult(result: Awaited<ReturnType<typeof getOrCreateActiveInstance>>) {
+    if (result.status === "not_approved") {
+      setLoadState("not_approved");
+      return;
+    }
+    setInstance(result.instance);
+    setIsComplete(result.instance.isComplete);
+    setHintUsed(result.instance.hintUsed);
+    setExplanationDa(result.instance.explanationDa ?? null);
+    setLoadState("ready");
+  }
+
   useEffect(() => {
     let cancelled = false;
     getOrCreateActiveInstance(catalogueCode, preview).then((result) => {
-      if (cancelled) return;
-      if (result.status === "not_approved") {
-        setLoadState("not_approved");
-        return;
-      }
-      setInstance(result.instance);
-      setIsComplete(result.instance.isComplete);
-      setHintUsed(result.instance.hintUsed);
-      if (result.instance.explanationDa) setExplanationDa(result.instance.explanationDa);
-      setLoadState("ready");
+      if (!cancelled) applyActiveInstanceResult(result);
     });
     return () => {
       cancelled = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- `preview` is a fresh object literal on every parent render; its own familyId/seed fields are the real, stable dependency
   }, [catalogueCode, preview?.familyId, preview?.seed]);
+
+  /**
+   * "After guided remediation, generate a fresh independent question to
+   * verify understanding" (master prompt §4) — the completed instance is
+   * already excluded by `getActiveExerciseInstance`'s own query, so
+   * calling it again naturally returns a brand-new instance of the same
+   * family; this just resets the widget's local state to show it.
+   */
+  async function handleFreshFollowUp() {
+    setIsLoadingFollowUp(true);
+    try {
+      setAnswerText("");
+      setFeedback(null);
+      setRemediation(null);
+      setRemediationOccurred(false);
+      setIsComplete(false);
+      setExplanationDa(null);
+      setHintUsed(false);
+      applyActiveInstanceResult(await getOrCreateActiveInstance(catalogueCode, preview));
+    } finally {
+      setIsLoadingFollowUp(false);
+    }
+  }
 
   if (loadState === "loading") {
     return (
@@ -88,6 +123,8 @@ export function GeneratedNumericExercise({
     try {
       const res = await submitGeneratedSingleAnswer(instance!.id, answerText.trim(), hintUsed);
       setFeedback({ correct: res.correct, reason: res.reason });
+      setRemediation(res.remediation ?? null);
+      if (res.remediation) setRemediationOccurred(true);
       if (res.isComplete) {
         setIsComplete(true);
         if (res.explanationDa) setExplanationDa(res.explanationDa);
@@ -111,6 +148,11 @@ export function GeneratedNumericExercise({
               <CheckCircle2 size={15} className="mt-0.5 shrink-0" /> {explanationDa}
             </p>
           )}
+          {remediationOccurred && (
+            <Button variant="secondary" type="button" onClick={handleFreshFollowUp} disabled={isLoadingFollowUp} isLoading={isLoadingFollowUp} className="w-fit">
+              <RefreshCw size={14} /> Prøv en ny, lignende opgave
+            </Button>
+          )}
         </>
       ) : (
         <>
@@ -128,6 +170,7 @@ export function GeneratedNumericExercise({
           {feedback && !feedback.correct && (
             <FeedbackLine isCorrect={false} text={feedback.reason ?? "Ikke helt rigtigt endnu — prøv igen."} />
           )}
+          {remediation && <RemediationPanel instanceId={instance.id} remediation={remediation} params={instance.params} studentValue={answerText.trim()} />}
           <HintBlock
             hints={instance.hintsDa}
             onShow={() => {

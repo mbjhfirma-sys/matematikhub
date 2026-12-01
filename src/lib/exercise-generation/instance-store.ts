@@ -200,3 +200,10 @@ export async function getInstanceStudentState(instanceId: string, userId: string
   const row = await getOwnInstanceRow(instanceId, userId);
   return row.studentState;
 }
+
+/** Server-side only context for the AI remediation prompt (`ai-remediation.ts`)
+ * — never the answer key, only the already-public prompt text. */
+export async function getInstancePromptDa(instanceId: string, userId: string): Promise<string> {
+  const row = await getOwnInstanceRow(instanceId, userId);
+  return row.promptDa;
+}

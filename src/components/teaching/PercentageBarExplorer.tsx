@@ -85,7 +85,11 @@ export function PercentageBarExplorer() {
   );
 }
 
-function PercentGrid({ shaded }: { shaded: number }) {
+/** Exported for reuse by the misconception-remediation illustration
+ * (`remediation-illustrations.tsx`), which needs the exact same 10x10
+ * grid rendering but fed real generated-exercise numbers instead of this
+ * explorer's own interactive state. */
+export function PercentGrid({ shaded }: { shaded: number }) {
   const size = 18;
   const gap = 1;
   const cols = 10;

@@ -105,6 +105,26 @@ export const percentageCalculateOfQuantityFamily: ExerciseFamilyDefinition<Perce
       `${params.percent} % = ${params.percent}/100 = ${params.percent / 100}. Gang dette tal med ${params.baseAmount}.`,
     ];
   },
+
+  // The two mistakes a wrong numeric answer can concretely reveal: forgot
+  // to divide by 100 at all (multiplied the whole numbers together), or
+  // divided by 10 instead of 100 (treated "procent" as "tiendedel"). Only
+  // fires when the submission actually matches one of these exact wrong
+  // formulas within float tolerance — any other wrong answer stays
+  // "uncertain" rather than guessing.
+  buildMisconceptionFeedbackDa(params, studentValue) {
+    const num = typeof studentValue === "number" ? studentValue : parseFloat(String(studentValue).replace(",", "."));
+    if (!Number.isFinite(num)) return undefined;
+    const forgotToDivide = params.percent * params.baseAmount;
+    const dividedByTenInstead = forgotToDivide / 10;
+    if (Math.abs(num - forgotToDivide) < 1e-9) {
+      return "Det ligner, du har ganget procenten og beløbet direkte sammen uden at omregne procenten til decimaltal først (divider med 100).";
+    }
+    if (Math.abs(num - dividedByTenInstead) < 1e-9) {
+      return "Det ligner, du har divideret med 10 i stedet for 100 — procent betyder hundrededele, ikke tiendedele.";
+    }
+    return undefined;
+  },
 };
 
 // ---------------------------------------------------------------------------

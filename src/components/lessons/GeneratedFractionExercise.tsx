@@ -1,12 +1,18 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Clock, CheckCircle2 } from "lucide-react";
+import { Clock, CheckCircle2, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { ExerciseLabel, FeedbackLine, HintBlock } from "@/components/lessons/exercise-ui";
 import { FractionBarDiagram } from "@/components/lessons/FractionBarDiagram";
 import { FractionAreaModel } from "@/components/lessons/FractionAreaModel";
-import { getOrCreateActiveInstance, submitGeneratedSingleAnswer, markGeneratedHintUsed } from "@/lib/exercise-generation/actions";
+import { RemediationPanel } from "@/components/lessons/RemediationPanel";
+import {
+  getOrCreateActiveInstance,
+  submitGeneratedSingleAnswer,
+  markGeneratedHintUsed,
+  type RemediationPayload,
+} from "@/lib/exercise-generation/actions";
 import type { FractionMeaningParams } from "@/lib/exercise-generation/families/fraction-meaning";
 import type { FractionSimplifyParams } from "@/lib/exercise-generation/families/fraction-simplify";
 import type { FractionBinaryOpParams } from "@/lib/exercise-generation/families/fraction-arithmetic";
@@ -46,30 +52,53 @@ export function GeneratedFractionExercise({
   const [explanationDa, setExplanationDa] = useState<string | null>(null);
   const [hintUsed, setHintUsed] = useState(false);
   const [isChecking, setIsChecking] = useState(false);
+  const [remediation, setRemediation] = useState<RemediationPayload | null>(null);
+  const [remediationOccurred, setRemediationOccurred] = useState(false);
+  const [isLoadingFollowUp, setIsLoadingFollowUp] = useState(false);
 
   useEffect(() => {
     if (isComplete) onGraded?.();
   }, [isComplete, onGraded]);
 
+  function applyActiveInstanceResult(result: Awaited<ReturnType<typeof getOrCreateActiveInstance>>) {
+    if (result.status === "not_approved") {
+      setLoadState("not_approved");
+      return;
+    }
+    setInstance(result.instance);
+    setIsComplete(result.instance.isComplete);
+    setHintUsed(result.instance.hintUsed);
+    setExplanationDa(result.instance.explanationDa ?? null);
+    setLoadState("ready");
+  }
+
   useEffect(() => {
     let cancelled = false;
     getOrCreateActiveInstance(catalogueCode, preview).then((result) => {
-      if (cancelled) return;
-      if (result.status === "not_approved") {
-        setLoadState("not_approved");
-        return;
-      }
-      setInstance(result.instance);
-      setIsComplete(result.instance.isComplete);
-      setHintUsed(result.instance.hintUsed);
-      if (result.instance.explanationDa) setExplanationDa(result.instance.explanationDa);
-      setLoadState("ready");
+      if (!cancelled) applyActiveInstanceResult(result);
     });
     return () => {
       cancelled = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- `preview` is a fresh object literal on every parent render; its own familyId/seed fields are the real, stable dependency
   }, [catalogueCode, preview?.familyId, preview?.seed]);
+
+  async function handleFreshFollowUp() {
+    setIsLoadingFollowUp(true);
+    try {
+      setNumeratorText("");
+      setDenominatorText("");
+      setFeedback(null);
+      setRemediation(null);
+      setRemediationOccurred(false);
+      setIsComplete(false);
+      setExplanationDa(null);
+      setHintUsed(false);
+      applyActiveInstanceResult(await getOrCreateActiveInstance(catalogueCode, preview));
+    } finally {
+      setIsLoadingFollowUp(false);
+    }
+  }
 
   if (loadState === "loading") {
     return (
@@ -93,6 +122,8 @@ export function GeneratedFractionExercise({
     try {
       const res = await submitGeneratedSingleAnswer(instance!.id, `${numeratorText.trim()}/${denominatorText.trim()}`, hintUsed);
       setFeedback({ correct: res.correct, reason: res.reason });
+      setRemediation(res.remediation ?? null);
+      if (res.remediation) setRemediationOccurred(true);
       if (res.isComplete) {
         setIsComplete(true);
         if (res.explanationDa) setExplanationDa(res.explanationDa);
@@ -116,6 +147,11 @@ export function GeneratedFractionExercise({
             <p className="flex items-start gap-1.5 rounded-lg bg-emerald-50 p-3 text-sm text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300">
               <CheckCircle2 size={15} className="mt-0.5 shrink-0" /> {explanationDa}
             </p>
+          )}
+          {remediationOccurred && (
+            <Button variant="secondary" type="button" onClick={handleFreshFollowUp} disabled={isLoadingFollowUp} isLoading={isLoadingFollowUp} className="w-fit">
+              <RefreshCw size={14} /> Prøv en ny, lignende opgave
+            </Button>
           )}
         </>
       ) : (
@@ -146,6 +182,14 @@ export function GeneratedFractionExercise({
           </div>
           {feedback && !feedback.correct && (
             <FeedbackLine isCorrect={false} text={feedback.reason ?? "Ikke helt rigtigt endnu — prøv igen."} />
+          )}
+          {remediation && (
+            <RemediationPanel
+              instanceId={instance.id}
+              remediation={remediation}
+              params={instance.params}
+              studentValue={`${numeratorText.trim()}/${denominatorText.trim()}`}
+            />
           )}
           <HintBlock
             hints={instance.hintsDa}

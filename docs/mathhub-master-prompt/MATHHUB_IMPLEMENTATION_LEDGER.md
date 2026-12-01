@@ -198,7 +198,15 @@ are genuinely not assessment-shaped (05-03, 05-12) — a registered teaching act
 "Batch A — arithmetic domain exercise families", "Batch A — fractions, powers/roots, and algebra
 domain exercise families", "Batch B — chapters 05 and 06", and "Batch C — chapters 07 and 08"
 below. The next macro-batch per the directive's own explicit ordering — functions, exponential
-growth, logarithms, regression — is not yet built; see "Exact next development action".
+growth, logarithms, regression (Batch D's curriculum half) — is not yet built; see "Exact next
+development action".
+
+**Directive D's first deliverable — the intelligent feedback engine — is built and verified for
+three domains (fractions, linear equations, percentages).** Curriculum expansion into chapters
+09–13 (71 lessons) has not started yet this pass; the feedback engine was prioritized first
+since it was the directive's own headline ask ("ensure Mathhub becomes an intelligent,
+personalized mathematics learning platform, not simply a dynamic question generator"). See
+"Intelligent feedback engine (Directive D)" below.
 
 ## Completed technical milestones (this development track — not the earlier static-import work)
 
@@ -907,6 +915,107 @@ rounding interpretation) — this is the spec whose first run caught the `format
 double-period bug (see the top of this file), fixed, then passing 2/2. Full isolated e2e suite
 re-run at the end of this pass (see "Browser verification results" for the result).
 
+## Intelligent feedback engine (Directive D)
+
+Directive D's own headline ask — connect generation, validation, misconception detection,
+illustration and teaching into one loop triggered by a wrong answer, not just a bigger question
+bank. Built and verified for three domains (one representative lesson each, per Directive D
+item 5's own "vertical slice" instruction): `fraction-arithmetic.addition.v1` (HF-MAT-C-02-03),
+`linear-equation.two-step.v1` (HF-MAT-C-05-06), `percentage-calculate.of-quantity.v1`
+(HF-MAT-C-07-02).
+
+**Escalation trigger.** A `wrongAttempts` counter lives in each instance's own
+`studentState` (same jsonb bag `equation_steps`' own transcript already uses) — incremented only
+on a genuinely wrong submission (for equation steps, `valid_incomplete` does NOT count: it's a
+correct move, just not the final answer). The first wrong attempt gets exactly the SAME inline
+feedback as before (a family's existing `buildMisconceptionFeedbackDa` hook, or the generic
+grader reason) — unchanged. Only the SECOND consecutive wrong attempt escalates to the full
+remediation panel — directive's own "do not confidently diagnose a misconception when the
+student's answer provides insufficient evidence" taken literally: one wrong answer could be a
+typo, two in a row is real evidence.
+
+**Deterministic half (free, instant — `src/lib/exercise-generation/misconception.ts`).**
+`classifyMisconception` reports `confidence: "specific"` only when a family's own hook (or, for
+equation steps, the validator's own root-count/root-value classification) actually fired;
+everything else is `"uncertain"`, carrying the generic grader reason, never a fabricated
+diagnosis. `illustrationKeyForFamily` is a small explicit allowlist (not a per-family generic
+placeholder) naming which families have a real illustration.
+
+**Failure-triggered illustrations (`src/components/lessons/remediation-illustrations.tsx`) —
+every one parameterized by the ACTUAL generated instance's own params, never a fixed demo, built
+by reusing existing presentational diagram components, not a parallel illustration engine:**
+- `FractionCommonDenominatorIllustration` — reuses `FractionBarDiagram` (the same component the
+  exercise's own visual aid already uses), converting both real operands to their real LCD.
+  Returns `null` (no illustration) when the denominators already match — adding straight across
+  IS correct then, so there is no common-denominator mistake to show.
+- `EquationImbalanceIllustration` — a small new bar-pair component showing the real `a`, `b`,
+  `c` of THIS instance: "correct" (both sides reduced by `b`) vs. "mistake" (only the left side
+  changed) — directive's own example #2, built from the real numbers, not a template.
+- `PercentageOfQuantityIllustration` — reuses `PercentGrid` (newly exported from
+  `PercentageBarExplorer.tsx`, the teaching-mode component), showing the real `percent` grid
+  alongside a second grid for "what your submitted answer implies as a percent" — directive's
+  own example #3, and the one illustration that also depends on the student's own submitted
+  value, not just the family's params.
+
+**Contextual AI tutoring (`src/lib/exercise-generation/ai-remediation.ts`) — reuses the
+already-authorized Anthropic usage (`@anthropic-ai/sdk`, the same `claude-haiku-4-5` model and
+per-call cost discipline `ai-explain.ts`/`ai-tutor-chat.ts` already established in production),
+not a new paid service.** Deliberately opt-in, not automatic — a student clicks "Få en
+personlig forklaring"; the deterministic label + illustration already appeared for free. Its own
+daily cap (30/user/day) is counted against a new `exercise_remediations` table (one row per
+actually-produced explanation, mirroring `ai_explanations`' own shape), kept separate from the
+other two features' caps so this can't crowd out their budgets. Never receives or can leak the
+correct answer — only the instance's own already-public `promptDa` and the misconception label.
+Falls back to `null` (the UI then shows a generic "try the hint again" line) on a missing API
+key, an exhausted cap, or any API failure — "provide a reliable non-AI fallback" taken literally,
+not just aspirationally. Preview instances (Exercise Studio v2) never trigger this call at all.
+
+**Adaptive follow-up ("generate a fresh question targeting the same weakness," directive item
+4).** No new generation mechanism needed — `getActiveExerciseInstance` already returns a brand
+NEW instance once the current one is `isComplete`; the three widgets just gained a "Prøv en ny,
+lignende opgave/ligning" button (shown only when remediation actually occurred on this instance)
+that resets local state and re-fetches. Mastery evidence integration: `recordPractiseResult` now
+receives `finalHintUsed || neededRemediation`, so a completion that needed remediation is
+recorded as `demonstrated_supported`, never `demonstrated_independent` — exactly mirroring how
+hint usage already downgrades confidence. A student who then completes the FRESH follow-up
+WITHOUT needing remediation correctly earns `demonstrated_independent` on that attempt — the
+"evaluate whether the student has understood independently" loop falls out of the existing
+mastery model with no special-casing.
+
+**New `buildMisconceptionFeedbackDa` hooks added this pass** (count: 1 → 4 of 65 families):
+`fraction-arithmetic.addition.v1`/`subtraction.v1` (the "add/subtract straight across" mistake,
+only flagged when denominators genuinely differ — adding across is the correct method when they
+already match, verified not to false-positive on that case), `percentage-calculate.of-
+quantity.v1` (forgot to divide by 100; divided by 10 instead of 100).
+
+**Verification.** 10 new unit tests (`tests/remediation.test.ts`) — classification confidence,
+illustration-key allowlist, and each new misconception hook checked across ~100-200 generated
+seeds per family, confirming it fires on the exact mistake pattern and never on the correct
+answer or an unrelated wrong one (full suite: 457/457). `npx tsc --noEmit`, `npm run lint`, and
+`npm run build` all clean. New additive-only migration (`0025_fantastic_phil_sheldon.sql`,
+`CREATE TABLE exercise_remediations` with two FKs) applied to and verified against the isolated
+branch; **NOT YET applied to production** — Auto Mode's classifier denied the direct migration
+command as a potentially destructive action against live infrastructure, correctly deferring to
+the user. The feature's server actions will throw against production until this migration runs
+there (`npm run db:migrate` with production `DATABASE_URL`) — see "Exact next development
+action". 5 new e2e tests, one per domain plus the linear-equation case added to the existing
+`generated-equation.spec.ts` (not a new file, to avoid two specs racing the same family's
+approval row): each drives two genuinely wrong submissions, confirms the illustration and label
+appear with the right confidence level, then confirms the fresh-follow-up button appears and
+works. Exactly ONE test clicks "Få en personlig forklaring" (a real, billed call) — confirmed to
+return a non-empty explanation within 15s — deliberately not repeated elsewhere, per the
+directive's own "avoid repeated calls during debugging." Full isolated suite re-run clean
+afterward: 34/34, including the 3 Exercise Studio tests fixed this same pass (see "Known defects
+and open items").
+
+**Explicitly not done this pass** (real scope, not hidden): illustrations/hooks exist for only
+3 of 65 families, not all of them; the AI explanation prompt doesn't yet include the lesson's own
+`learningObjective` (matches `ai-explain.ts`'s existing, narrower precedent — `promptDa` alone —
+rather than a scope increase); no illustration exists yet for a family with no teaching-activity-
+adjacent presentational component to reuse (most of the other 62 families); `contentHash`
+re-review coverage does not yet extend to the new misconception hooks or illustration components
+(same pre-existing gap as teaching activities, not newly introduced).
+
 ## Manuscript-alignment coverage
 
 68 of 287 lessons have a real, schema-validated lesson context record (chapters 01–08, fully —
@@ -1043,14 +1152,13 @@ remaining work, not resolved by building the new mechanism alone.
   basics.ts`, `interest-formula.ts`, `interest-rate.ts`, `interest-compare.ts`). A concrete,
   non-hypothetical demonstration of why a real-browser check per genuinely new text/interaction
   shape is required, not optional, once the underlying math is already unit-tested.
-- **Not a regression, but worth recording precisely so a future session doesn't mistake it for
-  one**: `EXERCISE_STUDIO_REVIEWER_EMAILS` (an env var `exercise-studio.spec.ts`/`exercise-studio-
-  preview.spec.ts` need set to a single test email) is not set in this session's `.env` —
-  `.env.example` confirms it as an intentionally-empty placeholder. These 3 tests fail with a
-  clear, self-explaining error in that condition; every OTHER spec in the full isolated suite
-  passes. Not fixed this pass (setting it requires a real decision about which email to use,
-  and is unrelated to Batch C's own scope) — flagged here so it isn't re-investigated from
-  scratch next time.
+- **Resolved this pass (Directive D item 9, explicitly authorized by the directive itself):**
+  `EXERCISE_STUDIO_REVIEWER_EMAILS` is now set in `.env` (local/test-only — never committed, never
+  touches a deployed production env config) to the synthetic address the specs' own header
+  comments already prescribed (`exercise-studio-reviewer@example.com`). All 3 previously-failing
+  tests now pass; full isolated suite is 34/34. No authorization logic was weakened — the
+  allowlist mechanism itself (`src/lib/auth/reviewer.ts`) is unchanged, only its one configured
+  value was supplied.
 - **Explicitly NOT done this pass, honestly logged rather than silently skipped** (directive C's
   own items 5, 7, 8):
   - **Graph infrastructure** (JSXGraph/MathBoard-based reusable coordinate systems, function
@@ -1197,52 +1305,52 @@ remaining work, not resolved by building the new mechanism alone.
 
 ## Exact next development action
 
-Batch C is complete: chapters 07–08 fully extracted (68/287 contexts) and built (65 families,
-7 teaching activities, 10 lessons with interactive teaching). Remaining, in priority order —
-per the directive's own explicit item 10 ("after Batch C, continue directly with functions,
-exponential growth, logarithms, regression"):
+Batch C is complete. Directive D's intelligent feedback engine is built and verified for three
+domains (see "Intelligent feedback engine (Directive D)" above). Remaining, in priority order:
 
-1. **Continue the remaining mathematical domains** per that ordering: functions, exponential
-   growth, logarithms, regression next, then geometry, trigonometry, statistics, combinatorics,
-   probability, mathematical methods, exam prep — developing teaching activities and assessment
-   families TOGETHER per domain (not the entire assessment catalogue first), following the
-   `src/lib/teaching/` registry pattern already established, not a new one. Extract each domain's
-   lesson contexts from the real manuscripts before building families, the same discipline this
-   pass and the last one both followed — do not defer context extraction again.
-2. **Begin the reusable JSXGraph/MathBoard-based graph infrastructure** (directive item 5):
+1. **Apply migration `0025_fantastic_phil_sheldon.sql` to production** (`CREATE TABLE
+   exercise_remediations`, additive-only, two FKs, already verified against the isolated branch)
+   — blocked this pass by Auto Mode's classifier as a direct production-infrastructure write;
+   this is the user's own action/decision, not the agent's. Until this runs, the three live
+   widgets' remediation escalation path will throw a real error the first time a second wrong
+   attempt tries to log an AI explanation call against production (the deterministic label +
+   illustration still work fine either way, since those never touch this table).
+2. **Extend the feedback engine to more families** — only 4 of 65 have a `buildMisconceptionFeedbackDa`
+   hook and only 3 have a remediation illustration. Same pattern each time: find a real, common
+   mistake the family's own structure can recognize, add the hook, reuse an existing
+   presentational component for the illustration where one fits, add independently-recomputed
+   unit tests across many seeds (never a single example).
+3. **Begin Batch D's curriculum half**: chapters 09–13 (functions, exponential growth,
+   logarithms, regression — 71 lessons), per the directive's own explicit ordering. Extract real
+   lesson contexts from manuscripts before building families, develop teaching activities
+   alongside assessment families per lesson (not catalogue-first), same discipline as Batches
+   A–C. Given the jump in scope (71 lessons vs. Batch C's 20), start with chapter 9
+   ("Funktionsforståelse," 13 lessons) as its own sub-batch, not all 71 at once.
+4. **Begin the reusable JSXGraph/MathBoard-based graph infrastructure** (directive item 7):
    interactive coordinate systems, function plotting, draggable points, intersections, parameter
-   manipulation, graph-based validation — explicitly NOT GeoGebra. At minimum far enough to
-   finally unblock HF-MAT-C-05-11 (graphical-solve, the one lesson in chapters 01–08 still
-   missing both an assessment family and a teaching activity), and built with the upcoming
-   functions/exponential-growth/regression domains' own reuse in mind, not as a one-off.
-3. **Strengthen symbolic validation further** (directive item 7, beyond the one
+   manipulation, graph-based validation and graph-based remediation illustrations — explicitly
+   NOT GeoGebra. Chapter 9 ("Funktionsforståelse") will very likely need this immediately, which
+   is exactly why it's prioritized ahead of chapters 10–13.
+5. **Strengthen symbolic validation further** (directive item 8, beyond the one
    `numericEquivalentOverSamples` fix already shipped): domain-awareness, undefined-expression/
    division-by-zero detection, an explicit "uncertain" result state when equivalence can't be
    reliably established, deterministic symbolic methods where reliable, and more false-positive/
-   negative regression tests. Will become directly relevant again once functions/logarithms
-   introduce new `ExpressionField`/`EquationField` shapes with their own domain restrictions
-   (e.g. log of a negative number, division by an expression that can be zero).
-4. **Extend `contentHash` re-review coverage to teaching-activity definitions** (directive item
-   8) — currently a teaching activity can be edited in place with zero re-review trigger, unlike
-   every exercise family. Mirror the existing mechanism's shape (source-hash the activity's own
-   functions, output-probe `computeModel`/`explainDa` across fixed states) rather than inventing
-   a new one.
-5. Act on the educational-quality audit's own still-open item: `power-exponents.zero-negative.v1`
-   style misconception feedback for more of the 65 families (only 1 has a dedicated hook today).
-6. Investigate the `Agent`/`subagent_type: "fork"` hook-blocking issue — determine root cause from
+   negative regression tests. Will become directly relevant once functions/logarithms introduce
+   new `ExpressionField`/`EquationField` shapes with their own domain restrictions.
+6. **Extend `contentHash` re-review coverage to teaching-activity definitions AND the new
+   misconception/illustration code** (directive item 8) — currently any of these can be edited
+   in place with zero re-review trigger, unlike an exercise family's own prompt/answer logic.
+   Mirror the existing mechanism's shape rather than inventing a new one.
+7. Investigate the `Agent`/`subagent_type: "fork"` hook-blocking issue — determine root cause from
    the installed plugin configuration, without disabling any security control; report precisely
    what, if anything, needs the user's own configuration change. Not urgent for correctness.
-7. Strengthen Neon test-branch safety beyond host-endpoint comparison — verify no unnecessary
+8. Strengthen Neon test-branch safety beyond host-endpoint comparison — verify no unnecessary
    private/production-derived data sits on the `e2e-test` branch, and consider what else "tighten
    preflight checks" should mean beyond the existing `assertRunningAgainstIsolatedBranch` id check.
-8. Upgrade `NumberLineDiagram.tsx` to a real draggable interaction (category 18's own
+9. Upgrade `NumberLineDiagram.tsx` to a real draggable interaction (category 18's own
    requirement) once there's a second number-line-shaped lesson to justify the extra engineering
    — not urgent on its own.
-9. Separately, when time allows: migrate one more exercise-rendering component off GeoGebra
-   (Pythagoras exploration is the next-smallest, single-lesson scope) or begin threading
-   `exercise_instances`-style persistence into one more static widget — both explicitly
-   deferred, not forgotten.
-10. Set `EXERCISE_STUDIO_REVIEWER_EMAILS` in `.env` (a real decision for the user, not the agent)
-    if `exercise-studio.spec.ts`/`exercise-studio-preview.spec.ts` are meant to run as part of
-    the routine full-suite check going forward — currently 3 tests skip with a clear error
-    rather than silently passing or failing misleadingly.
+10. Separately, when time allows: migrate one more exercise-rendering component off GeoGebra
+    (Pythagoras exploration is the next-smallest, single-lesson scope) or begin threading
+    `exercise_instances`-style persistence into one more static widget — both explicitly
+    deferred, not forgotten.

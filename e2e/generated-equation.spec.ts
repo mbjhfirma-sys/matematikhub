@@ -122,4 +122,52 @@ test.describe("dynamically generated equation_steps, via /practice-dynamic (HF-M
     expect(secondPromptText).not.toEqual(promptText);
     parseEquation(secondPromptText); // throws if malformed
   });
+
+  test("intelligent feedback engine: two wrong steps trigger the real equation-imbalance illustration (built from this instance's own a/b/c), then a fresh follow-up equation is offered", async ({
+    page,
+  }) => {
+    await signUpTestUser(page, "gen-eq-remediation-e2e");
+    const url = await lessonUrl("HF-MAT-C-05-06", "practice-dynamic");
+    await page.goto(url);
+
+    const promptLocator = page.locator("main p.font-medium").first();
+    await expect(promptLocator).toBeVisible({ timeout: 15000 });
+    const promptText = (await promptLocator.textContent()) ?? "";
+    const { a, b, c } = parseEquation(promptText);
+    const solutionX = (c - b) / a;
+
+    const mathField = page.locator("math-field");
+    await expect(mathField).toBeVisible();
+
+    // The exact imbalance mistake: remove b from only the left side
+    // (ax = c instead of ax = c - b). The validator only sees "one root,
+    // wrong value" (it never compares against the previous line's
+    // structure), so this classifies as arithmetic_slip, not invalid_
+    // transformation — the label is worded to cover both possibilities
+    // honestly (see `EQUATION_STEP_MISCONCEPTION_LABELS` in actions.ts).
+    const imbalancedStep = `${a}x=${c}`;
+    for (let attempt = 0; attempt < 2; attempt++) {
+      await page.locator("math-field").evaluate((el, v) => (el as unknown as { setValue: (s: string) => void }).setValue(v), imbalancedStep);
+      await page.getByRole("button", { name: "Tjek trin", exact: true }).click();
+      // Wait for this exact submission to finish rendering (the component
+      // clears the math-field asynchronously after a wrong-but-incomplete
+      // step) before looping — otherwise the next setValue can race that
+      // clear and submit an empty field.
+      await expect(page.locator("ol li")).toHaveCount(attempt + 1);
+    }
+
+    await expect(page.getByText(/samme operation på BEGGE sider/)).toBeVisible();
+    await expect(page.getByText("✓ Rigtigt: samme operation på begge sider")).toBeVisible();
+    await expect(page.getByText("✗ Forkert: kun venstre side ændret")).toBeVisible();
+
+    await page.locator("math-field").evaluate((el, v) => (el as unknown as { setValue: (s: string) => void }).setValue(v), `x=${solutionX}`);
+    await page.getByRole("button", { name: "Tjek trin", exact: true }).click();
+    await expect(page.getByText(`Løsningen er x = ${solutionX}`)).toBeVisible();
+
+    const followUp = page.getByRole("button", { name: /Prøv en ny, lignende ligning/ });
+    await expect(followUp).toBeVisible();
+    await followUp.click();
+    await expect(page.locator("math-field")).toBeVisible({ timeout: 10000 });
+    await expect(page.getByText(/Løsningen er x =/)).not.toBeVisible();
+  });
 });
