@@ -40,14 +40,30 @@ export async function getFamilyApprovalStatus(familyId: string, generatorVersion
   // the family isn't registered right now, e.g. mid-refactor) — nothing
   // to compare against, so trust the decision as recorded rather than
   // force every pre-existing approval into "stale" the moment this
-  // column shipped.
+  // column shipped. (Approval-integrity audit section 9 flagged this as
+  // a gap; the real fix is applied below instead — approveFamily/
+  // requestFamilyChanges now refuse to ever RECORD a null-hash decision
+  // for a registered family in the first place, which closes the gap at
+  // its source without reclassifying every test fixture and historical
+  // row that already relies on this exact read-path behavior.)
   if (!hasFamily(familyId) || latest.contentHash === null) return "approved";
   const currentHash = computeFamilyContentHash(getFamily(familyId));
   return currentHash === latest.contentHash ? "approved" : "stale";
 }
 
 export async function approveFamily(familyId: string, generatorVersion: string, reviewer: string, notes?: string) {
-  const contentHash = hasFamily(familyId) ? computeFamilyContentHash(getFamily(familyId)) : null;
+  // Critical approval-integrity audit (section 9): "validate that
+  // approval actions reference real registered families and versions" —
+  // a decision recorded against a family that isn't even registered can
+  // never be meaningfully re-verified later (there is nothing to compute
+  // a content hash against), so it's refused here rather than silently
+  // accepted with a null hash.
+  if (!hasFamily(familyId)) throw new Error(`cannot approve "${familyId}": no such family is currently registered`);
+  const family = getFamily(familyId);
+  if (family.generatorVersion !== generatorVersion) {
+    throw new Error(`cannot approve "${familyId}"@"${generatorVersion}": the currently registered generatorVersion is "${family.generatorVersion}"`);
+  }
+  const contentHash = computeFamilyContentHash(family);
   await db.insert(exerciseFamilyApprovals).values({
     familyId,
     generatorVersion,
@@ -59,7 +75,12 @@ export async function approveFamily(familyId: string, generatorVersion: string, 
 }
 
 export async function requestFamilyChanges(familyId: string, generatorVersion: string, reviewer: string, notes: string) {
-  const contentHash = hasFamily(familyId) ? computeFamilyContentHash(getFamily(familyId)) : null;
+  if (!hasFamily(familyId)) throw new Error(`cannot record a decision for "${familyId}": no such family is currently registered`);
+  const family = getFamily(familyId);
+  if (family.generatorVersion !== generatorVersion) {
+    throw new Error(`cannot record a decision for "${familyId}"@"${generatorVersion}": the currently registered generatorVersion is "${family.generatorVersion}"`);
+  }
+  const contentHash = computeFamilyContentHash(family);
   await db.insert(exerciseFamilyApprovals).values({
     familyId,
     generatorVersion,

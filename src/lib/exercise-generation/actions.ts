@@ -24,6 +24,7 @@ import {
   getInstanceStudentState,
   getInstanceMode,
   getInstanceLessonId,
+  getInstanceStage,
   type ActiveInstanceResult,
 } from "./instance-store";
 
@@ -180,6 +181,16 @@ export async function submitGeneratedTriangleAnswer(
   }
 
   const user = await requireUser();
+  // Trusted server-side state transition (critical integration audit
+  // section 7): the persisted stage is the authority on which step this
+  // student is actually on, never the client-supplied `answer.step` alone
+  // — without this, a submission could jump straight to "calculate" and
+  // skip the identify/relationship steps' own verification entirely.
+  const currentStage = await getInstanceStage(instanceId, user.id);
+  if (answer.step !== currentStage) {
+    throw new Error(`out-of-order submission: instance is at stage "${currentStage}", received a submission for step "${answer.step}"`);
+  }
+
   const params = (await getInstanceParams(instanceId, user.id)) as TriangleTaskGivens;
   const isCorrect = isTriangleStepCorrect(params, answer);
 

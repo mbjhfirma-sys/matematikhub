@@ -197,6 +197,13 @@
       "when": 1796149388430,
       "tag": "0027_worthless_hammerhead",
       "breakpoints": true
+    },
+    {
+      "idx": 28,
+      "version": "7",
+      "when": 1796165871223,
+      "tag": "0028_lumpy_wither",
+      "breakpoints": true
     }
   ]
 }

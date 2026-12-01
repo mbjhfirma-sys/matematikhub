@@ -173,6 +173,15 @@ export async function getActiveExerciseInstance(
     throw new Error(`generated instance failed runtime validation (generator bug): ${issues.join("; ")}`);
   }
 
+  // Critical integration audit section 8 — guards the read-before-insert
+  // race (two concurrent requests, e.g. a double-click or a second
+  // browser tab, both seeing "no incomplete instance" above and both
+  // trying to insert one). The partial unique index
+  // exercise_instances_one_active_per_lesson_mode rejects whichever
+  // insert loses; onConflictDoNothing turns that rejection into an empty
+  // result instead of a thrown error, and the branch below re-selects the
+  // instance that actually won — the identical pattern this codebase
+  // already uses for round_attempts (see rounds.ts/service.ts).
   const [inserted] = await db
     .insert(exerciseInstances)
     .values({
@@ -190,9 +199,26 @@ export async function getActiveExerciseInstance(
       stage: family.initialStage,
       studentState: {},
     })
+    .onConflictDoNothing()
     .returning();
 
-  return { status: "active", instance: toClient(inserted) };
+  if (inserted) return { status: "active", instance: toClient(inserted) };
+
+  const [wonByConcurrentRequest] = await db
+    .select()
+    .from(exerciseInstances)
+    .where(
+      and(
+        eq(exerciseInstances.userId, userId),
+        eq(exerciseInstances.lessonId, lesson.id),
+        eq(exerciseInstances.mode, mode),
+        eq(exerciseInstances.isComplete, false),
+      ),
+    )
+    .orderBy(desc(exerciseInstances.createdAt))
+    .limit(1);
+  if (!wonByConcurrentRequest) throw new Error(`${catalogueCode}: lost the active-instance insert race but no concurrent instance was found afterward`);
+  return { status: "active", instance: toClient(wonByConcurrentRequest) };
 }
 
 async function getOwnInstanceRow(instanceId: string, userId: string) {
@@ -258,6 +284,14 @@ export async function getInstanceAnswerKey(instanceId: string, userId: string): 
 export async function getInstanceParams(instanceId: string, userId: string): Promise<unknown> {
   const row = await getOwnInstanceRow(instanceId, userId);
   return row.params;
+}
+
+/** The instance's own persisted stage — the trusted source of "which
+ * step is this student actually on," never a client-supplied value (see
+ * submitGeneratedTriangleAnswer's own enforcement of this). */
+export async function getInstanceStage(instanceId: string, userId: string): Promise<string> {
+  const row = await getOwnInstanceRow(instanceId, userId);
+  return row.stage;
 }
 
 /** One combined read for the misconception-feedback hook, which needs

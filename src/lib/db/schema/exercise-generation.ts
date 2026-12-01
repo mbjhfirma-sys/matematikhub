@@ -1,4 +1,5 @@
-import { pgTable, uuid, text, jsonb, timestamp, boolean, integer } from "drizzle-orm/pg-core";
+import { sql } from "drizzle-orm";
+import { pgTable, uuid, text, jsonb, timestamp, boolean, integer, uniqueIndex } from "drizzle-orm/pg-core";
 import { users } from "./auth";
 import { lessons, reviewDecisionEnum } from "./lessons";
 import { practiceModeEnum } from "./practice";
@@ -50,7 +51,9 @@ export const exerciseFamilyApprovals = pgTable("exercise_family_approvals", {
  * it. That is what keeps this one shared mechanism instead of a parallel
  * bespoke persistence implementation per exercise kind.
  */
-export const exerciseInstances = pgTable("exercise_instances", {
+export const exerciseInstances = pgTable(
+  "exercise_instances",
+  {
   id: uuid("id").primaryKey().defaultRandom(),
   userId: uuid("user_id")
     .notNull()
@@ -87,4 +90,20 @@ export const exerciseInstances = pgTable("exercise_instances", {
   totalCount: integer("total_count"),
   createdAt: timestamp("created_at", { mode: "date" }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { mode: "date" }).notNull().defaultNow(),
-});
+  },
+  (table) => [
+    // Critical integration audit section 8 — "a read-before-insert
+    // concurrency risk when creating active exercise instances": two
+    // concurrent requests (a double-click, two browser tabs) could both
+    // see "no incomplete instance" and both insert one, leaving two
+    // active instances for the same (user, lesson, mode) at once. This
+    // partial unique index makes the second insert fail instead —
+    // instance-store.ts's own getActiveExerciseInstance catches that
+    // (.onConflictDoNothing()) and re-selects the row that actually won,
+    // the identical pattern round_attempts_one_open_per_skill already
+    // uses for the same race shape (see rounds.ts).
+    uniqueIndex("exercise_instances_one_active_per_lesson_mode")
+      .on(table.userId, table.lessonId, table.mode)
+      .where(sql`${table.isComplete} = false`),
+  ],
+);

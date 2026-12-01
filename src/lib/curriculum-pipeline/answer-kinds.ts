@@ -95,13 +95,47 @@ function extractVariables(...exprs: string[]): string[] {
   return vars.size ? [...vars] : ["x"];
 }
 
-function numericEquivalentOverSamples(studentExpr: string, expectedExpr: string, variables: string[]): boolean {
+/**
+ * Critical validation audit (section 6): "numerical sampling alone must
+ * not be treated as mathematical proof of symbolic equivalence... when
+ * the validator cannot reliably establish correctness, return an honest
+ * uncertain result rather than guessing." Numerical sampling remains the
+ * underlying technique (a real symbolic-equality engine covering every
+ * case this curriculum's own expressions can take — nested radicals,
+ * logarithms, piecewise domains — is a substantially larger undertaking
+ * than this pass's scope), but two real gaps are closed:
+ *
+ * 1. A sample point landing outside either expression's domain (division
+ *    by zero, log of a negative number, …) previously made the WHOLE
+ *    check fail — even for the exact correct answer, if the correct
+ *    answer and the student's happened to share that one domain
+ *    exclusion. Now that point is simply skipped (not treated as
+ *    evidence either way), and more sample points are tried than are
+ *    strictly needed, so losing a few to domain exclusions is expected,
+ *    not fatal.
+ * 2. If too few sample points end up evaluating successfully on both
+ *    sides to say anything reliable (fewer than MIN_SUCCESSFUL_SAMPLES),
+ *    this now returns "uncertain" instead of silently defaulting to
+ *    either true or false — the caller surfaces that as `needsHumanReview`
+ *    (the same honest "awaiting manual review" signal rubric fields
+ *    already use), never a confident grade it didn't actually earn.
+ *
+ * A single sample point where BOTH sides evaluate to a genuine, finite,
+ * differing number is still conclusive — real algebraic non-equivalence
+ * doesn't need many points to prove, only one.
+ */
+export type SymbolicEquivalence = "equivalent" | "different" | "uncertain";
+
+const SAMPLE_POINTS = [0, 1, 2, -1, 0.5, 3, -2, 1.5];
+const MIN_SUCCESSFUL_SAMPLES = 4;
+
+function numericEquivalentOverSamples(studentExpr: string, expectedExpr: string, variables: string[]): SymbolicEquivalence {
   const a = safeParse(studentExpr);
   const b = safeParse(expectedExpr);
-  if (!a || !b) return false;
+  if (!a || !b) return "different";
   const diff = ce().box(["Subtract", a, b]);
-  const samplePoints = [0, 1, 2, -1, 0.5];
-  for (const s of samplePoints) {
+  let successfulSamples = 0;
+  for (const s of SAMPLE_POINTS) {
     const subs: Record<string, BoxedExpression> = {};
     // Every distinct variable used to get the SAME value `s` — fine for
     // the common single-variable case (kept byte-identical here: index 0
@@ -119,12 +153,46 @@ function numericEquivalentOverSamples(studentExpr: string, expectedExpr: string,
     });
     try {
       const value = diff.subs(subs).N();
-      if (!value.isEqual(ce().box(0))) return false;
+      // Outside the domain of one side or the other at this point (a
+      // division by zero, log of a negative number, …) — not evidence of
+      // anything, since a CORRECT answer can legitimately share the same
+      // domain exclusion as the expected one. Compute-engine represents
+      // this as a non-finite value (Infinity/ComplexInfinity/NaN) rather
+      // than always throwing, so this check is necessary even when `.N()`
+      // itself doesn't throw.
+      if (value.isFinite !== true) continue;
+      successfulSamples++;
+      if (!value.isEqual(ce().box(0))) return "different";
     } catch {
-      return false;
+      continue;
     }
   }
-  return true;
+  if (successfulSamples < MIN_SUCCESSFUL_SAMPLES) return "uncertain";
+  return "equivalent";
+}
+
+function combineAnd(a: SymbolicEquivalence, b: SymbolicEquivalence): SymbolicEquivalence {
+  if (a === "different" || b === "different") return "different";
+  if (a === "uncertain" || b === "uncertain") return "uncertain";
+  return "equivalent";
+}
+
+function combineOr(a: SymbolicEquivalence, b: SymbolicEquivalence): SymbolicEquivalence {
+  if (a === "equivalent" || b === "equivalent") return "equivalent";
+  if (a === "uncertain" || b === "uncertain") return "uncertain";
+  return "different";
+}
+
+/** Projects a SymbolicEquivalence onto the plain correct/needsHumanReview
+ * shape every other answer kind already returns — "uncertain" becomes the
+ * same honest "awaiting manual review" signal a rubric field uses, never
+ * a guessed true or false. */
+function equivalenceToOutcome(result: SymbolicEquivalence, wrongReasonDa: string): GradeOutcome {
+  if (result === "equivalent") return { correct: true };
+  if (result === "uncertain") {
+    return { correct: false, needsHumanReview: true, reason: "Kunne ikke afgøres med sikkerhed — afventer manuel bedømmelse." };
+  }
+  return { correct: false, reason: wrongReasonDa };
 }
 
 /** Parses a student's plain-number-or-fraction string into an exact
@@ -194,7 +262,8 @@ export function gradeAnswerField(field: AnswerField, studentValue: unknown): Gra
       const expr = safeParse(studentValue);
       if (!expr) return { correct: false, reason: "Kunne ikke tolkes som et matematisk udtryk." };
       const variables = extractVariables(studentValue, field.expected);
-      return { correct: numericEquivalentOverSamples(studentValue, field.expected, variables) };
+      const result = numericEquivalentOverSamples(studentValue, field.expected, variables);
+      return equivalenceToOutcome(result, "Udtrykket matcher ikke det forventede svar.");
     }
 
     case "equation": {
@@ -205,15 +274,17 @@ export function gradeAnswerField(field: AnswerField, studentValue: unknown): Gra
       if (parts.length !== 2) return { correct: false, reason: "Forventede præcis ét lighedstegn." };
       const [studentLhs, studentRhs] = parts;
       const vars = extractVariables(studentValue, field.lhs, field.rhs);
-      const direct =
-        numericEquivalentOverSamples(studentLhs, field.lhs, vars) && numericEquivalentOverSamples(studentRhs, field.rhs, vars);
-      if (direct) return { correct: true };
-      if (field.allowSideSwap) {
-        const swapped =
-          numericEquivalentOverSamples(studentLhs, field.rhs, vars) && numericEquivalentOverSamples(studentRhs, field.lhs, vars);
-        if (swapped) return { correct: true };
-      }
-      return { correct: false, reason: "Ligningen matcher ikke det forventede trin (tjek om du har lavet den rigtige omskrivning)." };
+      const direct = combineAnd(
+        numericEquivalentOverSamples(studentLhs, field.lhs, vars),
+        numericEquivalentOverSamples(studentRhs, field.rhs, vars),
+      );
+      const overall = field.allowSideSwap
+        ? combineOr(
+            direct,
+            combineAnd(numericEquivalentOverSamples(studentLhs, field.rhs, vars), numericEquivalentOverSamples(studentRhs, field.lhs, vars)),
+          )
+        : direct;
+      return equivalenceToOutcome(overall, "Ligningen matcher ikke det forventede trin (tjek om du har lavet den rigtige omskrivning).");
     }
 
     case "categorical": {

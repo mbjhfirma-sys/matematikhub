@@ -101,6 +101,34 @@ void test("equation/expression: two genuinely independent variables are each sam
   assert.equal(gradeAnswerField(sumField, "A+b").correct, false, "A+b must not be mistaken for 2A just because A and b were sampled at the same value");
 });
 
+void test("expression: a sample point landing exactly on a domain exclusion (division by zero) does not fail an otherwise-correct answer", () => {
+  // Critical validation audit section 6: "numerical sampling alone must
+  // not be treated as proof of symbolic equivalence... handle division
+  // by zero." x=1 is one of the fixed sample points AND the expression's
+  // own singularity — before this fix, hitting ~oo there failed the
+  // WHOLE check even for the exact correct answer submitted against
+  // itself. Confirmed empirically: this specific point now evaluates to
+  // a non-finite value and is skipped, while the other 7 sample points
+  // still agree, so the comparison correctly reaches "equivalent".
+  const field: AnswerField = { kind: "expression", expected: "1/(x-1)" };
+  const outcome = gradeAnswerField(field, "1/(x-1)");
+  assert.equal(outcome.correct, true, "the exact correct answer must grade correct even though one fixed sample point is its own singularity");
+  assert.equal(outcome.needsHumanReview, undefined);
+});
+
+void test("expression: too many domain-excluded sample points returns an honest uncertain result instead of guessing", () => {
+  // When fewer than MIN_SUCCESSFUL_SAMPLES points evaluate to anything
+  // meaningful (here: 5 of the 8 fixed sample points are this
+  // expression's own singularities, confirmed empirically), the
+  // validator must not confidently grade either way — it should surface
+  // needsHumanReview, the same honest signal a rubric field already
+  // uses, rather than silently defaulting to correct or incorrect.
+  const field: AnswerField = { kind: "expression", expected: "1/(x*(x-1)*(x-2)*(x+1)*(x-3))" };
+  const outcome = gradeAnswerField(field, "1/(x*(x-1)*(x-2)*(x+1)*(x-3))");
+  assert.equal(outcome.correct, false, "an uncertain result must never be reported as correct");
+  assert.equal(outcome.needsHumanReview, true, "insufficient evidence must be flagged honestly, not silently graded wrong either");
+});
+
 void test("categorical: case-insensitive, accepts any listed alternative", () => {
   const field: AnswerField = { kind: "categorical", accepted: ["Z", "ja"], caseInsensitive: true };
   assert.equal(gradeAnswerField(field, "z").correct, true);

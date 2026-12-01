@@ -1,0 +1,1 @@
+CREATE UNIQUE INDEX "exercise_instances_one_active_per_lesson_mode" ON "exercise_instances" USING btree ("user_id","lesson_id","mode") WHERE "exercise_instances"."is_complete" = false;
