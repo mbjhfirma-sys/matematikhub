@@ -38,10 +38,16 @@ export function GeneratedNumericExercise({
   catalogueCode,
   onGraded,
   preview,
+  mode,
 }: {
   catalogueCode: string;
   onGraded?: () => void;
   preview?: { familyId: string; seed: string };
+  /** "demonstrate" fetches/creates a separate, independently-tracked
+   * instance from the student's practise one, and the server withholds
+   * auto-remediation on it until the student explicitly asks for a hint
+   * (see actions.ts's own comment on this). Defaults to "practise". */
+  mode?: "practise" | "demonstrate";
 }) {
   const [loadState, setLoadState] = useState<"loading" | "not_approved" | "ready">("loading");
   const [instance, setInstance] = useState<ClientExerciseInstance | null>(null);
@@ -75,14 +81,14 @@ export function GeneratedNumericExercise({
 
   useEffect(() => {
     let cancelled = false;
-    getOrCreateActiveInstance(catalogueCode, preview).then((result) => {
+    getOrCreateActiveInstance(catalogueCode, preview, mode).then((result) => {
       if (!cancelled) applyActiveInstanceResult(result);
     });
     return () => {
       cancelled = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- `preview` is a fresh object literal on every parent render; its own familyId/seed fields are the real, stable dependency
-  }, [catalogueCode, preview?.familyId, preview?.seed]);
+  }, [catalogueCode, preview?.familyId, preview?.seed, mode]);
 
   /**
    * "After guided remediation, generate a fresh independent question to
@@ -101,7 +107,7 @@ export function GeneratedNumericExercise({
       setIsComplete(false);
       setExplanationDa(null);
       setHintUsed(false);
-      applyActiveInstanceResult(await getOrCreateActiveInstance(catalogueCode, preview));
+      applyActiveInstanceResult(await getOrCreateActiveInstance(catalogueCode, preview, mode));
     } finally {
       setIsLoadingFollowUp(false);
     }
@@ -262,8 +268,12 @@ function NumericVisualAid({ familyId, params }: { familyId: string; params: unkn
   if (familyId === "linear-equation.graphical-solve.v1") {
     return <GraphicalEquationBoard params={params as GraphicalSolveParams} />;
   }
-  if (familyId === "function-graph.read-value.v1" || familyId === "function-graph.find-input.v1") {
-    // Required, not optional, for these two: the prompt itself gives no
+  if (
+    familyId === "function-graph.read-value.v1" ||
+    familyId === "function-graph.find-input.v1" ||
+    familyId === "linear-function.read-graph.v1"
+  ) {
+    // Required, not optional, for these: the prompt itself gives no
     // forskrift at all ("på figuren ser du grafen for f") — the graph IS
     // the only source of the answer.
     const p = params as { a: number; b: number };

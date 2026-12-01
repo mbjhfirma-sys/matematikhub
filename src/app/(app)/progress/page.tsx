@@ -1,11 +1,12 @@
+import Link from "next/link";
 import { requireUser } from "@/lib/auth/session";
-import { getReadinessReport } from "@/lib/evidence/readiness";
+import { getReadinessReport, getDueReviewQueue } from "@/lib/evidence/readiness";
 import { STATE_LABELS } from "@/lib/evidence/labels";
 import { PrintButton } from "@/components/progress/PrintButton";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Card } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
-import { TrendingUp } from "lucide-react";
+import { TrendingUp, RotateCcw } from "lucide-react";
 
 const TALLY_ORDER = [
   "demonstrated_independent",
@@ -30,6 +31,7 @@ const TILE_STYLE: Record<string, string> = {
 export default async function ProgressPage() {
   const user = await requireUser();
   const rows = await getReadinessReport(user.id);
+  const reviewQueue = await getDueReviewQueue(user.id);
 
   const tally = new Map<string, number>();
   for (const row of rows) tally.set(row.state, (tally.get(row.state) ?? 0) + 1);
@@ -44,6 +46,32 @@ export default async function ProgressPage() {
         subtitle="Ikke én samlet karakter — en oversigt over, hvad du konkret har vist for hvert emne."
         action={<PrintButton />}
       />
+
+      {reviewQueue.length > 0 && (
+        <Card className="border-amber-200 bg-amber-50 dark:border-amber-900 dark:bg-amber-950/40">
+          <div className="flex items-center gap-2">
+            <RotateCcw size={16} className="text-amber-700 dark:text-amber-300" />
+            <h2 className="font-display font-bold text-amber-900 dark:text-amber-200">Klar til repetition</h2>
+          </div>
+          <p className="mt-1 text-sm text-amber-800 dark:text-amber-300">
+            Du har tidligere vist, at du kan dette uden hjælp — nu er det tid til at bekræfte, at du stadig kan. Hver
+            opgave er en ny, frisk opgave, ikke den samme som sidst.
+          </p>
+          <ul className="mt-3 flex flex-col gap-2">
+            {reviewQueue.map((row) => (
+              <li key={row.lessonId}>
+                <Link
+                  href={`/lessons/${row.lessonId}/demonstrate`}
+                  className="flex items-center justify-between rounded-lg border border-amber-300 bg-white px-3.5 py-2.5 text-sm font-medium text-amber-900 transition-colors hover:bg-amber-100 dark:border-amber-800 dark:bg-neutral-900 dark:text-amber-200 dark:hover:bg-amber-950/60"
+                >
+                  <span>{row.lessonTitleDa}</span>
+                  <span className="text-xs font-normal opacity-70">{row.category}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      )}
 
       <Card className="text-sm text-neutral-600 dark:text-neutral-400">
         <ul className="flex flex-col gap-1.5">
@@ -111,9 +139,12 @@ export default async function ProgressPage() {
                   <span className="text-sm font-medium leading-snug">{row.lessonTitleDa}</span>
                   <span className="mt-auto pt-2 text-xs">
                     {dueForReview ? (
-                      <span className="rounded-full bg-amber-100 px-2 py-0.5 font-medium text-amber-800 dark:bg-amber-900 dark:text-amber-200">
+                      <Link
+                        href={`/lessons/${row.lessonId}/demonstrate`}
+                        className="rounded-full bg-amber-100 px-2 py-0.5 font-medium text-amber-800 transition-colors hover:bg-amber-200 dark:bg-amber-900 dark:text-amber-200 dark:hover:bg-amber-800"
+                      >
                         Klar til repetition
-                      </span>
+                      </Link>
                     ) : (
                       <>
                         {STATE_LABELS[row.state] ?? row.state}

@@ -5,7 +5,7 @@ import { db } from "@/lib/db";
 import { lessons, skills } from "@/lib/db/schema/lessons";
 import { requireUser } from "@/lib/auth/session";
 import { requireReviewer } from "@/lib/auth/reviewer";
-import { recordPractiseResult } from "@/lib/evidence/recompute";
+import { recordPractiseResult, recordDemonstrateResult } from "@/lib/evidence/recompute";
 import { correctRelationship, validateTriangleTaskAnswer, type TriangleTaskGivens, type TriangleSideRole } from "@/lib/validation/triangle-task";
 import { validateLinearEquationStep, type LinearEquationParams } from "./families/linear-equation";
 import { gradeSingleAnswerKey, type SingleAnswerSubmission } from "./grade-single-answer";
@@ -22,6 +22,8 @@ import {
   getInstanceFamilyIdAndParams,
   getInstanceHintUsed,
   getInstanceStudentState,
+  getInstanceMode,
+  getInstanceLessonId,
   type ActiveInstanceResult,
 } from "./instance-store";
 
@@ -53,13 +55,43 @@ import {
 export async function getOrCreateActiveInstance(
   catalogueCode: string,
   preview?: { familyId: string; seed: string },
+  mode: "practise" | "demonstrate" = "practise",
 ): Promise<ActiveInstanceResult> {
   if (preview) {
     await requireReviewer();
     return { status: "active", instance: buildPreviewClientInstance({ familyId: preview.familyId, catalogueCode, seed: preview.seed }) };
   }
   const user = await requireUser();
-  return getActiveExerciseInstance(user.id, catalogueCode);
+  return getActiveExerciseInstance(user.id, catalogueCode, mode);
+}
+
+/**
+ * Independent-demonstration evidence helper, shared by the two submit
+ * actions below that cover the brief's named verification domains
+ * (arithmetic/fractions/percentages/functions via submitGeneratedSingleAnswer,
+ * equations via submitGeneratedEquationStep). Mode and "was this instance
+ * assisted" both come from server-held state (the instance's own persisted
+ * `mode` column, and hint/remediation flags this request already computed)
+ * — never from a client-supplied flag, so a request can't claim
+ * independence it didn't earn. Once assisted, a demonstrate-mode attempt
+ * is recorded as supported practice instead, per the brief's explicit
+ * "that attempt must then be classified appropriately as supported
+ * learning" rule.
+ */
+async function recordInstanceEvidence(
+  userId: string,
+  skillId: string | null,
+  instanceId: string,
+  mode: "practise" | "demonstrate",
+  wasAssisted: boolean,
+  isCorrect: boolean,
+): Promise<void> {
+  if (!skillId) return;
+  if (mode === "demonstrate" && !wasAssisted) {
+    await recordDemonstrateResult(userId, skillId, instanceId, isCorrect);
+    return;
+  }
+  if (isCorrect) await recordPractiseResult(userId, skillId, wasAssisted);
 }
 
 export async function markGeneratedHintUsed(instanceId: string): Promise<void> {
@@ -165,9 +197,9 @@ export async function submitGeneratedTriangleAnswer(
   }
 
   const hintUsed = await getInstanceHintUsed(instanceId, user.id);
-  const { explanationDa, lessonId } = await completeInstance(instanceId, user.id, 1, 1);
+  const { explanationDa, lessonId, alreadyComplete } = await completeInstance(instanceId, user.id, 1, 1);
   const skillId = await getSkillIdForLesson(lessonId);
-  if (skillId) await recordPractiseResult(user.id, skillId, hintUsed);
+  if (skillId && !alreadyComplete) await recordPractiseResult(user.id, skillId, hintUsed);
 
   return { step: answer.step, isCorrect: true, isComplete: true, explanationDa };
 }
@@ -228,6 +260,7 @@ export async function submitGeneratedEquationStep(
   const params = (await getInstanceParams(instanceId, user.id)) as LinearEquationParams;
   const outcome = validateLinearEquationStep({ studentStepLatex: stepLatex, correctSolutionX: params.solutionX });
   const isComplete = outcome.result === "correct";
+  const mode = await getInstanceMode(instanceId, user.id);
 
   const priorState = await getInstanceStudentState(instanceId, user.id);
   const priorSteps = Array.isArray(priorState.steps) ? (priorState.steps as GeneratedEquationStep[]) : [];
@@ -246,8 +279,12 @@ export async function submitGeneratedEquationStep(
 
   if (!isComplete) {
     await updateInstanceState(instanceId, user.id, { studentState: { steps, wrongAttempts } });
+    // Same independent-assessment gate as submitGeneratedSingleAnswer —
+    // see its comment for why this is keyed off mode+hintUsed rather than
+    // a client-supplied flag.
+    const withholdRemediation = mode === "demonstrate" && !hintUsed;
     let remediation: RemediationPayload | undefined;
-    if (isWrongStep && wrongAttempts >= 2) {
+    if (isWrongStep && wrongAttempts >= 2 && !withholdRemediation) {
       const classification = EQUATION_STEP_MISCONCEPTION_LABELS[outcome.result];
       remediation = {
         misconceptionLabel: classification?.label ?? outcome.detailDa,
@@ -257,14 +294,26 @@ export async function submitGeneratedEquationStep(
         prerequisiteOffer: await buildPrerequisiteOffer("linear-equation.two-step.v1", classification?.confidence ?? "uncertain"),
       };
     }
+    if (isWrongStep && mode === "demonstrate" && !hintUsed) {
+      const lessonId = await getInstanceLessonId(instanceId, user.id);
+      const skillId = await getSkillIdForLesson(lessonId);
+      await recordInstanceEvidence(user.id, skillId, instanceId, mode, false, false);
+    }
     return { result: outcome.result, detailDa: outcome.detailDa, isComplete: false, remediation };
   }
 
   await updateInstanceState(instanceId, user.id, { studentState: { steps, wrongAttempts } });
   const finalHintUsed = hintUsed || (await getInstanceHintUsed(instanceId, user.id));
-  const { explanationDa, lessonId } = await completeInstance(instanceId, user.id, 1, 1);
+  const { explanationDa, lessonId, alreadyComplete } = await completeInstance(instanceId, user.id, 1, 1);
   const skillId = await getSkillIdForLesson(lessonId);
-  if (skillId) await recordPractiseResult(user.id, skillId, finalHintUsed || wrongAttempts >= 2);
+  if (!alreadyComplete) {
+    // Same reasoning as submitGeneratedSingleAnswer: `wrongAttempts >= 2`
+    // only means something was withheld in practise mode. In demonstrate
+    // mode, honest wrong steps followed by a correct one — with no hint
+    // ever requested — is still a genuinely independent completion.
+    const wasAssisted = finalHintUsed || (mode !== "demonstrate" && wrongAttempts >= 2);
+    await recordInstanceEvidence(user.id, skillId, instanceId, mode, wasAssisted, true);
+  }
 
   return { result: outcome.result, detailDa: outcome.detailDa, isComplete: true, explanationDa };
 }
@@ -304,19 +353,30 @@ export async function submitGeneratedSingleAnswer(
   const user = await requireUser();
   const answerKey = await getInstanceAnswerKey(instanceId, user.id);
   const outcome = gradeSingleAnswerKey(answerKey, studentValue);
+  const mode = await getInstanceMode(instanceId, user.id);
 
   if (hintUsed) await updateInstanceState(instanceId, user.id, { hintUsed: true });
 
   if (!outcome.correct) {
-    const { familyId, params } = await getInstanceFamilyIdAndParams(instanceId, user.id);
-    const specific = hasFamily(familyId) ? getFamily(familyId).buildMisconceptionFeedbackDa?.(params, studentValue) : undefined;
-
     const priorState = await getInstanceStudentState(instanceId, user.id);
     const wrongAttempts = getWrongAttempts(priorState) + 1;
     await updateInstanceState(instanceId, user.id, { studentState: { ...priorState, wrongAttempts } });
 
+    // Independent assessment must never auto-reveal a misconception label,
+    // illustration or prerequisite detour (brief §2) — those are solution-
+    // adjacent aids. Once the student has explicitly asked for a hint on
+    // this instance, independence for this attempt is already given up,
+    // so the normal remediation ladder resumes.
+    const withholdRemediation = mode === "demonstrate" && !hintUsed;
+    const { familyId, params } = await getInstanceFamilyIdAndParams(instanceId, user.id);
+    const specific = withholdRemediation
+      ? undefined
+      : hasFamily(familyId)
+        ? getFamily(familyId).buildMisconceptionFeedbackDa?.(params, studentValue)
+        : undefined;
+
     let remediation: RemediationPayload | undefined;
-    if (wrongAttempts >= 2) {
+    if (wrongAttempts >= 2 && !withholdRemediation) {
       const assessment = classifyMisconception(specific, outcome.reason);
       remediation = {
         misconceptionLabel: assessment.label,
@@ -327,15 +387,30 @@ export async function submitGeneratedSingleAnswer(
       };
     }
 
+    if (mode === "demonstrate" && !hintUsed) {
+      const lessonId = await getInstanceLessonId(instanceId, user.id);
+      const skillId = await getSkillIdForLesson(lessonId);
+      await recordInstanceEvidence(user.id, skillId, instanceId, mode, false, false);
+    }
+
     return { correct: false, reason: specific ?? outcome.reason, isComplete: false, remediation };
   }
 
   const priorState = await getInstanceStudentState(instanceId, user.id);
   const neededRemediation = getWrongAttempts(priorState) >= 2;
   const finalHintUsed = hintUsed || (await getInstanceHintUsed(instanceId, user.id));
-  const { explanationDa, lessonId } = await completeInstance(instanceId, user.id, 1, 1);
+  const { explanationDa, lessonId, alreadyComplete } = await completeInstance(instanceId, user.id, 1, 1);
   const skillId = await getSkillIdForLesson(lessonId);
-  if (skillId) await recordPractiseResult(user.id, skillId, finalHintUsed || neededRemediation);
+  if (!alreadyComplete) {
+    // In demonstrate mode, `neededRemediation` never actually resulted in
+    // anything being shown (it's withheld above) — so it's not evidence of
+    // assistance there the way it is in practise mode. Several honest,
+    // unassisted wrong attempts followed by a correct one is still a
+    // genuinely independent completion; only an explicit hint request
+    // breaks that.
+    const wasAssisted = finalHintUsed || (mode !== "demonstrate" && neededRemediation);
+    await recordInstanceEvidence(user.id, skillId, instanceId, mode, wasAssisted, true);
+  }
 
   return { correct: true, isComplete: true, explanationDa };
 }

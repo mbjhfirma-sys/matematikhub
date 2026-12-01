@@ -63,6 +63,21 @@ export type ExerciseLessonContext = z.infer<typeof lessonContextSchema>;
 export type ExerciseFamilyId = string;
 
 /**
+ * Directive J item 4 — "difficulty must reflect mathematical complexity,
+ * not simply larger numbers." Three tiers, not a numeric scale: keeps each
+ * family's own difficulty logic a small, readable branch per tier rather
+ * than an open-ended parametric curve nothing could meaningfully tune.
+ * "foundational" is the gentlest in-scope shape a lesson's own manuscript
+ * opens with; "standard" is a family's original, unparameterized
+ * generation (so a family that never grows difficulty tiers keeps exactly
+ * its current behavior for the "standard" case — this is why it's the
+ * default); "challenge" is harder in a structural sense specific to the
+ * family (fewer excluded cases, a less scaffolded shape, a step the
+ * standard tier avoids) — never just a wider number range on its own.
+ */
+export type DifficultyLevel = "foundational" | "standard" | "challenge";
+
+/**
  * The 11 educational activity types this directive's own §2 asks every
  * family to declare itself as. Not every activity type a lesson needs has
  * a family built for it yet — most of today's 30 (and the 2 pre-existing)
@@ -118,8 +133,16 @@ export type ExerciseFamilyDefinition<TParams, TAnswerKey> = {
    * fails `validateParams`, and must throw a real Error (not return a
    * silently-invalid instance) if every attempt fails — "deliver a
    * controlled error", never "deliver a knowingly invalid exercise."
+   *
+   * `difficulty` is optional and additive (Directive J item 4) — every
+   * family already written before this parameter existed still compiles
+   * and behaves identically (TypeScript permits calling a 2-arg function
+   * with a 3rd argument it simply never reads), and the instance-creation
+   * caller always passes "standard" when a family hasn't opted into real
+   * difficulty tiers, which is a no-op for a family that ignores the
+   * parameter entirely.
    */
-  generateParams: (rng: Rng, context: ExerciseLessonContext) => TParams;
+  generateParams: (rng: Rng, context: ExerciseLessonContext, difficulty?: DifficultyLevel) => TParams;
   /** Re-checks params independently of generateParams's own construction
    * logic — the same discipline `validate.ts` already applies to
    * hand-authored content, now applied to generated content too. */

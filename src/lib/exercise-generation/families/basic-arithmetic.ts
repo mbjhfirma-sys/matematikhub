@@ -1,5 +1,5 @@
 import { randInt, pick, type Rng } from "../rng";
-import type { ExerciseFamilyDefinition, ExerciseLessonContext } from "../types";
+import type { DifficultyLevel, ExerciseFamilyDefinition, ExerciseLessonContext } from "../types";
 import type { DecimalField } from "@/lib/curriculum-pipeline/answer-kinds";
 
 /**
@@ -24,8 +24,23 @@ const OPERATIONS: readonly Operation[] = ["+", "−", "·", "÷"];
 
 export type BasicArithmeticParams = { a: number; op: Operation; b: number };
 
-function buildCandidate(rng: Rng): BasicArithmeticParams {
-  const op = pick(rng, OPERATIONS);
+/**
+ * Directive J item 4's "structural, not just bigger numbers" difficulty:
+ * "foundational" restricts to +/− only — the lesson manuscript's own
+ * gentlest opening shapes, before the harder ×/÷ sign rule is even in
+ * play. "standard" is every operation — this family's original,
+ * unparameterized behavior, unchanged by adding this parameter.
+ * "challenge" forces ×/÷ specifically: the sign rule for multiplication
+ * and division is genuinely harder to reason about than for addition/
+ * subtraction (this lesson's own next operations in difficulty, not the
+ * next LESSON's scope — still never both operands negative, same as
+ * every other tier), with a slightly wider magnitude range on top of
+ * that structural change, not instead of it.
+ */
+function buildCandidate(rng: Rng, difficulty: DifficultyLevel): BasicArithmeticParams {
+  const opPool: readonly Operation[] = difficulty === "foundational" ? ["+", "−"] : difficulty === "challenge" ? ["·", "÷"] : OPERATIONS;
+  const op = pick(rng, opPool);
+  const magnitudeCap = difficulty === "challenge" ? 15 : 12;
 
   if (op === "+" || op === "−") {
     // One operand may be negative (matches the manuscript's −4±3 style);
@@ -38,8 +53,8 @@ function buildCandidate(rng: Rng): BasicArithmeticParams {
   }
 
   if (op === "·") {
-    const magA = randInt(rng, 1, 12);
-    const magB = randInt(rng, 1, 12);
+    const magA = randInt(rng, 1, magnitudeCap);
+    const magB = randInt(rng, 1, magnitudeCap);
     const aNegative = rng() < 0.5;
     // Never both negative — that is HF-MAT-C-01-04's scope, not this lesson's.
     const a = aNegative ? -magA : magA;
@@ -49,8 +64,8 @@ function buildCandidate(rng: Rng): BasicArithmeticParams {
 
   // Division: construct from a clean integer quotient so the result is
   // always exact (this chapter has not taught fraction results yet).
-  const divisor = randInt(rng, 2, 12);
-  const quotientMag = randInt(rng, 1, 12);
+  const divisor = randInt(rng, 2, magnitudeCap);
+  const quotientMag = randInt(rng, 1, magnitudeCap);
   const aNegative = rng() < 0.5;
   const b = aNegative ? -divisor : divisor;
   const quotient = rng() < 0.5 ? -quotientMag : quotientMag;
@@ -101,10 +116,9 @@ export const basicArithmeticFourOperationsFamily: ExerciseFamilyDefinition<Basic
   initialStage: "answer",
   pedagogicalPurpose: ["independent_practice"],
 
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  generateParams(rng: Rng, context: ExerciseLessonContext): BasicArithmeticParams {
+  generateParams(rng: Rng, context: ExerciseLessonContext, difficulty: DifficultyLevel = "standard"): BasicArithmeticParams {
     for (let attempt = 0; attempt < MAX_GENERATION_ATTEMPTS; attempt++) {
-      const candidate = buildCandidate(rng);
+      const candidate = buildCandidate(rng, difficulty);
       if (validateParams(candidate).length === 0) return candidate;
     }
     throw new Error("basic-arithmetic.four-operations.v1: exhausted generation attempts without a valid instance");

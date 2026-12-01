@@ -105,6 +105,51 @@ checkFamily(
   10,
 );
 
+/**
+ * Directive J item 4 — basic-arithmetic.four-operations.v1 is the first
+ * family given real difficulty tiers (structural, not just larger
+ * numbers): "foundational" restricted to +/−, "challenge" restricted to
+ * ×/÷ (the harder sign rule), "standard" unchanged from before this
+ * parameter existed. Verifies the actual constraint each tier claims,
+ * not just that it runs — and that every tier still only ever produces
+ * a validatable instance whose answer key grades the independently
+ * recomputed value as correct, the same cross-check `checkFamily` above
+ * applies to the default tier.
+ */
+void test("basic-arithmetic.four-operations.v1: difficulty tiers each produce their own real operation constraint, and all stay mathematically valid", () => {
+  const context = getLessonContext("HF-MAT-C-01-03");
+  const seenByTier: Record<"foundational" | "standard" | "challenge", Set<string>> = {
+    foundational: new Set(),
+    standard: new Set(),
+    challenge: new Set(),
+  };
+  for (const tier of ["foundational", "standard", "challenge"] as const) {
+    for (let i = 0; i < 60; i++) {
+      const rng = createRng(`difficulty-check:${tier}:${i}`);
+      const params = basicArithmeticFourOperationsFamily.generateParams(rng, context, tier);
+      seenByTier[tier].add(params.op);
+
+      if (tier === "foundational") assert.ok(params.op === "+" || params.op === "−", `foundational must never use ×/÷, got "${params.op}"`);
+      if (tier === "challenge") assert.ok(params.op === "·" || params.op === "÷", `challenge must never use +/−, got "${params.op}"`);
+
+      assert.deepEqual(basicArithmeticFourOperationsFamily.validateParams(params), []);
+      const answerKey = basicArithmeticFourOperationsFamily.buildAnswerKey(params);
+      const expected = params.op === "+" ? params.a + params.b : params.op === "−" ? params.a - params.b : params.op === "·" ? params.a * params.b : params.a / params.b;
+      const outcome = gradeAnswerField(answerKey as never, expected as never);
+      assert.ok(outcome.correct, `${tier} seed ${i}: independent value ${expected} was graded incorrect against ${JSON.stringify(answerKey)}`);
+    }
+  }
+  assert.equal(seenByTier.standard.size, 4, `standard tier should still reach all 4 operations, saw ${[...seenByTier.standard]}`);
+  // Omitting the difficulty argument entirely must behave exactly like "standard"
+  // (every pre-existing call site in the codebase omits it).
+  const rngDefault = createRng("difficulty-check:omitted:0");
+  const rngStandard = createRng("difficulty-check:omitted:0");
+  assert.deepEqual(
+    basicArithmeticFourOperationsFamily.generateParams(rngDefault, context),
+    basicArithmeticFourOperationsFamily.generateParams(rngStandard, context, "standard"),
+  );
+});
+
 checkFamily(
   negativeNumbersSignRulesFamily,
   (p) => {

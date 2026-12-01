@@ -35,6 +35,7 @@ export function GeneratedFractionExercise({
   catalogueCode,
   onGraded,
   preview,
+  mode,
 }: {
   catalogueCode: string;
   onGraded?: () => void;
@@ -42,6 +43,10 @@ export function GeneratedFractionExercise({
    * stateless, non-persisted preview instance instead of the student's
    * real one; see preview.ts's own header comment. */
   preview?: { familyId: string; seed: string };
+  /** "demonstrate" fetches/creates a separate, independently-tracked
+   * instance from the student's practise one; see GeneratedNumericExercise's
+   * own comment for the full behavior this unlocks. Defaults to "practise". */
+  mode?: "practise" | "demonstrate";
 }) {
   const [loadState, setLoadState] = useState<"loading" | "not_approved" | "ready">("loading");
   const [instance, setInstance] = useState<ClientExerciseInstance | null>(null);
@@ -74,14 +79,14 @@ export function GeneratedFractionExercise({
 
   useEffect(() => {
     let cancelled = false;
-    getOrCreateActiveInstance(catalogueCode, preview).then((result) => {
+    getOrCreateActiveInstance(catalogueCode, preview, mode).then((result) => {
       if (!cancelled) applyActiveInstanceResult(result);
     });
     return () => {
       cancelled = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- `preview` is a fresh object literal on every parent render; its own familyId/seed fields are the real, stable dependency
-  }, [catalogueCode, preview?.familyId, preview?.seed]);
+  }, [catalogueCode, preview?.familyId, preview?.seed, mode]);
 
   async function handleFreshFollowUp() {
     setIsLoadingFollowUp(true);
@@ -94,7 +99,7 @@ export function GeneratedFractionExercise({
       setIsComplete(false);
       setExplanationDa(null);
       setHintUsed(false);
-      applyActiveInstanceResult(await getOrCreateActiveInstance(catalogueCode, preview));
+      applyActiveInstanceResult(await getOrCreateActiveInstance(catalogueCode, preview, mode));
     } finally {
       setIsLoadingFollowUp(false);
     }

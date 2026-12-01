@@ -1,0 +1,1 @@
+ALTER TABLE "exercise_instances" ADD COLUMN "mode" "practice_mode" DEFAULT 'practise' NOT NULL;

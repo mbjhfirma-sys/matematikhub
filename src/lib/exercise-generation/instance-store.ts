@@ -2,12 +2,14 @@ import { randomUUID } from "node:crypto";
 import { and, desc, eq } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { exerciseInstances } from "@/lib/db/schema/exercise-generation";
-import { lessons } from "@/lib/db/schema/lessons";
+import { lessons, skills } from "@/lib/db/schema/lessons";
+import { skillEvidence } from "@/lib/db/schema/evidence";
 import { createRng } from "./rng";
 import { getFamily, hasFamily } from "./registry";
 import { registerAllFamilies } from "./families/index";
 import { getLessonContext, getLessonContextOrNull } from "./lesson-contexts";
 import { getFamilyApprovalStatus } from "./family-approval";
+import { deriveDifficultyLevel } from "@/lib/adaptive/difficulty";
 
 registerAllFamilies();
 
@@ -87,7 +89,27 @@ export async function pickApprovedFamily(catalogueCode: string) {
   return null;
 }
 
-export async function getActiveExerciseInstance(userId: string, catalogueCode: string): Promise<ActiveInstanceResult> {
+/** Directive J item 3/4 — the student's current skill evidence for this
+ * lesson, projected to a difficulty tier a family's generator can use.
+ * Missing skill row (most lessons still don't have one outside HF-MAT-C)
+ * or missing evidence (never attempted) both mean "foundational" — the
+ * same default `deriveDifficultyLevel` already gives `undefined`. */
+async function deriveDifficultyLevelForLesson(userId: string, lessonId: string) {
+  const [skill] = await db.select({ id: skills.id }).from(skills).where(eq(skills.lessonId, lessonId)).limit(1);
+  if (!skill) return deriveDifficultyLevel(undefined);
+  const [evidence] = await db
+    .select()
+    .from(skillEvidence)
+    .where(and(eq(skillEvidence.userId, userId), eq(skillEvidence.skillId, skill.id)))
+    .limit(1);
+  return deriveDifficultyLevel(evidence);
+}
+
+export async function getActiveExerciseInstance(
+  userId: string,
+  catalogueCode: string,
+  mode: "practise" | "demonstrate" = "practise",
+): Promise<ActiveInstanceResult> {
   const [lesson] = await db.select({ id: lessons.id }).from(lessons).where(eq(lessons.catalogueCode, catalogueCode)).limit(1);
   if (!lesson) throw new Error(`${catalogueCode} not found`);
 
@@ -95,10 +117,22 @@ export async function getActiveExerciseInstance(userId: string, catalogueCode: s
   const family = await pickApprovedFamily(catalogueCode);
   if (!family) return { status: "not_approved", compatibleFamilyIds: [...context.compatibleFamilyIds] };
 
+  // Scoped by mode too — a demonstrate-mode request must never resume (or
+  // be silently handed) an incomplete PRACTISE instance, since that
+  // instance may already have hints/remediation attached to it. Practise
+  // and demonstrate each get their own independently-resumable instance
+  // per (user, lesson).
   const [existing] = await db
     .select()
     .from(exerciseInstances)
-    .where(and(eq(exerciseInstances.userId, userId), eq(exerciseInstances.lessonId, lesson.id), eq(exerciseInstances.isComplete, false)))
+    .where(
+      and(
+        eq(exerciseInstances.userId, userId),
+        eq(exerciseInstances.lessonId, lesson.id),
+        eq(exerciseInstances.mode, mode),
+        eq(exerciseInstances.isComplete, false),
+      ),
+    )
     .orderBy(desc(exerciseInstances.createdAt))
     .limit(1);
   if (existing) return { status: "active", instance: toClient(existing) };
@@ -110,7 +144,8 @@ export async function getActiveExerciseInstance(userId: string, catalogueCode: s
   // from (familyId, generatorVersion, catalogueCode, seed) alone.
   const seed = randomUUID();
   const rng = createRng(`${family.familyId}:${family.generatorVersion}:${catalogueCode}:${seed}`);
-  const params = family.generateParams(rng, context);
+  const difficulty = await deriveDifficultyLevelForLesson(userId, lesson.id);
+  const params = family.generateParams(rng, context, difficulty);
   const issues = family.validateParams(params);
   if (issues.length > 0) {
     throw new Error(`generated instance failed runtime validation (generator bug): ${issues.join("; ")}`);
@@ -123,6 +158,7 @@ export async function getActiveExerciseInstance(userId: string, catalogueCode: s
       lessonId: lesson.id,
       familyId: family.familyId,
       generatorVersion: family.generatorVersion,
+      mode,
       seed,
       params,
       promptDa: family.buildPromptDa(params),
@@ -164,13 +200,31 @@ export async function completeInstance(
   userId: string,
   correctCount: number,
   totalCount: number,
-): Promise<{ explanationDa: string; lessonId: string }> {
+): Promise<{ explanationDa: string; lessonId: string; alreadyComplete: boolean }> {
   const row = await getOwnInstanceRow(instanceId, userId);
-  await db
+  // Guarded on isComplete=false (mirrors practice/actions.ts's own
+  // status-conditioned UPDATE) so a double-submission — a network retry,
+  // a double-click racing two requests — only ever performs the completion
+  // side effects once. Without this, recordDemonstrateResult's correct-path
+  // counter would increment twice for one real completion, which is exactly
+  // the "mastery inflation through repeated submissions" the brief
+  // prohibits.
+  const updated = await db
     .update(exerciseInstances)
     .set({ isComplete: true, correctCount, totalCount, updatedAt: new Date() })
-    .where(eq(exerciseInstances.id, instanceId));
-  return { explanationDa: row.explanationDa, lessonId: row.lessonId };
+    .where(and(eq(exerciseInstances.id, instanceId), eq(exerciseInstances.isComplete, false)))
+    .returning({ id: exerciseInstances.id });
+  return { explanationDa: row.explanationDa, lessonId: row.lessonId, alreadyComplete: updated.length === 0 };
+}
+
+export async function getInstanceMode(instanceId: string, userId: string): Promise<"practise" | "demonstrate"> {
+  const row = await getOwnInstanceRow(instanceId, userId);
+  return row.mode;
+}
+
+export async function getInstanceLessonId(instanceId: string, userId: string): Promise<string> {
+  const row = await getOwnInstanceRow(instanceId, userId);
+  return row.lessonId;
 }
 
 /** Server-side only — never sent to the client ahead of completion. */

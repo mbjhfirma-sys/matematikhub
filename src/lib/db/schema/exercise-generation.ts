@@ -1,6 +1,7 @@
 import { pgTable, uuid, text, jsonb, timestamp, boolean, integer } from "drizzle-orm/pg-core";
 import { users } from "./auth";
 import { lessons, reviewDecisionEnum } from "./lessons";
+import { practiceModeEnum } from "./practice";
 
 /**
  * Family-level review (master prompt's own explicit instruction: review and
@@ -59,6 +60,16 @@ export const exerciseInstances = pgTable("exercise_instances", {
     .references(() => lessons.id, { onDelete: "cascade" }),
   familyId: text("family_id").notNull(),
   generatorVersion: text("generator_version").notNull(),
+  // Which assessment flow generated this instance — reuses the same
+  // "practise" | "demonstrate" distinction the older STX practice-session
+  // system already made (practiceModeEnum), rather than inventing a second
+  // mode vocabulary. Default "practise" keeps every existing row and call
+  // site unchanged; only a caller that explicitly asks for "demonstrate"
+  // gets a separate, independently-tracked instance. The server derives
+  // evidence-recording behavior from THIS persisted column, never from a
+  // client-supplied flag, so a request can't claim "demonstrate" to skip
+  // the independent-assessment rules from the outside.
+  mode: practiceModeEnum("mode").notNull().default("practise"),
   seed: text("seed").notNull(),
   params: jsonb("params").notNull().$type<unknown>(),
   promptDa: text("prompt_da").notNull(),

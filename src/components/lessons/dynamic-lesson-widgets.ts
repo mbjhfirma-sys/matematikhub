@@ -21,7 +21,16 @@ import { GeneratedPointPlacementExercise } from "@/components/lessons/GeneratedP
 // do yet (CLAUDE.md: don't build for a case that doesn't exist).
 export const DYNAMIC_LESSON_WIDGETS: Record<
   string,
-  React.ComponentType<{ catalogueCode: string; onGraded?: () => void; preview?: { familyId: string; seed: string } }>
+  React.ComponentType<{
+    catalogueCode: string;
+    onGraded?: () => void;
+    preview?: { familyId: string; seed: string };
+    // Only the widgets in MODE_AWARE_WIDGETS below actually read this —
+    // declared here (optional) so the Demonstrate page can pass it through
+    // a plain record lookup without an excess-property error; isModeAwareWidget
+    // is the real gate deciding whether a widget honors it.
+    mode?: "practise" | "demonstrate";
+  }>
 > = {
   "HF-MAT-C-17-07": GeneratedTriangleExercise,
   "HF-MAT-C-05-06": GeneratedEquationStepsExercise,
@@ -100,4 +109,34 @@ export const DYNAMIC_LESSON_WIDGETS: Record<
   "HF-MAT-C-09-11": GeneratedNumericExercise,
   "HF-MAT-C-09-12": GeneratedNumericExercise,
   "HF-MAT-C-09-13": GeneratedNumericExercise,
+  "HF-MAT-C-10-02": GeneratedNumericExercise,
+  "HF-MAT-C-10-03": GeneratedNumericExercise,
+  "HF-MAT-C-10-05": GeneratedNumericExercise,
 };
+
+/**
+ * Which of the widgets above actually thread a `mode` prop through to
+ * `getOrCreateActiveInstance` and so can safely render a genuine,
+ * independently-tracked Demonstrate instance (directive: "integrate
+ * dynamic generation into Demonstrate mode"). Derived from the single
+ * map above rather than duplicating the catalogue-code list — a widget
+ * not in this set still works perfectly for Practise; it just isn't
+ * wired into Demonstrate yet, and the Demonstrate page must know that
+ * honestly rather than silently handing it a `mode` prop it ignores
+ * (which would resume/create a plain practise instance under an
+ * "independent assessment" heading).
+ */
+const MODE_AWARE_WIDGETS: ReadonlySet<unknown> = new Set([
+  GeneratedNumericExercise,
+  GeneratedFractionExercise,
+  GeneratedEquationStepsExercise,
+]);
+
+/** A plain boolean predicate rather than a component-returning function —
+ * the caller still resolves the actual widget via a direct index into
+ * `DYNAMIC_LESSON_WIDGETS` so the JSX tag stays a stable object reference,
+ * not one produced by a function call during render. */
+export function isModeAwareWidget(catalogueCode: string): boolean {
+  const widget = DYNAMIC_LESSON_WIDGETS[catalogueCode];
+  return !!widget && MODE_AWARE_WIDGETS.has(widget);
+}
