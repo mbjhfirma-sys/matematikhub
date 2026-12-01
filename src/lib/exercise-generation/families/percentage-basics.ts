@@ -93,4 +93,21 @@ export const percentageBasicsConvertFamily: ExerciseFamilyDefinition<PercentageC
     }
     return ["Gang decimaltallet med 100 for at få procent."];
   },
+
+  // Off by a factor of 10 in either direction — dividing/multiplying by
+  // 10 instead of 100 — happens to land on the exact same wrong value
+  // (percentWhole/10) for both directions, since to_percent's decimal
+  // input is itself percentWhole/100. percentWhole is always >= 1, so
+  // percentWhole/10 can never equal percentWhole/100 or percentWhole
+  // itself — this wrong value never collides with either direction's
+  // correct answer.
+  buildMisconceptionFeedbackDa(params, studentValue) {
+    const num = typeof studentValue === "number" ? studentValue : parseFloat(String(studentValue).replace(",", "."));
+    if (!Number.isFinite(num)) return undefined;
+    const offByTen = params.percentWhole / 10;
+    if (Math.abs(num - offByTen) < 1e-9) {
+      return "Det ligner, du har divideret/ganget med 10 i stedet for 100 — procent betyder hundrededele, ikke tiendedele.";
+    }
+    return undefined;
+  },
 };

@@ -27,6 +27,7 @@ import { signUpTestUser } from "./helpers";
 const FAMILIES = [
   { familyId: "percentage-calculate.of-quantity.v1", generatorVersion: "percentage-calculate-of-quantity-v1" },
   { familyId: "fraction-arithmetic.addition.v1", generatorVersion: "fraction-arithmetic-v1" },
+  { familyId: "interest-formula.capital-growth.v1", generatorVersion: "interest-formula-capital-growth-v1" },
 ];
 
 const approvalRowIds: string[] = [];
@@ -190,5 +191,35 @@ test.describe("intelligent feedback engine — real-browser checks", () => {
       await expect(page.getByText(/lagt tællere og nævnere sammen hver for sig/)).toBeVisible();
       await expect(page.getByText(/har forskellige nævnere/)).toBeVisible();
     }
+  });
+
+  test("interest-formula.capital-growth.v1: two 'simpel rente' wrong answers trigger the simple-vs-compound bar illustration", async ({ page }) => {
+    await signUpTestUser(page, "interest-remediation-e2e");
+    await page.goto(await lessonUrl("HF-MAT-C-08-03"));
+
+    const promptLocator = page.locator("main p.font-medium").first();
+    await expect(promptLocator).toBeVisible({ timeout: 15000 });
+    const prompt = (await promptLocator.textContent()) ?? "";
+    const m = prompt.match(/Du sætter ([\d.,]+) kr\. i banken til en rente på (\d+) % pr\. år\. Hvor stor er (.+?) efter (\d+) år\?/);
+    if (!m) throw new Error(`could not parse prompt: ${prompt}`);
+    const K0 = parseKr(m[1]);
+    const percent = Number(m[2]);
+    const isInterestGained = m[3].includes("rentegevinst");
+    const n = Number(m[4]);
+
+    const r = percent / 100;
+    const simpleGained = Math.round(K0 * r * n * 100) / 100;
+    const simpleFinal = Math.round((K0 + simpleGained) * 100) / 100;
+    const simpleValue = isInterestGained ? simpleGained : simpleFinal;
+
+    for (let attempt = 0; attempt < 2; attempt++) {
+      await page.getByPlaceholder("Dit svar").fill(String(simpleValue));
+      await page.getByRole("button", { name: "Tjek svar", exact: true }).click();
+    }
+
+    await expect(page.getByText(/SIMPEL rente/)).toBeVisible();
+    await expect(page.getByText("rentes rente").first()).toBeVisible();
+    await expect(page.getByText("simpel rente").first()).toBeVisible();
+    await expect(page.getByText(new RegExp(`Efter ${n} år er forskellen`))).toBeVisible();
   });
 });

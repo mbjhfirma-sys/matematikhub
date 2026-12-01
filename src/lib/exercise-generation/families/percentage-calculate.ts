@@ -198,6 +198,21 @@ export const percentageCalculateShareFamily: ExerciseFamilyDefinition<Percentage
       `${params.part} divideret med ${params.whole} giver decimaltallet. Gang det med 100.`,
     ];
   },
+
+  // Swapped part and whole — divided the whole by the part instead of
+  // the part by the whole. Only possible to confuse when part != whole
+  // (validateParams already guarantees part <= whole; when part === whole
+  // the swapped formula gives the same 100% either way).
+  buildMisconceptionFeedbackDa(params, studentValue) {
+    if (params.part === params.whole) return undefined;
+    const num = typeof studentValue === "number" ? studentValue : parseFloat(String(studentValue).replace(",", "."));
+    if (!Number.isFinite(num)) return undefined;
+    const swapped = (params.whole / params.part) * 100;
+    if (Math.abs(num - swapped) < 1e-9) {
+      return `Det ligner, du har byttet om på del og helhed (${params.whole}/${params.part} i stedet for ${params.part}/${params.whole}) — delen skal altid divideres med helheden, ikke omvendt.`;
+    }
+    return undefined;
+  },
 };
 
 // ---------------------------------------------------------------------------
@@ -274,5 +289,25 @@ export const percentageCalculateFindOriginalFamily: ExerciseFamilyDefinition<Per
       "Find hvilken andel af den oprindelige pris, du faktisk kender beløbet for, og divider med den andel — gang eller træk ikke bagfra i den nye pris.",
       `Den kendte pris svarer til ${factorPercent} % af den oprindelige pris, altså faktoren ${factorPercent / 100}. Divider den kendte pris med denne faktor.`,
     ];
+  },
+
+  // The exact mistake buildExplanationDa already warns against: applying
+  // the percentage to the NEW value (adding it back for a discount,
+  // subtracting it for an increase) instead of dividing by the right
+  // factor. Checked against the real `original` to rule out any
+  // coincidental overlap for this specific instance before firing.
+  buildMisconceptionFeedbackDa(params, studentValue) {
+    const num = typeof studentValue === "number" ? studentValue : parseFloat(String(studentValue).replace(",", "."));
+    if (!Number.isFinite(num)) return undefined;
+    const resultAmount = params.resultNumerator / 100;
+    const appliedToNewValue =
+      params.scenario === "discount"
+        ? resultAmount + (params.percent * resultAmount) / 100
+        : resultAmount - (params.percent * resultAmount) / 100;
+    if (appliedToNewValue === params.original) return undefined;
+    if (Math.abs(num - appliedToNewValue) < 1e-9) {
+      return `Det ligner, du har ${params.scenario === "discount" ? "lagt" : "trukket"} ${params.percent} % af den NYE pris ${params.scenario === "discount" ? "til" : "fra"} — men procenten skal regnes af den OPRINDELIGE pris, som du først skal finde. Divider i stedet.`;
+    }
+    return undefined;
   },
 };

@@ -111,4 +111,21 @@ export const powerMeaningEvaluateFamily: ExerciseFamilyDefinition<PowerMeaningPa
     if (params.sign === "bare") return ["Uden en parentes om det negative tal gælder minusset kun udenom potensen, ikke grundtallet selv."];
     return ["Skriv potensen ud som gentagen multiplikation af grundtallet med sig selv."];
   },
+
+  // The lesson's own central misconception: treating a^n as a*n instead
+  // of n-fold repeated multiplication. Only checked for sign "positive" —
+  // the "bare"/"parenthesized" variants' own sign handling makes which
+  // single wrong formula a student most likely produced genuinely
+  // ambiguous, and a wrong guess there would be a fabricated diagnosis.
+  buildMisconceptionFeedbackDa(params, studentValue) {
+    if (params.sign !== "positive") return undefined;
+    const num = typeof studentValue === "number" ? studentValue : parseFloat(String(studentValue).replace(",", "."));
+    if (!Number.isFinite(num)) return undefined;
+    const multipliedInstead = params.magnitude * params.exponent;
+    if (multipliedInstead === computeValue(params)) return undefined; // never possible to distinguish from the correct answer here
+    if (Math.abs(num - multipliedInstead) < 1e-9) {
+      return `Det ligner, du har ganget grundtal og eksponent sammen (${params.magnitude} · ${params.exponent} = ${multipliedInstead}) i stedet for at gange grundtallet med sig selv ${params.exponent} gange: ${formatExpandedForm(params)}.`;
+    }
+    return undefined;
+  },
 };

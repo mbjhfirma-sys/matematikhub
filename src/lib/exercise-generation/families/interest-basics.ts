@@ -163,4 +163,23 @@ export const interestYearByYearFamily: ExerciseFamilyDefinition<InterestYearByYe
   buildHintsDa(params) {
     return [`Beregn saldoen år for år: hvert år lægges ${params.percent} % af den AKTUELLE saldo til — ikke ${params.percent} % af den oprindelige startkapital.`];
   },
+
+  // The exact mistake this lesson exists to correct: computing percent%
+  // of the ORIGINAL startCapital every year (the same amount year after
+  // year, as if it were simpel rente) instead of percent% of that year's
+  // own, already-grown balance. askYear is always 2 or 3 (never 1), so
+  // this wrong value can never coincide with the real year-1 amount —
+  // still checked against the real expected value for this instance.
+  buildMisconceptionFeedbackDa(params, studentValue) {
+    const num = typeof studentValue === "number" ? studentValue : parseFloat(String(studentValue).replace(",", "."));
+    if (!Number.isFinite(num)) return undefined;
+    const interests = yearlyInterestOre(params.startCapital, params.percent, params.askYear);
+    const expected = interests[params.askYear - 1] / 100;
+    const sameEveryYear = (params.startCapital * params.percent) / 100;
+    if (sameEveryYear === expected) return undefined;
+    if (Math.abs(num - sameEveryYear) < 1e-9) {
+      return `Det ligner, du har beregnet ${params.percent} % af den OPRINDELIGE startkapital (samme beløb hvert år) — men ved rentes rente beregnes renten hvert år af den NYE, allerede voksede saldo.`;
+    }
+    return undefined;
+  },
 };

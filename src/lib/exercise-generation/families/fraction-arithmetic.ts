@@ -252,6 +252,24 @@ export const fractionMultiplicationFamily: ExerciseFamilyDefinition<FractionBina
   buildHintsDa() {
     return ["Gang tællerne med hinanden, og gang nævnerne med hinanden — du behøver ikke en fællesnævner til multiplikation."];
   },
+
+  // The addition-style mistake: finding a common denominator and
+  // cross-multiplying numerators, even though multiplication needs
+  // neither. Only a real misconception when the denominators actually
+  // differ (when aD === bD, aN*bD+bN*aD over aD*bD reduces to the exact
+  // same value as the correct product, so it can't be flagged).
+  buildMisconceptionFeedbackDa(params, studentValue) {
+    if (params.aD === params.bD) return undefined;
+    const parsed = parseFractionInput(String(studentValue));
+    if (!parsed) return undefined;
+    const [n, d] = parsed;
+    const additionStyleN = params.aN * params.bD + params.bN * params.aD;
+    const additionStyleD = params.aD * params.bD;
+    if (n === additionStyleN && d === additionStyleD) {
+      return "Det ligner, du har fundet en fællesnævner og lagt tællerne sammen — det er addition-metoden. Til multiplikation skal du bare gange tæller med tæller og nævner med nævner, uden fællesnævner.";
+    }
+    return undefined;
+  },
 };
 
 export const fractionDivisionFamily: ExerciseFamilyDefinition<FractionBinaryOpParams, ExactFractionAnswerKey> = {
@@ -281,5 +299,19 @@ export const fractionDivisionFamily: ExerciseFamilyDefinition<FractionBinaryOpPa
 
   buildHintsDa() {
     return ["Vend den brøk du dividerer MED om (byt tæller og nævner), og gang i stedet for at dividere."];
+  },
+
+  // Forgot to flip the second fraction — multiplied straight across as if
+  // this were fraction-arithmetic.multiplication.v1 instead. bN != bD by
+  // construction (the divisor is always a proper fraction), so this wrong
+  // value can never coincide with the real quotient.
+  buildMisconceptionFeedbackDa(params, studentValue) {
+    const parsed = parseFractionInput(String(studentValue));
+    if (!parsed) return undefined;
+    const [n, d] = parsed;
+    if (n === params.aN * params.bN && d === params.aD * params.bD) {
+      return "Det ligner, du har ganget tæller med tæller og nævner med nævner uden at vende den anden brøk om først — ved division skal du vende den brøk, du dividerer MED, og derefter gange.";
+    }
+    return undefined;
   },
 };

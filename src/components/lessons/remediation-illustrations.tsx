@@ -6,6 +6,11 @@ import { formatKr } from "@/lib/exercise-generation/families/money-format";
 import type { FractionBinaryOpParams } from "@/lib/exercise-generation/families/fraction-arithmetic";
 import type { LinearEquationParams } from "@/lib/exercise-generation/families/linear-equation";
 import type { PercentageOfQuantityParams } from "@/lib/exercise-generation/families/percentage-calculate";
+import type {
+  InterestCapitalGrowthParams,
+  InterestFindStartingCapitalParams,
+  InterestFindRateParams,
+} from "@/lib/exercise-generation/families/interest-formula";
 
 /**
  * Failure-triggered illustrations (master prompt §2): each one is derived
@@ -104,9 +109,68 @@ export function PercentageOfQuantityIllustration({ params, studentValue }: Remed
   );
 }
 
+function roundToOere(value: number): number {
+  return Math.round(value * 100) / 100;
+}
+
+/**
+ * Shared by the three interest-formula families below — the chapter's own
+ * central misconception (simpel vs. sammensat rente) made visible as a
+ * year-by-year bar comparison, computed directly from the exact instance's
+ * own K0/rate/n rather than the fixed presets `interest-timeline.compound-
+ * growth.v1` (teaching mode) uses, so it stays a genuine illustration of
+ * THIS exercise, not a generic demo.
+ */
+function SimpleVsCompoundBars({ K0, ratePercent, n }: { K0: number; ratePercent: number; n: number }) {
+  const r = ratePercent / 100;
+  const years = Array.from({ length: n }, (_, i) => i + 1);
+  const compound = years.map((year) => roundToOere(K0 * Math.pow(1 + r, year)));
+  const simple = years.map((year) => roundToOere(K0 * (1 + r * year)));
+  const maxAbs = Math.max(...compound, ...simple, 1);
+  const finalDifference = roundToOere(compound[n - 1] - simple[n - 1]);
+  return (
+    <div className="flex flex-col gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4 dark:border-amber-900 dark:bg-amber-950/40">
+      <p className="text-sm text-amber-800 dark:text-amber-300">
+        Rentes rente (sammensat) vokser hurtigere end simpel rente, fordi hvert års rente beregnes af den allerede voksede saldo, ikke kun af startkapitalen {formatKr(K0)}:
+      </p>
+      <div className="flex flex-col gap-2">
+        {years.map((year) => (
+          <div key={year} className="flex flex-col gap-0.5">
+            <span className="text-xs font-medium text-neutral-500 dark:text-neutral-400">år {year}</span>
+            <ImbalanceBar value={compound[year - 1]} maxAbs={maxAbs} colorClass="bg-emerald-400/70" label="rentes rente" />
+            <ImbalanceBar value={simple[year - 1]} maxAbs={maxAbs} colorClass="bg-amber-400/70" label="simpel rente" />
+          </div>
+        ))}
+      </div>
+      <p className="text-sm text-amber-800 dark:text-amber-300">
+        Efter {n} år er forskellen {formatKr(finalDifference)} — det er selve rentes-rente-effekten.
+      </p>
+    </div>
+  );
+}
+
+export function InterestCapitalGrowthIllustration({ params }: RemediationIllustrationProps) {
+  const p = params as InterestCapitalGrowthParams;
+  return <SimpleVsCompoundBars K0={p.K0} ratePercent={p.percent} n={p.n} />;
+}
+
+export function InterestFindStartingCapitalIllustration({ params }: RemediationIllustrationProps) {
+  const p = params as InterestFindStartingCapitalParams;
+  return <SimpleVsCompoundBars K0={p.K0} ratePercent={p.percent} n={p.n} />;
+}
+
+export function InterestFindRateIllustration({ params }: RemediationIllustrationProps) {
+  const p = params as InterestFindRateParams;
+  if (p.percentSigned <= 0) return null; // the simple/compound comparison bars assume growth; a falling rate renders confusingly as "negative growth" bars
+  return <SimpleVsCompoundBars K0={p.K0} ratePercent={p.percentSigned} n={p.n} />;
+}
+
 export const REMEDIATION_ILLUSTRATIONS: Record<string, React.ComponentType<RemediationIllustrationProps>> = {
   "fraction-arithmetic.addition.v1": FractionCommonDenominatorIllustration,
   "fraction-arithmetic.subtraction.v1": FractionCommonDenominatorIllustration,
   "linear-equation.two-step.v1": EquationImbalanceIllustration,
   "percentage-calculate.of-quantity.v1": PercentageOfQuantityIllustration,
+  "interest-formula.capital-growth.v1": InterestCapitalGrowthIllustration,
+  "interest-formula.find-starting-capital.v1": InterestFindStartingCapitalIllustration,
+  "interest-formula.find-rate.v1": InterestFindRateIllustration,
 };

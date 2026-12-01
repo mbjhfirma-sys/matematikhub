@@ -43,6 +43,9 @@ const ILLUSTRATED_FAMILIES = new Set<string>([
   "fraction-arithmetic.subtraction.v1",
   "linear-equation.two-step.v1",
   "percentage-calculate.of-quantity.v1",
+  "interest-formula.capital-growth.v1",
+  "interest-formula.find-starting-capital.v1",
+  "interest-formula.find-rate.v1",
 ]);
 
 export function illustrationKeyForFamily(familyId: string): string | null {

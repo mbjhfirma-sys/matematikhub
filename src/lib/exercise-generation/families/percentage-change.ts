@@ -128,6 +128,22 @@ export const percentageApplyFactorFamily: ExerciseFamilyDefinition<PercentageApp
     const factor = 1 + params.percentSigned / 100;
     return [`Brug S = B · F, hvor F = 1 + r = ${factor}. Multiplicer den oprindelige størrelse med F.`];
   },
+
+  // Answered with the absolute CHANGE (B · r) instead of the new total
+  // (B · F) — forgetting that S is the whole new amount, not just how
+  // much it moved by. Only possible to confuse when percentSigned != 0
+  // (otherwise both formulas agree the change is 0, but S still equals B
+  // either way, so there's nothing to misdiagnose).
+  buildMisconceptionFeedbackDa(params, studentValue) {
+    if (params.percentSigned === 0) return undefined;
+    const num = typeof studentValue === "number" ? studentValue : parseFloat(String(studentValue).replace(",", "."));
+    if (!Number.isFinite(num)) return undefined;
+    const changeOnly = (params.baseAmount * params.percentSigned) / 100;
+    if (Math.abs(num - changeOnly) < 1e-9) {
+      return "Det ligner, du har beregnet ÆNDRINGEN (B · r) i stedet for den nye samlede værdi (B · F) — opgaven spørger om den nye værdi, ikke kun hvor meget den ændrede sig med.";
+    }
+    return undefined;
+  },
 };
 
 // ---------------------------------------------------------------------------
@@ -198,6 +214,22 @@ export const percentageFindRateFamily: ExerciseFamilyDefinition<PercentageFindRa
   buildHintsDa(params) {
     return [`Brug r = S/B − 1, hvor B = ${params.before} er begyndelsesværdien og S er slutværdien. Nævneren er altid begyndelsesværdien.`];
   },
+
+  // Divided by the AFTER value instead of the before value — the same
+  // mistake buildExplanationDa already warns about. percentSigned != 0
+  // (enforced by validateParams) guarantees before != after, so this
+  // wrong-denominator formula can never coincide with the correct one.
+  buildMisconceptionFeedbackDa(params, studentValue) {
+    const num = typeof studentValue === "number" ? studentValue : parseFloat(String(studentValue).replace(",", "."));
+    if (!Number.isFinite(num)) return undefined;
+    const after = (params.before * (100 + params.percentSigned)) / 100;
+    const wrongPercent = ((after - params.before) * 100) / after;
+    const wrongValue = params.answerUnit === "rate" ? wrongPercent / 100 : wrongPercent;
+    if (Math.abs(num - wrongValue) < 1e-9) {
+      return "Det ligner, du har divideret med slutværdien i stedet for begyndelsesværdien — nævneren i r = S/B − 1 er altid begyndelsesværdien (B), ikke slutværdien.";
+    }
+    return undefined;
+  },
 };
 
 // ---------------------------------------------------------------------------
@@ -265,5 +297,19 @@ export const percentageRepeatedFamily: ExerciseFamilyDefinition<PercentageRepeat
 
   buildHintsDa() {
     return ["Gang de to fremskrivningsfaktorer (1+r) sammen, og træk derefter 1 fra for at finde den samlede ændring. Du må ikke bare lægge de to procenter sammen."];
+  },
+
+  // The naive-sum mistake — adding the two step percentages directly
+  // instead of compounding the factors. Algebraically impossible to
+  // coincide with the correct netPercent given percent1,percent2 != 0
+  // (see the derivation in this family's own validateParams comment).
+  buildMisconceptionFeedbackDa(params, studentValue) {
+    const num = typeof studentValue === "number" ? studentValue : parseFloat(String(studentValue).replace(",", "."));
+    if (!Number.isFinite(num)) return undefined;
+    const naiveSum = params.percent1 + params.percent2;
+    if (Math.abs(num - naiveSum) < 1e-9) {
+      return `Det ligner, du har lagt de to procenter sammen direkte (${params.percent1} % + ${params.percent2} % = ${naiveSum} %) — men det andet trin regnes af den NYE pris, ikke den oprindelige, så de skal ganges som faktorer, ikke lægges sammen.`;
+    }
+    return undefined;
   },
 };

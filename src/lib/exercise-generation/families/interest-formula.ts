@@ -90,6 +90,24 @@ export const interestCapitalGrowthFamily: ExerciseFamilyDefinition<InterestCapit
   buildHintsDa(params) {
     return [`Brug kapitalfremskrivningsformlen K = K₀ · (1+r)ⁿ med K₀ = ${params.K0}, r = ${params.percent / 100} og n = ${params.n}.`];
   },
+
+  // The chapter's own central misconception: simpel rente (K0·r·n, linear
+  // growth) instead of rentes rente (K0·(1+r)^n, compounding). For n=1 the
+  // two formulas are algebraically identical, so there's nothing to
+  // distinguish — the hook only fires for n >= 2.
+  buildMisconceptionFeedbackDa(params, studentValue) {
+    if (params.n < 2) return undefined;
+    const num = typeof studentValue === "number" ? studentValue : parseFloat(String(studentValue).replace(",", "."));
+    if (!Number.isFinite(num)) return undefined;
+    const r = params.percent / 100;
+    const simpleGained = roundToOere(params.K0 * r * params.n);
+    const simpleFinal = roundToOere(params.K0 + simpleGained);
+    const simpleValue = params.target === "final_capital" ? simpleFinal : simpleGained;
+    if (Math.abs(num - simpleValue) < 1e-9) {
+      return `Det ligner, du har brugt SIMPEL rente (samme beløb lagt til hver gang: K₀ · r · n) i stedet for RENTES RENTE, hvor renten også beregnes af de tidligere tilskrevne renter: K = K₀ · (1+r)ⁿ.`;
+    }
+    return undefined;
+  },
 };
 
 // ---------------------------------------------------------------------------
@@ -210,6 +228,21 @@ export const interestFindStartingCapitalFamily: ExerciseFamilyDefinition<Interes
   buildHintsDa(params) {
     return [`Divider slutkapitalen med (1 + ${params.percent / 100})^${params.n} — ikke med n gange renten.`];
   },
+
+  // Divided by (1 + r·n) — the simpel-rente denominator — instead of
+  // (1+r)^n. Identical to the correct formula when n=1, so only checked
+  // for n >= 2.
+  buildMisconceptionFeedbackDa(params, studentValue) {
+    if (params.n < 2) return undefined;
+    const num = typeof studentValue === "number" ? studentValue : parseFloat(String(studentValue).replace(",", "."));
+    if (!Number.isFinite(num)) return undefined;
+    const K = roundToOere(params.K0 * Math.pow(1 + params.percent / 100, params.n));
+    const simpleStartingCapital = K / (1 + (params.percent / 100) * params.n);
+    if (Math.abs(num - simpleStartingCapital) < 1e-9) {
+      return `Det ligner, du har divideret med (1 + r·n) — simpel rente — i stedet for (1+r)ⁿ. Startkapitalen skal findes med K₀ = K/(1+r)ⁿ.`;
+    }
+    return undefined;
+  },
 };
 
 // ---------------------------------------------------------------------------
@@ -277,6 +310,22 @@ export const interestFindRateFamily: ExerciseFamilyDefinition<InterestFindRatePa
 
   buildHintsDa(params) {
     return [`Tag den ${params.n}.-rod af forholdet mellem slutkapital og startkapital for at finde fremskrivningsfaktoren for ÉN termin, og træk derefter 1 fra.`];
+  },
+
+  // Divided the total growth evenly across n terminer (simpel rente) —
+  // r = (K/K0 - 1)/n — instead of taking the n-th root. Identical to the
+  // correct rate when n=1, so only checked for n >= 2.
+  buildMisconceptionFeedbackDa(params, studentValue) {
+    if (params.n < 2) return undefined;
+    const num = typeof studentValue === "number" ? studentValue : parseFloat(String(studentValue).replace(",", "."));
+    if (!Number.isFinite(num)) return undefined;
+    const K = roundToOere(params.K0 * Math.pow(1 + params.percentSigned / 100, params.n));
+    const simpleRate = (K / params.K0 - 1) / params.n;
+    const simpleValue = params.answerUnit === "rate" ? simpleRate : simpleRate * 100;
+    if (Math.abs(num - simpleValue) < 1e-9) {
+      return "Det ligner, du har delt den samlede ændring jævnt ud over terminerne (simpel rente) i stedet for at tage n'te roden af forholdet mellem slutkapital og startkapital.";
+    }
+    return undefined;
   },
 };
 

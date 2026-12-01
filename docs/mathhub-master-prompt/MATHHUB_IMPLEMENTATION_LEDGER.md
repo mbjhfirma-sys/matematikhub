@@ -1015,13 +1015,50 @@ directive's own "avoid repeated calls during debugging." Full isolated suite re-
 afterward: 34/34, including the 3 Exercise Studio tests fixed this same pass (see "Known defects
 and open items").
 
-**Explicitly not done this pass** (real scope, not hidden): illustrations/hooks exist for only
-3 of 65 families, not all of them; the AI explanation prompt doesn't yet include the lesson's own
-`learningObjective` (matches `ai-explain.ts`'s existing, narrower precedent — `promptDa` alone —
-rather than a scope increase); no illustration exists yet for a family with no teaching-activity-
-adjacent presentational component to reuse (most of the other 62 families); `contentHash`
+**Explicitly not done in the first pass** (superseded below, kept for the historical record):
+illustrations/hooks existed for only 3 of 65 families; the AI explanation prompt doesn't yet
+include the lesson's own `learningObjective` (matches `ai-explain.ts`'s existing, narrower
+precedent — `promptDa` alone — rather than a scope increase, still true); `contentHash`
 re-review coverage does not yet extend to the new misconception hooks or illustration components
-(same pre-existing gap as teaching activities, not newly introduced).
+(still true — see "Exact next development action").
+
+### Directive E item 2 — expanded misconception/illustration coverage (4 → 20 of 65 families)
+
+16 new `buildMisconceptionFeedbackDa` hooks added this pass, each independently verified across
+100–200 generated seeds (`tests/remediation-coverage-expansion.test.ts`, 17 new tests; full suite
+474/474): `power-meaning.evaluate.v1` (base·exponent instead of repeated multiplication, sign
+"positive" only — the other two sign variants' own ambiguity was deliberately left alone rather
+than guess); `fraction-arithmetic.multiplication.v1` (addition-style common-denominator mistake)
+and `.division.v1` (forgot to flip the divisor); `percentage-basics.convert.v1` (off by a factor
+of 10); both `percentage-rate.*` families (forgot to divide by 100 / forgot the "+1" in F=1+r /
+misread F·100 as the percent); all three `percentage-change.*` families (B·r instead of B·F;
+divided by the after-value instead of before; the naive-sum mistake for repeated changes);
+`percentage-points.vs-relative.v1` (answering with the OTHER quantity — procentpoint vs. relativ
+ændring — than the one asked for); `percentage-calculate.share.v1` (swapped part/whole) and
+`.find-original.v1` (applied the percentage to the new value instead of solving backward);
+`interest-formula.capital-growth.v1`, `.find-starting-capital.v1`, and `.find-rate.v1` (simpel
+rente — K₀·(1+r·n) — instead of rentes rente, for n ≥ 2 only; identical to the correct formula
+at n=1, so deliberately not checked there); `interest-compound.year-by-year.v1` (the lesson's own
+point — the same interest amount every year, off the original startCapital, instead of that
+year's own grown balance).
+
+3 new illustrations (`remediation-illustrations.tsx`), all reusing the SAME simple-vs-compound
+bar computation (`SimpleVsCompoundBars`, a fresh small component — NOT the `interest-timeline
+.compound-growth.v1` teaching activity, whose `computeModel` only accepts a fixed 3-value
+startCapital preset index, incompatible with these families' own arbitrary generated K₀) for
+`interest-formula.capital-growth.v1`, `.find-starting-capital.v1`, and `.find-rate.v1` — one new
+e2e test confirms the bars actually render in a real browser for capital-growth (`generated-
+remediation.spec.ts`). `interest-formula.find-rate.v1`'s illustration deliberately returns `null`
+for a negative rate (the bar-growth visual would read confusingly as "negative growth" bars).
+
+**Still not done** (real scope, 45 of 65 families untouched): chapters 01 (arithmetic, besides
+power-meaning and order-of-operations), 02 (fraction-meaning, -simplify, -algebra), 03 (powers/
+roots besides power-meaning.evaluate), 04 (algebra), 05 (equations/formulas besides the two-step
+family), 06 (formula rearrangement), and interest-basics' single-rentetilskrivning family,
+interest-rate's two period-conversion families, interest-compare, and interest-formula's one-step
+rollforward (simple/compound are identical for a single step — genuinely nothing to distinguish,
+not an oversight). Each would need the same per-family treatment: find a real, common, confidently-
+identifiable mistake, independently-tested across many seeds — not a mechanical batch job.
 
 ## Manuscript-alignment coverage
 
@@ -1317,11 +1354,12 @@ domains (see "Intelligent feedback engine (Directive D)" above). Remaining, in p
 
 1. ~~Apply migration `0025_fantastic_phil_sheldon.sql` to production~~ — **DONE** (Directive E
    item 1, user-authorized; see "Intelligent feedback engine" above for the safety checklist).
-2. **Extend the feedback engine to more families** — only 4 of 65 have a `buildMisconceptionFeedbackDa`
-   hook and only 3 have a remediation illustration. Same pattern each time: find a real, common
-   mistake the family's own structure can recognize, add the hook, reuse an existing
-   presentational component for the illustration where one fits, add independently-recomputed
-   unit tests across many seeds (never a single example).
+2. ~~Extend the feedback engine to more families~~ — **PARTLY DONE** (Directive E item 2: 4 → 20 of
+   65 families now have a `buildMisconceptionFeedbackDa` hook, 4 → 7 have a remediation
+   illustration; see "Directive E item 2" above). 45 families remain, concentrated in chapters
+   01–06 — continue the same per-family pattern (a real, common, confidently-identifiable
+   mistake; independently-tested across many seeds; an illustration only where a genuine one
+   exists to build, never a decorative placeholder).
 3. **Begin Batch D's curriculum half**: chapters 09–13 (functions, exponential growth,
    logarithms, regression — 71 lessons), per the directive's own explicit ordering. Extract real
    lesson contexts from manuscripts before building families, develop teaching activities

@@ -104,6 +104,29 @@ export const percentageGrowthRateFamily: ExerciseFamilyDefinition<PercentageGrow
     }
     return [`Den absolutte ændring er vækstraten gange beløbet: r · ${params.baseAmount}.`];
   },
+
+  buildMisconceptionFeedbackDa(params, studentValue) {
+    const num = typeof studentValue === "number" ? studentValue : parseFloat(String(studentValue).replace(",", "."));
+    if (!Number.isFinite(num)) return undefined;
+    if (params.direction === "percent_to_rate") {
+      // Forgot to divide by 100 at all — wrote the percent number itself.
+      if (params.percentSigned === 0) return undefined; // r = 0 either way, nothing to distinguish
+      if (Math.abs(num - params.percentSigned) < 1e-9) {
+        return `Det ligner, du har skrevet procenttallet direkte (${params.percentSigned}) i stedet for at omregne det til decimaltal: r = ${params.percentSigned}/100.`;
+      }
+      return undefined;
+    }
+    // "rate_to_change": forgot that the shown r is already p/100, and
+    // multiplied by 100 again — equivalent to using the raw percent
+    // number instead of r.
+    const usedPercentDirectly = params.percentSigned * params.baseAmount;
+    const correct = (params.percentSigned * params.baseAmount) / 100;
+    if (usedPercentDirectly === correct) return undefined; // only possible if percentSigned is 0
+    if (Math.abs(num - usedPercentDirectly) < 1e-9) {
+      return "Det ligner, du har ganget procenttallet direkte med beløbet, i stedet for at bruge vækstraten r (som allerede er omregnet til decimaltal).";
+    }
+    return undefined;
+  },
 };
 
 // ---------------------------------------------------------------------------
@@ -177,5 +200,26 @@ export const percentageGrowthFactorFamily: ExerciseFamilyDefinition<PercentageGr
       return ["Fremskrivningsfaktoren er F = 1 + r, hvor r er vækstraten som decimaltal."];
     }
     return ["Find først r ved at trække 1 fra F (r = F − 1), og gang derefter med 100 for at få procent."];
+  },
+
+  buildMisconceptionFeedbackDa(params, studentValue) {
+    const num = typeof studentValue === "number" ? studentValue : parseFloat(String(studentValue).replace(",", "."));
+    if (!Number.isFinite(num)) return undefined;
+    const r = params.percentSigned / 100;
+    if (params.direction === "rate_to_factor") {
+      // Forgot the "+1" — answered the rate itself instead of the factor.
+      if (Math.abs(num - r) < 1e-9) {
+        return `Det ligner, du har svaret med vækstraten r = ${r} i stedet for fremskrivningsfaktoren F = 1 + r. Husk at lægge 1 til.`;
+      }
+      return undefined;
+    }
+    // "factor_to_rate": multiplied the factor by 100 instead of first
+    // subtracting 1 — e.g. read F = 1,08 as "108 %" instead of "+8 %".
+    const factor = 1 + r;
+    const misreadAsPercent = factor * 100;
+    if (Math.abs(num - misreadAsPercent) < 1e-9) {
+      return `Det ligner, du har ganget F med 100 direkte (${misreadAsPercent} %) i stedet for først at trække 1 fra: r = F − 1 = ${r}, altså ${params.percentSigned} %.`;
+    }
+    return undefined;
   },
 };

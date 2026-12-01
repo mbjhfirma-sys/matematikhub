@@ -116,4 +116,22 @@ export const percentagePointsFamily: ExerciseFamilyDefinition<PercentagePointsPa
     }
     return [`Den relative ændring sammenligner forskellen med den OPRINDELIGE procent (${params.fromPercent} %), ikke med antallet af personer.`];
   },
+
+  // The lesson's own central confusion: answering with the OTHER
+  // quantity (procentpoint vs. relativ ændring) than the one asked for.
+  buildMisconceptionFeedbackDa(params, studentValue) {
+    const num = typeof studentValue === "number" ? studentValue : parseFloat(String(studentValue).replace(",", "."));
+    if (!Number.isFinite(num)) return undefined;
+    const toPercent = toPercentOf(params);
+    const pointsChange = toPercent - params.fromPercent;
+    const relativeChange = params.ratio.relativePercent;
+    if (pointsChange === relativeChange) return undefined; // the two quantities happen to coincide for this instance — nothing to distinguish
+    if (params.direction === "points" && Math.abs(num - relativeChange) < 1e-9) {
+      return `Det ligner, du har svaret med den RELATIVE ændring (${relativeChange} %) i stedet for procentpoint-forskellen. Procentpoint er den direkte forskel: ${toPercent} − ${params.fromPercent} = ${pointsChange}.`;
+    }
+    if (params.direction === "relative" && Math.abs(num - pointsChange) < 1e-9) {
+      return `Det ligner, du har svaret med procentpoint-forskellen (${pointsChange}) i stedet for den relative ændring. Den relative ændring sammenligner forskellen med den OPRINDELIGE procent (${params.fromPercent} %), ikke med antal personer eller den direkte forskel.`;
+    }
+    return undefined;
+  },
 };
