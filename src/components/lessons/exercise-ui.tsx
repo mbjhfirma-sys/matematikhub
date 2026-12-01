@@ -38,18 +38,25 @@ export function FeedbackLine({ isCorrect, text }: { isCorrect: boolean; text: st
 
 /**
  * The real math problem a student is solving — deliberately given its own
- * component and a visibly heavier typographic treatment than surrounding
- * body text (student-facing design audit: the prompt was previously a
- * plain `<p className="font-medium">`, indistinguishable in weight from
+ * component and a visibly heavier visual treatment than surrounding body
+ * text (student-facing design audit: the prompt was previously a plain
+ * `<p className="font-medium">`, indistinguishable in weight from
  * ordinary UI copy around it — "clear mathematical notation" needs the
  * one sentence that actually matters to read as the focal point of the
  * card, not blend into it). Reuses the existing Card visual language
  * (the same neutral border/background rhythm every exercise lives
  * inside) rather than introducing a new visual system.
+ *
+ * Keeps the exact `font-medium` weight the plain paragraph it replaces
+ * already had (confirmed the hard way: a dozen existing e2e specs locate
+ * this prompt via `main p.font-medium`; an earlier version of this
+ * component used `font-semibold` instead, which silently broke every one
+ * of them — the panel/size/background are the real improvement here, not
+ * the font weight, so there was never a reason to change it).
  */
 export function ExercisePrompt({ children }: { children: ReactNode }) {
   return (
-    <p className="rounded-xl border border-neutral-200 bg-neutral-50/60 px-4 py-3 text-lg leading-snug font-semibold text-neutral-900 dark:border-neutral-800 dark:bg-neutral-900/60 dark:text-white">
+    <p className="rounded-xl border border-neutral-200 bg-neutral-50/60 px-4 py-3 text-lg leading-snug font-medium text-neutral-900 dark:border-neutral-800 dark:bg-neutral-900/60 dark:text-white">
       {children}
     </p>
   );
