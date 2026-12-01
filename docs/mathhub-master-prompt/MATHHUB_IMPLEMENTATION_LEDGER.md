@@ -994,11 +994,18 @@ seeds per family, confirming it fires on the exact mistake pattern and never on 
 answer or an unrelated wrong one (full suite: 457/457). `npx tsc --noEmit`, `npm run lint`, and
 `npm run build` all clean. New additive-only migration (`0025_fantastic_phil_sheldon.sql`,
 `CREATE TABLE exercise_remediations` with two FKs) applied to and verified against the isolated
-branch; **NOT YET applied to production** — Auto Mode's classifier denied the direct migration
-command as a potentially destructive action against live infrastructure, correctly deferring to
-the user. The feature's server actions will throw against production until this migration runs
-there (`npm run db:migrate` with production `DATABASE_URL`) — see "Exact next development
-action". 5 new e2e tests, one per domain plus the linear-equation case added to the existing
+branch, then — **Directive E item 1, explicitly authorized** — applied to production after the
+safety checklist (exact DB identity re-confirmed as `ep-wandering-cherry-aes8ah88`; `drizzle
+.__drizzle_migrations` queried directly to confirm exactly ONE pending migration, matching the
+local journal's own 26-entry count; zero existing rows touched by construction — a brand-new
+table; reversible via a plain `DROP TABLE exercise_remediations`, since nothing else in
+production depended on it yet). Verified directly afterward: `to_regclass('public
+.exercise_remediations')` resolves, 0 rows. Also hardened `requestRemediationExplanation`
+(`ai-remediation.ts`) so the whole daily-cap-lookup + AI-call + log-insert sequence shares ONE
+broad try/catch — previously the cap lookup ran OUTSIDE the try block, so a missing table
+(e.g. code deployed ahead of its own migration) would have thrown an uncaught error instead of
+degrading to the deterministic fallback, exactly the failure mode Directive E item 1 explicitly
+called out. 5 new e2e tests, one per domain plus the linear-equation case added to the existing
 `generated-equation.spec.ts` (not a new file, to avoid two specs racing the same family's
 approval row): each drives two genuinely wrong submissions, confirms the illustration and label
 appear with the right confidence level, then confirms the fresh-follow-up button appears and
@@ -1308,13 +1315,8 @@ remaining work, not resolved by building the new mechanism alone.
 Batch C is complete. Directive D's intelligent feedback engine is built and verified for three
 domains (see "Intelligent feedback engine (Directive D)" above). Remaining, in priority order:
 
-1. **Apply migration `0025_fantastic_phil_sheldon.sql` to production** (`CREATE TABLE
-   exercise_remediations`, additive-only, two FKs, already verified against the isolated branch)
-   — blocked this pass by Auto Mode's classifier as a direct production-infrastructure write;
-   this is the user's own action/decision, not the agent's. Until this runs, the three live
-   widgets' remediation escalation path will throw a real error the first time a second wrong
-   attempt tries to log an AI explanation call against production (the deterministic label +
-   illustration still work fine either way, since those never touch this table).
+1. ~~Apply migration `0025_fantastic_phil_sheldon.sql` to production~~ — **DONE** (Directive E
+   item 1, user-authorized; see "Intelligent feedback engine" above for the safety checklist).
 2. **Extend the feedback engine to more families** — only 4 of 65 have a `buildMisconceptionFeedbackDa`
    hook and only 3 have a remediation illustration. Same pattern each time: find a real, common
    mistake the family's own structure can recognize, add the hook, reuse an existing

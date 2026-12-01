@@ -48,28 +48,35 @@ export async function requestRemediationExplanation(input: {
   const user = await requireUser();
   if (!process.env.ANTHROPIC_API_KEY) return { explanationDa: null };
 
-  const startOfDay = new Date();
-  startOfDay.setHours(0, 0, 0, 0);
-  const todayCalls = await db
-    .select({ id: exerciseRemediations.id })
-    .from(exerciseRemediations)
-    .where(and(eq(exerciseRemediations.userId, user.id), gte(exerciseRemediations.createdAt, startOfDay)));
-  if (todayCalls.length >= DAILY_CAP_PER_USER) return { explanationDa: null };
+  // Everything below is wrapped in one broad try/catch, deliberately,
+  // including the daily-cap lookup and the final insert — both read/write
+  // `exercise_remediations`, and this feature must degrade to the plain
+  // deterministic fallback (never a thrown application error visible to a
+  // student) whether the failure is a network/API problem OR the table not
+  // existing yet in whichever environment this runs against (e.g. between
+  // deploying this code and running its own migration there).
+  try {
+    const startOfDay = new Date();
+    startOfDay.setHours(0, 0, 0, 0);
+    const todayCalls = await db
+      .select({ id: exerciseRemediations.id })
+      .from(exerciseRemediations)
+      .where(and(eq(exerciseRemediations.userId, user.id), gte(exerciseRemediations.createdAt, startOfDay)));
+    if (todayCalls.length >= DAILY_CAP_PER_USER) return { explanationDa: null };
 
-  const promptDa = await getInstancePromptDa(input.instanceId, user.id); // throws if not this user's own instance
+    const promptDa = await getInstancePromptDa(input.instanceId, user.id); // throws if not this user's own instance
 
-  const confidenceHint =
-    input.misconceptionConfidence === "specific"
-      ? `Den sandsynlige fejltype er identificeret som: "${input.misconceptionLabel}".`
-      : `Fejltypen er usikker ud fra elevens svar indtil nu — giv generel vejledning om fremgangsmåden, og påstå IKKE en bestemt fejl ("${input.misconceptionLabel}" er kun den generiske tilbagemelding eleven allerede har set).`;
+    const confidenceHint =
+      input.misconceptionConfidence === "specific"
+        ? `Den sandsynlige fejltype er identificeret som: "${input.misconceptionLabel}".`
+        : `Fejltypen er usikker ud fra elevens svar indtil nu — giv generel vejledning om fremgangsmåden, og påstå IKKE en bestemt fejl ("${input.misconceptionLabel}" er kun den generiske tilbagemelding eleven allerede har set).`;
 
-  const prompt = `En gymnasieelev (HF) arbejder med opgaven: "${promptDa}"
+    const prompt = `En gymnasieelev (HF) arbejder med opgaven: "${promptDa}"
 Eleven har svaret forkert mindst to gange i træk. Seneste svar: "${input.studentSubmission}".
 ${confidenceHint}
 
 Forklar på dansk, i 2-3 korte sætninger, hvad eleven bør tjekke eller tænke anderledes om for at komme videre selv. Du må ALDRIG oplyse det korrekte facit eller løse opgaven for eleven — kun forklare fremgangsmåden eller begrebet generelt.`;
 
-  try {
     const client = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
     const response = await client.messages.create({
       model: MODEL,
