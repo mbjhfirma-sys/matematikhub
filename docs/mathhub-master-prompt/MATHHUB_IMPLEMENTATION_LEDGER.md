@@ -1609,6 +1609,28 @@ with zero code changes):
      workers, which this project's own config deliberately runs at `workers: 1` for DB-state
      safety, or restructuring this one test to navigate less) — logged as a known, repeatedly-
      confirmed-benign flake, not a regression, each time it's seen.
+   - **Recurred a fourth time during Masterplan Consolidation Phase A's own full-suite runs** —
+     same signature again, 50/51 and separately 29/30 passed across two runs, standalone pass
+     confirmed each time (26.5s most recently). One of those same full-suite runs is also where a
+     REAL, separate regression was found and distinguished from this flake (see immediately
+     below) — the two were not confused with each other, confirmed by re-running each failure
+     standalone individually before concluding anything.
+
+**A real, self-inflicted regression, found and fixed this pass**: the previous pass's
+`ExercisePrompt` component (the shared math-prompt visual improvement) used `font-semibold`
+instead of the plain paragraph's original `font-medium` — a cosmetic-seeming change that silently
+broke **18 existing e2e tests** across unrelated families (arithmetic, fractions, equations,
+percentages, power-equations, remediation, triangle, graph-engine), every one of which locates the
+exercise prompt via `main p.font-medium`. First full-suite run after the Masterplan Consolidation
+Phase A changes showed exactly these 18 failures; re-ran one standalone, read its actual error
+(a locator timeout on `p.font-medium`, not a vague "something broke"), found the real cause by
+comparing `ExercisePrompt`'s own className against what the tests actually select for — not
+guessed. Fixed by reverting to `font-medium` (the panel/background/size are the real improvement;
+there was never a reason to also change the weight). Confirmed via the specific previously-failing
+spec standalone, then the full suite again: 0 unexpected failures, only the one already-documented
+flaky test above. A concrete demonstration of why this project's own "verify before claiming
+success" discipline exists — the first full-suite run after a change is not optional evidence to
+skip past.
 
 **Deliberately scoped out this pass, honestly logged rather than silently assumed covered**:
 - `submitGeneratedTriangleAnswer` (trigonometry) was left completely unchanged — still always
@@ -1808,6 +1830,143 @@ lessons: exponential functions, logarithms, regression) are completely unstarted
 `drawExponentialFunction`, scatterplots and `linearRegression` (already built in the shared graph
 engine, still unused by any real family) become real, per the ledger's own long-standing note.
 
+## Directive K / Masterplan Consolidation Phase A — the real Mine kurser integration gap, plus 4 concrete correctness/security/integrity fixes
+
+A GitHub source-code audit (against commit `532d5ce`, confirmed by matching its exact reported
+metrics — 84 contexts, 80 widget mappings, 9 widget types, 3 mode-aware — to this repo's own
+state at that commit) found several real, specific issues. Per the directive's own explicit
+"inspect before changing" instruction, each was verified against the CURRENT code (not assumed
+from the audit text) before deciding what to fix.
+
+**Section 3 — PRIORITY ZERO, "Fix Mine kurser" (the most severe finding).** Confirmed directly
+against the database: **all 287 of 287 HF-MAT-C lessons are grouped into a `chapters` row.**
+Every student reaches every lesson through `/chapters/[chapterId]`'s `ChapterPlayer`, never
+`/lessons/[lessonId]/explore` directly — but `getChapterWithAfsnit` built each Afsnit's step list
+EXCLUSIVELY from `lesson_content_blocks`, with zero awareness of the dynamic exercise-family
+registry or the teaching-activity registry. This means **none of this session's (or prior
+sessions') dynamic-generation/teaching-activity work was reachable from the primary Mine kurser
+journey at all** — a student browsing the real course interface saw only the pre-existing static
+content blocks, exactly matching the "appears unchanged" complaint, for a reason one layer deeper
+than the `/practise` integration fixed in the previous pass.
+
+The fix reuses, not duplicates: `ChapterPlayer` already shares `StepBody`/`STEP_ICONS` with
+`LessonStepPath.tsx` (it already knows how to RENDER a `generated_practice`/`teaching_explore`
+step correctly) — the only missing piece was that the step list was never built with them in it.
+Extracted the exact logic `/explore/page.tsx` already had (which family is approved, which
+teaching activity exists, the reviewer-preview branch) into one shared service,
+`getDynamicActivityStepBlocks` in `content-blocks.ts` (critical audit's own ask: "establish a
+shared lesson composition and delivery service... do not create a parallel course interface").
+Both `/explore/page.tsx` and `chapters.ts`'s `getChapterWithAfsnit` now call this ONE function, so
+the two surfaces can never drift apart again. `getChapterWithAfsnit` gained an `isReviewerUser`
+parameter (threaded from `/chapters/[chapterId]/page.tsx`'s own `isReviewer(user.email)`, same
+mechanism `/explore`/`/practise`/`/demonstrate` already use) and appends each lesson's dynamic
+steps to its own Afsnit, in the same order `/explore` already used (real content blocks, then
+teaching_explore, then generated_practice/preview).
+
+Deliberately did NOT count dynamic steps in `completionPercent`/`performancePercent` (directive
+section 20: "do not allow unlimited practice generation to artificially inflate course completion
+percentages") — those two metrics stay exactly what they always measured, real authored content
+blocks; the dynamic steps are real, usable, completable steps that just don't move that specific
+number.
+
+Found and fixed a second, independent bug while exercising ChapterPlayer directly: clicking
+"Fortsæt" past a `teaching_explore` step would have thrown (its synthetic, non-UUID id hitting
+`markStepRead`'s uuid-typed column query) — the SAME bug already found and fixed in
+`LessonStepPath.tsx` in the previous pass, but ChapterPlayer has its OWN separate auto-mark-read
+effect that needed the identical guard (skip the DB write for a synthetic block type, mark it
+done locally instead, deferred through a microtask to avoid the "setState synchronously in an
+effect" lint error). Never caught before because no existing test ever selected a
+`teaching_explore` step inside ChapterPlayer specifically.
+
+**Verified with a real headless-browser run starting at the actual `/courses` page** (not a
+direct chapter/lesson link — the audit's own explicit "do not treat direct navigation to a
+development route as proof of integration"): signed in as the reviewer, clicked the first chapter
+card, and confirmed a "Øv dig — forhåndsvisning" step with the preview banner renders correctly
+inside the chapter's own sidebar/stage, running the real `number-sets.classify.v1` widget.
+Screenshot evidence captured against the production-backed app.
+
+**Section 7 — trusted server-side state transitions (triangle submission action).** Confirmed the
+audit's exact claim: `submitGeneratedTriangleAnswer` never read the instance's own persisted
+`stage` — it trusted the CLIENT-SUPPLIED `answer.step` alone to decide which validation branch to
+run, meaning a crafted request submitting `{step: "calculate", value: "<guessed answer>"}" as the
+very first call would skip the identify/relationship steps' own verification entirely if the
+guess happened to be right. Fixed: added `getInstanceStage` to instance-store.ts, and the real
+(non-preview) submission path now reads the persisted stage first and throws on any mismatch
+between it and the client-supplied step — a genuine trusted-server-state-transition fix, not a
+cosmetic one. The preview branch (Exercise Studio reviewers only, stateless, no persisted stage
+to enforce against) is unchanged — this is a per-student integrity concern, not a reviewer-tool
+one.
+
+**Section 8 — concurrency-safe active exercise creation.** Confirmed the audit's exact claim:
+`getActiveExerciseInstance` read "is there an incomplete instance?" and, if not, inserted a new
+one, with no atomicity between the two — two genuinely concurrent requests for the same (user,
+lesson, mode) (a double-click, two browser tabs) could both see "none" and both insert, leaving
+two active instances where there should be exactly one. Fixed with the IDENTICAL pattern this
+codebase already uses for the same race shape (`round_attempts_one_open_per_skill` in
+`rounds.ts`/`service.ts` — reuse, not a new mechanism): a new partial unique index,
+`exercise_instances_one_active_per_lesson_mode` on `(user_id, lesson_id, mode) WHERE is_complete =
+false` (migration 0028, additive, applied to the isolated branch — production has 0 rows in this
+table currently, confirmed directly, so this is safe to apply there too whenever authorized), plus
+`.onConflictDoNothing()` on the insert and a re-select of the row that actually won when this
+request's own insert was rejected. **Verified with a real concurrency test**
+(`verify-concurrent-instance-creation.ts`): 10 genuinely concurrent `getActiveExerciseInstance`
+calls for the same (user, lesson) all resolve to the exact same single instance id, and exactly 1
+row exists in the database afterward — not a probabilistic check, a direct count.
+
+**Section 6 — mathematical validation ("numerical sampling alone must not be treated as proof of
+symbolic equivalence").** `numericEquivalentOverSamples` (the shared engine behind every
+`ExpressionField`/`EquationField` answer, used by BOTH the static structured_task pipeline and
+every dynamic family via `gradeSingleAnswerKey` — confirmed by reading both call sites, not
+assumed) still sampled only 5 fixed points and had two real, verified gaps:
+1. A sample point landing exactly on a domain exclusion (division by zero, confirmed empirically
+   via the real Compute Engine: `1/(x-1) − 1/(x-1)` at `x=1` evaluates to `~oo`, not `0`, and the
+   OLD code's blanket `catch { return false }` failed the WHOLE check at that point — even for the
+   exact correct answer submitted against itself.
+2. No honest "I can't tell" result existed — a wrong answer and "insufficient evidence to say"
+   were indistinguishable.
+
+Fixed: 8 sample points instead of 5, each wrapped so a non-finite result (confirmed via the real
+Compute Engine's own `.isFinite` property, NOT just caught exceptions — division by zero returns a
+non-throwing `~oo` value, not every domain exclusion throws) is skipped rather than treated as
+evidence of anything; a point where BOTH sides evaluate to a genuine, differing, finite number is
+still immediately conclusive (real non-equivalence doesn't need many points). If fewer than 4 of
+the 8 points evaluate successfully, the result is now `"uncertain"` — surfaced through the EXISTING
+`needsHumanReview` flag every other answer kind (rubric fields) already uses, not a new concept,
+so `StructuredTaskExercise.tsx`'s already-correct "Afventer manuel bedømmelse" rendering picks it
+up with zero UI changes. **Two new regression tests, both verified empirically against the real
+engine before being written** (not guessed): `1/(x-1)` vs itself now grades correct despite x=1
+being both a fixed sample point and the expression's own singularity (7 of 8 points still agree);
+a 5-singularity expression (only 3 of 8 points evaluate) now returns `needsHumanReview: true`
+instead of a guessed answer. Full unit suite 570/570 (2 new).
+
+Explicitly NOT attempted this pass: a true symbolic/CAS equality engine covering every case the
+curriculum could present (logarithm domains, extraneous-root detection in equation-solving,
+alternative algebraic forms a sampling approach can't distinguish from a coincidental numeric
+match) — a substantially larger, specialized undertaking than this pass's bounded scope; the two
+gaps actually fixed are real, verified, and narrow by design.
+
+**Section 9 — educational approval integrity.** Confirmed the audit's "legacy null-hash approvals
+treated as valid" finding is real but currently NOT exploitable in production (0 approval rows
+exist there today, confirmed directly) — and found that actually TIGHTENING the read-path
+(`getFamilyApprovalStatus` reclassifying a null-hash approval as "stale") would retroactively
+break **28 existing test/verify scripts** that insert approval rows directly rather than through
+`approveFamily` (confirmed by grep before acting, not guessed) — a disproportionate, risky
+refactor for this pass, so NOT done. Instead fixed the gap at its actual source, additively and
+with zero effect on any existing test: `approveFamily`/`requestFamilyChanges` (the functions
+Exercise Studio's own real approval action already calls — confirmed by reading
+`exercise-studio/actions.ts`) now refuse to record a decision for a family that isn't currently
+registered, or whose generatorVersion doesn't match what's actually registered — directly
+implementing "validate that approval actions reference real registered families and versions."
+Verified via the existing `exercise-studio-preview.spec.ts` e2e test (the real approve/reject
+flow through the UI) — still 2/2 passing, confirming the tightened validation doesn't reject a
+legitimate approval.
+
+**Deliberately scoped to Phase A only, per the directive's own explicit phase ordering** — items
+10 onward (completing Udforsk, multi-family-per-lesson dispatch, the full 287-lesson learning
+sequence, expanded adaptive difficulty/misconception/retention coverage, remaining GeoGebra
+migrations) are real, substantial, separate workstreams (Phases B–E) not started this pass. See
+"Exact next development action" below for the honest state of each.
+
 ## Remaining GeoGebra dependencies
 
 - `src/components/geogebra/GeoGebraApplet.tsx` and `src/lib/geogebra/evaluate.ts` — still exist,
@@ -2000,59 +2159,67 @@ remaining work, not resolved by building the new mechanism alone.
 
 ## Exact next development action
 
-Directive J items 1–5 are done (see that section above): the `mode` migration is live in
-production, Demonstrate verification spans all 5 named domains, mastery evidence now drives real
-adaptive difficulty for one family, and a working retention review queue exists. Chapter 10 of
-Batch D has its first 3 lessons (see "Batch D — chapter 10" above). Remaining, in priority order:
+**Masterplan Consolidation Phase A is done** (see the section above) — the most severe finding
+(Mine kurser/ChapterPlayer never surfaced any dynamic content at all, for any of the 287 lessons)
+is fixed and verified live, plus the triangle stage-enforcement, concurrency, and symbolic-
+validation/approval-integrity fixes the audit named specifically. Phases B–E (the directive's own
+explicit ordering) have NOT been started — that is the honest, current state, not an oversight:
 
-1. ~~Production skill backfill~~, ~~verify the mastery-evidence pipeline~~, ~~bridge Demonstrate
-   mode to the dynamic-generation system~~, ~~apply the `mode` migration to production~~,
-   ~~verify Demonstrate across all 5 named domains~~, ~~connect mastery to adaptive
-   difficulty~~, ~~build a retention review queue~~ — **ALL DONE** (Directive H items 1 & 2;
-   Directive I items 1–3; Directive J items 1–5; see all three sections above).
-2. **Continue Batch D chapter 10**: 15 of 18 lessons remain.
-   - HF-MAT-C-10-01 ("Hvad er en lineær funktion?") — conceptual opener (why the graph is
-     straight, why the change per unit is constant), better suited to a teaching activity than
-     an assessment family, same reasoning as chapter 9's `function-machine.explore.v1`.
-   - HF-MAT-C-10-04 ("Voksende, aftagende og konstante funktioner") — classify by sign of a; a
-     label-set family (reuse `number-sets.classify.v1`'s answer-kind shape), not single-answer.
-   - HF-MAT-C-10-06 through -18 (not yet read from their manuscripts): determining a line's
-     forskrift from two points algebraically, parallel/perpendicular lines, practical linear
-     models, etc.
-3. **Chapters 11–13** (Eksponentielle funktioner 21, Logaritmer 6, Regression og matematisk
-   modellering 13 — 40 lessons): completely unstarted. This is where `drawExponentialFunction`,
-   scatterplots and `linearRegression` (already built in the shared graph engine, still unused by
-   any real family) become real. Chapter 12 (logarithms) is also where symbolic-validation's
-   domain-awareness gap (item 8 below) first becomes directly relevant (log of a non-positive
-   number).
-4. **Extend 1 of 75 families' real difficulty tiers to more families** — the infrastructure
-   (`DifficultyLevel`, `deriveDifficultyLevel`, the wiring in `getActiveExerciseInstance`) is
-   generic and ready; only `basic-arithmetic.four-operations.v1` uses it so far. Per-family, not
-   a batch retrofit — each family needs its own genuine structural difficulty distinction, not a
-   copy-pasted one.
-5. Extend `isModeAwareWidget` to the other 6 registered dynamic widgets (triangle, point-
-   placement, expression, power-equation, number-set, number-line) — same 2-line mechanical
-   change (accept `mode` prop, pass it through) already applied several times. Every chapter-10
-   family added so far used `GeneratedNumericExercise`, already mode-aware, so this gap hasn't
-   grown — but a future family on one of these other 6 widgets will need it threaded through
-   before it can support Demonstrate mode.
-6. **Extend the feedback engine to more families**: 55+ of 78 now remain without a prerequisite-
-   redirect rule (10 chapter-9 families plus 3 chapter-10 families added since the 5 existing
-   rules were built) — none has an obviously-fitting existing-family target yet, same discipline
-   as those 5.
-7. **A genuine "abandon and regenerate" mechanism for the post-detour "fresh assessment" step**
-   — still deliberately deferred (additive schema change). Lower priority: practise-mode evidence
-   can never reach `demonstrated_independent` regardless of fresh-vs-resumed, so this is a
-   UX/pedagogy improvement now, not a mastery-safety gap.
-8. **Strengthen symbolic validation further** (beyond the one `numericEquivalentOverSamples` fix
-   already shipped): domain-awareness, undefined-expression/division-by-zero detection, an
-   explicit "uncertain" result state when equivalence can't be reliably established.
-9. **Extend `contentHash` re-review coverage to teaching-activity definitions AND the new
-   misconception/illustration/prerequisite-rule/graph-engine/adaptive-difficulty code** —
-   currently any of these can be edited in place with zero re-review trigger, unlike an exercise
-   family's own prompt/answer logic. Mirror the existing mechanism's shape rather than inventing
-   a new one.
-10. Investigate the remaining GeoGebra integrations (Pythagoras exploration, `GraphingCalculator
-    .tsx`, `GraphTaskExercise.tsx`) for migration to the new graph engine; investigate the
-    `Agent`/`subagent_type: "fork"` hook-blocking issue; strengthen Neon test-branch safety
-    beyond host-endpoint comparison — all explicitly deferred, lower priority, not forgotten.
+**Phase B — educational quality and continuous learning foundation (next, per the directive's own
+ordering):**
+1. **Meaningful mathematical interactions beyond GeneratedNumericExercise** — 66 of 80 catalogue
+   codes use one of 3 mode-aware widgets, most of those `GeneratedNumericExercise` specifically.
+   Review each against its actual learning objective (directive section 14) rather than defaulting
+   to a numeric-answer field.
+2. **Multiple exercise families per concept** — today's registry is one-family-per-lesson by
+   construction; evolving this needs real dispatch-by-family-and-interaction-contract design work,
+   not a mechanical change.
+3. **The Udforsk learning-session orchestration engine** — does not exist yet in any form. Needs
+   its own design pass: a reusable session engine drawing from reviewed building blocks (not an
+   infinite numeric-answer stream), personalized next-activity selection from the SAME shared
+   mastery profile Mine kurser already writes to, natural stopping points. A completely new
+   surface, not an extension of an existing page.
+4. A verified Udforsk vertical slice using only already-existing, already-approved-eligible
+   mathematics (the directive's own explicit scoping — prove the architecture on real content
+   before expanding it).
+
+**Phase C — curriculum expansion (after Phase B's foundation exists):**
+5. Continue Batch D chapter 10: 15 of 18 lessons remain (10-01 conceptual opener → teaching
+   activity; 10-04 classify-by-sign → label-set family; 10-06 through -18 not yet read from their
+   manuscripts).
+6. Chapters 11–13 (Eksponentielle funktioner 21, Logaritmer 6, Regression og matematisk
+   modellering 13 — 40 lessons) — where `drawExponentialFunction`, scatterplots and
+   `linearRegression` (already built, still unused) become real.
+7. Remaining GeoGebra integrations (Pythagoras exploration, `GraphingCalculator.tsx`,
+   `GraphTaskExercise.tsx`) — migrate incrementally, verify each replacement before removing the
+   old one.
+
+**Phase D — personalized learning expansion:**
+8. Extend `basic-arithmetic.four-operations.v1`'s real difficulty tiers to more families — the
+   infrastructure (`DifficultyLevel`, `deriveDifficultyLevel`) is generic and ready; this is
+   deliberately per-family design work, not a batch retrofit.
+9. Extend `isModeAwareWidget` to the other 6 registered widget types (triangle, point-placement,
+   expression, power-equation, number-set, number-line) — same mechanical change already applied
+   3 times, needed before any of their families can support real (approved) Demonstrate mode.
+10. Extend the feedback engine (misconception detection, prerequisite redirects) to more families
+    — 55+ of 79 still have no prerequisite-redirect rule.
+11. Expand Udforsk subject coverage once the engine itself exists (Phase B).
+
+**Phase E — production readiness, and smaller items carried forward:**
+12. **Production migration for `exercise_instances_one_active_per_lesson_mode`** (0028) — generated
+    and verified on the isolated branch (a real concurrency test confirms it closes the race);
+    production currently has 0 rows in this table, so it's safe to apply, but needs the user's own
+    explicit authorization first, per this project's standing migration procedure — not yet asked
+    this pass.
+13. Strengthen symbolic validation further — a true symbolic/CAS equality engine (logarithm
+    domains, extraneous-root detection, alternative-form recognition) remains a substantially
+    larger undertaking than this pass's two targeted fixes (domain-exclusion handling, honest
+    uncertain results).
+14. Extend `contentHash` re-review coverage to teaching-activity definitions and the newer
+    misconception/graph-engine/adaptive-difficulty code — currently only exercise families
+    trigger re-review on a content change.
+15. A genuine "abandon and regenerate" mechanism for the post-detour "fresh assessment" step —
+    still deliberately deferred (additive schema change), lower priority since practise-mode
+    evidence can never reach `demonstrated_independent` regardless.
+16. Investigate the `Agent`/`subagent_type: "fork"` hook-blocking issue; strengthen Neon
+    test-branch safety beyond host-endpoint comparison — both explicitly deferred, not forgotten.
