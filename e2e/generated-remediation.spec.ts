@@ -1,7 +1,8 @@
 import { test, expect } from "@playwright/test";
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { db } from "../src/lib/db";
-import { lessons } from "../src/lib/db/schema";
+import { lessons, skills, users } from "../src/lib/db/schema";
+import { skillEvidence } from "../src/lib/db/schema/evidence";
 import { exerciseFamilyApprovals } from "../src/lib/db/schema/exercise-generation";
 import { getFamilyApprovalStatus } from "../src/lib/exercise-generation/family-approval";
 import { signUpTestUser } from "./helpers";
@@ -79,6 +80,23 @@ async function lessonUrl(catalogueCode: string) {
 
 function parseKr(text: string): number {
   return Number(text.replace(/\./g, "").replace(",", "."));
+}
+
+/** Directive G item 6: "verify that prerequisite practice does not
+ * incorrectly advance unrelated lesson completion or mastery" — reads
+ * the real skill_evidence row directly, not inferred from the UI. */
+async function skillEvidenceFor(email: string, catalogueCode: string) {
+  const [user] = await db.select({ id: users.id }).from(users).where(eq(users.email, email)).limit(1);
+  const [lesson] = await db.select({ id: lessons.id }).from(lessons).where(eq(lessons.catalogueCode, catalogueCode)).limit(1);
+  if (!user || !lesson) return null;
+  const [skill] = await db.select({ id: skills.id }).from(skills).where(eq(skills.lessonId, lesson.id)).limit(1);
+  if (!skill) return null;
+  const [evidence] = await db
+    .select({ state: skillEvidence.state, hintUsedFlag: skillEvidence.hintUsedFlag })
+    .from(skillEvidence)
+    .where(and(eq(skillEvidence.userId, user.id), eq(skillEvidence.skillId, skill.id)))
+    .limit(1);
+  return evidence ?? null;
 }
 
 test.describe("intelligent feedback engine — real-browser checks", () => {
@@ -241,7 +259,7 @@ test.describe("intelligent feedback engine — real-browser checks", () => {
   test("the full adaptive-learning journey: wrong -> misconception -> illustration -> prerequisite detour -> independent success -> return -> fresh assessment", async ({
     page,
   }) => {
-    await signUpTestUser(page, "adaptive-journey-e2e");
+    const email = await signUpTestUser(page, "adaptive-journey-e2e");
     await page.goto(await lessonUrl("HF-MAT-C-07-02"));
 
     const promptLocator = page.locator("main p.font-medium").first();
@@ -313,5 +331,21 @@ test.describe("intelligent feedback engine — real-browser checks", () => {
     await page.getByRole("button", { name: "Tjek svar", exact: true }).click();
     await expect(page.getByText("Rigtigt!")).toBeVisible({ timeout: 10000 });
     await expect(page.getByRole("button", { name: /Prøv en ny, lignende opgave/ })).toBeVisible();
+
+    // Directive G item 6: the original lesson's own skill and the
+    // prerequisite's own skill must be two SEPARATE evidence rows, never
+    // merged into one. `recordPractiseResult` itself can only ever reach
+    // "demonstrated_supported" for practise-mode evidence (independent
+    // mastery is reserved for the separate Demonstrate flow, untouched by
+    // this work) — so the real, meaningful distinction between "needed
+    // remediation" and "solved cleanly on the first try" is `hintUsedFlag`,
+    // not `state`.
+    const originalEvidence = await skillEvidenceFor(email, "HF-MAT-C-07-02");
+    expect(originalEvidence?.state).toBe("demonstrated_supported");
+    expect(originalEvidence?.hintUsedFlag).toBe(true);
+
+    const prerequisiteEvidence = await skillEvidenceFor(email, "HF-MAT-C-07-01");
+    expect(prerequisiteEvidence?.state).toBe("demonstrated_supported");
+    expect(prerequisiteEvidence?.hintUsedFlag).toBe(false);
   });
 });

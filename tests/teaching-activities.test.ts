@@ -10,12 +10,14 @@ import type { PercentageBarState, PercentageBarModel } from "../src/lib/teaching
 import type { GrowthFactorState, GrowthFactorModel } from "../src/lib/teaching/activities/growth-factor-explore";
 import type { InterestTimelineState, InterestTimelineModel } from "../src/lib/teaching/activities/interest-timeline";
 import { CAS_EQUATIONS, type CasWorkflowState, type CasWorkflowModel } from "../src/lib/teaching/activities/cas-workflow";
+import type { GraphEquationExploreState, GraphEquationExploreModel } from "../src/lib/teaching/activities/graph-equation-explore";
+import { intersectLines } from "../src/components/math-board/graph-math";
 
 registerAllTeachingActivities();
 
 void test("registry: every registered activity declares the core fields and a non-empty compatibleLessonCodes", () => {
   const activities = listTeachingActivities();
-  assert.ok(activities.length >= 7);
+  assert.ok(activities.length >= 8);
   for (const a of activities) {
     assert.ok(a.activityId.length > 0);
     assert.ok(a.learningObjectiveDa.length > 0);
@@ -207,4 +209,25 @@ void test("cas-workflow.solve-and-verify.v1: explainDa names every returned solu
   const withContext = activity.computeModel({ equationIndex: 2 });
   const contextExplanation = activity.explainDa({ equationIndex: 2 }, withContext);
   assert.match(contextExplanation, /relevante løsning her er 4/);
+});
+
+void test("graph-equation-explore.line-intersection.v1: computeModel's intersection always matches the shared graph-engine's own intersectLines, for every one of the three cases", () => {
+  const activity = getTeachingActivity<GraphEquationExploreState, GraphEquationExploreModel>("graph-equation-explore.line-intersection.v1");
+  for (let a2 = -3; a2 <= 3; a2++) {
+    for (let b2 = -3; b2 <= 3; b2++) {
+      const state = { a1: 1, b1: 2, a2, b2 };
+      const model = activity.computeModel(state);
+      assert.deepEqual(model.intersection, intersectLines(1, 2, a2, b2));
+    }
+  }
+});
+
+void test("graph-equation-explore.line-intersection.v1: explainDa correctly names all three cases (unique/none/infinite)", () => {
+  const activity = getTeachingActivity<GraphEquationExploreState, GraphEquationExploreModel>("graph-equation-explore.line-intersection.v1");
+  const unique = { a1: 1, b1: 2, a2: -1, b2: 5 };
+  assert.match(activity.explainDa(unique, activity.computeModel(unique)), /skærer i præcis ét punkt/);
+  const parallel = { a1: 1, b1: 2, a2: 1, b2: 5 };
+  assert.match(activity.explainDa(parallel, activity.computeModel(parallel)), /ingen løsning/);
+  const identical = { a1: 1, b1: 2, a2: 1, b2: 2 };
+  assert.match(activity.explainDa(identical, activity.computeModel(identical)), /uendeligt mange løsninger/);
 });

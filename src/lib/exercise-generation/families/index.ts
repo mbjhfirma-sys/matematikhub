@@ -50,6 +50,7 @@ import {
 } from "./interest-formula";
 import { interestConvertPeriodsFamily, interestNegativeRateFamily } from "./interest-rate";
 import { interestCompareTwoAccountsFamily } from "./interest-compare";
+import { linearEquationGraphicalSolveFamily } from "./linear-equation-graphical";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- heterogeneous over each family's own TParams/TAnswerKey, same necessity as registry.ts's own map.
 const ALL_FAMILIES: ExerciseFamilyDefinition<any, any>[] = [
@@ -118,6 +119,7 @@ const ALL_FAMILIES: ExerciseFamilyDefinition<any, any>[] = [
   interestConvertPeriodsFamily,
   interestNegativeRateFamily,
   interestCompareTwoAccountsFamily,
+  linearEquationGraphicalSolveFamily,
 ];
 
 /** Side-effect import point — every registered family is wired in here,

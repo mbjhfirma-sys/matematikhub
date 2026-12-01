@@ -60,6 +60,7 @@ export const DYNAMIC_LESSON_WIDGETS: Record<
   "HF-MAT-C-05-08": GeneratedNumericExercise,
   "HF-MAT-C-05-09": GeneratedNumericExercise,
   "HF-MAT-C-05-10": GeneratedNumericExercise,
+  "HF-MAT-C-05-11": GeneratedNumericExercise,
   "HF-MAT-C-05-13": GeneratedNumericExercise,
   "HF-MAT-C-06-01": GeneratedNumericExercise,
   "HF-MAT-C-06-02": GeneratedNumericExercise,

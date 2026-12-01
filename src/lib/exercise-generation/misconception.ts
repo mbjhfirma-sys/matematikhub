@@ -46,6 +46,7 @@ const ILLUSTRATED_FAMILIES = new Set<string>([
   "interest-formula.capital-growth.v1",
   "interest-formula.find-starting-capital.v1",
   "interest-formula.find-rate.v1",
+  "linear-equation.graphical-solve.v1",
 ]);
 
 export function illustrationKeyForFamily(familyId: string): string | null {

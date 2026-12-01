@@ -1,6 +1,11 @@
+"use client";
+
+import { useCallback } from "react";
 import type React from "react";
 import { FractionBarDiagram } from "@/components/lessons/FractionBarDiagram";
 import { PercentGrid } from "@/components/teaching/PercentageBarExplorer";
+import { MathBoard, type JsxBoard } from "@/components/math-board/MathBoard";
+import { drawAxes, drawLinearFunction, drawLabeledPoint } from "@/components/math-board/graph-helpers";
 import { leastCommonDenominator } from "@/lib/math/fraction";
 import { formatKr } from "@/lib/exercise-generation/families/money-format";
 import type { FractionBinaryOpParams } from "@/lib/exercise-generation/families/fraction-arithmetic";
@@ -11,6 +16,7 @@ import type {
   InterestFindStartingCapitalParams,
   InterestFindRateParams,
 } from "@/lib/exercise-generation/families/interest-formula";
+import type { GraphicalSolveParams } from "@/lib/exercise-generation/families/linear-equation-graphical";
 
 /**
  * Failure-triggered illustrations (master prompt §2): each one is derived
@@ -165,6 +171,43 @@ export function InterestFindRateIllustration({ params }: RemediationIllustration
   return <SimpleVsCompoundBars K0={p.K0} ratePercent={p.percentSigned} n={p.n} />;
 }
 
+/**
+ * The graph engine's first remediation illustration (directive G item 3's
+ * own example: "incorrect reading of coordinates") — the SAME two lines
+ * from the real instance, this time with the intersection LABELED with
+ * both coordinates, so the student can see exactly which number (x) is
+ * the actual solution versus which (y) is only the shared function
+ * value there. Safe to label here, unlike the assessment board: the
+ * student has already submitted twice, so showing the coordinate is
+ * remediation, not answer-leakage ahead of grading.
+ */
+export function GraphicalSolveCoordinateIllustration({ params }: RemediationIllustrationProps) {
+  const p = params as GraphicalSolveParams;
+  const draw = useCallback(
+    (board: JsxBoard) => {
+      drawAxes(board);
+      drawLinearFunction(board, p.a1, p.b1, { color: "#5a48d6", name: "f" });
+      drawLinearFunction(board, p.a2, p.b2, { color: "#e07a5f", name: "g" });
+      drawLabeledPoint(board, p.solutionX, p.solutionY, { color: "#1f2937", name: `(x=${p.solutionX}, y=${p.solutionY})` });
+    },
+    [p.a1, p.b1, p.a2, p.b2, p.solutionX, p.solutionY],
+  );
+  const margin = Math.max(Math.abs(p.solutionX), Math.abs(p.solutionY), 3) + 3;
+  return (
+    <div className="flex flex-col gap-2 rounded-xl border border-amber-200 bg-amber-50 p-4 dark:border-amber-900 dark:bg-amber-950/40">
+      <p className="text-sm text-amber-800 dark:text-amber-300">
+        Skæringspunktet har to koordinater — løsningen på ligningen er kun x-værdien. y er blot funktionernes fælles værdi i det punkt.
+      </p>
+      <MathBoard
+        draw={draw}
+        viewBounds={[-margin, margin, -margin, margin]}
+        ariaLabel="Koordinatsystem med graferne for f og g, hvor skæringspunktets x- og y-koordinat begge er vist"
+        className="h-56 w-full rounded-lg border border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-900"
+      />
+    </div>
+  );
+}
+
 export const REMEDIATION_ILLUSTRATIONS: Record<string, React.ComponentType<RemediationIllustrationProps>> = {
   "fraction-arithmetic.addition.v1": FractionCommonDenominatorIllustration,
   "fraction-arithmetic.subtraction.v1": FractionCommonDenominatorIllustration,
@@ -173,4 +216,5 @@ export const REMEDIATION_ILLUSTRATIONS: Record<string, React.ComponentType<Remed
   "interest-formula.capital-growth.v1": InterestCapitalGrowthIllustration,
   "interest-formula.find-starting-capital.v1": InterestFindStartingCapitalIllustration,
   "interest-formula.find-rate.v1": InterestFindRateIllustration,
+  "linear-equation.graphical-solve.v1": GraphicalSolveCoordinateIllustration,
 };

@@ -976,11 +976,44 @@ NEW instance once the current one is `isComplete`; the three widgets just gained
 lignende opgave/ligning" button (shown only when remediation actually occurred on this instance)
 that resets local state and re-fetches. Mastery evidence integration: `recordPractiseResult` now
 receives `finalHintUsed || neededRemediation`, so a completion that needed remediation is
-recorded as `demonstrated_supported`, never `demonstrated_independent` — exactly mirroring how
-hint usage already downgrades confidence. A student who then completes the FRESH follow-up
-WITHOUT needing remediation correctly earns `demonstrated_independent` on that attempt — the
-"evaluate whether the student has understood independently" loop falls out of the existing
-mastery model with no special-casing.
+recorded with `hintUsedFlag: true`.
+
+**Correction (found and fixed during Directive G item 6's own verification):** the paragraph
+this replaced claimed a student who then completes the fresh follow-up unaided "correctly earns
+`demonstrated_independent`." That was wrong, and was never actually verified against the real
+database before being written. `recordPractiseResult`'s own state transition
+(`src/lib/evidence/recompute.ts`) is: `demonstrated_supported` for ANY practise-mode call unless
+the skill ALREADY sits at `demonstrated_independent`/`retained` — practise-mode evidence can
+never itself promote a skill TO `demonstrated_independent`; that state is reserved for the
+separate, pre-existing "Demonstrate" flow (`/lessons/[lessonId]/demonstrate`), which none of
+this session's dynamic-generation/remediation work touches. `hintUsedFlag` is also monotonic
+(`hintUsed || existing.hintUsedFlag` — once true for a skill, it never resets to false from
+practise alone). So the real, accurate claim is narrower: a fresh follow-up is still genuinely
+valuable additional practice evidence, and its OWN `hintUsedFlag` is recorded correctly (false
+when solved cleanly), but no amount of practice-mode completions — fresh or resumed — ever
+changes `state` away from `demonstrated_supported` once a skill has needed any help. This
+directly satisfies directive G item 6's own "returning to a previously assisted question... is
+not sufficient evidence of independent mastery" — but by the mastery model's own pre-existing,
+correct design, not by anything built this session. Verified directly via a real DB query added
+to `generated-remediation.spec.ts`'s adaptive-journey e2e test (see below).
+
+**A second, more significant real finding from that same verification**: `skills` held 129 rows
+(the STX A-niveau roster) plus exactly ONE HF-MAT-C row (`HF-MAT-C-05-06`, from an early pilot
+script) — **286 of 287 HF Matematik C lessons had no `skills` row at all**, so
+`getSkillIdForLesson` returned `null` for virtually every HF-C lesson and `recordPractiseResult`
+silently no-op'd (`if (skillId) await recordPractiseResult(...)` — honest, safe code, but it
+meant mastery evidence was never actually being recorded for nearly this entire track, across
+every batch this session and prior sessions built). Fixed with a new idempotent tool,
+`tools/seed-hf-mat-c-skills.ts` (same select-then-insert-if-missing pattern `seed-curriculum-
+catalogue.ts` already uses for the STX roster), giving every HF-MAT-C lesson the 1:1 skill row
+the architecture already expects (`code` = the lesson's own real `catalogueCode`, `descriptionDa`
+= the lesson's own real `objectiveDa` — nothing invented). Run against the isolated branch:
+287 lessons, 1 already present, 286 created. **NOT YET run against production** — a bulk data
+backfill is lower-risk than a schema migration (purely additive inserts, nothing modified or
+deleted) but still a real production write; left for the same explicit authorization the last
+two migrations needed rather than run silently. Until it runs there, mastery evidence remains
+silently unrecorded for HF-C lessons in production specifically — a real, now-documented gap,
+not a new regression (it predates this session; this pass only discovered and fixed it).
 
 **New `buildMisconceptionFeedbackDa` hooks added this pass** (count: 1 → 4 of 65 families):
 `fraction-arithmetic.addition.v1`/`subtraction.v1` (the "add/subtract straight across" mistake,
@@ -1226,6 +1259,91 @@ pre-existing flaky timeout in `statistics-task.spec.ts`, unrelated to this pass'
 confirmed to pass cleanly in isolation — resource contention under the full suite, not a
 regression). `npx tsc --noEmit` / `npm run lint` / `npm run build` all clean.
 
+## Shared JSXGraph graph engine (Directive G item 2)
+
+Built on top of the pre-existing `MathBoard.tsx` (a thin, lifecycle-managed JSXGraph wrapper,
+already proven once for the static `TriangleBoard.tsx`), in two layers:
+
+- **`src/components/math-board/graph-math.ts`** — the pure, DOM-free, independently-unit-tested
+  mathematical core (directive's own "all graphical representations must derive from
+  authoritative mathematical models"): `intersectLines` (the unique/parallel/identical three-way
+  case, matching HF-MAT-C-05-11's own manuscript exactly), `evaluateLinear`, `xIntercept`,
+  `linearRegression` (ordinary least squares, with R², for the upcoming HF-MAT-C-13), and
+  `evaluateExponential` (for HF-MAT-C-11), plus `pointWithinTolerance` for grading a
+  student-placed point against an expected one. 11 new unit tests
+  (`tests/graph-math.test.ts`) — every property checked independently (e.g. regression's R²
+  recomputed via a second, differently-ordered formula; every generated intersection verified to
+  satisfy BOTH original line equations, not just round-tripped through its own formula).
+- **`src/components/math-board/graph-helpers.ts`** — thin JSXGraph element factories built on
+  top of that math: `drawAxes`, `drawLinearFunction`/`drawExponentialFunction`, `drawMarkerPoint`
+  (unlabeled — safe for assessment boards) vs. `drawLabeledPoint` (coordinates shown — teaching/
+  remediation only, never assessment), `drawDraggablePoint` (an `onDrag` callback hands the live
+  board coordinates to React, which grades them against `graph-math.ts`'s own answer — the
+  element itself never grades anything), `drawSlider`, `drawSlopeTriangle`. Not independently
+  unit-tested (JSXGraph needs a real DOM); verified instead by the real-browser spec below.
+
+**First real vertical slice, built end-to-end on this engine — and simultaneously resolving the
+long-deferred HF-MAT-C-05-11 ("Grafisk ligningsløsning")**, proving all three required modes:
+
+- **Assessment**: `linear-equation.graphical-solve.v1` (new family) generates two lines with an
+  exact integer intersection (answer generated first, same discipline as every other family),
+  deliberately scoped to the unique-intersection case only — the one closed-form, independently-
+  gradable skill the lesson's own context asks for (`excludedConcepts` explicitly defers slope/
+  intercept-as-a-topic to chapter 10). `GraphicalEquationBoard.tsx` renders both lines with the
+  intersection marked but UNLABELED (`drawMarkerPoint`) — "expected answers must not be exposed
+  through graphical hints," taken literally.
+- **Remediation**: a `buildMisconceptionFeedbackDa` hook catches the lesson's own explicitly-
+  warned-against mistake (answering with the intersection's y-value instead of x); its
+  illustration (`GraphicalSolveCoordinateIllustration`) re-renders the SAME two lines, this time
+  WITH the intersection labeled with both coordinates — safe here since remediation only shows
+  after the student has already submitted twice.
+- **Teaching**: `graph-equation-explore.line-intersection.v1` (new activity) covers what the
+  assessment family deliberately leaves out — line f fixed, line g's slope/intercept stepped by
+  the student (plain +/- buttons, not a mouse-only JSXGraph slider, to keep every control
+  keyboard-operable), live-showing all three manuscript cases with their own explanation text.
+
+**Verification.** 7 new family tests (reproducibility/diversity/validity/independent-answer/
+misconception, the same harness every numeric family already uses, plus one check specific to
+this family: its stored intersection always matches `graph-math.ts`'s own `intersectLines`,
+never a number invented independently of the shared engine) + 2 new teaching-activity tests.
+Full suite: 500/500. **2 new e2e tests, both passing on the first run** — the teaching activity's
+displayed case genuinely changes as a2/b2 are stepped (unique → parallel/none → identical/
+infinite), a real `<svg>` renders inside the board; the assessment family grades correctly,
+fires the misconception on the y-value, renders the SECOND (remediation) board with both
+coordinates, and the instance persists its own prompt across a page reload.
+
+**Not yet built** (real scope — this is the engine's first vertical slice, not its full
+surface): draggable-point assessment interactions (`drawDraggablePoint` exists and is exported,
+but no family uses it yet — nothing in chapters 05/09 needs "place a point" rather than "type a
+number"), scatterplots/regression-fit UI, exponential growth/decay rendering wired into an
+actual family, slope-triangle remediation wired into an actual misconception. These become real
+once chapters 09–13 (Batch D) actually need them — building them speculatively now would be
+exactly the "do not hardcode for a case that doesn't exist" CLAUDE.md warns against.
+
+## Directive G item 6 — verified the adaptive-learning journey's mastery-safety claim, found and fixed a real pre-existing gap
+
+Directive G item 6 asked specifically to VERIFY (not just assume) that prerequisite practice
+doesn't incorrectly advance unrelated mastery, and that resuming an assisted question isn't
+treated as independent mastery. Added a real DB-level check to the existing adaptive-journey e2e
+test (`generated-remediation.spec.ts`) — reading the actual `skill_evidence` rows after the
+full journey, not inferring from the UI. Running it surfaced two real findings:
+
+1. **A documentation error in this ledger, now corrected** (see "Directive F items 1 & 2" above
+   for the corrected text) — a prior pass claimed a clean fresh-follow-up completion "correctly
+   earns `demonstrated_independent`." Never actually verified against the database at the time;
+   it was wrong. `recordPractiseResult` can only ever produce `demonstrated_supported` for
+   practise-mode evidence (independent mastery is reserved for the separate Demonstrate flow).
+   The directive's own safety concern turns out to already be satisfied, just not for the reason
+   previously claimed.
+2. **A real, previously-undiscovered, pre-existing gap**: 286 of 287 HF Matematik C lessons had
+   no `skills` row, so `recordPractiseResult` silently no-op'd for nearly the entire track.
+   Fixed with `tools/seed-hf-mat-c-skills.ts` (isolated branch: 286 created; production run
+   needs the user's own authorization, same as the two migrations).
+
+This is the exact "self-improvement loop" CLAUDE.md §63 describes: a directive's own request to
+verify something led directly to reproducing, diagnosing, and fixing a real defect, rather than
+confirming what was already assumed to be true.
+
 ## Remaining GeoGebra dependencies
 
 - `src/components/geogebra/GeoGebraApplet.tsx` and `src/lib/geogebra/evaluate.ts` — still exist,
@@ -1233,9 +1351,11 @@ regression). `npx tsc --noEmit` / `npm run lint` / `npm run build` all clean.
   - The HF-MAT-C-16-02 Pythagoras exploration (`explore/page.tsx`'s `interactive_explore` case).
   - `GraphingCalculator.tsx` (the general-purpose student calculator tool).
   - `GraphTaskExercise.tsx` (the `graph_task` interaction kind).
-- None of these three have been migrated to JSXGraph yet. This is real, deliberately-sequenced
-  remaining work (master prompt's own "replace a verified piece at a time," not a wholesale
-  rip-out of working functionality ahead of its replacement).
+- None of these three have been migrated to the new shared JSXGraph graph engine yet (see
+  "Shared JSXGraph graph engine" above — the engine itself now exists; these three specific
+  migrations are what's still open). Real, deliberately-sequenced remaining work (master
+  prompt's own "replace a verified piece at a time," not a wholesale rip-out of working
+  functionality ahead of its replacement).
 
 ## Persistence migration coverage
 
@@ -1419,49 +1539,51 @@ remaining work, not resolved by building the new mechanism alone.
 Batch C is complete. Directive D's intelligent feedback engine is built and verified for three
 domains (see "Intelligent feedback engine (Directive D)" above). Remaining, in priority order:
 
-1. ~~Apply migration `0025_fantastic_phil_sheldon.sql` to production~~ — **DONE**.
-2. ~~Extend the feedback engine to more families~~ — **PARTLY DONE** (4 → 20 of 65 families now
-   have a `buildMisconceptionFeedbackDa` hook, 4 → 7 have a remediation illustration). 45 families
-   remain, concentrated in chapters 01–06 (directive F item 5) — continue the same per-family
-   pattern (a real, common, confidently-identifiable mistake; independently-tested across many
-   seeds; an illustration only where a genuine one exists to build).
-3. ~~AI explanation-strategy diversity~~ and ~~cross-family prerequisite redirection~~ —
-   **DONE** (Directive F items 1 & 2; see "Directive F items 1 & 2" above). Only 5 families have
-   a prerequisite rule and only `GeneratedNumericExercise` supports the detour — extending both
-   is part of item 2 above, as more families earn a genuine (not fabricated) prerequisite match.
-4. **Apply migration `0026_good_iron_lad.sql` to production** (`ALTER TABLE exercise_remediations
-   ADD COLUMN strategy text`, additive, nullable) — blocked again by Auto Mode's classifier as a
-   direct production-infrastructure write, same as migration 0025 before it; needs the same
-   explicit per-migration authorization from the user. Until it runs, `strategy` is simply never
-   logged in production (the broad try/catch in `ai-remediation.ts` already makes this degrade
-   gracefully, same protection built for the previous migration).
-5. **Build the reusable JSXGraph/MathBoard-based graph infrastructure** (directive F item 3):
-   interactive coordinate systems, function plotting, draggable points, intersections, parameter
-   manipulation, graph-based validation and graph-based remediation illustrations — explicitly
-   NOT GeoGebra. This is now an explicit DEPENDENCY the directive names for Batch D, not a
-   parallel task — chapter 9 ("Funktionsforståelse") will very likely need it immediately.
+1. ~~Apply migrations 0025 and 0026 to production~~ — **DONE**, both user-authorized.
+2. ~~AI explanation-strategy diversity, cross-family prerequisite redirection~~ — **DONE**
+   (Directive F items 1 & 2). Only 5 families have a prerequisite rule and only
+   `GeneratedNumericExercise` supports the detour — extending both as more families earn a
+   genuine (not fabricated) match is part of item 4 below.
+3. ~~Build the reusable JSXGraph/MathBoard-based graph engine~~ — **DONE for its first vertical
+   slice** (Directive G item 2; see "Shared JSXGraph graph engine" above). The reusable
+   math/drawing layers exist and are proven in a real browser across all three modes
+   (teaching/assessment/remediation) via HF-MAT-C-05-11, the long-deferred graphical-equation
+   lesson, now also complete. Draggable-point interactions, scatterplots/regression UI, and
+   exponential-growth rendering are built in the math/helper layers but not yet wired into any
+   real family — they become real once chapters 09–13 actually need them.
+4. **Run `tools/seed-hf-mat-c-skills.ts` against production** (286 new, purely additive `skills`
+   rows — a data backfill, not a schema migration, but still a real production write) — found
+   this pass that 286 of 287 HF-MAT-C lessons had no `skills` row at all, silently no-op'ing
+   EVERY `recordPractiseResult` call across every batch this session built. Isolated-branch run
+   confirmed (287 lessons, 1 already present, 286 created); production run needs the same
+   explicit authorization the migrations did.
+5. **Extend the feedback engine to more families**: 45 of 65 remain, concentrated in chapters
+   01–06 (directive F item 5/G item 5) — the same per-family pattern (a real, common,
+   confidently-identifiable mistake; independently-tested across many seeds; an illustration
+   only where a genuine one exists to build, never a decorative placeholder).
 6. **Begin Batch D's curriculum half**: chapters 09–13 (functions, exponential growth,
    logarithms, regression — 71 lessons), starting with chapter 9 ("Funktionsforståelse," 13
    lessons) as its own sub-batch. Extract real lesson contexts from manuscripts before building
    families; develop teaching activities, assessment families, AND remediation together per
-   lesson (directive F item 4's own explicit "do not postpone intelligent feedback until after
-   the entire assessment catalogue is built").
+   lesson — directive's own explicit "do not postpone intelligent feedback until after the
+   entire assessment catalogue is built," now with the graph engine actually available.
 7. **A genuine "abandon and regenerate" mechanism for the post-detour "fresh assessment" step**
-   (directive F item 2's literal step 7) — this pass's "return to original" resumes the SAME
-   instance instead (a deliberate, logged scope decision, not an oversight; see "Directive F
-   items 1 & 2" above for why). Would need a schema change (e.g. an `abandoned` boolean on
-   `exercise_instances`) — its own small, additive migration, same safety procedure as the last two.
-8. **Strengthen symbolic validation further** (directive item 8, beyond the one
-   `numericEquivalentOverSamples` fix already shipped): domain-awareness, undefined-expression/
-   division-by-zero detection, an explicit "uncertain" result state when equivalence can't be
-   reliably established, deterministic symbolic methods where reliable, and more false-positive/
-   negative regression tests. Will become directly relevant once functions/logarithms introduce
-   new `ExpressionField`/`EquationField` shapes with their own domain restrictions.
+   — still deliberately deferred (would need an additive schema change, e.g. an `abandoned`
+   boolean on `exercise_instances`). Lower priority than previously logged: Directive G item 6's
+   own verification established that practise-mode evidence can never reach
+   `demonstrated_independent` regardless of fresh-vs-resumed, so the mastery-safety concern this
+   would address is already structurally satisfied by the existing mastery model (see "Directive
+   G item 6" above) — this is now purely a UX/pedagogy improvement, not a mastery-safety gap.
+8. **Strengthen symbolic validation further** (beyond the one `numericEquivalentOverSamples` fix
+   already shipped): domain-awareness, undefined-expression/division-by-zero detection, an
+   explicit "uncertain" result state when equivalence can't be reliably established. Will become
+   directly relevant once functions/logarithms introduce new `ExpressionField`/`EquationField`
+   shapes with their own domain restrictions.
 9. **Extend `contentHash` re-review coverage to teaching-activity definitions AND the new
-   misconception/illustration/prerequisite-rule code** (directive item 6) — currently any of
-   these can be edited in place with zero re-review trigger, unlike an exercise family's own
-   prompt/answer logic. Mirror the existing mechanism's shape rather than inventing a new one.
-10. Investigate the `Agent`/`subagent_type: "fork"` hook-blocking issue; strengthen Neon
-    test-branch safety beyond host-endpoint comparison; upgrade `NumberLineDiagram.tsx` to a
-    real draggable interaction; migrate one more exercise-rendering component off GeoGebra —
-    all explicitly deferred, lower priority, not forgotten.
+   misconception/illustration/prerequisite-rule/graph-engine code** — currently any of these can
+   be edited in place with zero re-review trigger, unlike an exercise family's own prompt/answer
+   logic. Mirror the existing mechanism's shape rather than inventing a new one.
+10. Investigate the remaining GeoGebra integrations (Pythagoras exploration, `GraphingCalculator
+    .tsx`, `GraphTaskExercise.tsx`) for migration to the new graph engine; investigate the
+    `Agent`/`subagent_type: "fork"` hook-blocking issue; strengthen Neon test-branch safety
+    beyond host-endpoint comparison — all explicitly deferred, lower priority, not forgotten.

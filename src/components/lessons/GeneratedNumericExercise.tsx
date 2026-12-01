@@ -6,6 +6,8 @@ import { Button } from "@/components/ui/Button";
 import { ExerciseLabel, FeedbackLine, HintBlock } from "@/components/lessons/exercise-ui";
 import { RemediationPanel } from "@/components/lessons/RemediationPanel";
 import { PrerequisiteDetour } from "@/components/lessons/PrerequisiteDetour";
+import { GraphicalEquationBoard } from "@/components/lessons/GraphicalEquationBoard";
+import type { GraphicalSolveParams } from "@/lib/exercise-generation/families/linear-equation-graphical";
 import {
   getOrCreateActiveInstance,
   submitGeneratedSingleAnswer,
@@ -255,6 +257,9 @@ function NumericVisualAid({ familyId, params }: { familyId: string; params: unkn
         {formatExpandedForm(p)}
       </p>
     );
+  }
+  if (familyId === "linear-equation.graphical-solve.v1") {
+    return <GraphicalEquationBoard params={params as GraphicalSolveParams} />;
   }
   return null;
 }
