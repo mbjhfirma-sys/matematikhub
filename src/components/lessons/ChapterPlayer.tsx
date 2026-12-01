@@ -40,9 +40,19 @@ const TYPE_LABELS: Record<string, string> = {
 };
 
 // Grading (and recording it) happens inside StepBody's own
-// KnowledgeCheckStep/QuizSetStep/InteractiveExerciseStep, via onGraded below
-// — these are the only types NOT auto-marked "done" just by selecting them.
-const GRADED_TYPES = new Set(["knowledge_check", "quiz_set", "interactive_exercise"]);
+// KnowledgeCheckStep/QuizSetStep/InteractiveExerciseStep/generated_practice
+// widget, via onGraded below — these are the only types NOT auto-marked
+// "done" just by selecting them.
+const GRADED_TYPES = new Set(["knowledge_check", "quiz_set", "interactive_exercise", "generated_practice"]);
+
+// Synthesized server-side (content-blocks.ts's getDynamicActivityStepBlocks)
+// — these ids are never real lesson_content_blocks rows, so markStepRead's
+// lookup-by-UUID would error on them (same bug already fixed in
+// LessonStepPath.tsx — see its own comment). generated_practice never
+// reaches the auto-mark-read effect below (it's graded), but
+// teaching_explore is both synthetic AND ungraded, so it needs the same
+// guard here.
+const SYNTHETIC_BLOCK_TYPES = new Set(["generated_practice", "teaching_explore"]);
 
 // A secondary tag under the step's title — only shown when it adds
 // information beyond the title itself. A step with no custom titleDa
@@ -91,7 +101,16 @@ export function ChapterPlayer({
     const step = selectedAfsnitForEffect?.steps.find((s) => s.id === selectedStepId);
     if (!step || GRADED_TYPES.has(step.blockType) || completedStepIds.has(step.id)) return;
     let cancelled = false;
-    markStepRead(step.id).then(() => {
+    // Synthetic steps (teaching_explore) have no real lesson_content_blocks
+    // row to persist a completion against — mark "viewed" locally only,
+    // the same way the equivalent generated_practice step's own onGraded
+    // callback already does, rather than calling the DB-backed
+    // markStepRead with an id it was never meant to receive. Deferred
+    // through a resolved microtask (not called synchronously in the
+    // effect body) for the same reason the real markStepRead branch below
+    // already is — avoids the cascading-render anti-pattern.
+    const markLocallyDone = SYNTHETIC_BLOCK_TYPES.has(step.blockType) ? Promise.resolve() : markStepRead(step.id);
+    markLocallyDone.then(() => {
       if (!cancelled) setCompletedStepIds((prev) => new Set(prev).add(step.id));
     });
     return () => {

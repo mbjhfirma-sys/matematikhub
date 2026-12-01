@@ -1,7 +1,7 @@
 import { and, eq, inArray, asc } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { chapters, lessons, lessonContentBlocks, lessonContentBlockCompletions, type LessonContentBlockContent } from "@/lib/db/schema";
-import { toClientContent, type ClientLessonContentBlockContent } from "@/lib/lessons/content-blocks";
+import { toClientContent, getDynamicActivityStepBlocks, type ClientLessonContentBlockContent } from "@/lib/lessons/content-blocks";
 
 export type ChapterListItem = { id: string; category: string; titleDa: string };
 
@@ -68,7 +68,7 @@ const QUIZ_LIKE_TYPES = new Set(["knowledge_check", "quiz_set"]);
 /** Video/quiz counts are real counts of `video` / `knowledge_check`+`quiz_set`
  * content blocks per lesson (Afsnit), not total embedded questions — matches
  * counting path *nodes*, same as the reference's "X/Y Videoer" / "X/Y Quiz". */
-export async function getChapterWithAfsnit(chapterId: string, userId: string): Promise<ChapterDetail | null> {
+export async function getChapterWithAfsnit(chapterId: string, userId: string, isReviewerUser = false): Promise<ChapterDetail | null> {
   const [chapter] = await db.select().from(chapters).where(eq(chapters.id, chapterId)).limit(1);
   if (!chapter) return null;
 
@@ -124,36 +124,65 @@ export async function getChapterWithAfsnit(chapterId: string, userId: string): P
       : [];
   const completedIds = new Set(completions.map((c) => c.blockId));
 
-  const afsnit: AfsnitRow[] = chapterLessons.map((lesson) => {
-    const lessonBlocks = blocks.filter((b) => b.lessonId === lesson.id);
-    const videoBlocks = lessonBlocks.filter((b) => b.blockType === "video");
-    const quizBlocks = lessonBlocks.filter((b) => QUIZ_LIKE_TYPES.has(b.blockType));
-    const steps: AfsnitStep[] = lessonBlocks.map((b) => {
-      const content = b.content as LessonContentBlockContent;
+  const afsnit: AfsnitRow[] = await Promise.all(
+    chapterLessons.map(async (lesson) => {
+      const lessonBlocks = blocks.filter((b) => b.lessonId === lesson.id);
+      const videoBlocks = lessonBlocks.filter((b) => b.blockType === "video");
+      const quizBlocks = lessonBlocks.filter((b) => QUIZ_LIKE_TYPES.has(b.blockType));
+      const steps: AfsnitStep[] = lessonBlocks.map((b) => {
+        const content = b.content as LessonContentBlockContent;
+        return {
+          id: b.id,
+          blockType: b.blockType,
+          titleDa: b.titleDa,
+          durationMinutes: content.type === "video" ? content.durationMinutes : null,
+          questionCount: content.type === "quiz_set" ? content.questions.length : null,
+          videoUrl: content.type === "video" ? content.videoUrl : null,
+          completed: completedIds.has(b.id),
+          content: toClientContent(content),
+        };
+      });
+
+      // Same shared lesson-composition service /explore/page.tsx uses —
+      // critical student-facing integration audit section 3: every
+      // HF-MAT-C lesson is grouped into a chapter (287/287), so this was
+      // the one place dynamic families and teaching activities actually
+      // needed to reach a real student. Deliberately NOT counted in
+      // videoTotal/quizTotal or completionPercent below (directive
+      // section 20: "do not allow unlimited practice generation to
+      // artificially inflate course completion percentages") — a
+      // generated_practice step can be completed and regenerated
+      // indefinitely, so it stays a real, usable step without diluting
+      // the chapter's own completion/performance metrics, which remain
+      // exactly what they always measured: real authored content blocks.
+      const dynamicSteps = await getDynamicActivityStepBlocks(lesson.catalogueCode, isReviewerUser);
+      for (const dynamicBlock of dynamicSteps) {
+        steps.push({
+          id: dynamicBlock.id,
+          blockType: dynamicBlock.blockType,
+          titleDa: dynamicBlock.titleDa,
+          durationMinutes: null,
+          questionCount: null,
+          videoUrl: null,
+          completed: false,
+          content: dynamicBlock.content,
+        });
+      }
+
       return {
-        id: b.id,
-        blockType: b.blockType,
-        titleDa: b.titleDa,
-        durationMinutes: content.type === "video" ? content.durationMinutes : null,
-        questionCount: content.type === "quiz_set" ? content.questions.length : null,
-        videoUrl: content.type === "video" ? content.videoUrl : null,
-        completed: completedIds.has(b.id),
-        content: toClientContent(content),
+        lessonId: lesson.id,
+        catalogueCode: lesson.catalogueCode,
+        titleDa: lesson.titleDa,
+        objectiveDa: lesson.objectiveDa,
+        videoTotal: videoBlocks.length,
+        videoCompleted: videoBlocks.filter((b) => completedIds.has(b.id)).length,
+        quizTotal: quizBlocks.length,
+        quizCompleted: quizBlocks.filter((b) => completedIds.has(b.id)).length,
+        steps,
+        isWrittenPractice: lesson.writtenPracticeConfig !== null,
       };
-    });
-    return {
-      lessonId: lesson.id,
-      catalogueCode: lesson.catalogueCode,
-      titleDa: lesson.titleDa,
-      objectiveDa: lesson.objectiveDa,
-      videoTotal: videoBlocks.length,
-      videoCompleted: videoBlocks.filter((b) => completedIds.has(b.id)).length,
-      quizTotal: quizBlocks.length,
-      quizCompleted: quizBlocks.filter((b) => completedIds.has(b.id)).length,
-      steps,
-      isWrittenPractice: lesson.writtenPracticeConfig !== null,
-    };
-  });
+    }),
+  );
 
   const completionPercent = blocks.length > 0 ? Math.round((completedIds.size / blocks.length) * 100) : 0;
 

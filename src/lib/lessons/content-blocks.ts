@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { and, eq, asc, inArray } from "drizzle-orm";
 import { db } from "@/lib/db";
 import {
@@ -453,4 +454,95 @@ export async function getCompletedBlockIds(userId: string, blockIds: string[]): 
     .from(lessonContentBlockCompletions)
     .where(and(eq(lessonContentBlockCompletions.userId, userId), inArray(lessonContentBlockCompletions.blockId, blockIds)));
   return new Set(rows.map((r) => r.blockId));
+}
+
+/**
+ * Critical student-facing integration audit, section 3 — "establish a
+ * shared lesson composition and delivery service... the real ChapterPlayer
+ * must consume this shared architecture... do not create a parallel
+ * course interface." This is that shared service for the two step types
+ * that are SYNTHESIZED server-side rather than stored as real
+ * `lesson_content_blocks` rows: the teaching-mode exploration activity and
+ * the dynamic-family exercise (real-or-preview).
+ *
+ * Previously this exact logic lived only inside /explore/page.tsx — every
+ * HF-MAT-C lesson is grouped into a `chapters` row (confirmed: 287/287),
+ * so EVERY student reaches a lesson through `/chapters/[chapterId]`'s
+ * ChapterPlayer, never `/explore` directly, meaning none of this content
+ * was actually reachable from the primary Mine kurser journey at all.
+ * ChapterPlayer already renders these block types correctly — it already
+ * reuses LessonStepPath's own `StepBody`/`STEP_ICONS` — the only missing
+ * piece was that `getChapterWithAfsnit` never built them. Both callers
+ * (`/explore/page.tsx` and `chapters.ts`'s `getChapterWithAfsnit`) now call
+ * this one function instead of keeping two copies of the same logic.
+ */
+export async function getDynamicActivityBlocks(
+  catalogueCode: string | null,
+  isReviewerUser: boolean,
+): Promise<ClientLessonContentBlockContent[]> {
+  if (!catalogueCode) return [];
+  // Deferred imports (not top-level) specifically to avoid pulling the
+  // client-component widget modules (MathLive, JSXGraph, teaching
+  // explorers) into every module that imports this file for its plain
+  // data types — only the two server-side data/registry modules below are
+  // actually needed here, and only at call time.
+  const [{ pickApprovedFamily, pickPreviewableFamily }, { DYNAMIC_LESSON_WIDGETS }, { TEACHING_MODE_WIDGETS }] = await Promise.all([
+    import("@/lib/exercise-generation/instance-store"),
+    import("@/components/lessons/dynamic-lesson-widgets"),
+    import("@/components/teaching/teaching-mode-widgets"),
+  ]);
+
+  const blocks: ClientLessonContentBlockContent[] = [];
+
+  // Teaching-mode exploration always precedes the assessment step when
+  // both exist — never gated on family approval (no answer key to
+  // protect, nothing persisted).
+  if (TEACHING_MODE_WIDGETS[catalogueCode]) {
+    blocks.push({ type: "teaching_explore", catalogueCode });
+  }
+
+  const approvedFamily = await pickApprovedFamily(catalogueCode);
+  if (approvedFamily && DYNAMIC_LESSON_WIDGETS[catalogueCode]) {
+    blocks.push({ type: "generated_practice", catalogueCode, familyId: approvedFamily.familyId });
+  } else if (!approvedFamily && isReviewerUser && DYNAMIC_LESSON_WIDGETS[catalogueCode]) {
+    const previewFamily = await pickPreviewableFamily(catalogueCode);
+    if (previewFamily) {
+      blocks.push({
+        type: "generated_practice",
+        catalogueCode,
+        familyId: previewFamily.familyId,
+        preview: { seed: randomUUID() },
+      });
+    }
+  }
+
+  return blocks;
+}
+
+function synthWrapperId(prefix: string, catalogueCode: string): string {
+  return `${prefix}:${catalogueCode}`;
+}
+
+/** Wraps `getDynamicActivityBlocks`' bare content into full
+ * `ClientLessonContentBlock`s with their established synthetic ids and
+ * Danish titles — the one place both callers get these from, so the ids
+ * (and the "preview" vs "real" title wording) can never drift apart
+ * between /explore and ChapterPlayer. */
+export async function getDynamicActivityStepBlocks(catalogueCode: string | null, isReviewerUser: boolean): Promise<ClientLessonContentBlock[]> {
+  const contents = await getDynamicActivityBlocks(catalogueCode, isReviewerUser);
+  const blocks: ClientLessonContentBlock[] = [];
+  for (const content of contents) {
+    if (content.type === "teaching_explore") {
+      blocks.push({ id: synthWrapperId("teaching-explore", content.catalogueCode), blockType: "teaching_explore", titleDa: "Udforsk", content });
+    } else if (content.type === "generated_practice") {
+      const isPreview = !!content.preview;
+      blocks.push({
+        id: synthWrapperId(isPreview ? "generated-practice-preview" : "generated-practice", content.catalogueCode),
+        blockType: "generated_practice",
+        titleDa: isPreview ? "Øv dig — forhåndsvisning" : "Øv dig — ny opgave hver gang",
+        content,
+      });
+    }
+  }
+  return blocks;
 }

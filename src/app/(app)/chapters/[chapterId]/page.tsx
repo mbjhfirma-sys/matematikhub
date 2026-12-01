@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireUser } from "@/lib/auth/session";
+import { isReviewer } from "@/lib/auth/reviewer";
 import { getChapterWithAfsnit } from "@/lib/lessons/chapters";
 import { getOrCreateNote } from "@/lib/notes/actions";
 import { getLessonDiscussionHistory } from "@/lib/lessons/discuss-actions";
@@ -16,7 +17,7 @@ export default async function ChapterPage({
   const { chapterId } = await params;
   const user = await requireUser();
 
-  const chapter = await getChapterWithAfsnit(chapterId, user.id);
+  const chapter = await getChapterWithAfsnit(chapterId, user.id, isReviewer(user.email));
   if (!chapter) notFound();
 
   const CategoryIcon = categoryIcon(chapter.category);

@@ -1,4 +1,3 @@
-import { randomUUID } from "node:crypto";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { eq } from "drizzle-orm";
@@ -7,10 +6,7 @@ import { db } from "@/lib/db";
 import { lessons, skills } from "@/lib/db/schema";
 import { requireUser } from "@/lib/auth/session";
 import { isReviewer } from "@/lib/auth/reviewer";
-import { getPublishedContentBlocks, getCompletedBlockIds, type ClientLessonContentBlock } from "@/lib/lessons/content-blocks";
-import { pickApprovedFamily, pickPreviewableFamily } from "@/lib/exercise-generation/instance-store";
-import { DYNAMIC_LESSON_WIDGETS } from "@/components/lessons/dynamic-lesson-widgets";
-import { TEACHING_MODE_WIDGETS } from "@/components/teaching/teaching-mode-widgets";
+import { getPublishedContentBlocks, getCompletedBlockIds, getDynamicActivityStepBlocks, type ClientLessonContentBlock } from "@/lib/lessons/content-blocks";
 import { GeoGebraApplet } from "@/components/geogebra/GeoGebraApplet";
 import { LessonStepPath } from "@/components/lessons/LessonStepPath";
 import { Card } from "@/components/ui/Card";
@@ -33,60 +29,15 @@ export default async function ExplorePage({
       ? await getCompletedBlockIds(user.id, contentBlocks.map((b) => b.id))
       : new Set<string>();
 
-  // Append the runtime-generated exercise as one more real step in the
-  // normal lesson flow — rather than leaving it reachable only through the
-  // separate /practice-dynamic preview route — but only once a human has
-  // actually approved a family for this lesson. Nothing changes for an
-  // unapproved family (today's state for every lesson): the static content
-  // above is untouched, and students never see a step for content that
-  // hasn't been reviewed. Computed AFTER getCompletedBlockIds so its
-  // synthetic, non-UUID id is never passed into that DB query.
-  const approvedFamily = lesson.catalogueCode ? await pickApprovedFamily(lesson.catalogueCode) : null;
-  const allBlocks: ClientLessonContentBlock[] = [...contentBlocks];
-
-  // A teaching-mode activity (master prompt: "separate teaching mode from
-  // assessment mode") always precedes the assessment step when both exist
-  // — "explore the concept" before "now answer independently", never the
-  // other way around. Not gated on family approval the way
-  // generated_practice is below: there's no answer key here to protect,
-  // nothing is persisted, and it's shown even if no assessment family is
-  // approved yet for this lesson (exploring the concept doesn't depend on
-  // whether the independent-practice step is ready).
-  if (lesson.catalogueCode && TEACHING_MODE_WIDGETS[lesson.catalogueCode]) {
-    allBlocks.push({
-      id: `teaching-explore:${lesson.catalogueCode}`,
-      blockType: "teaching_explore",
-      titleDa: "Udforsk",
-      content: { type: "teaching_explore", catalogueCode: lesson.catalogueCode },
-    });
-  }
-
-  if (approvedFamily && lesson.catalogueCode && DYNAMIC_LESSON_WIDGETS[lesson.catalogueCode]) {
-    allBlocks.push({
-      id: `generated-practice:${lesson.catalogueCode}`,
-      blockType: "generated_practice",
-      titleDa: "Øv dig — ny opgave hver gang",
-      content: { type: "generated_practice", catalogueCode: lesson.catalogueCode, familyId: approvedFamily.familyId },
-    });
-  } else if (!approvedFamily && isReviewer(user.email) && lesson.catalogueCode && DYNAMIC_LESSON_WIDGETS[lesson.catalogueCode]) {
-    // Critical student-facing integration audit item 5: an authorized
-    // reviewer can experience an unapproved dynamic lesson exactly as a
-    // student eventually would, through this SAME normal lesson page —
-    // not only through the separate internal Exercise Studio. Uses the
-    // stateless, non-persisted preview mechanism Exercise Studio already
-    // relies on (a fresh random seed, never written to exercise_instances,
-    // never recorded as mastery evidence) — an ordinary student never
-    // reaches this branch at all, since isReviewer is false for them.
-    const previewFamily = await pickPreviewableFamily(lesson.catalogueCode);
-    if (previewFamily) {
-      allBlocks.push({
-        id: `generated-practice-preview:${lesson.catalogueCode}`,
-        blockType: "generated_practice",
-        titleDa: "Øv dig — forhåndsvisning",
-        content: { type: "generated_practice", catalogueCode: lesson.catalogueCode, familyId: previewFamily.familyId, preview: { seed: randomUUID() } },
-      });
-    }
-  }
+  // Append the runtime-generated exercise (and any teaching-mode
+  // exploration) as real steps in the normal lesson flow — via the shared
+  // lesson-composition service (content-blocks.ts's own
+  // getDynamicActivityStepBlocks), the SAME one ChapterPlayer now uses, so
+  // this page and the primary Mine kurser chapter flow can never drift
+  // apart again. Computed AFTER getCompletedBlockIds so a synthetic,
+  // non-UUID id is never passed into that DB query.
+  const dynamicBlocks = await getDynamicActivityStepBlocks(lesson.catalogueCode, isReviewer(user.email));
+  const allBlocks: ClientLessonContentBlock[] = [...contentBlocks, ...dynamicBlocks];
 
   // Written/oral-practice lessons (Q01/Q03) have no Practise mode — they
   // have no question_versions at all, so pointing this CTA at /practise
