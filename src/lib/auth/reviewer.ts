@@ -28,3 +28,16 @@ export async function requireReviewer() {
   }
   return user;
 }
+
+/**
+ * A non-redirecting version of the same allowlist check — for the normal,
+ * student-servable lesson pages (/explore, /practise, /demonstrate), which
+ * must keep rendering normally for an ordinary student and only
+ * conditionally show reviewer-only preview content. `requireReviewer`
+ * itself stays redirect-based for the dedicated internal Exercise Studio
+ * route, where anyone who isn't a reviewer genuinely has nothing to do.
+ */
+export function isReviewer(email: string | null | undefined): boolean {
+  if (!email) return false;
+  return reviewerEmails().includes(email.toLowerCase());
+}

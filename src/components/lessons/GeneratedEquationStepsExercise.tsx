@@ -5,7 +5,7 @@ import { MathfieldElement } from "mathlive";
 import { useEffect, useRef, useState } from "react";
 import { CheckCircle2, ArrowRightCircle, AlertTriangle, XCircle, HelpCircle, ListChecks, Clock, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/Button";
-import { ExerciseLabel, FeedbackLine, HintBlock } from "@/components/lessons/exercise-ui";
+import { ExerciseLabel, ExercisePrompt, FeedbackLine, HintBlock } from "@/components/lessons/exercise-ui";
 import { RemediationPanel } from "@/components/lessons/RemediationPanel";
 import {
   getOrCreateActiveInstance,
@@ -89,6 +89,9 @@ export function GeneratedEquationStepsExercise({
   const [remediationOccurred, setRemediationOccurred] = useState(false);
   const [lastWrongLatex, setLastWrongLatex] = useState("");
   const [isLoadingFollowUp, setIsLoadingFollowUp] = useState(false);
+  // Preview instances are stateless (no exercise_instances row) — see
+  // GeneratedNumericExercise's own comment on this same field.
+  const [previewWrongAttempts, setPreviewWrongAttempts] = useState(0);
   const fieldRef = useRef<MathfieldElement>(null);
 
   useEffect(() => {
@@ -132,6 +135,7 @@ export function GeneratedEquationStepsExercise({
       setIsComplete(false);
       setExplanationDa(null);
       setHintUsed(false);
+      setPreviewWrongAttempts(0);
       applyActiveInstanceResult(await getOrCreateActiveInstance(catalogueCode, preview, mode));
       fieldRef.current?.setValue("");
     } finally {
@@ -160,12 +164,15 @@ export function GeneratedEquationStepsExercise({
     if (!latex) return;
     setIsChecking(true);
     try {
-      const res = await submitGeneratedEquationStep(instance!.id, latex, hintUsed);
+      const res = await submitGeneratedEquationStep(instance!.id, latex, hintUsed, previewWrongAttempts);
       setSteps((prev) => [...prev, { stepNumber: prev.length + 1, latex, result: res.result, detailDa: res.detailDa }]);
       setRemediation(res.remediation ?? null);
       if (res.remediation) {
         setRemediationOccurred(true);
         setLastWrongLatex(latex);
+      }
+      if (res.result === "arithmetic_slip" || res.result === "invalid_transformation" || res.result === "uncertain") {
+        setPreviewWrongAttempts((n) => n + 1);
       }
       if (res.isComplete) {
         setIsComplete(true);
@@ -182,7 +189,7 @@ export function GeneratedEquationStepsExercise({
   return (
     <div className="flex flex-col gap-4">
       <ExerciseLabel label={`${instance.familyId} (dynamisk genereret)`} />
-      <p className="font-medium text-neutral-900 dark:text-white">{instance.promptDa}</p>
+      <ExercisePrompt>{instance.promptDa}</ExercisePrompt>
 
       {steps.length > 0 && (
         <ol className="flex flex-col gap-2 rounded-xl border border-neutral-200 p-3 text-sm dark:border-neutral-800">

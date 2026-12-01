@@ -240,6 +240,7 @@ export async function submitGeneratedEquationStep(
   instanceId: string,
   stepLatex: string,
   hintUsed: boolean,
+  priorWrongAttempts = 0,
 ): Promise<{
   result: ReturnType<typeof validateLinearEquationStep>["result"];
   detailDa: string;
@@ -253,7 +254,32 @@ export async function submitGeneratedEquationStep(
     const { family, params } = resolvePreviewInstance<LinearEquationParams>(previewSpec);
     const outcome = validateLinearEquationStep({ studentStepLatex: stepLatex, correctSolutionX: params.solutionX });
     const isComplete = outcome.result === "correct";
-    return { result: outcome.result, detailDa: outcome.detailDa, isComplete, explanationDa: isComplete ? family.buildExplanationDa(params) : undefined };
+    if (isComplete) {
+      return { result: outcome.result, detailDa: outcome.detailDa, isComplete: true, explanationDa: family.buildExplanationDa(params) };
+    }
+    // Preview is stateless (no exercise_instances row, so no DB-tracked
+    // wrongAttempts) — the client passes its own running count instead,
+    // so a reviewer can still see the SAME free, deterministic
+    // misconception ladder a real student would (student-facing
+    // integration audit item: "mistake-specific illustrations" must be
+    // demonstrable through the normal lesson pages' preview). The paid
+    // AI-explanation step stays disabled for preview regardless
+    // (ai-remediation.ts's own decodePreviewInstanceId check, unchanged)
+    // — never spend a real API call on a reviewer's test click.
+    const isWrongStep = outcome.result === "arithmetic_slip" || outcome.result === "invalid_transformation" || outcome.result === "uncertain";
+    const wrongAttempts = isWrongStep ? priorWrongAttempts + 1 : priorWrongAttempts;
+    let remediation: RemediationPayload | undefined;
+    if (isWrongStep && wrongAttempts >= 2) {
+      const classification = EQUATION_STEP_MISCONCEPTION_LABELS[outcome.result];
+      remediation = {
+        misconceptionLabel: classification?.label ?? outcome.detailDa,
+        misconceptionConfidence: classification?.confidence ?? "uncertain",
+        illustrationKey: illustrationKeyForFamily("linear-equation.two-step.v1"),
+        attemptNumber: wrongAttempts,
+        prerequisiteOffer: null, // suppressed in preview — see submitGeneratedSingleAnswer's own comment
+      };
+    }
+    return { result: outcome.result, detailDa: outcome.detailDa, isComplete: false, remediation };
   }
 
   const user = await requireUser();
@@ -333,6 +359,7 @@ export async function submitGeneratedSingleAnswer(
   instanceId: string,
   studentValue: SingleAnswerSubmission,
   hintUsed: boolean,
+  priorWrongAttempts = 0,
 ): Promise<{ correct: boolean; reason?: string; isComplete: boolean; explanationDa?: string; remediation?: RemediationPayload }> {
   const previewSpec = decodePreviewInstanceId(instanceId);
   if (previewSpec) {
@@ -341,11 +368,30 @@ export async function submitGeneratedSingleAnswer(
     const answerKey = family.buildAnswerKey(params);
     const outcome = gradeSingleAnswerKey(answerKey, studentValue);
     if (!outcome.correct) {
-      // Previews never accumulate wrongAttempts (stateless) or trigger
-      // remediation — a reviewer testing a family shouldn't see or pay for
-      // the student-facing escalation path (master prompt §8).
+      // Preview is stateless (no exercise_instances row, so no DB-tracked
+      // wrongAttempts) — the client passes its own running count instead,
+      // so a reviewer still sees the SAME free, deterministic
+      // misconception label and illustration a real student would
+      // (student-facing integration audit: this must be demonstrable
+      // through the normal lesson pages' preview, not just Exercise
+      // Studio's bare "does it grade correctly" check). The paid
+      // AI-explanation step stays disabled for preview regardless
+      // (ai-remediation.ts's own check, unchanged) — never spend a real
+      // API call on a reviewer's test click.
       const specific = family.buildMisconceptionFeedbackDa?.(params, studentValue);
-      return { correct: false, reason: specific ?? outcome.reason, isComplete: false };
+      const wrongAttempts = priorWrongAttempts + 1;
+      let remediation: RemediationPayload | undefined;
+      if (wrongAttempts >= 2) {
+        const assessment = classifyMisconception(specific, outcome.reason);
+        remediation = {
+          misconceptionLabel: assessment.label,
+          misconceptionConfidence: assessment.confidence,
+          illustrationKey: illustrationKeyForFamily(family.familyId),
+          attemptNumber: wrongAttempts,
+          prerequisiteOffer: null, // suppressed in preview — a detour would need its own real exercise_instances row on a different lesson, out of scope for a stateless reviewer preview
+        };
+      }
+      return { correct: false, reason: specific ?? outcome.reason, isComplete: false, remediation };
     }
     return { correct: true, isComplete: true, explanationDa: family.buildExplanationDa(params) };
   }

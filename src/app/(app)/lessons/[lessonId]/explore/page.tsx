@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { eq } from "drizzle-orm";
@@ -5,8 +6,9 @@ import { ArrowRight, Lightbulb } from "lucide-react";
 import { db } from "@/lib/db";
 import { lessons, skills } from "@/lib/db/schema";
 import { requireUser } from "@/lib/auth/session";
+import { isReviewer } from "@/lib/auth/reviewer";
 import { getPublishedContentBlocks, getCompletedBlockIds, type ClientLessonContentBlock } from "@/lib/lessons/content-blocks";
-import { pickApprovedFamily } from "@/lib/exercise-generation/instance-store";
+import { pickApprovedFamily, pickPreviewableFamily } from "@/lib/exercise-generation/instance-store";
 import { DYNAMIC_LESSON_WIDGETS } from "@/components/lessons/dynamic-lesson-widgets";
 import { TEACHING_MODE_WIDGETS } from "@/components/teaching/teaching-mode-widgets";
 import { GeoGebraApplet } from "@/components/geogebra/GeoGebraApplet";
@@ -66,6 +68,24 @@ export default async function ExplorePage({
       titleDa: "Øv dig — ny opgave hver gang",
       content: { type: "generated_practice", catalogueCode: lesson.catalogueCode, familyId: approvedFamily.familyId },
     });
+  } else if (!approvedFamily && isReviewer(user.email) && lesson.catalogueCode && DYNAMIC_LESSON_WIDGETS[lesson.catalogueCode]) {
+    // Critical student-facing integration audit item 5: an authorized
+    // reviewer can experience an unapproved dynamic lesson exactly as a
+    // student eventually would, through this SAME normal lesson page —
+    // not only through the separate internal Exercise Studio. Uses the
+    // stateless, non-persisted preview mechanism Exercise Studio already
+    // relies on (a fresh random seed, never written to exercise_instances,
+    // never recorded as mastery evidence) — an ordinary student never
+    // reaches this branch at all, since isReviewer is false for them.
+    const previewFamily = await pickPreviewableFamily(lesson.catalogueCode);
+    if (previewFamily) {
+      allBlocks.push({
+        id: `generated-practice-preview:${lesson.catalogueCode}`,
+        blockType: "generated_practice",
+        titleDa: "Øv dig — forhåndsvisning",
+        content: { type: "generated_practice", catalogueCode: lesson.catalogueCode, familyId: previewFamily.familyId, preview: { seed: randomUUID() } },
+      });
+    }
   }
 
   // Written/oral-practice lessons (Q01/Q03) have no Practise mode — they

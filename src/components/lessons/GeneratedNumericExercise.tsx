@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { Clock, CheckCircle2, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/Button";
-import { ExerciseLabel, FeedbackLine, HintBlock } from "@/components/lessons/exercise-ui";
+import { ExerciseLabel, ExercisePrompt, FeedbackLine, HintBlock } from "@/components/lessons/exercise-ui";
 import { RemediationPanel } from "@/components/lessons/RemediationPanel";
 import { PrerequisiteDetour } from "@/components/lessons/PrerequisiteDetour";
 import { GraphicalEquationBoard } from "@/components/lessons/GraphicalEquationBoard";
@@ -62,6 +62,12 @@ export function GeneratedNumericExercise({
   const [isLoadingFollowUp, setIsLoadingFollowUp] = useState(false);
   const [isDetouring, setIsDetouring] = useState(false);
   const [returnedFromDetour, setReturnedFromDetour] = useState<"independent" | "assisted" | null>(null);
+  // Preview instances are stateless (no exercise_instances row), so the
+  // server has no persisted wrongAttempts to read for them — this is the
+  // client-side equivalent, read by the server only on the preview path
+  // (see actions.ts's own comment); ignored/unused for a real instance,
+  // which keeps tracking this itself in the database as before.
+  const [previewWrongAttempts, setPreviewWrongAttempts] = useState(0);
 
   useEffect(() => {
     if (isComplete) onGraded?.();
@@ -107,6 +113,7 @@ export function GeneratedNumericExercise({
       setIsComplete(false);
       setExplanationDa(null);
       setHintUsed(false);
+      setPreviewWrongAttempts(0);
       applyActiveInstanceResult(await getOrCreateActiveInstance(catalogueCode, preview, mode));
     } finally {
       setIsLoadingFollowUp(false);
@@ -152,10 +159,11 @@ export function GeneratedNumericExercise({
     if (!answerText.trim()) return;
     setIsChecking(true);
     try {
-      const res = await submitGeneratedSingleAnswer(instance!.id, answerText.trim(), hintUsed);
+      const res = await submitGeneratedSingleAnswer(instance!.id, answerText.trim(), hintUsed, previewWrongAttempts);
       setFeedback({ correct: res.correct, reason: res.reason });
       setRemediation(res.remediation ?? null);
       if (res.remediation) setRemediationOccurred(true);
+      if (!res.correct) setPreviewWrongAttempts((n) => n + 1);
       if (res.isComplete) {
         setIsComplete(true);
         if (res.explanationDa) setExplanationDa(res.explanationDa);
@@ -168,7 +176,7 @@ export function GeneratedNumericExercise({
   return (
     <div className="flex flex-col gap-4">
       <ExerciseLabel label={`${instance.familyId} (dynamisk genereret)`} />
-      <p className="font-medium text-neutral-900 dark:text-white">{instance.promptDa}</p>
+      <ExercisePrompt>{instance.promptDa}</ExercisePrompt>
       <NumericVisualAid familyId={instance.familyId} params={instance.params} />
 
       {isComplete ? (

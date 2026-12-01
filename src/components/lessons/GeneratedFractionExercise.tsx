@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { Clock, CheckCircle2, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/Button";
-import { ExerciseLabel, FeedbackLine, HintBlock } from "@/components/lessons/exercise-ui";
+import { ExerciseLabel, ExercisePrompt, FeedbackLine, HintBlock } from "@/components/lessons/exercise-ui";
 import { FractionBarDiagram } from "@/components/lessons/FractionBarDiagram";
 import { FractionAreaModel } from "@/components/lessons/FractionAreaModel";
 import { RemediationPanel } from "@/components/lessons/RemediationPanel";
@@ -60,6 +60,9 @@ export function GeneratedFractionExercise({
   const [remediation, setRemediation] = useState<RemediationPayload | null>(null);
   const [remediationOccurred, setRemediationOccurred] = useState(false);
   const [isLoadingFollowUp, setIsLoadingFollowUp] = useState(false);
+  // Preview instances are stateless (no exercise_instances row) — see
+  // GeneratedNumericExercise's own comment on this same field.
+  const [previewWrongAttempts, setPreviewWrongAttempts] = useState(0);
 
   useEffect(() => {
     if (isComplete) onGraded?.();
@@ -99,6 +102,7 @@ export function GeneratedFractionExercise({
       setIsComplete(false);
       setExplanationDa(null);
       setHintUsed(false);
+      setPreviewWrongAttempts(0);
       applyActiveInstanceResult(await getOrCreateActiveInstance(catalogueCode, preview, mode));
     } finally {
       setIsLoadingFollowUp(false);
@@ -125,10 +129,11 @@ export function GeneratedFractionExercise({
     if (!numeratorText.trim() || !denominatorText.trim()) return;
     setIsChecking(true);
     try {
-      const res = await submitGeneratedSingleAnswer(instance!.id, `${numeratorText.trim()}/${denominatorText.trim()}`, hintUsed);
+      const res = await submitGeneratedSingleAnswer(instance!.id, `${numeratorText.trim()}/${denominatorText.trim()}`, hintUsed, previewWrongAttempts);
       setFeedback({ correct: res.correct, reason: res.reason });
       setRemediation(res.remediation ?? null);
       if (res.remediation) setRemediationOccurred(true);
+      if (!res.correct) setPreviewWrongAttempts((n) => n + 1);
       if (res.isComplete) {
         setIsComplete(true);
         if (res.explanationDa) setExplanationDa(res.explanationDa);
@@ -141,7 +146,7 @@ export function GeneratedFractionExercise({
   return (
     <div className="flex flex-col gap-4">
       <ExerciseLabel label={`${instance.familyId} (dynamisk genereret)`} />
-      <p className="font-medium text-neutral-900 dark:text-white">{instance.promptDa}</p>
+      <ExercisePrompt>{instance.promptDa}</ExercisePrompt>
 
       <FractionVisualAid familyId={instance.familyId} params={instance.params} />
 

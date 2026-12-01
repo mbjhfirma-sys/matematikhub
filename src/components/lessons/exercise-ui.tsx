@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Puzzle, Lightbulb, CheckCircle2, XCircle } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 
@@ -21,7 +21,8 @@ export function ExerciseLabel({ label }: { label: string }) {
 export function FeedbackLine({ isCorrect, text }: { isCorrect: boolean; text: string }) {
   return (
     <p
-      className={`flex items-start gap-1.5 text-sm ${
+      key={text}
+      className={`feedback-in flex items-start gap-1.5 text-sm ${
         isCorrect ? "text-emerald-600 dark:text-emerald-400" : "text-amber-600 dark:text-amber-400"
       }`}
     >
@@ -31,6 +32,25 @@ export function FeedbackLine({ isCorrect, text }: { isCorrect: boolean; text: st
         <XCircle size={15} className="mt-0.5 shrink-0" />
       )}
       {text}
+    </p>
+  );
+}
+
+/**
+ * The real math problem a student is solving — deliberately given its own
+ * component and a visibly heavier typographic treatment than surrounding
+ * body text (student-facing design audit: the prompt was previously a
+ * plain `<p className="font-medium">`, indistinguishable in weight from
+ * ordinary UI copy around it — "clear mathematical notation" needs the
+ * one sentence that actually matters to read as the focal point of the
+ * card, not blend into it). Reuses the existing Card visual language
+ * (the same neutral border/background rhythm every exercise lives
+ * inside) rather than introducing a new visual system.
+ */
+export function ExercisePrompt({ children }: { children: ReactNode }) {
+  return (
+    <p className="rounded-xl border border-neutral-200 bg-neutral-50/60 px-4 py-3 text-lg leading-snug font-semibold text-neutral-900 dark:border-neutral-800 dark:bg-neutral-900/60 dark:text-white">
+      {children}
     </p>
   );
 }

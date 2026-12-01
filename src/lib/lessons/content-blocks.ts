@@ -170,7 +170,14 @@ export type ClientLessonContentBlockContent =
   // approved dynamic family exists for the lesson, so the runtime-generated
   // exercise appears as a natural step in the lesson flow rather than only
   // through the separate /practice-dynamic preview route.
-  | { type: "generated_practice"; catalogueCode: string; familyId: string }
+  //
+  // `preview`, when present, means NO family is actually approved yet —
+  // this step was added only because the signed-in user is an authorized
+  // reviewer (checked server-side before this block is ever synthesized),
+  // and renders a stateless, non-persisted instance (the exact mechanism
+  // Exercise Studio already uses) instead of a real one, so it can never
+  // write mastery evidence or appear to an ordinary student.
+  | { type: "generated_practice"; catalogueCode: string; familyId: string; preview?: { seed: string } }
   // Same synthesis pattern as generated_practice, but for a TEACHING-mode
   // activity (student freely manipulates parameters, sees relationships,
   // gets a natural explanation) rather than an assessed one — inserted

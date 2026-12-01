@@ -44,6 +44,17 @@ export const STEP_ICONS: Record<string, React.ComponentType<{ size?: number; cla
 // "reached".
 const GRADED_TYPES = new Set(["knowledge_check", "quiz_set", "interactive_exercise", "generated_practice"]);
 
+// Synthesized server-side (explore/page.tsx) — these block ids are never
+// real lesson_content_blocks rows, so markStepRead's lookup-by-UUID would
+// fail every time (confirmed: it queries a uuid-typed column, so a
+// synthetic id like "teaching-explore:HF-MAT-C-09-01" errors, not just
+// returns no rows). generated_practice never reaches handleContinue at
+// all (it's graded, so completion comes from the widget's own onGraded,
+// and advancing uses a separate button that never calls markStepRead) —
+// teaching_explore is the one type that's both synthetic AND ungraded, so
+// it's the one that actually hit this.
+const SYNTHETIC_BLOCK_TYPES = new Set(["generated_practice", "teaching_explore"]);
+
 export function LessonStepPath({
   blocks,
   initialCompletedIds,
@@ -75,12 +86,16 @@ export function LessonStepPath({
 
   async function handleContinue() {
     if (!isDone) {
-      setIsMarking(true);
-      try {
-        await markStepRead(current.id);
+      if (SYNTHETIC_BLOCK_TYPES.has(current.blockType)) {
         markDone(current.id);
-      } finally {
-        setIsMarking(false);
+      } else {
+        setIsMarking(true);
+        try {
+          await markStepRead(current.id);
+          markDone(current.id);
+        } finally {
+          setIsMarking(false);
+        }
       }
     }
     if (currentIndex < blocks.length - 1) setCurrentIndex(currentIndex + 1);
@@ -227,7 +242,13 @@ export function StepBody({ block, onGraded }: { block: ClientLessonContentBlock;
       return (
         <div className="flex flex-col gap-2">
           <h2 className="font-medium text-neutral-900 dark:text-white">{block.titleDa ?? "Øv dig"}</h2>
-          <Widget catalogueCode={content.catalogueCode} onGraded={onGraded} />
+          {content.preview && (
+            <p className="rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-sm font-medium text-amber-800 dark:border-amber-800 dark:bg-amber-950/50 dark:text-amber-300">
+              Forhåndsvisning — denne øvelsestype er ikke godkendt endnu og vises kun til dig som reviewer. Intet
+              gemmes, og almindelige elever ser ikke dette trin.
+            </p>
+          )}
+          <Widget catalogueCode={content.catalogueCode} onGraded={onGraded} preview={content.preview ? { familyId: content.familyId, seed: content.preview.seed } : undefined} />
         </div>
       );
     }

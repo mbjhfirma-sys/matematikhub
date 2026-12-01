@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { ArrowLeft, CheckCircle2, Clock } from "lucide-react";
 import { Button } from "@/components/ui/Button";
-import { FeedbackLine, HintBlock } from "@/components/lessons/exercise-ui";
+import { ExercisePrompt, FeedbackLine, HintBlock } from "@/components/lessons/exercise-ui";
 import { getOrCreateActiveInstance, submitGeneratedSingleAnswer } from "@/lib/exercise-generation/actions";
 import type { ClientExerciseInstance } from "@/lib/exercise-generation/instance-store";
 
@@ -91,7 +91,7 @@ export function PrerequisiteDetour({
       )}
       {loadState === "ready" && instance && (
         <>
-          <p className="font-medium text-neutral-900 dark:text-white">{instance.promptDa}</p>
+          <ExercisePrompt>{instance.promptDa}</ExercisePrompt>
           <input
             type="text"
             inputMode="decimal"

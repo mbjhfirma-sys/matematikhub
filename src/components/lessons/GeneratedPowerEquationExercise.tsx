@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { Clock, CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
-import { ExerciseLabel, FeedbackLine, HintBlock } from "@/components/lessons/exercise-ui";
+import { ExerciseLabel, ExercisePrompt, FeedbackLine, HintBlock } from "@/components/lessons/exercise-ui";
 import { getOrCreateActiveInstance, submitGeneratedSingleAnswer, markGeneratedHintUsed } from "@/lib/exercise-generation/actions";
 import type { PowerEquationParams } from "@/lib/exercise-generation/families/power-equations";
 import type { ClientExerciseInstance } from "@/lib/exercise-generation/instance-store";
@@ -100,7 +100,7 @@ export function GeneratedPowerEquationExercise({
   return (
     <div className="flex flex-col gap-4">
       <ExerciseLabel label={`${instance.familyId} (dynamisk genereret)`} />
-      <p className="font-medium text-neutral-900 dark:text-white">{instance.promptDa}</p>
+      <ExercisePrompt>{instance.promptDa}</ExercisePrompt>
       {needsTwoSolutions && (
         <p className="text-sm text-neutral-500 dark:text-neutral-400">Der er to løsninger — angiv begge, i hvilken rækkefølge du vil.</p>
       )}

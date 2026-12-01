@@ -1,11 +1,13 @@
+import { randomUUID } from "node:crypto";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { eq } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { lessons, skills, users, tracks } from "@/lib/db/schema";
 import { requireUser } from "@/lib/auth/session";
+import { isReviewer } from "@/lib/auth/reviewer";
 import { getOrStartPracticeSession, skillHasActivityType, type ClientQuestion } from "@/lib/practice/service";
-import { pickApprovedFamily } from "@/lib/exercise-generation/instance-store";
+import { pickApprovedFamily, pickPreviewableFamily } from "@/lib/exercise-generation/instance-store";
 import { DYNAMIC_LESSON_WIDGETS, isModeAwareWidget } from "@/components/lessons/dynamic-lesson-widgets";
 import { getStreak } from "@/lib/streaks/recompute";
 import { getTotalXp } from "@/lib/xp/get-total";
@@ -36,9 +38,26 @@ export default async function DemonstratePage({
   // skill, so the legacy pathway alone would report "exhausted" forever.
   if (lesson.catalogueCode) {
     const dynamicFamily = await pickApprovedFamily(lesson.catalogueCode);
-    const DynamicWidget = dynamicFamily ? DYNAMIC_LESSON_WIDGETS[lesson.catalogueCode] : undefined;
+    // Critical student-facing integration audit item 5: an authorized
+    // reviewer can experience an unapproved dynamic lesson's Demonstrate
+    // step through this SAME normal page, via the existing stateless
+    // preview mechanism (never persisted, never affects real mastery,
+    // never shown to an ordinary student — isReviewer is false for them).
+    const previewFamily = !dynamicFamily && isReviewer(user.email) ? await pickPreviewableFamily(lesson.catalogueCode) : null;
+    const family = dynamicFamily ?? previewFamily;
+    const DynamicWidget = family ? DYNAMIC_LESSON_WIDGETS[lesson.catalogueCode] : undefined;
+    // isModeAwareWidget only matters for a REAL (approved) instance: a
+    // non-mode-aware widget rendered here would silently record its
+    // completion as "practise" evidence under a "Vis hvad du kan" heading
+    // — a real independent-mastery correctness bug. Preview is stateless
+    // (no evidence is ever recorded for it, mode is never even read on
+    // that path), so this gate would just silently exclude an
+    // implemented, working family from reviewer preview for no
+    // correctness reason (student-facing integration audit item 4).
+    const isPreview = !dynamicFamily;
+    const modeAwarenessSatisfied = isPreview || isModeAwareWidget(lesson.catalogueCode);
 
-    if (DynamicWidget && isModeAwareWidget(lesson.catalogueCode)) {
+    if (DynamicWidget && family && modeAwarenessSatisfied) {
       return (
         <div className="mx-auto flex max-w-3xl flex-col gap-8">
           <div>
@@ -56,8 +75,14 @@ export default async function DemonstratePage({
               En ny, selvstændig opgave — ingen hjælp vises automatisk. Du kan altid bede om et hint, men opgaven tæller så som øvet, ikke som selvstændigt vist.
             </p>
           </div>
+          {isPreview && (
+            <p className="rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-sm font-medium text-amber-800 dark:border-amber-800 dark:bg-amber-950/50 dark:text-amber-300">
+              Forhåndsvisning — denne øvelsestype er ikke godkendt endnu og vises kun til dig som reviewer. Intet
+              gemmes, og almindelige elever ser ikke dette trin.
+            </p>
+          )}
           <Card>
-            <DynamicWidget catalogueCode={lesson.catalogueCode} mode="demonstrate" />
+            <DynamicWidget catalogueCode={lesson.catalogueCode} mode="demonstrate" preview={isPreview ? { familyId: family.familyId, seed: randomUUID() } : undefined} />
           </Card>
         </div>
       );

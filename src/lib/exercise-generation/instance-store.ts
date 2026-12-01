@@ -89,6 +89,28 @@ export async function pickApprovedFamily(catalogueCode: string) {
   return null;
 }
 
+/**
+ * The first registered, lesson-compatible family regardless of approval
+ * status — reviewer-preview use only (critical student-facing integration
+ * audit item 5: "establish a secure reviewer preview mode"). Never used
+ * to decide what a real student is served; `pickApprovedFamily` remains
+ * the only gate for that. Shares the exact same matching logic as
+ * `pickApprovedFamily`, minus the approval check, so a reviewer previews
+ * the same family a student would eventually get once it's approved —
+ * never a different one.
+ */
+export async function pickPreviewableFamily(catalogueCode: string) {
+  const context = getLessonContextOrNull(catalogueCode);
+  if (!context) return null;
+  for (const familyId of context.compatibleFamilyIds) {
+    if (!hasFamily(familyId)) continue;
+    const family = getFamily(familyId);
+    if (!family.supportedLessonCodes.includes(catalogueCode)) continue;
+    return family;
+  }
+  return null;
+}
+
 /** Directive J item 3/4 — the student's current skill evidence for this
  * lesson, projected to a difficulty tier a family's generator can use.
  * Missing skill row (most lessons still don't have one outside HF-MAT-C)

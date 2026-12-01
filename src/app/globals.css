@@ -114,3 +114,21 @@ body {
     color: #000000 !important;
   }
 }
+
+/* A small, plain CSS keyframe rather than the tailwindcss-animate plugin
+   (not installed — this project deliberately dropped shadcn's scaffolding)
+   — used by FeedbackLine so a graded result reads as a real moment, not
+   an instant content swap. */
+@keyframes feedback-in {
+  from {
+    opacity: 0;
+    transform: translateY(-2px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.feedback-in {
+  animation: feedback-in 180ms ease-out;
+}

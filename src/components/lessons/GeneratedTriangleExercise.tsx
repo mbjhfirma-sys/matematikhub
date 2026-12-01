@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { CheckCircle2, ListChecks, Clock } from "lucide-react";
 import { TriangleBoard } from "@/components/lessons/TriangleBoard";
 import { Button } from "@/components/ui/Button";
-import { ExerciseLabel, FeedbackLine, HintBlock } from "@/components/lessons/exercise-ui";
+import { ExerciseLabel, ExercisePrompt, FeedbackLine, HintBlock } from "@/components/lessons/exercise-ui";
 import {
   getOrCreateActiveInstance,
   submitGeneratedTriangleAnswer,
@@ -156,7 +156,7 @@ export function GeneratedTriangleExercise({
   return (
     <div className="flex flex-col gap-4">
       <ExerciseLabel label={`${instance.familyId} (dynamisk genereret)`} />
-      <p className="font-medium text-neutral-900 dark:text-white">{instance.promptDa}</p>
+      <ExercisePrompt>{instance.promptDa}</ExercisePrompt>
 
       {isComplete ? (
         explanationDa && <FeedbackLine isCorrect text={explanationDa} />
