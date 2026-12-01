@@ -5,6 +5,7 @@ import { Clock, CheckCircle2, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { ExerciseLabel, FeedbackLine, HintBlock } from "@/components/lessons/exercise-ui";
 import { RemediationPanel } from "@/components/lessons/RemediationPanel";
+import { PrerequisiteDetour } from "@/components/lessons/PrerequisiteDetour";
 import {
   getOrCreateActiveInstance,
   submitGeneratedSingleAnswer,
@@ -50,6 +51,8 @@ export function GeneratedNumericExercise({
   const [remediation, setRemediation] = useState<RemediationPayload | null>(null);
   const [remediationOccurred, setRemediationOccurred] = useState(false);
   const [isLoadingFollowUp, setIsLoadingFollowUp] = useState(false);
+  const [isDetouring, setIsDetouring] = useState(false);
+  const [returnedFromDetour, setReturnedFromDetour] = useState<"independent" | "assisted" | null>(null);
 
   useEffect(() => {
     if (isComplete) onGraded?.();
@@ -117,6 +120,25 @@ export function GeneratedNumericExercise({
   }
   if (!instance) return null;
 
+  /**
+   * Directive F item 2, steps 6-7 ("return to the original learning
+   * objective; generate a new independent assessment question"). The
+   * original instance was never touched during the detour (a different
+   * lessonId entirely), so "returning" is just clearing the stale wrong-
+   * attempt feedback and giving the student a fresh shot at the SAME
+   * question — applying what they just practiced, rather than silently
+   * swapping in an unrelated one. A dedicated "abandon this instance and
+   * force a brand-new one" mechanism doesn't exist yet (would need a
+   * schema change — see the ledger's own "exact next development action"
+   * for why that's deliberately out of scope this pass).
+   */
+  function handleReturnFromDetour(result: { succeededIndependently: boolean }) {
+    setIsDetouring(false);
+    setReturnedFromDetour(result.succeededIndependently ? "independent" : "assisted");
+    setFeedback(null);
+    setRemediation(null);
+  }
+
   async function handleCheck() {
     if (!answerText.trim()) return;
     setIsChecking(true);
@@ -154,8 +176,21 @@ export function GeneratedNumericExercise({
             </Button>
           )}
         </>
+      ) : isDetouring && remediation?.prerequisiteOffer ? (
+        <PrerequisiteDetour
+          catalogueCode={remediation.prerequisiteOffer.catalogueCode}
+          reasonDa={remediation.prerequisiteOffer.reasonDa}
+          onReturnToOriginal={handleReturnFromDetour}
+        />
       ) : (
         <>
+          {returnedFromDetour && (
+            <p className="text-sm text-blue-700 dark:text-blue-400">
+              {returnedFromDetour === "independent"
+                ? "Godt klaret på forudsætningen! Prøv den oprindelige opgave igen."
+                : "Tilbage til den oprindelige opgave — prøv igen."}
+            </p>
+          )}
           <input
             type="text"
             inputMode="decimal"
@@ -170,7 +205,15 @@ export function GeneratedNumericExercise({
           {feedback && !feedback.correct && (
             <FeedbackLine isCorrect={false} text={feedback.reason ?? "Ikke helt rigtigt endnu — prøv igen."} />
           )}
-          {remediation && <RemediationPanel instanceId={instance.id} remediation={remediation} params={instance.params} studentValue={answerText.trim()} />}
+          {remediation && (
+            <RemediationPanel
+              instanceId={instance.id}
+              remediation={remediation}
+              params={instance.params}
+              studentValue={answerText.trim()}
+              onRequestPrerequisite={() => setIsDetouring(true)}
+            />
+          )}
           <HintBlock
             hints={instance.hintsDa}
             onShow={() => {

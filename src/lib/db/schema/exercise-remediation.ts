@@ -28,5 +28,14 @@ export const exerciseRemediations = pgTable("exercise_remediations", {
   misconceptionLabel: text("misconception_label").notNull(),
   misconceptionConfidence: text("misconception_confidence").notNull(),
   responseText: text("response_text").notNull(),
+  /**
+   * Which of `ai-remediation.ts`'s fixed explanation strategies produced
+   * this row (directive F item 1's "change the teaching strategy rather
+   * than simply paraphrasing" — this is what lets the server count how
+   * many strategies a given instance has already tried and rotate to the
+   * next one). Nullable because rows written before this column existed
+   * have no strategy on file.
+   */
+  strategy: text("strategy"),
   createdAt: timestamp("created_at", { mode: "date" }).notNull().defaultNow(),
 });

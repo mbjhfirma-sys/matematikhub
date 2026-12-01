@@ -28,6 +28,11 @@ const FAMILIES = [
   { familyId: "percentage-calculate.of-quantity.v1", generatorVersion: "percentage-calculate-of-quantity-v1" },
   { familyId: "fraction-arithmetic.addition.v1", generatorVersion: "fraction-arithmetic-v1" },
   { familyId: "interest-formula.capital-growth.v1", generatorVersion: "interest-formula-capital-growth-v1" },
+  // The prerequisite target for percentage-calculate.of-quantity.v1's own
+  // redirect rule — approved here too, so the full adaptive-learning
+  // journey test below can actually see the detour offer (it only
+  // appears once the prerequisite family is itself approved).
+  { familyId: "percentage-basics.convert.v1", generatorVersion: "percentage-basics-convert-v1" },
 ];
 
 const approvalRowIds: string[] = [];
@@ -133,9 +138,19 @@ test.describe("intelligent feedback engine — real-browser checks", () => {
     await expect(page.getByText("Henter forklaring…")).not.toBeVisible({ timeout: 15000 });
     // Either a real AI paragraph or the documented fallback — either way,
     // SOME non-empty guidance must now be visible where the button was.
-    const explanationBox = page.locator("p.bg-blue-50");
-    await expect(explanationBox).toBeVisible();
-    await expect(explanationBox).not.toHaveText("");
+    const explanationBoxes = page.locator("p.bg-blue-50");
+    await expect(explanationBoxes.first()).toBeVisible();
+    await expect(explanationBoxes.first()).not.toHaveText("");
+
+    // Directive F item 1: asking again must use a DIFFERENT strategy, not
+    // re-paraphrase the same explanation — the button's own label changes
+    // to say so, and the server-picked strategy is shown with the new
+    // paragraph (never on the very first one, by design).
+    await expect(page.getByRole("button", { name: "Prøv en anden forklaring" })).toBeVisible();
+    await page.getByRole("button", { name: "Prøv en anden forklaring" }).click();
+    await expect(page.getByText("Henter forklaring…")).not.toBeVisible({ timeout: 15000 });
+    await expect(explanationBoxes).toHaveCount(2);
+    await expect(explanationBoxes.nth(1).locator("span.uppercase")).toBeVisible();
 
     const expected = (percent / 100) * baseAmount;
     await page.getByPlaceholder("Dit svar").fill(isCount ? String(expected) : expected.toFixed(2));
@@ -221,5 +236,82 @@ test.describe("intelligent feedback engine — real-browser checks", () => {
     await expect(page.getByText("rentes rente").first()).toBeVisible();
     await expect(page.getByText("simpel rente").first()).toBeVisible();
     await expect(page.getByText(new RegExp(`Efter ${n} år er forskellen`))).toBeVisible();
+  });
+
+  test("the full adaptive-learning journey: wrong -> misconception -> illustration -> prerequisite detour -> independent success -> return -> fresh assessment", async ({
+    page,
+  }) => {
+    await signUpTestUser(page, "adaptive-journey-e2e");
+    await page.goto(await lessonUrl("HF-MAT-C-07-02"));
+
+    const promptLocator = page.locator("main p.font-medium").first();
+    await expect(promptLocator).toBeVisible({ timeout: 15000 });
+    const prompt = (await promptLocator.textContent()) ?? "";
+
+    let percent: number | undefined;
+    let baseAmount: number | undefined;
+    let isCount = false;
+    const patterns: Array<[RegExp, boolean]> = [
+      [/En jakke koster ([\d.,]+) kr\. Der er (\d+) % rabat/, false],
+      [/En løn på ([\d.,]+) kr\. om måneden skal stige med (\d+) %/, false],
+      [/Der går (\d+) elever på skolen\. (\d+) % af dem cykler/, true],
+      [/En by har (\d+) indbyggere\. (\d+) % af indbyggerne er under 18 år/, true],
+    ];
+    for (const [re, count] of patterns) {
+      const m = prompt.match(re);
+      if (m) {
+        baseAmount = count ? Number(m[1]) : parseKr(m[1]);
+        percent = Number(m[2]);
+        isCount = count;
+        break;
+      }
+    }
+    if (percent === undefined || baseAmount === undefined) throw new Error(`could not parse prompt: ${prompt}`);
+
+    // Incorrect answer (x2) -> misconception detection -> illustration.
+    const forgotToDivide = percent * baseAmount;
+    for (let attempt = 0; attempt < 2; attempt++) {
+      await page.getByPlaceholder("Dit svar").fill(String(forgotToDivide));
+      await page.getByRole("button", { name: "Tjek svar", exact: true }).click();
+    }
+    await expect(page.getByText(/divider med 100/)).toBeVisible();
+    await expect(page.getByText(`${percent} % (det opgaven spørger om)`)).toBeVisible();
+
+    // -> prerequisite exercise (the detour into percentage-basics.convert.v1).
+    const detourButton = page.getByRole("button", { name: /Øv .* først/ });
+    await expect(detourButton).toBeVisible();
+    await detourButton.click();
+
+    const detourPrompt = page.locator("div.border-blue-200 p.font-medium");
+    await expect(detourPrompt).toBeVisible({ timeout: 10000 });
+    const detourText = (await detourPrompt.textContent()) ?? "";
+    const toDecimal = detourText.match(/^Skriv (\d+) % som decimaltal\.$/);
+    const toPercent = detourText.match(/^Skriv decimaltallet ([\d,]+) som procent\.$/);
+    let detourAnswer: string;
+    if (toDecimal) {
+      detourAnswer = (Number(toDecimal[1]) / 100).toFixed(2).replace(".", ",");
+    } else if (toPercent) {
+      detourAnswer = String(Math.round(Number(toPercent[1].replace(",", ".")) * 100));
+    } else {
+      throw new Error(`could not parse prerequisite detour prompt: ${detourText}`);
+    }
+
+    // -> independent success (answered correctly on the first attempt).
+    const detourInputs = page.locator("div.border-blue-200 input[placeholder='Dit svar']");
+    await detourInputs.fill(detourAnswer);
+    await page.getByRole("button", { name: "Tjek svar", exact: true }).click();
+    await expect(page.getByText("Rigtigt! Tilbage til den oprindelige opgave…")).toBeVisible();
+
+    // -> return to the original learning objective (same instance, clean slate).
+    await expect(page.getByText("Godt klaret på forudsætningen! Prøv den oprindelige opgave igen.")).toBeVisible();
+    await expect(promptLocator).toHaveText(prompt);
+
+    // -> fresh assessment: solve the ORIGINAL question correctly now, then
+    // confirm a genuinely new instance is offered afterward.
+    const expected = (percent / 100) * baseAmount;
+    await page.getByPlaceholder("Dit svar").fill(isCount ? String(expected) : expected.toFixed(2));
+    await page.getByRole("button", { name: "Tjek svar", exact: true }).click();
+    await expect(page.getByText("Rigtigt!")).toBeVisible({ timeout: 10000 });
+    await expect(page.getByRole("button", { name: /Prøv en ny, lignende opgave/ })).toBeVisible();
   });
 });

@@ -2,14 +2,15 @@
 
 import { eq } from "drizzle-orm";
 import { db } from "@/lib/db";
-import { skills } from "@/lib/db/schema/lessons";
+import { lessons, skills } from "@/lib/db/schema/lessons";
 import { requireUser } from "@/lib/auth/session";
 import { requireReviewer } from "@/lib/auth/reviewer";
 import { recordPractiseResult } from "@/lib/evidence/recompute";
 import { correctRelationship, validateTriangleTaskAnswer, type TriangleTaskGivens, type TriangleSideRole } from "@/lib/validation/triangle-task";
 import { validateLinearEquationStep, type LinearEquationParams } from "./families/linear-equation";
 import { gradeSingleAnswerKey, type SingleAnswerSubmission } from "./grade-single-answer";
-import { classifyMisconception, illustrationKeyForFamily } from "./misconception";
+import { classifyMisconception, illustrationKeyForFamily, prerequisiteRuleFor } from "./misconception";
+import { getFamilyApprovalStatus } from "./family-approval";
 import { decodePreviewInstanceId, resolvePreviewInstance, buildPreviewClientInstance } from "./preview";
 import { hasFamily, getFamily } from "./registry";
 import {
@@ -83,15 +84,41 @@ async function getSkillIdForLesson(lessonId: string): Promise<string | null> {
  * is a separate, explicitly requested step (`requestRemediationExplanation`
  * in `ai-remediation.ts`), not triggered here.
  */
+export type PrerequisiteOffer = {
+  catalogueCode: string;
+  lessonId: string;
+  lessonTitleDa: string;
+  reasonDa: string;
+};
+
 export type RemediationPayload = {
   misconceptionLabel: string;
   misconceptionConfidence: "specific" | "uncertain";
   illustrationKey: string | null;
   attemptNumber: number;
+  prerequisiteOffer: PrerequisiteOffer | null;
 };
 
 function getWrongAttempts(studentState: Record<string, unknown>): number {
   return typeof studentState.wrongAttempts === "number" ? studentState.wrongAttempts : 0;
+}
+
+/**
+ * Directive F item 2 — only offers a detour when (a) the misconception is
+ * confirmed, not a guess (`prerequisiteRuleFor` itself already enforces
+ * this), and (b) the prerequisite family is actually APPROVED for real
+ * students — a detour into an unreviewed family would be worse than no
+ * detour at all. Returns null for either "no rule" or "not approved yet",
+ * indistinguishably — the caller doesn't need to tell those apart.
+ */
+async function buildPrerequisiteOffer(familyId: string, confidence: "specific" | "uncertain"): Promise<PrerequisiteOffer | null> {
+  const rule = prerequisiteRuleFor(familyId, confidence);
+  if (!rule) return null;
+  const status = await getFamilyApprovalStatus(rule.prerequisiteFamilyId, rule.prerequisiteGeneratorVersion);
+  if (status !== "approved") return null;
+  const [lesson] = await db.select({ id: lessons.id, titleDa: lessons.titleDa }).from(lessons).where(eq(lessons.catalogueCode, rule.prerequisiteCatalogueCode)).limit(1);
+  if (!lesson) return null;
+  return { catalogueCode: rule.prerequisiteCatalogueCode, lessonId: lesson.id, lessonTitleDa: lesson.titleDa, reasonDa: rule.reasonDa };
 }
 
 export type SubmitGeneratedTriangleAnswerInput =
@@ -227,6 +254,7 @@ export async function submitGeneratedEquationStep(
         misconceptionConfidence: classification?.confidence ?? "uncertain",
         illustrationKey: illustrationKeyForFamily("linear-equation.two-step.v1"),
         attemptNumber: wrongAttempts,
+        prerequisiteOffer: await buildPrerequisiteOffer("linear-equation.two-step.v1", classification?.confidence ?? "uncertain"),
       };
     }
     return { result: outcome.result, detailDa: outcome.detailDa, isComplete: false, remediation };
@@ -295,6 +323,7 @@ export async function submitGeneratedSingleAnswer(
         misconceptionConfidence: assessment.confidence,
         illustrationKey: illustrationKeyForFamily(familyId),
         attemptNumber: wrongAttempts,
+        prerequisiteOffer: await buildPrerequisiteOffer(familyId, assessment.confidence),
       };
     }
 

@@ -1,12 +1,13 @@
 "use server";
 
 import Anthropic from "@anthropic-ai/sdk";
-import { and, eq, gte } from "drizzle-orm";
+import { and, count, eq, gte } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { exerciseRemediations } from "@/lib/db/schema/exercise-remediation";
 import { requireUser } from "@/lib/auth/session";
 import { decodePreviewInstanceId } from "./preview";
 import { getInstancePromptDa } from "./instance-store";
+import { pickExplanationStrategy, STRATEGY_INSTRUCTION_DA, type ExplanationStrategy } from "./explanation-strategy";
 
 // Same cheap/fast model and per-call cost discipline as `ai-explain.ts`/
 // `ai-tutor-chat.ts` — this is a third call site on the same already-
@@ -14,7 +15,7 @@ import { getInstancePromptDa } from "./instance-store";
 // daily cap (counted against its own table) so this feature can't crowd
 // out the other two's budgets.
 const MODEL = "claude-haiku-4-5-20251001";
-const MAX_TOKENS = 220;
+const MAX_TOKENS = 260;
 const DAILY_CAP_PER_USER = 30;
 
 export type MisconceptionConfidence = "specific" | "uncertain";
@@ -29,6 +30,13 @@ export type MisconceptionConfidence = "specific" | "uncertain";
  * §3's "use AI when additional personalized explanation is educationally
  * valuable," read as the student's own choice to ask for more.
  *
+ * Each repeated request for the SAME instance gets the NEXT strategy in
+ * the rotation (directive F item 1: "if a student repeatedly fails to
+ * understand an explanation, change the teaching strategy rather than
+ * simply paraphrasing the previous explanation") — counted from this
+ * instance's own prior rows, not a client-supplied counter, so it can't
+ * be reset by reloading the page.
+ *
  * Never receives or can leak the correct answer — only the instance's own
  * `promptDa` (fetched server-side, ownership-checked) and the already-
  * computed misconception label are sent to the model, exactly like
@@ -39,14 +47,14 @@ export async function requestRemediationExplanation(input: {
   studentSubmission: string;
   misconceptionLabel: string;
   misconceptionConfidence: MisconceptionConfidence;
-}): Promise<{ explanationDa: string | null }> {
+}): Promise<{ explanationDa: string | null; strategy: ExplanationStrategy | null }> {
   // Exercise Studio v2 preview instances are stateless and reviewer-only —
   // never spend a paid call on them (master prompt §8: administrative
   // previews must not have real-feature side effects).
-  if (decodePreviewInstanceId(input.instanceId)) return { explanationDa: null };
+  if (decodePreviewInstanceId(input.instanceId)) return { explanationDa: null, strategy: null };
 
   const user = await requireUser();
-  if (!process.env.ANTHROPIC_API_KEY) return { explanationDa: null };
+  if (!process.env.ANTHROPIC_API_KEY) return { explanationDa: null, strategy: null };
 
   // Everything below is wrapped in one broad try/catch, deliberately,
   // including the daily-cap lookup and the final insert — both read/write
@@ -58,11 +66,17 @@ export async function requestRemediationExplanation(input: {
   try {
     const startOfDay = new Date();
     startOfDay.setHours(0, 0, 0, 0);
-    const todayCalls = await db
-      .select({ id: exerciseRemediations.id })
+    const [todayCalls] = await db
+      .select({ value: count() })
       .from(exerciseRemediations)
       .where(and(eq(exerciseRemediations.userId, user.id), gte(exerciseRemediations.createdAt, startOfDay)));
-    if (todayCalls.length >= DAILY_CAP_PER_USER) return { explanationDa: null };
+    if (todayCalls.value >= DAILY_CAP_PER_USER) return { explanationDa: null, strategy: null };
+
+    const [priorForInstance] = await db
+      .select({ value: count() })
+      .from(exerciseRemediations)
+      .where(eq(exerciseRemediations.exerciseInstanceId, input.instanceId));
+    const strategy = pickExplanationStrategy(priorForInstance.value);
 
     const promptDa = await getInstancePromptDa(input.instanceId, user.id); // throws if not this user's own instance
 
@@ -71,11 +85,18 @@ export async function requestRemediationExplanation(input: {
         ? `Den sandsynlige fejltype er identificeret som: "${input.misconceptionLabel}".`
         : `Fejltypen er usikker ud fra elevens svar indtil nu — giv generel vejledning om fremgangsmåden, og påstå IKKE en bestemt fejl ("${input.misconceptionLabel}" er kun den generiske tilbagemelding eleven allerede har set).`;
 
+    const retryNote =
+      priorForInstance.value > 0
+        ? " Eleven har allerede fået mindst én forklaring og forstår den stadig ikke — giv IKKE den samme slags forklaring igen, brug vinklen beskrevet nedenfor."
+        : "";
+
     const prompt = `En gymnasieelev (HF) arbejder med opgaven: "${promptDa}"
 Eleven har svaret forkert mindst to gange i træk. Seneste svar: "${input.studentSubmission}".
-${confidenceHint}
+${confidenceHint}${retryNote}
 
-Forklar på dansk, i 2-3 korte sætninger, hvad eleven bør tjekke eller tænke anderledes om for at komme videre selv. Du må ALDRIG oplyse det korrekte facit eller løse opgaven for eleven — kun forklare fremgangsmåden eller begrebet generelt.`;
+${STRATEGY_INSTRUCTION_DA[strategy]}
+
+Forklar på dansk, i 2-4 korte sætninger, hvad eleven bør tjekke eller tænke anderledes om for at komme videre selv. Du må ALDRIG oplyse det korrekte facit eller løse opgaven for eleven — kun forklare fremgangsmåden eller begrebet generelt.`;
 
     const client = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
     const response = await client.messages.create({
@@ -85,7 +106,7 @@ Forklar på dansk, i 2-3 korte sætninger, hvad eleven bør tjekke eller tænke 
     });
     const block = response.content[0];
     const explanationDa = block?.type === "text" ? block.text.trim() : null;
-    if (!explanationDa) return { explanationDa: null };
+    if (!explanationDa) return { explanationDa: null, strategy: null };
 
     await db.insert(exerciseRemediations).values({
       userId: user.id,
@@ -94,11 +115,12 @@ Forklar på dansk, i 2-3 korte sætninger, hvad eleven bør tjekke eller tænke 
       misconceptionLabel: input.misconceptionLabel,
       misconceptionConfidence: input.misconceptionConfidence,
       responseText: explanationDa,
+      strategy,
     });
-    return { explanationDa };
+    return { explanationDa, strategy };
   } catch {
     // Reliable non-AI fallback: the caller already has the deterministic
     // misconception label and illustration to show on its own.
-    return { explanationDa: null };
+    return { explanationDa: null, strategy: null };
   }
 }

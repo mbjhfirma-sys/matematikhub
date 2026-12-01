@@ -1,0 +1,1 @@
+ALTER TABLE "exercise_remediations" ADD COLUMN "strategy" text;

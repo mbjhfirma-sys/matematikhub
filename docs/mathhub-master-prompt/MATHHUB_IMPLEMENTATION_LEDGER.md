@@ -1060,6 +1060,73 @@ rollforward (simple/compound are identical for a single step — genuinely nothi
 not an oversight). Each would need the same per-family treatment: find a real, common, confidently-
 identifiable mistake, independently-tested across many seeds — not a mechanical batch job.
 
+### Directive F items 1 & 2 — AI explanation-strategy diversity and cross-family prerequisite redirection
+
+**Item 1 (AI explanation diversity).** `src/lib/exercise-generation/explanation-strategy.ts`
+(new, pure, DB-free) defines 7 fixed strategies (simpler language, step-by-step, visual,
+simpler example, real-world, alternative method, prerequisite concept) and
+`pickExplanationStrategy(priorRequestCount)` — a deterministic rotation, never an AI choice
+(the model is TOLD which angle to use via a per-strategy instruction appended to the prompt, not
+asked to pick one itself — avoids needing to "validate a structured AI response" against the
+7-way enum, and stays fully auditable). `ai-remediation.ts`'s `requestRemediationExplanation`
+now counts an instance's own prior `exercise_remediations` rows to know which request number
+this is, and includes an explicit "the student already saw an explanation and still doesn't
+understand — use a DIFFERENT angle" instruction from the second request onward. A new nullable
+`strategy` column (migration `0026_good_iron_lad.sql`, applied to the isolated branch; **NOT
+YET applied to production** — same Auto Mode classifier denial as the first migration; needs
+the same explicit per-migration authorization) records which strategy actually produced each
+row. `RemediationPanel.tsx` now keeps a running history of every explanation received this
+session (not replacing the previous one) with its strategy labeled, and the button relabels
+itself "Prøv en anden forklaring" after the first request.
+
+**Item 2 (cross-family prerequisite redirection).** `misconception.ts`'s new
+`prerequisiteRuleFor(familyId, confidence)` — a small, hand-picked, 5-entry map, every target
+an ALREADY-REGISTERED family that already has its own matching misconception hook for the SAME
+underlying confusion (not a fabricated mapping): `percentage-calculate.of-quantity.v1` ->
+`percentage-basics.convert.v1` (both about the ÷100 conversion); `percentage-change.apply-
+factor.v1` -> `percentage-rate.growth-factor.v1` (both about F = 1+r); the three "simpel rente"
+interest-formula families -> `interest-compound.year-by-year.v1` (HF-MAT-C-08-02, the lesson
+that exists specifically to teach that distinction). **Only ever consulted with confidence
+"specific"** — never "uncertain" — directly implementing the directive's own "do not redirect
+students based solely on the number of incorrect answers" and "distinguish confirmed mistakes
+from uncertain diagnoses." `actions.ts`'s new `buildPrerequisiteOffer` additionally checks the
+prerequisite family is actually `"approved"` (via `getFamilyApprovalStatus`) before ever
+offering it — a detour into an unreviewed family would be worse than none.
+
+`PrerequisiteDetour.tsx` (new) is the actual detour UI — deliberately a small, self-contained
+widget rather than recursively reusing `GeneratedNumericExercise` (every current prerequisite
+target happens to be a plain single-numeric-answer family, so a bespoke minimal flow avoids
+widening the shared, widely-used `onGraded`-less widget contract for one feature). It never
+shows its own remediation panel even if the student struggles with the prerequisite too — one
+level of redirection is the deliberate limit ("prevent repetitive remediation loops"). Wired
+into `GeneratedNumericExercise.tsx` only (the one widget whose families currently have rules);
+`RemediationPanel` gained an optional `onRequestPrerequisite` prop so a widget that doesn't
+support the detour yet simply never renders the offer button, even if the server computed one.
+
+"Independent success" is a deliberately strict bar: the student must solve the prerequisite
+with ZERO wrong attempts to count — "do not treat assisted success as independent mastery."
+"Return to the original learning objective" is the SAME original `exercise_instances` row,
+unchanged (a different family's own lessonId means the detour never reads or writes it, so
+preservation is automatic, not special-cased) — the student gets a clean slate to retry the
+exact question that exposed the gap, having just practiced the prerequisite, rather than being
+silently swapped to an unrelated fresh one. A genuine "abandon this instance and force a
+brand-new one" mechanism (closer to the directive's literal "generate a new independent
+assessment question" wording) would need a schema change (e.g. an `abandoned` flag) and was
+deliberately left out of this pass — see "Exact next development action."
+
+**Verification.** 6 new unit tests (`tests/adaptive-learning.test.ts`): the strategy rotation
+never repeats across a full cycle and wraps identically afterward; `prerequisiteRuleFor` returns
+null for "uncertain" confidence even on a mapped family, null for an unmapped family even with
+"specific" confidence, and the exact right rule for each of the 5 mapped families. Full suite:
+480/480. One new e2e test drives the COMPLETE journey end to end (`generated-remediation.spec
+.ts`): wrong twice -> misconception label + illustration -> prerequisite detour offered and
+answered correctly on the first attempt -> back to the original instance (same prompt, confirmed
+byte-for-byte) -> the original question solved correctly -> a genuinely fresh follow-up offered.
+The existing AI-explanation e2e test was extended to request a SECOND explanation and confirm it
+actually used a different, labeled strategy (2 real Anthropic calls total in the whole suite —
+not repeated beyond this one test, per the existing cost discipline). Full isolated suite
+confirmed green after this batch (see "Browser verification results"/task notification).
+
 ## Manuscript-alignment coverage
 
 68 of 287 lessons have a real, schema-validated lesson context record (chapters 01–08, fully —
@@ -1352,45 +1419,49 @@ remaining work, not resolved by building the new mechanism alone.
 Batch C is complete. Directive D's intelligent feedback engine is built and verified for three
 domains (see "Intelligent feedback engine (Directive D)" above). Remaining, in priority order:
 
-1. ~~Apply migration `0025_fantastic_phil_sheldon.sql` to production~~ — **DONE** (Directive E
-   item 1, user-authorized; see "Intelligent feedback engine" above for the safety checklist).
-2. ~~Extend the feedback engine to more families~~ — **PARTLY DONE** (Directive E item 2: 4 → 20 of
-   65 families now have a `buildMisconceptionFeedbackDa` hook, 4 → 7 have a remediation
-   illustration; see "Directive E item 2" above). 45 families remain, concentrated in chapters
-   01–06 — continue the same per-family pattern (a real, common, confidently-identifiable
-   mistake; independently-tested across many seeds; an illustration only where a genuine one
-   exists to build, never a decorative placeholder).
-3. **Begin Batch D's curriculum half**: chapters 09–13 (functions, exponential growth,
-   logarithms, regression — 71 lessons), per the directive's own explicit ordering. Extract real
-   lesson contexts from manuscripts before building families, develop teaching activities
-   alongside assessment families per lesson (not catalogue-first), same discipline as Batches
-   A–C. Given the jump in scope (71 lessons vs. Batch C's 20), start with chapter 9
-   ("Funktionsforståelse," 13 lessons) as its own sub-batch, not all 71 at once.
-4. **Begin the reusable JSXGraph/MathBoard-based graph infrastructure** (directive item 7):
+1. ~~Apply migration `0025_fantastic_phil_sheldon.sql` to production~~ — **DONE**.
+2. ~~Extend the feedback engine to more families~~ — **PARTLY DONE** (4 → 20 of 65 families now
+   have a `buildMisconceptionFeedbackDa` hook, 4 → 7 have a remediation illustration). 45 families
+   remain, concentrated in chapters 01–06 (directive F item 5) — continue the same per-family
+   pattern (a real, common, confidently-identifiable mistake; independently-tested across many
+   seeds; an illustration only where a genuine one exists to build).
+3. ~~AI explanation-strategy diversity~~ and ~~cross-family prerequisite redirection~~ —
+   **DONE** (Directive F items 1 & 2; see "Directive F items 1 & 2" above). Only 5 families have
+   a prerequisite rule and only `GeneratedNumericExercise` supports the detour — extending both
+   is part of item 2 above, as more families earn a genuine (not fabricated) prerequisite match.
+4. **Apply migration `0026_good_iron_lad.sql` to production** (`ALTER TABLE exercise_remediations
+   ADD COLUMN strategy text`, additive, nullable) — blocked again by Auto Mode's classifier as a
+   direct production-infrastructure write, same as migration 0025 before it; needs the same
+   explicit per-migration authorization from the user. Until it runs, `strategy` is simply never
+   logged in production (the broad try/catch in `ai-remediation.ts` already makes this degrade
+   gracefully, same protection built for the previous migration).
+5. **Build the reusable JSXGraph/MathBoard-based graph infrastructure** (directive F item 3):
    interactive coordinate systems, function plotting, draggable points, intersections, parameter
    manipulation, graph-based validation and graph-based remediation illustrations — explicitly
-   NOT GeoGebra. Chapter 9 ("Funktionsforståelse") will very likely need this immediately, which
-   is exactly why it's prioritized ahead of chapters 10–13.
-5. **Strengthen symbolic validation further** (directive item 8, beyond the one
+   NOT GeoGebra. This is now an explicit DEPENDENCY the directive names for Batch D, not a
+   parallel task — chapter 9 ("Funktionsforståelse") will very likely need it immediately.
+6. **Begin Batch D's curriculum half**: chapters 09–13 (functions, exponential growth,
+   logarithms, regression — 71 lessons), starting with chapter 9 ("Funktionsforståelse," 13
+   lessons) as its own sub-batch. Extract real lesson contexts from manuscripts before building
+   families; develop teaching activities, assessment families, AND remediation together per
+   lesson (directive F item 4's own explicit "do not postpone intelligent feedback until after
+   the entire assessment catalogue is built").
+7. **A genuine "abandon and regenerate" mechanism for the post-detour "fresh assessment" step**
+   (directive F item 2's literal step 7) — this pass's "return to original" resumes the SAME
+   instance instead (a deliberate, logged scope decision, not an oversight; see "Directive F
+   items 1 & 2" above for why). Would need a schema change (e.g. an `abandoned` boolean on
+   `exercise_instances`) — its own small, additive migration, same safety procedure as the last two.
+8. **Strengthen symbolic validation further** (directive item 8, beyond the one
    `numericEquivalentOverSamples` fix already shipped): domain-awareness, undefined-expression/
    division-by-zero detection, an explicit "uncertain" result state when equivalence can't be
    reliably established, deterministic symbolic methods where reliable, and more false-positive/
    negative regression tests. Will become directly relevant once functions/logarithms introduce
    new `ExpressionField`/`EquationField` shapes with their own domain restrictions.
-6. **Extend `contentHash` re-review coverage to teaching-activity definitions AND the new
-   misconception/illustration code** (directive item 8) — currently any of these can be edited
-   in place with zero re-review trigger, unlike an exercise family's own prompt/answer logic.
-   Mirror the existing mechanism's shape rather than inventing a new one.
-7. Investigate the `Agent`/`subagent_type: "fork"` hook-blocking issue — determine root cause from
-   the installed plugin configuration, without disabling any security control; report precisely
-   what, if anything, needs the user's own configuration change. Not urgent for correctness.
-8. Strengthen Neon test-branch safety beyond host-endpoint comparison — verify no unnecessary
-   private/production-derived data sits on the `e2e-test` branch, and consider what else "tighten
-   preflight checks" should mean beyond the existing `assertRunningAgainstIsolatedBranch` id check.
-9. Upgrade `NumberLineDiagram.tsx` to a real draggable interaction (category 18's own
-   requirement) once there's a second number-line-shaped lesson to justify the extra engineering
-   — not urgent on its own.
-10. Separately, when time allows: migrate one more exercise-rendering component off GeoGebra
-    (Pythagoras exploration is the next-smallest, single-lesson scope) or begin threading
-    `exercise_instances`-style persistence into one more static widget — both explicitly
-    deferred, not forgotten.
+9. **Extend `contentHash` re-review coverage to teaching-activity definitions AND the new
+   misconception/illustration/prerequisite-rule code** (directive item 6) — currently any of
+   these can be edited in place with zero re-review trigger, unlike an exercise family's own
+   prompt/answer logic. Mirror the existing mechanism's shape rather than inventing a new one.
+10. Investigate the `Agent`/`subagent_type: "fork"` hook-blocking issue; strengthen Neon
+    test-branch safety beyond host-endpoint comparison; upgrade `NumberLineDiagram.tsx` to a
+    real draggable interaction; migrate one more exercise-rendering component off GeoGebra —
+    all explicitly deferred, lower priority, not forgotten.

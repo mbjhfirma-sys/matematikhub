@@ -51,3 +51,73 @@ const ILLUSTRATED_FAMILIES = new Set<string>([
 export function illustrationKeyForFamily(familyId: string): string | null {
   return ILLUSTRATED_FAMILIES.has(familyId) ? familyId : null;
 }
+
+/**
+ * Directive F item 2 — genuine cross-family adaptive learning: when a
+ * student's wrong answer matches a CONFIRMED (confidence "specific")
+ * misconception, and that misconception maps to a real prerequisite
+ * skill that an ALREADY-REGISTERED family teaches, offer a detour into
+ * practicing that prerequisite before returning to the original question.
+ *
+ * Deliberately a small, explicit, hand-picked map — not a mechanical
+ * "every family gets some redirect" — and every target here is a family
+ * that already exists and already has its own matching misconception
+ * hook for the SAME underlying confusion (verified below, not assumed):
+ * - percentage-calculate.of-quantity.v1 ("forgot to divide by 100") ->
+ *   percentage-basics.convert.v1, which teaches exactly that conversion.
+ * - percentage-change.apply-factor.v1 ("used r instead of F") ->
+ *   percentage-rate.growth-factor.v1, which teaches F = 1 + r directly.
+ * - interest-formula.{capital-growth,find-starting-capital,find-rate}.v1
+ *   ("simpel rente instead of rentes rente") -> interest-compound.year-
+ *   by-year.v1 (HF-MAT-C-08-02), the lesson that exists specifically to
+ *   teach that distinction, one step before the closed-form formula.
+ *
+ * Only ever consulted with confidence "specific" — never "uncertain" —
+ * matching the directive's own explicit caution: "do not redirect
+ * students based solely on the number of incorrect answers" and
+ * "distinguish confirmed mathematical mistakes from uncertain diagnoses."
+ */
+export type PrerequisiteRule = {
+  prerequisiteFamilyId: string;
+  prerequisiteGeneratorVersion: string;
+  prerequisiteCatalogueCode: string;
+  reasonDa: string;
+};
+
+const PREREQUISITE_RULES: Record<string, PrerequisiteRule> = {
+  "percentage-calculate.of-quantity.v1": {
+    prerequisiteFamilyId: "percentage-basics.convert.v1",
+    prerequisiteGeneratorVersion: "percentage-basics-convert-v1",
+    prerequisiteCatalogueCode: "HF-MAT-C-07-01",
+    reasonDa: "Det ser ud til, at omregning mellem procent og decimaltal er det, der er svært lige nu.",
+  },
+  "percentage-change.apply-factor.v1": {
+    prerequisiteFamilyId: "percentage-rate.growth-factor.v1",
+    prerequisiteGeneratorVersion: "percentage-rate-growth-factor-v1",
+    prerequisiteCatalogueCode: "HF-MAT-C-07-06",
+    reasonDa: "Det ser ud til, at fremskrivningsfaktoren F = 1 + r er det, der er svært lige nu.",
+  },
+  "interest-formula.capital-growth.v1": {
+    prerequisiteFamilyId: "interest-compound.year-by-year.v1",
+    prerequisiteGeneratorVersion: "interest-compound-year-by-year-v1",
+    prerequisiteCatalogueCode: "HF-MAT-C-08-02",
+    reasonDa: "Det ser ud til, at forskellen mellem simpel rente og rentes rente er det, der er svært lige nu.",
+  },
+  "interest-formula.find-starting-capital.v1": {
+    prerequisiteFamilyId: "interest-compound.year-by-year.v1",
+    prerequisiteGeneratorVersion: "interest-compound-year-by-year-v1",
+    prerequisiteCatalogueCode: "HF-MAT-C-08-02",
+    reasonDa: "Det ser ud til, at forskellen mellem simpel rente og rentes rente er det, der er svært lige nu.",
+  },
+  "interest-formula.find-rate.v1": {
+    prerequisiteFamilyId: "interest-compound.year-by-year.v1",
+    prerequisiteGeneratorVersion: "interest-compound-year-by-year-v1",
+    prerequisiteCatalogueCode: "HF-MAT-C-08-02",
+    reasonDa: "Det ser ud til, at forskellen mellem simpel rente og rentes rente er det, der er svært lige nu.",
+  },
+};
+
+export function prerequisiteRuleFor(familyId: string, confidence: "specific" | "uncertain"): PrerequisiteRule | null {
+  if (confidence !== "specific") return null;
+  return PREREQUISITE_RULES[familyId] ?? null;
+}
