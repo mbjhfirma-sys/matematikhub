@@ -1478,6 +1478,336 @@ prerequisite-redirect rules added for any chapter-9 family yet (would need a gen
 existing-family target, same discipline as the 5 rules already built — chapter 9's own
 families mostly don't have an obvious prerequisite among the other 74 registered families yet).
 
+## Directive I items 1–3 — bridged Demonstrate mode to the dynamic-generation system; independent mastery is now reachable
+
+Resolves the exact gap logged at the end of "Directive H item 2" above and in "Exact next
+development action" item 2: `recordDemonstrateResult` (the only function that can ever set
+`demonstrated_independent`/`retained`) had no caller anywhere in the dynamic-generation system —
+every one of its 3 submit actions called `recordPractiseResult` unconditionally, and the
+Demonstrate *page* sourced questions exclusively from the older `questionVersions` table, which
+has zero rows for any HF-MAT-C skill. Net effect, confirmed again directly before fixing it:
+independent mastery was structurally unreachable for the entire HF Matematik C track.
+
+**Investigated first, per the directive's own instruction, before writing anything**: read
+`src/lib/practice/service.ts` in full. Confirmed it's a genuinely separate, STX-A-niveau-specific
+system (`getOrStartPracticeSession`, `pickOrGenerateForDemonstrate`, keyed on `skillId` +
+`questionVersions`) with its own, already-working "hand-authored pool exhausted -> generate from
+a stored `generatorConfig`" fallback — a real precedent, but for a different question store than
+the one the HF-C curriculum actually uses. Did not touch or duplicate this system; the fix adds a
+second source the Demonstrate *page* can route to, not a second generation architecture.
+
+**What changed** (additive throughout — every existing call site keeps its previous behavior
+with zero code changes):
+- **Schema**: `exercise_instances` gained one column, `mode` (reusing the EXISTING
+  `practice_mode` enum from the STX system — `"practise" | "demonstrate"` — rather than inventing
+  a second mode vocabulary), `NOT NULL DEFAULT 'practise'`. Migration 0027, applied to the
+  isolated branch and verified; additive, non-destructive, zero rows affected for any existing
+  instance. **Not yet applied to production** — pending the user's own explicit authorization,
+  per this project's standing migration-safety procedure.
+- **`instance-store.ts`**: `getActiveExerciseInstance` takes an optional `mode` parameter
+  (default `"practise"`). The "resume the one incomplete instance" lookup and the insert are both
+  scoped by mode, so a demonstrate-mode fetch can never resume (or be silently hallway-swapped
+  with) an in-progress practise-mode instance that may already carry hints/remediation history.
+  `completeInstance` now guards its own `isComplete` transition on `WHERE is_complete = false`
+  (mirrors `practice/actions.ts`'s own proven atomic-UPDATE-conditioned-on-status pattern) and
+  returns `alreadyComplete`, so a duplicate/retried completion call is a structural no-op instead
+  of double-recording evidence — directly closes the "mastery inflation through repeated
+  submissions" risk item 3 names, which did not exist before (nothing called
+  `recordDemonstrateResult`'s counter-incrementing path at all).
+- **`actions.ts`**: `getOrCreateActiveInstance` threads the same optional `mode` through.
+  `submitGeneratedSingleAnswer` (covers arithmetic/fractions/percentages/functions — every family
+  using `GeneratedNumericExercise`/`GeneratedFractionExercise`) and `submitGeneratedEquationStep`
+  (covers equations) now read the instance's own PERSISTED `mode` column — never a
+  client-supplied flag, so a request can't claim independence it didn't earn — and:
+  - Withhold the misconception label / illustration / prerequisite-detour offer during a
+    demonstrate-mode attempt the student hasn't asked for help on yet (item 2: "do not
+    auto-reveal answers, solution-revealing hints, or answer-exposing illustrations" during
+    independent assessment). The per-attempt right/wrong feedback itself still appears (the
+    student needs to know if their own submitted line/value was accepted) — only the escalated,
+    technique-revealing ladder is suppressed.
+  - On eventual correct completion, call `recordDemonstrateResult` (not `recordPractiseResult`)
+    when the attempt was genuinely unassisted; call `recordPractiseResult` instead the moment a
+    hint was explicitly requested on that instance — directly implementing item 2's "students may
+    leave independent assessment and request assistance, but that attempt must then be classified
+    appropriately as supported learning." The EXISTING hint button (`HintBlock`, already wired to
+    `markGeneratedHintUsed`) is this affordance; no new "request help" UI was needed.
+  - On a wrong answer, call `recordDemonstrateResult(..., false)` too (not just at completion) so
+    a due retention recheck that's answered wrong is correctly downgraded — matching how
+    `practice/actions.ts` already calls its own evidence function per-attempt, not just at
+    session completion.
+  - **Found and fixed a real bug during the first e2e run, not left in**: the completion branches
+    initially reused `neededRemediation`/`wrongAttempts >= 2` (a signal that only means something
+    in practise mode, where it decides whether the remediation panel is SHOWN) as the
+    "was this attempt assisted" flag for demonstrate mode too. Since remediation is deliberately
+    withheld in demonstrate mode, that flag no longer tracks real assistance there — it was
+    silently demoting an honestly-solved-after-a-few-wrong-tries independent completion to
+    "supported," which is not what the brief asks for (multiple unassisted wrong attempts
+    followed by a correct one is still genuine independent work). Fixed: in demonstrate mode,
+    only an explicit hint request counts as "assisted"; `neededRemediation`/`wrongAttempts` is
+    only used that way in practise mode, as before.
+- **Widgets**: `GeneratedNumericExercise`, `GeneratedFractionExercise`,
+  `GeneratedEquationStepsExercise` each gained an optional `mode` prop, threaded through to both
+  `getOrCreateActiveInstance` calls (initial load and "fresh follow-up"). No other widget-level
+  change was needed — the server derives all independent-assessment behavior from the instance's
+  own persisted mode, not from anything the widget decides.
+- **`dynamic-lesson-widgets.ts`**: added `isModeAwareWidget(catalogueCode)`, a boolean predicate
+  derived from a small explicit set of the 3 widgets above (not a duplicated catalogue-code list)
+  — the honest gate for "this catalogue code's widget actually implements demonstrate-mode
+  behavior," since the other 6 registered widgets (triangle, point-placement, expression, power-
+  equation, number-set, number-line) don't yet thread `mode` through and must not be silently
+  handed one. A plain predicate rather than a component-returning function, specifically because
+  the latter form tripped `eslint-plugin-react-hooks`'s `static-components` rule (component
+  references used in JSX must come from a stable object/array index, not a function call) —
+  found by running lint, not assumed.
+- **`demonstrate/page.tsx`**: now checks `pickApprovedFamily(lesson.catalogueCode)` +
+  `isModeAwareWidget` FIRST, and renders the matching widget with `mode="demonstrate"` when both
+  hold. Falls through to the EXISTING, completely unchanged STX `skills`/`questionVersions`
+  pathway otherwise — preserves compatibility with the older curriculum exactly as item 1 asks,
+  rather than replacing it.
+
+**Verification** (three layers, same discipline as every other pass this session):
+1. `npx tsc --noEmit` and `npm run lint` clean; full unit suite still 546/546 (no family logic
+   touched).
+2. New DB-level script, `tools/curriculum-pipeline/verify-demonstrate-mode-integration.ts`,
+   against the isolated branch — confirms: a demonstrate-mode fetch is a different row from the
+   practise-mode one for the same (user, lesson); `recordPractiseResult` still cannot produce
+   `demonstrated_independent` no matter how many times called; 2 independent-correct answers
+   across distinct instances do NOT yet qualify, 3 do, matching `recompute.ts`'s own threshold;
+   a duplicate `completeInstance` call on an already-complete instance reports `alreadyComplete`
+   and changes nothing; a due retention recheck answered wrong downgrades to `needs_practice`
+   (resetting the count/forms), answered right promotes to `retained` and reschedules the next
+   check 7 days out.
+3. New e2e spec, `e2e/demonstrate-mode-integration.spec.ts` — 2 real-browser tests, run against
+   the isolated branch: (a) HF-MAT-C-01-03 (arithmetic): two wrong, unassisted answers show no
+   remediation panel; requesting a hint via the existing "Vis hint" button, then a further wrong
+   answer, DOES show it. (b) HF-MAT-C-05-06 (equations): a practise-mode instance is started
+   first and left incomplete; the demonstrate page is then confirmed to use its OWN separate
+   instance; two honest wrong steps show no remediation; 3 fresh, genuinely unassisted correct
+   completions (each instance's real solution read from the DB, since a browser test — unlike a
+   real student — needs to solve an honestly fresh equation it's never seen) earn
+   `demonstrated_independent` with `independentCorrectCount=3`/3 distinct forms, confirmed to
+   persist across a page reload. Both passed after the bug above was found and fixed; the bug
+   was caught by exactly this test (expected `demonstrated_independent`, got
+   `demonstrated_supported`) — not by inspection.
+4. Full existing e2e suite re-run against the isolated branch afterward to confirm no regression
+   in the untouched STX/practice-mode/other-widget paths: 43/44 passed; the one failure was this
+   pass's own new HF-MAT-C-05-06 test, timing out waiting for `math-field` on its second
+   navigation to `/demonstrate` — the SAME documented "page-navigation timeout only under
+   sustained full-suite load, never standalone" signature already logged for
+   `generated-practice-in-lesson-flow.spec.ts`'s triangle_task test elsewhere in this file, not a
+   new mechanism. Confirmed, not assumed: re-ran this exact spec standalone twice (once right
+   before the full-suite run, once right after) — 2/2 passed both times, 48.3s and 46.4s. Treated
+   as the known flakiness category, not a regression.
+   - **Recurred a third time in Directive J's own full-suite re-run** (48 tests, after adding 3
+     more e2e tests for percentages/functions/fractions and bumping this test's own timeout to
+     120s) — same test, same `math-field` wait, same signature: 47/48 passed, and the one failure
+     passed standalone again immediately afterward (30.7s). The `test.setTimeout(120_000)` widened
+     the budget for this test's own heavier work but doesn't eliminate contention from the OTHER
+     47 tests racing for the same single dev-server process during a full-suite run — consistent
+     with "dev-server compile-under-load symptom," not something a bigger per-test timeout alone
+     fixes. Not investigated further this pass (would mean either parallelizing isolated e2e
+     workers, which this project's own config deliberately runs at `workers: 1` for DB-state
+     safety, or restructuring this one test to navigate less) — logged as a known, repeatedly-
+     confirmed-benign flake, not a regression, each time it's seen.
+
+**Deliberately scoped out this pass, honestly logged rather than silently assumed covered**:
+- `submitGeneratedTriangleAnswer` (trigonometry) was left completely unchanged — still always
+  `recordPractiseResult` — since trigonometry isn't one of the 5 domains item 5 names for
+  verification, and extending a 3rd submit function wasn't needed to resolve the actual gap.
+  Triangle-task Demonstrate support is a small, same-shaped follow-up, not started.
+- The other 6 registered dynamic widgets (point-placement, expression, power-equation,
+  number-set, number-line) are correctly excluded from `isModeAwareWidget` — they still work
+  exactly as before in Practise, and the Demonstrate page falls through to the STX pathway for
+  their lessons rather than silently mishandling them. Threading `mode` through each is the same
+  2-line mechanical change already applied 3 times; not done yet.
+- No new UI affordance for "request help" was built, because none was needed — the existing hint
+  button already is that affordance, confirmed by reasoning through item 2's own wording, not by
+  building something redundant.
+
+## Directive J items 1–5 — production migration, full 5-domain Demonstrate verification, and the first real mastery-driven adaptive difficulty + retention review queue
+
+**Item 1 — production migration (user-authorized this directive).** Followed the project's own
+standing migration-safety procedure: confirmed `DATABASE_URL` resolved to production
+(`ep-wandering-cherry-aes8ah88`), confirmed exactly 1 pending migration (0027, the `mode` column
+from Directive I), inspected the SQL (`ADD COLUMN "mode" "practice_mode" DEFAULT 'practise' NOT
+NULL` — additive, reuses an enum already live in production), confirmed `exercise_instances` had
+**0 existing rows** in production (so there was literally no student data to preserve or risk —
+checked directly, not assumed), noted the `DROP COLUMN` recovery path, applied it, then verified
+directly via `information_schema.columns` (`mode` present, default `'practise'::practice_mode`,
+`NOT NULL`) and `drizzle.__drizzle_migrations` (28/28 applied). `npx tsc --noEmit` clean
+afterward against the live schema.
+
+**Item 2 — completed Demonstrate verification across all 5 named domains.** Directive I's own
+e2e coverage had arithmetic and equations; added fractions (HF-MAT-C-02-01), percentages
+(HF-MAT-C-07-02), and functions (HF-MAT-C-09-03) — `e2e/demonstrate-mode-integration.spec.ts` is
+now 5 tests, each confirming independent assessment withholds remediation until the student
+explicitly asks for a hint, then correctly reclassifies that attempt as supported. Extracted the
+3-domain-sharing "Dit svar" shape into one parameterized `numericWithholdingTest()` helper rather
+than 3 copies (arithmetic/percentages/functions all use `GeneratedNumericExercise`); fractions
+kept its own body (different input shape — Tæller/Nævner, not a single field). All 5 pass
+against the isolated branch.
+- **Investigated the one remaining e2e timeout, without weakening any assertion** (item 2's
+  explicit instruction): the HF-MAT-C-05-06 test does ~5 full page navigations plus several
+  server round-trips — genuinely more page compiles than most specs in this suite, which is why
+  it alone hit the global 60s budget under sustained full-suite load while passing standalone
+  twice (48.3s, 46.4s). Fixed with `test.setTimeout(120_000)` on that one test (the same per-test
+  override pattern already used by `probability-task.spec.ts`) — widens the budget for
+  inherently heavier work, touches zero assertions.
+- The other properties item 2 lists were already true by the Directive I design and are now
+  re-confirmed across all 5 domains rather than just 2: previously-assisted questions can't grant
+  independent mastery (an instance with `hintUsed` routes to `recordPractiseResult`, never
+  `recordDemonstrateResult`); repeated/concurrent submissions can't inflate mastery
+  (`completeInstance`'s `isComplete=false` guard, DB-verified); assessment mode is enforced
+  server-side (`mode` is read from the persisted instance row, never a client argument); AI
+  assistance can't invalidate independence any differently than a plain hint, because the
+  `RemediationPanel` that offers the AI explanation is itself only ever sent to the client once
+  `hintUsed` is already true — there is no path to the AI-explanation button during a still-
+  independent attempt, confirmed by re-reading `submitGeneratedSingleAnswer`'s/
+  `submitGeneratedEquationStep`'s own `withholdRemediation` gates, not assumed.
+
+**Items 3/4 — connected mastery evidence to adaptive generation, with real (not cosmetic)
+difficulty.** Chose the smallest change that's genuinely end-to-end, not a parallel system:
+- `ExerciseFamilyDefinition.generateParams` gained an optional 3rd parameter, `difficulty?:
+  DifficultyLevel` (new 3-value type: `"foundational" | "standard" | "challenge"`, in `types.ts`).
+  Additive by construction — a function with fewer declared parameters is assignable wherever
+  more are expected in TypeScript, so every one of the other 74 registered families compiles and
+  behaves identically with zero changes; only a family that wants real tiers adds the parameter.
+- `src/lib/adaptive/difficulty.ts` — `deriveDifficultyLevel(evidence)`, a pure function reading
+  ONLY `skillEvidence.state` (no evidence/`not_assessed`/`needs_practice` → foundational;
+  `demonstrated_supported` → standard; `demonstrated_independent`/`retained` → challenge).
+  Because `state` itself is already structurally protected against moving on a single mistake
+  (Directive I's own `recompute.ts` findings — practise evidence never downgrades independent/
+  retained; an ordinary wrong demonstrate answer below the retention threshold is a no-op),
+  deriving difficulty from `state` alone makes item 4's "do not lower difficulty or diagnose a
+  weakness based on a single mistake" true by construction, not by a separate check.
+  `instance-store.ts`'s `getActiveExerciseInstance` resolves the lesson's skill + current
+  evidence and passes the derived tier into `family.generateParams` at the moment of GENERATION
+  only (not on every read — same "fixed at insert time" discipline the seed itself already
+  follows).
+- **`basic-arithmetic.four-operations.v1` (HF-MAT-C-01-03) is the first family given real tiers**,
+  as a proof the infrastructure actually produces structurally different mathematics, not just
+  bigger numbers: foundational restricts to +/− (the manuscript's own gentlest opening shapes,
+  before the harder ×/÷ sign rule is in play); challenge forces ×/÷ specifically (the genuinely
+  harder sign-rule reasoning this lesson teaches) with a slightly wider magnitude cap on top of
+  that structural change, never instead of it; standard is the family's original,
+  unparameterized behavior, byte-for-byte unchanged. Every tier still only produces instances
+  that pass `validateParams` and whose answer key grades an independently recomputed value as
+  correct (same cross-check discipline as every other family).
+- **Verification**: a new unit test (`tests/exercise-generation-arithmetic.test.ts`) asserts each
+  tier's real operation-pool constraint over 60 seeds plus the existing correctness cross-check,
+  and that omitting the difficulty argument entirely (every pre-existing call site) behaves
+  byte-identically to `"standard"`. A new pure-function test (`tests/adaptive-difficulty.test.ts`)
+  covers `deriveDifficultyLevel` exhaustively over every real `skillEvidenceStateEnum` value. A
+  new DB-level script (`tools/curriculum-pipeline/verify-adaptive-difficulty.ts`) proves the real
+  wiring end-to-end against the isolated branch: as a test user's actual persisted
+  `skillEvidence.state` is moved through not_assessed → demonstrated_supported →
+  demonstrated_independent → retained, repeated calls to the REAL `getActiveExerciseInstance`
+  (not a simulated path) generate only +/− at first, all 4 operations once supported, and only
+  ×/÷ once independently mastered or retained — confirmed, not assumed. Full unit suite 549/549.
+
+**Item 5 — a real, actionable retention/spaced-repetition review queue, reusing existing
+architecture rather than building a new one.** Found that `/progress` (`getReadinessReport`)
+already computed a per-row `dueForReview` boolean from `retainedCheckAt` and rendered a static
+"Klar til repetition" badge — the SIGNAL already existed (written by `recordDemonstrateResult`
+since Directive I), but nothing made it a QUEUE or let a student act on it. Added
+`getDueReviewQueue(userId)` to the SAME `readiness.ts` module (reuses `getReadinessReport`, no
+second query) — filters to `demonstrated_independent`/`retained` states only (never
+`needs_practice`, which belongs in ordinary practice, not a retention check) with a due
+`retainedCheckAt`, sorted most-overdue-first so it's a genuine priority queue, not just a
+filtered set. `/progress` now shows a dedicated "Klar til repetition" card above the main grid
+when the queue is non-empty, each item linking straight to `/lessons/{lessonId}/demonstrate`; the
+existing grid's own badge is now the same link instead of inert text. Following that link
+reaches the exact Demonstrate pathway Directive I built — which, because it generates a fresh
+instance whenever none is incomplete, naturally satisfies "generate fresh review questions
+instead of repeating previously memorized answers" without any new generation logic. New e2e
+test (`e2e/adaptive-review-queue.spec.ts`): seeds a due `skillEvidence` row directly, confirms the
+queue card and link appear on `/progress` with the correct `href`, and that following it actually
+lands on a working Demonstrate instance (the real numeric input renders) — passed against the
+isolated branch.
+
+**Deliberately scoped out this pass, honestly logged rather than silently assumed covered**:
+- Only 1 of 75 registered families (`basic-arithmetic.four-operations.v1`) has real difficulty
+  tiers. The infrastructure (the optional parameter, the derivation function, the wiring in
+  `getActiveExerciseInstance`) is generic and ready for more — extending it per family is now a
+  per-family design decision (what's a REAL structural difficulty distinction for THAT family's
+  own mathematics), not an infrastructure gap, and should happen incrementally as families are
+  touched going forward rather than as a single giant retrofit pass.
+- The review queue doesn't yet factor in "recent incorrect answers," "confirmed misconceptions,"
+  or "prerequisite understanding" the way item 3's own list names them — it uses `skillEvidence`
+  state and `retainedCheckAt` only, which is the real, already-written signal for the
+  independent/retained/review axis specifically. Folding misconception/prerequisite signals into
+  difficulty selection (not just the existing client-side prerequisite-detour trigger, which
+  already exists and is unchanged) is a genuinely separate design question, not started.
+- No numeric/visual "how many reviews are due" indicator was added anywhere outside `/progress`
+  itself (e.g. a dashboard badge) — the queue is real and reachable, just not yet promoted beyond
+  the one page it naturally belongs on.
+
+## Batch D — chapter 10 "Lineære funktioner" started (Directive J item 6), first 3 of 18 lessons
+
+Directive J explicitly gates curriculum expansion on first verifying the initial mastery-based
+adaptive system (done — see the Directive J items 1–5 section above) and explicitly says not to
+postpone it while perfecting every adaptive feature. Started chapter 10 with its first 3
+assessable lessons (HF-MAT-C-10-02, -03, -05 — slope from two points, intercept from a point,
+reading a/b off a formula-hidden graph), all reusing existing infrastructure: `SingleFunctionGraphBoard`
+(chapter 9), the plain `decimal` answer kind, and `GeneratedNumericExercise` — every one of the 3
+new families is therefore ALSO already Demonstrate-mode-aware, for free, by being added to
+`DYNAMIC_LESSON_WIDGETS` with a component already in `MODE_AWARE_WIDGETS` — exactly the "mode-
+aware from the start" practice the Directive J items 1-5 section's own next-step note asked for.
+
+- **Lesson contexts**: all 3 written via `write-lesson-contexts.ts` from the real manuscripts
+  (never fabricated). Coverage: 84/287 lessons now have a context (up from 81); chapter 10 is
+  3/18. `check-lesson-contexts.ts` reports no inconsistencies.
+- **`linear-function.slope-from-points.v1`** (10-02) — given two points on a line of a KNOWN
+  integer slope (constructed from a chosen `a`, so the result is always exact, never a messy
+  fraction, matching the manuscript's own worked rise-over-run method), determine a. Misconception
+  hook catches inverting the fraction (run/rise instead of rise/run).
+- **`linear-function.intercept-from-point.v1`** (10-03) — given `a` and ONE point that is NOT the
+  y-intercept, back-substitute for `b` — deliberately NOT "read b off a graph at x=0" (that's
+  10-05's own, visually distinct skill); `x` is never generated as 0, since that would trivially
+  hand over `b = y` without the actual substitution step this lesson teaches. Misconception hook
+  catches forgetting to multiply `a` by `x` (computing `b = y − a` instead of `b = y − a·x`).
+- **`linear-function.read-graph.v1`** (10-05) — reuses `SingleFunctionGraphBoard` exactly as
+  chapter 9's `function-graph.read-value.v1`/`.find-input.v1` already do (formula hidden, verified
+  the same way: the prompt is asserted to never contain `f(x) =`). The lesson's own objective names
+  BOTH skills together (read b at the y-axis, read a via a slope triangle) — rather than splitting
+  into two families the way chapter 9 split read-value/find-input (those are genuinely opposite
+  directions of ONE operation; a and b are two different quantities), each generated instance asks
+  for exactly one of the two, chosen at generation time, so repeated practice covers both without
+  either question conflating them.
+  - **Found and fixed a real generation bug via the property test, not shipped with it**: the
+    first version validated that the WHOLE line stayed within the board's ±8 view bounds across
+    x∈[-4,4]. For `a = ±3` this is mathematically unsatisfiable for ANY `b` in range (the two
+    bound conditions contradict each other), so `generateParams`'s bounded 20-attempt retry would
+    occasionally exhaust itself — caught by `fast-check`'s own counterexample shrinking, not by
+    inspection. Root cause: the check was validating a property nothing actually needs — a steep
+    line naturally (and harmlessly) exits the viewport at its edges, the same as on paper; only
+    the two SPECIFIC points `buildExplanationDa` walks the student through, `(0, b)` and
+    `(1, a+b)`, need to stay legible, and those are always within `[-7,7]` by construction given
+    the chosen `a`/`b` ranges — a real invariant, not a probabilistic retry. Fixed by validating
+    exactly that, instead of an unrelated, unsatisfiable constraint.
+- **Verification**: 2 new families' worth of unit tests plus the fixed one
+  (`tests/chapter10-linear-functions.test.ts`) — reproducibility, diversity, the
+  `validateParams`-always-passes property (200 runs via `fast-check`, this is what caught the bug
+  above), an independently-recomputed answer-key cross-check, the no-forskrift-leak check, both
+  `read-graph` question variants actually occurring, and a targeted test per new misconception
+  hook. Full unit suite 568/568. A new DB verify script
+  (`tools/curriculum-pipeline/verify-chapter10-linear-functions.ts`) — all 3 families OK against
+  the isolated branch (wrong answer rejected, correct recomputed answer accepted, fresh instance
+  generated after completion). No dedicated e2e test added — these 3 reuse `GeneratedNumericExercise`
+  exactly as 6 other already-e2e-tested families do, so this is the same already-proven
+  interaction shape, not a new one (same honest-scoping precedent as chapter 9's own "4 of 7
+  arithmetic families... DB-level only, low risk given the shared component" note above).
+
+**Not yet done, honestly logged**: 15 of chapter 10's 18 lessons remain — HF-MAT-C-10-01 (the
+conceptual "what is a linear function" opener, better suited to a teaching activity than an
+assessment family, same reasoning as chapter 9's own `function-machine.explore.v1`), 10-04
+(classify increasing/decreasing/constant — a label-set family, not single-answer), and 10-06
+through 10-18 (determining a line from two points algebraically, parallel/perpendicular lines,
+practical linear models, etc. — not yet read from their manuscripts). Chapters 11-13 (40 more
+lessons: exponential functions, logarithms, regression) are completely unstarted; this is where
+`drawExponentialFunction`, scatterplots and `linearRegression` (already built in the shared graph
+engine, still unused by any real family) become real, per the ledger's own long-standing note.
+
 ## Remaining GeoGebra dependencies
 
 - `src/components/geogebra/GeoGebraApplet.tsx` and `src/lib/geogebra/evaluate.ts` — still exist,
@@ -1670,46 +2000,59 @@ remaining work, not resolved by building the new mechanism alone.
 
 ## Exact next development action
 
-Batch D is underway: chapter 09 "Funktionsforståelse" is complete (see "Batch D — chapter 09"
-above). Remaining, in priority order:
+Directive J items 1–5 are done (see that section above): the `mode` migration is live in
+production, Demonstrate verification spans all 5 named domains, mastery evidence now drives real
+adaptive difficulty for one family, and a working retention review queue exists. Chapter 10 of
+Batch D has its first 3 lessons (see "Batch D — chapter 10" above). Remaining, in priority order:
 
-1. ~~Production skill backfill~~ and ~~verify the mastery-evidence pipeline~~ — **DONE**
-   (Directive H items 1 & 2; see both sections above). Found and logged a real, larger,
-   structural gap: the Demonstrate flow (the only path to `demonstrated_independent`/`retained`)
-   has zero `questionVersions` for any HF-MAT-C skill, so independent mastery is currently
-   unreachable for the entire dynamically-generated curriculum — see item 2 below.
-2. **Bridge Demonstrate mode to the dynamic-generation system** — the single most important open
-   item. Either teach `getOrStartPracticeSession`/the Demonstrate page to source fresh questions
-   directly from `exercise_instances`/registered families, or generate-and-persist
-   `questionVersions` rows from a family on demand. Deliberately NOT attempted yet (would have
-   been "another entire round on infrastructure" when curriculum expansion was the explicit
-   priority) — but it is the one gap that makes "independent mastery" currently impossible to
-   earn anywhere in this track, worth prioritizing soon.
-3. **Continue Batch D**: chapters 10–13 (Lineære funktioner 18, Eksponentielle funktioner 21,
-   Logaritmer 6, Regression og matematisk modellering 13 — 58 lessons remain). Chapter 9's own
-   families already prove the graph engine works for coordinate/function-evaluation/graph-
-   reading/intersection skills; chapter 10 (slope, intercept, determining a line from two points)
-   is the natural next sub-batch, reusing `graph-math.ts`/`graph-helpers.ts` directly. Chapters
-   11/13 are where `drawExponentialFunction`, scatterplots and `linearRegression` (already built,
-   unused) become real.
-4. **Extend the feedback engine to more families**: 55 of 75 now remain (10 new chapter-9
-   families added this pass, 0 of them has a prerequisite-redirect rule yet — none has an
-   obviously-fitting existing-family target, same discipline as the 5 rules already built).
-5. **A genuine "abandon and regenerate" mechanism for the post-detour "fresh assessment" step**
-   — still deliberately deferred (additive schema change). Lower priority: Directive G item 6's
-   own verification already established practise-mode evidence can never reach
-   `demonstrated_independent` regardless of fresh-vs-resumed, so this is a UX/pedagogy
-   improvement now, not a mastery-safety gap.
-6. **Strengthen symbolic validation further** (beyond the one `numericEquivalentOverSamples` fix
-   already shipped): domain-awareness, undefined-expression/division-by-zero detection, an
-   explicit "uncertain" result state when equivalence can't be reliably established. Directly
-   relevant once chapter 12 (logarithms) introduces domain restrictions (log of a non-positive
+1. ~~Production skill backfill~~, ~~verify the mastery-evidence pipeline~~, ~~bridge Demonstrate
+   mode to the dynamic-generation system~~, ~~apply the `mode` migration to production~~,
+   ~~verify Demonstrate across all 5 named domains~~, ~~connect mastery to adaptive
+   difficulty~~, ~~build a retention review queue~~ — **ALL DONE** (Directive H items 1 & 2;
+   Directive I items 1–3; Directive J items 1–5; see all three sections above).
+2. **Continue Batch D chapter 10**: 15 of 18 lessons remain.
+   - HF-MAT-C-10-01 ("Hvad er en lineær funktion?") — conceptual opener (why the graph is
+     straight, why the change per unit is constant), better suited to a teaching activity than
+     an assessment family, same reasoning as chapter 9's `function-machine.explore.v1`.
+   - HF-MAT-C-10-04 ("Voksende, aftagende og konstante funktioner") — classify by sign of a; a
+     label-set family (reuse `number-sets.classify.v1`'s answer-kind shape), not single-answer.
+   - HF-MAT-C-10-06 through -18 (not yet read from their manuscripts): determining a line's
+     forskrift from two points algebraically, parallel/perpendicular lines, practical linear
+     models, etc.
+3. **Chapters 11–13** (Eksponentielle funktioner 21, Logaritmer 6, Regression og matematisk
+   modellering 13 — 40 lessons): completely unstarted. This is where `drawExponentialFunction`,
+   scatterplots and `linearRegression` (already built in the shared graph engine, still unused by
+   any real family) become real. Chapter 12 (logarithms) is also where symbolic-validation's
+   domain-awareness gap (item 8 below) first becomes directly relevant (log of a non-positive
    number).
-7. **Extend `contentHash` re-review coverage to teaching-activity definitions AND the new
-   misconception/illustration/prerequisite-rule/graph-engine code** — currently any of these can
-   be edited in place with zero re-review trigger, unlike an exercise family's own prompt/answer
-   logic. Mirror the existing mechanism's shape rather than inventing a new one.
-8. Investigate the remaining GeoGebra integrations (Pythagoras exploration, `GraphingCalculator
-   .tsx`, `GraphTaskExercise.tsx`) for migration to the new graph engine; investigate the
-   `Agent`/`subagent_type: "fork"` hook-blocking issue; strengthen Neon test-branch safety
-   beyond host-endpoint comparison — all explicitly deferred, lower priority, not forgotten.
+4. **Extend 1 of 75 families' real difficulty tiers to more families** — the infrastructure
+   (`DifficultyLevel`, `deriveDifficultyLevel`, the wiring in `getActiveExerciseInstance`) is
+   generic and ready; only `basic-arithmetic.four-operations.v1` uses it so far. Per-family, not
+   a batch retrofit — each family needs its own genuine structural difficulty distinction, not a
+   copy-pasted one.
+5. Extend `isModeAwareWidget` to the other 6 registered dynamic widgets (triangle, point-
+   placement, expression, power-equation, number-set, number-line) — same 2-line mechanical
+   change (accept `mode` prop, pass it through) already applied several times. Every chapter-10
+   family added so far used `GeneratedNumericExercise`, already mode-aware, so this gap hasn't
+   grown — but a future family on one of these other 6 widgets will need it threaded through
+   before it can support Demonstrate mode.
+6. **Extend the feedback engine to more families**: 55+ of 78 now remain without a prerequisite-
+   redirect rule (10 chapter-9 families plus 3 chapter-10 families added since the 5 existing
+   rules were built) — none has an obviously-fitting existing-family target yet, same discipline
+   as those 5.
+7. **A genuine "abandon and regenerate" mechanism for the post-detour "fresh assessment" step**
+   — still deliberately deferred (additive schema change). Lower priority: practise-mode evidence
+   can never reach `demonstrated_independent` regardless of fresh-vs-resumed, so this is a
+   UX/pedagogy improvement now, not a mastery-safety gap.
+8. **Strengthen symbolic validation further** (beyond the one `numericEquivalentOverSamples` fix
+   already shipped): domain-awareness, undefined-expression/division-by-zero detection, an
+   explicit "uncertain" result state when equivalence can't be reliably established.
+9. **Extend `contentHash` re-review coverage to teaching-activity definitions AND the new
+   misconception/illustration/prerequisite-rule/graph-engine/adaptive-difficulty code** —
+   currently any of these can be edited in place with zero re-review trigger, unlike an exercise
+   family's own prompt/answer logic. Mirror the existing mechanism's shape rather than inventing
+   a new one.
+10. Investigate the remaining GeoGebra integrations (Pythagoras exploration, `GraphingCalculator
+    .tsx`, `GraphTaskExercise.tsx`) for migration to the new graph engine; investigate the
+    `Agent`/`subagent_type: "fork"` hook-blocking issue; strengthen Neon test-branch safety
+    beyond host-endpoint comparison — all explicitly deferred, lower priority, not forgotten.
