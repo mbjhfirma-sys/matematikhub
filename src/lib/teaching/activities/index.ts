@@ -8,6 +8,7 @@ import { growthFactorExploreActivity } from "./growth-factor-explore";
 import { interestTimelineActivity } from "./interest-timeline";
 import { casWorkflowActivity } from "./cas-workflow";
 import { graphEquationExploreActivity } from "./graph-equation-explore";
+import { functionMachineExploreActivity } from "./function-machine";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- heterogeneous over each activity's own TState/TModel, same necessity as registry.ts's own map.
 const ALL_ACTIVITIES: TeachingActivityDefinition<any, any>[] = [
@@ -19,6 +20,7 @@ const ALL_ACTIVITIES: TeachingActivityDefinition<any, any>[] = [
   interestTimelineActivity,
   casWorkflowActivity,
   graphEquationExploreActivity,
+  functionMachineExploreActivity,
 ];
 
 /** Mirrors `registerAllFamilies()`'s exact idempotency pattern (checks

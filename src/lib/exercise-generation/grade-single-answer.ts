@@ -1,6 +1,7 @@
 import type { LabelSetAnswerKey } from "./families/number-sets-classify";
 import { gradeAnswerField, type AnswerField } from "@/lib/curriculum-pipeline/answer-kinds";
 import { gradeExactFraction, type ExactFractionAnswerKey } from "@/lib/math/fraction";
+import { gradePoint, type PointAnswerKey } from "@/lib/math/point";
 
 /**
  * Extracted out of `actions.ts` (not a "use server" file, since every
@@ -22,6 +23,10 @@ export function isExactFractionAnswerKey(key: unknown): key is ExactFractionAnsw
   return typeof key === "object" && key !== null && (key as { kind?: unknown }).kind === "exact-fraction";
 }
 
+export function isPointAnswerKey(key: unknown): key is PointAnswerKey {
+  return typeof key === "object" && key !== null && (key as { kind?: unknown }).kind === "point";
+}
+
 /** The pure grading dispatch every self-describing answer key goes
  * through — one copy, shared by the stateless preview path, the real
  * persisted path, and the content-hash prober. */
@@ -34,6 +39,9 @@ export function gradeSingleAnswerKey(answerKey: unknown, studentValue: SingleAns
   }
   if (isExactFractionAnswerKey(answerKey)) {
     return gradeExactFraction(answerKey, String(studentValue));
+  }
+  if (isPointAnswerKey(answerKey)) {
+    return gradePoint(answerKey, String(studentValue));
   }
   return gradeAnswerField(answerKey as AnswerField, studentValue);
 }

@@ -51,6 +51,14 @@ import {
 import { interestConvertPeriodsFamily, interestNegativeRateFamily } from "./interest-rate";
 import { interestCompareTwoAccountsFamily } from "./interest-compare";
 import { linearEquationGraphicalSolveFamily } from "./linear-equation-graphical";
+import { coordinateSystemPlotPointFamily } from "./coordinate-system";
+import { functionGraphConstructFamily } from "./function-graph-construct";
+import { functionNotationEvaluateFamily, functionValuesEvaluateFamily } from "./function-evaluate";
+import { functionTableCompleteFamily } from "./function-table";
+import { functionGraphReadValueFamily, functionGraphFindInputFamily } from "./function-graph-read";
+import { functionGraphInterceptsFamily } from "./function-graph-intercepts";
+import { functionIntersectionFindPointFamily } from "./function-intersection";
+import { functionModelDomainBoundaryFamily } from "./function-model-domain";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- heterogeneous over each family's own TParams/TAnswerKey, same necessity as registry.ts's own map.
 const ALL_FAMILIES: ExerciseFamilyDefinition<any, any>[] = [
@@ -120,6 +128,16 @@ const ALL_FAMILIES: ExerciseFamilyDefinition<any, any>[] = [
   interestNegativeRateFamily,
   interestCompareTwoAccountsFamily,
   linearEquationGraphicalSolveFamily,
+  coordinateSystemPlotPointFamily,
+  functionGraphConstructFamily,
+  functionNotationEvaluateFamily,
+  functionValuesEvaluateFamily,
+  functionTableCompleteFamily,
+  functionGraphReadValueFamily,
+  functionGraphFindInputFamily,
+  functionGraphInterceptsFamily,
+  functionIntersectionFindPointFamily,
+  functionModelDomainBoundaryFamily,
 ];
 
 /** Side-effect import point — every registered family is wired in here,

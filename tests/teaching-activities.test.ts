@@ -11,13 +11,14 @@ import type { GrowthFactorState, GrowthFactorModel } from "../src/lib/teaching/a
 import type { InterestTimelineState, InterestTimelineModel } from "../src/lib/teaching/activities/interest-timeline";
 import { CAS_EQUATIONS, type CasWorkflowState, type CasWorkflowModel } from "../src/lib/teaching/activities/cas-workflow";
 import type { GraphEquationExploreState, GraphEquationExploreModel } from "../src/lib/teaching/activities/graph-equation-explore";
+import type { FunctionMachineState, FunctionMachineModel } from "../src/lib/teaching/activities/function-machine";
 import { intersectLines } from "../src/components/math-board/graph-math";
 
 registerAllTeachingActivities();
 
 void test("registry: every registered activity declares the core fields and a non-empty compatibleLessonCodes", () => {
   const activities = listTeachingActivities();
-  assert.ok(activities.length >= 8);
+  assert.ok(activities.length >= 9);
   for (const a of activities) {
     assert.ok(a.activityId.length > 0);
     assert.ok(a.learningObjectiveDa.length > 0);
@@ -230,4 +231,24 @@ void test("graph-equation-explore.line-intersection.v1: explainDa correctly name
   assert.match(activity.explainDa(parallel, activity.computeModel(parallel)), /ingen løsning/);
   const identical = { a1: 1, b1: 2, a2: 1, b2: 2 };
   assert.match(activity.explainDa(identical, activity.computeModel(identical)), /uendeligt mange løsninger/);
+});
+
+void test("function-machine.explore.v1: the model's output always matches an independently recomputed a*x+b, for a range of states", () => {
+  const activity = getTeachingActivity<FunctionMachineState, FunctionMachineModel>("function-machine.explore.v1");
+  for (let a = -4; a <= 4; a++) {
+    for (let b = -6; b <= 6; b++) {
+      for (let inputX = -3; inputX <= 3; inputX++) {
+        const model = activity.computeModel({ a, b, inputX });
+        assert.equal(model.outputY, a * inputX + b);
+      }
+    }
+  }
+});
+
+void test("function-machine.explore.v1: explainDa names the actual input and output values", () => {
+  const activity = getTeachingActivity<FunctionMachineState, FunctionMachineModel>("function-machine.explore.v1");
+  const state = { a: 2, b: 3, inputX: 4 };
+  const model = activity.computeModel(state);
+  const explanation = activity.explainDa(state, model);
+  assert.ok(explanation.includes("4") && explanation.includes(String(model.outputY)));
 });

@@ -7,6 +7,7 @@ import { ExerciseLabel, FeedbackLine, HintBlock } from "@/components/lessons/exe
 import { RemediationPanel } from "@/components/lessons/RemediationPanel";
 import { PrerequisiteDetour } from "@/components/lessons/PrerequisiteDetour";
 import { GraphicalEquationBoard } from "@/components/lessons/GraphicalEquationBoard";
+import { SingleFunctionGraphBoard } from "@/components/lessons/SingleFunctionGraphBoard";
 import type { GraphicalSolveParams } from "@/lib/exercise-generation/families/linear-equation-graphical";
 import {
   getOrCreateActiveInstance,
@@ -260,6 +261,20 @@ function NumericVisualAid({ familyId, params }: { familyId: string; params: unkn
   }
   if (familyId === "linear-equation.graphical-solve.v1") {
     return <GraphicalEquationBoard params={params as GraphicalSolveParams} />;
+  }
+  if (familyId === "function-graph.read-value.v1" || familyId === "function-graph.find-input.v1") {
+    // Required, not optional, for these two: the prompt itself gives no
+    // forskrift at all ("på figuren ser du grafen for f") — the graph IS
+    // the only source of the answer.
+    const p = params as { a: number; b: number };
+    return <SingleFunctionGraphBoard a={p.a} b={p.b} />;
+  }
+  if (familyId === "function-graph.intercepts.v1") {
+    // Here the forskrift IS also stated in the prompt text, so this is a
+    // reinforcing visual, not the only path to the answer — still built
+    // from the exact same real params, never a generic placeholder.
+    const p = params as { a: number; b: number };
+    return <SingleFunctionGraphBoard a={p.a} b={p.b} />;
   }
   return null;
 }

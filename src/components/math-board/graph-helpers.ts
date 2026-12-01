@@ -91,15 +91,27 @@ export function drawLabeledPoint(board: JsxBoard, x: number, y: number, style: P
  * `onDrag` fires on every move with the point's live board coordinates —
  * the caller (a React component) is responsible for grading the final
  * position against `graph-math.ts`'s own authoritative answer, never
- * this helper.
+ * this helper. Snaps to whole-unit grid coordinates by default (every
+ * assessment family using this draws its answers from an integer grid,
+ * matching the "same operation keyboard-nudge buttons" interaction this
+ * project pairs it with) — pass `snap: false` for a free-floating point.
  */
-export function drawDraggablePoint(board: JsxBoard, initial: [number, number], onDrag?: (x: number, y: number) => void, style: PointStyle = {}): JsxBoard {
+export function drawDraggablePoint(
+  board: JsxBoard,
+  initial: [number, number],
+  onDrag?: (x: number, y: number) => void,
+  style: PointStyle & { snap?: boolean } = {},
+): JsxBoard {
+  const snap = style.snap ?? true;
   const point = board.create("point", initial, {
     name: style.name ?? "",
     withLabel: Boolean(style.name),
     fixed: false,
     size: style.size ?? 4,
     color: style.color ?? BRAND_LIGHT,
+    snapToGrid: snap,
+    snapSizeX: 1,
+    snapSizeY: 1,
   });
   if (onDrag) {
     point.on("drag", () => onDrag(point.X(), point.Y()));

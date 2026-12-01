@@ -66,6 +66,19 @@ import ctx_hf_mat_c_08_07 from "./hf-mat-c-08-07";
 import ctx_hf_mat_c_08_08 from "./hf-mat-c-08-08";
 import ctx_hf_mat_c_08_09 from "./hf-mat-c-08-09";
 import ctx_hf_mat_c_08_10 from "./hf-mat-c-08-10";
+import ctx_hf_mat_c_09_01 from "./hf-mat-c-09-01";
+import ctx_hf_mat_c_09_02 from "./hf-mat-c-09-02";
+import ctx_hf_mat_c_09_03 from "./hf-mat-c-09-03";
+import ctx_hf_mat_c_09_04 from "./hf-mat-c-09-04";
+import ctx_hf_mat_c_09_05 from "./hf-mat-c-09-05";
+import ctx_hf_mat_c_09_06 from "./hf-mat-c-09-06";
+import ctx_hf_mat_c_09_07 from "./hf-mat-c-09-07";
+import ctx_hf_mat_c_09_08 from "./hf-mat-c-09-08";
+import ctx_hf_mat_c_09_09 from "./hf-mat-c-09-09";
+import ctx_hf_mat_c_09_10 from "./hf-mat-c-09-10";
+import ctx_hf_mat_c_09_11 from "./hf-mat-c-09-11";
+import ctx_hf_mat_c_09_12 from "./hf-mat-c-09-12";
+import ctx_hf_mat_c_09_13 from "./hf-mat-c-09-13";
 import ctx_hf_mat_c_17_07 from "./hf-mat-c-17-07";
 
 /** One registered record per lesson that has a manuscript-aligned lesson
@@ -143,6 +156,19 @@ const LESSON_CONTEXTS: Record<string, ExerciseLessonContext> = {
   "HF-MAT-C-08-08": ctx_hf_mat_c_08_08,
   "HF-MAT-C-08-09": ctx_hf_mat_c_08_09,
   "HF-MAT-C-08-10": ctx_hf_mat_c_08_10,
+  "HF-MAT-C-09-01": ctx_hf_mat_c_09_01,
+  "HF-MAT-C-09-02": ctx_hf_mat_c_09_02,
+  "HF-MAT-C-09-03": ctx_hf_mat_c_09_03,
+  "HF-MAT-C-09-04": ctx_hf_mat_c_09_04,
+  "HF-MAT-C-09-05": ctx_hf_mat_c_09_05,
+  "HF-MAT-C-09-06": ctx_hf_mat_c_09_06,
+  "HF-MAT-C-09-07": ctx_hf_mat_c_09_07,
+  "HF-MAT-C-09-08": ctx_hf_mat_c_09_08,
+  "HF-MAT-C-09-09": ctx_hf_mat_c_09_09,
+  "HF-MAT-C-09-10": ctx_hf_mat_c_09_10,
+  "HF-MAT-C-09-11": ctx_hf_mat_c_09_11,
+  "HF-MAT-C-09-12": ctx_hf_mat_c_09_12,
+  "HF-MAT-C-09-13": ctx_hf_mat_c_09_13,
   "HF-MAT-C-17-07": ctx_hf_mat_c_17_07,
 };
 

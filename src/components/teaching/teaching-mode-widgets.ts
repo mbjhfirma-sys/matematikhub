@@ -7,6 +7,7 @@ import { GrowthFactorExplorer } from "@/components/teaching/GrowthFactorExplorer
 import { InterestTimelineExplorer } from "@/components/teaching/InterestTimelineExplorer";
 import { CasWorkflowExplorer } from "@/components/teaching/CasWorkflowExplorer";
 import { GraphEquationExplorer } from "@/components/teaching/GraphEquationExplorer";
+import { FunctionMachineExplorer } from "@/components/teaching/FunctionMachineExplorer";
 import { registerAllTeachingActivities } from "@/lib/teaching/activities/index";
 
 registerAllTeachingActivities();
@@ -37,4 +38,6 @@ export const TEACHING_MODE_WIDGETS: Record<string, React.ComponentType> = {
   "HF-MAT-C-08-03": InterestTimelineExplorer,
   "HF-MAT-C-05-12": CasWorkflowExplorer,
   "HF-MAT-C-05-11": GraphEquationExplorer,
+  "HF-MAT-C-09-01": FunctionMachineExplorer,
+  "HF-MAT-C-09-02": FunctionMachineExplorer,
 };
