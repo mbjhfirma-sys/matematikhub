@@ -57,6 +57,7 @@ export type FamilyApprovalRecord = {
   reviewer: string;
   decidedAt: Date;
   notes: string | null;
+  contentHash: string | null;
   mathVerification: unknown;
   aiReviewFindings: unknown;
   aiModel: string | null;
@@ -81,10 +82,25 @@ export async function getLatestFamilyApprovalRecord(familyId: string, generatorV
     reviewer: latest.reviewer,
     decidedAt: latest.decidedAt,
     notes: latest.notes,
+    contentHash: latest.contentHash,
     mathVerification: latest.mathVerification,
     aiReviewFindings: latest.aiReviewFindings,
     aiModel: latest.aiModel,
   };
+}
+
+/**
+ * Remaining-critical-corrections directive §5 — "explicit owner rejection
+ * or withdrawal cannot be silently overridden." A human reviewer's own
+ * decision (approvalSource === "human") is never automatically
+ * overwritten by an automated/Claude-Code-review decision unless the
+ * caller passes `allowOverridingHumanReview: true` — the explicit,
+ * authorized override the directive asks be preserved, not removed.
+ */
+export async function isBlockedByHumanReview(familyId: string, generatorVersion: string): Promise<FamilyApprovalRecord | null> {
+  const latest = await getLatestFamilyApprovalRecord(familyId, generatorVersion);
+  if (latest && latest.approvalSource === "human" && latest.decision !== "approved") return latest;
+  return null;
 }
 
 export async function approveFamily(familyId: string, generatorVersion: string, reviewer: string, notes?: string) {

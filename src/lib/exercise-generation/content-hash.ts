@@ -51,7 +51,29 @@ import type { ExerciseFamilyDefinition } from "./types";
  * the SAME hash — the point is detecting when the family's own code
  * changed, not introducing fresh randomness on every check.
  */
-const FIXED_PROBE_SEEDS = ["content-hash-probe-1", "content-hash-probe-2", "content-hash-probe-3"] as const;
+/**
+ * Widened from 3 to 8 (remaining-critical-corrections directive §1,
+ * discovered while reviewing power-exponents.zero-negative.v1): probing
+ * only 3 fixed seeds has a real, confirmed blind spot — a genuine edit to
+ * a conditional branch (negative base AND exponent exactly 0, a 1-in-10
+ * draw for that family) left the hash byte-for-byte unchanged because
+ * none of the 3 probes happened to land on that branch. More probes
+ * narrows (does not eliminate — this remains fundamentally probabilistic
+ * for any branch-conditional change) the chance of missing a real edit.
+ * `boundaryParams()` probing below closes the gap for any family that
+ * declares its own known-risky edge cases directly, which is the more
+ * reliable fix where it's available.
+ */
+const FIXED_PROBE_SEEDS = [
+  "content-hash-probe-1",
+  "content-hash-probe-2",
+  "content-hash-probe-3",
+  "content-hash-probe-4",
+  "content-hash-probe-5",
+  "content-hash-probe-6",
+  "content-hash-probe-7",
+  "content-hash-probe-8",
+] as const;
 
 // This now runs on every "is this family approved?" check — i.e. every
 // real lesson page load once a family is actually approved, not just in
@@ -72,9 +94,7 @@ export function computeFamilyContentHash(family: ExerciseFamilyDefinition<unknow
   hash.update(gradeAnswerField.toString());
   hash.update(gradeExactFraction.toString());
   hash.update(family.buildMisconceptionFeedbackDa?.toString() ?? "no-misconception-hook");
-  for (const seed of FIXED_PROBE_SEEDS) {
-    const rng = createRng(`${family.familyId}:${family.generatorVersion}:content-hash:${seed}`);
-    const params = family.generateParams(rng, context);
+  const probeOne = (params: unknown) =>
     hash.update(
       JSON.stringify({
         params,
@@ -84,7 +104,16 @@ export function computeFamilyContentHash(family: ExerciseFamilyDefinition<unknow
         answerKey: family.buildAnswerKey(params),
       }),
     );
+  for (const seed of FIXED_PROBE_SEEDS) {
+    const rng = createRng(`${family.familyId}:${family.generatorVersion}:content-hash:${seed}`);
+    probeOne(family.generateParams(rng, context));
   }
+  // A family's own deliberately-constructed edge cases (types.ts's
+  // boundaryParams) are exactly the inputs most likely to traverse a
+  // rare conditional branch — probing them closes this hash's blind spot
+  // far more reliably than adding more random seeds ever could, for any
+  // family that declares them.
+  for (const params of family.boundaryParams?.() ?? []) probeOne(params);
   const digest = hash.digest("hex");
   cache.set(cacheKey, digest);
   return digest;

@@ -10,17 +10,26 @@
  * independently checks the content hash against the family's CURRENT
  * code before accepting anything).
  *
+ * Remaining-critical-corrections directive §5 additions: a report can
+ * never silently override an explicit human rejection/needs-changes
+ * decision; re-applying an already-applied, unchanged report is a no-op
+ * rather than a redundant audit-log row; the target database is printed,
+ * never assumed; `--dry-run` previews the outcome without writing.
+ *
  * Usage:
- *   node --env-file=.env --import tsx tools/curriculum-pipeline/apply-claude-code-reviews.ts [familyId ...]
- *   (no arguments: processes every family with a report file on disk)
+ *   node --env-file=.env --import tsx tools/curriculum-pipeline/apply-claude-code-reviews.ts [--dry-run] [--override-human-review] [familyId ...]
+ *   (no familyId arguments: processes every family with a report file on disk)
  */
 import { registerAllFamilies } from "../../src/lib/exercise-generation/families/index";
 import { getFamily, hasFamily } from "../../src/lib/exercise-generation/registry";
-import { recordAutomatedQaDecision } from "../../src/lib/exercise-generation/family-approval";
+import { recordAutomatedQaDecision, getLatestFamilyApprovalRecord, isBlockedByHumanReview } from "../../src/lib/exercise-generation/family-approval";
 import { verifyFamilyMathematics } from "../../src/lib/exercise-generation/quality/math-verification";
+import { computeFamilyContentHash } from "../../src/lib/exercise-generation/content-hash";
 import { loadReviewReport, listReviewedFamilyIds } from "../../src/lib/exercise-generation/quality/claude-code-review";
 
-async function processFamily(familyId: string) {
+type ProcessOptions = { dryRun: boolean; overrideHumanReview: boolean };
+
+async function processFamily(familyId: string, options: ProcessOptions) {
   if (!hasFamily(familyId)) return { familyId, outcome: "error" as const, reason: "family not registered" };
   const family = getFamily(familyId);
 
@@ -28,63 +37,85 @@ async function processFamily(familyId: string) {
   if (!loaded.ok) return { familyId, outcome: "rejected" as const, reason: `${loaded.reason}: ${loaded.detail}` };
   const { report } = loaded;
 
+  if (!options.overrideHumanReview) {
+    const blocking = await isBlockedByHumanReview(familyId, family.generatorVersion);
+    if (blocking) {
+      return {
+        familyId,
+        outcome: "blocked_by_human" as const,
+        reason: `a human reviewer (${blocking.reviewer}) recorded "${blocking.decision}" on ${blocking.decidedAt.toISOString()} — re-run with --override-human-review to explicitly override`,
+      };
+    }
+  }
+
   // The one unconditional authority — re-run fresh, never read from the
   // report, exactly like the Anthropic-API path (auto-approve-families.ts).
   const mathResult = verifyFamilyMathematics(family);
-  if (!mathResult.passed) {
-    await recordAutomatedQaDecision(familyId, family.generatorVersion, {
-      decision: "needs_changes",
-      source: "claude_code_review",
-      mathVerification: mathResult,
-      aiReviewFindings: report,
-      aiModel: report.reviewer.model,
-      notes: `Deterministic math verification found ${mathResult.issues.length} issue(s) — the Claude Code review's own verdict ("${report.verdict}") was not consulted, since the math gate is authoritative and failed first.`,
-    });
-    return { familyId, outcome: "needs_changes" as const, reason: "math_verification_failed" };
+  const approved = mathResult.passed && report.verdict === "approve";
+  const decision = approved ? ("approved" as const) : ("needs_changes" as const);
+  const notes = !mathResult.passed
+    ? `Deterministic math verification found ${mathResult.issues.length} issue(s) — the Claude Code review's own verdict ("${report.verdict}") was not consulted, since the math gate is authoritative and failed first.`
+    : report.summary;
+
+  // Idempotency (directive §5): re-applying the same valid report a
+  // second time with nothing changed must not spam a fresh audit row —
+  // it must simply confirm the state that's already there.
+  const current = await getLatestFamilyApprovalRecord(familyId, family.generatorVersion);
+  const contentHash = computeFamilyContentHash(family);
+  if (current?.approvalSource === "claude_code_review" && current.decision === decision && current.contentHash === contentHash) {
+    return { familyId, outcome: "unchanged" as const, reason: `already ${decision} from this exact report, no change` };
   }
 
-  const approved = report.verdict === "approve";
+  if (options.dryRun) {
+    return { familyId, outcome: approved ? ("would_approve" as const) : ("would_flag" as const), reason: mathResult.passed ? `claude_code_review_${report.verdict}` : "math_verification_failed" };
+  }
+
   await recordAutomatedQaDecision(familyId, family.generatorVersion, {
-    decision: approved ? "approved" : "needs_changes",
+    decision,
     source: "claude_code_review",
     mathVerification: mathResult,
     aiReviewFindings: report,
     aiModel: report.reviewer.model,
-    notes: report.summary,
+    notes,
   });
-  return { familyId, outcome: approved ? ("approved" as const) : ("needs_changes" as const), reason: `claude_code_review_${report.verdict}` };
+  return { familyId, outcome: decision === "approved" ? ("approved" as const) : ("needs_changes" as const), reason: mathResult.passed ? `claude_code_review_${report.verdict}` : "math_verification_failed" };
+}
+
+function maskedDatabaseTarget(): string {
+  const url = process.env.DATABASE_URL;
+  if (!url) return "(DATABASE_URL not set)";
+  try {
+    return new URL(url).hostname;
+  } catch {
+    return "(unparseable DATABASE_URL)";
+  }
 }
 
 async function main() {
+  const args = process.argv.slice(2);
+  const options: ProcessOptions = { dryRun: args.includes("--dry-run"), overrideHumanReview: args.includes("--override-human-review") };
+  const requested = args.filter((a) => !a.startsWith("--"));
+
   registerAllFamilies();
-  const requested = process.argv.slice(2);
   const targets = requested.length > 0 ? requested : listReviewedFamilyIds();
 
+  console.log(`Target database: ${maskedDatabaseTarget()}${options.dryRun ? "  [DRY RUN — no writes]" : ""}`);
   if (targets.length === 0) {
     console.log("No review reports found to apply.");
     return;
   }
   console.log(`Applying Claude Code reviews for ${targets.length} famil${targets.length === 1 ? "y" : "ies"}...\n`);
 
-  let approved = 0;
-  let needsChanges = 0;
-  let rejected = 0;
+  const counts: Record<string, number> = {};
   for (const familyId of targets) {
-    const result = await processFamily(familyId);
-    if (result.outcome === "approved") {
-      approved++;
-      console.log(`APPROVED  ${familyId}`);
-    } else if (result.outcome === "needs_changes") {
-      needsChanges++;
-      console.log(`FLAGGED   ${familyId} — ${result.reason}`);
-    } else {
-      rejected++;
-      console.log(`REJECTED  ${familyId} — ${result.reason}`);
-    }
+    const result = await processFamily(familyId, options);
+    counts[result.outcome] = (counts[result.outcome] ?? 0) + 1;
+    const label = { approved: "APPROVED", would_approve: "WOULD APPROVE", needs_changes: "FLAGGED", would_flag: "WOULD FLAG", unchanged: "UNCHANGED", blocked_by_human: "BLOCKED", rejected: "REJECTED", error: "ERROR" }[result.outcome] ?? result.outcome.toUpperCase();
+    console.log(`${label.padEnd(14)}${familyId} — ${result.reason}`);
   }
 
   console.log(`\n${"=".repeat(60)}`);
-  console.log(`${approved} approved, ${needsChanges} flagged, ${rejected} rejected (missing/malformed/stale report). Total: ${targets.length}.`);
+  console.log(Object.entries(counts).map(([k, v]) => `${v} ${k}`).join(", ") + `. Total: ${targets.length}.`);
 }
 
 main();

@@ -1,6 +1,7 @@
 import { randInt, type Rng } from "../rng";
 import type { ExerciseFamilyDefinition } from "../types";
 import { validateLinearEquationStep } from "@/lib/validation/linear-equations";
+import { verifyEquationBySubstitution } from "../quality/reference-checks";
 
 /**
  * The second exercise family — `linear-equation.two-step.v1`, for
@@ -121,6 +122,17 @@ export const linearEquationTwoStepFamily: ExerciseFamilyDefinition<LinearEquatio
       "Fjern først det tal, der er lagt til eller trukket fra — ikke koefficienten foran x.",
       `Når det konstante led er væk, så divider begge sider med ${params.a}, koefficienten foran x.`,
     ];
+  },
+
+  // Independent of validateParams's own "c === a*solutionX+b" arithmetic
+  // check: substitutes the claimed solution into the equation AS THE
+  // STUDENT SEES IT (equationLatex — a different code path, exercising
+  // displayTerm/machineTerm's own string construction) and verifies it
+  // via the general compute-engine evaluator, not raw JS arithmetic. This
+  // is the check that would catch a sign/formatting bug in the DISPLAYED
+  // equation even if the underlying numbers were internally consistent.
+  referenceCheck(params, answerKey) {
+    return verifyEquationBySubstitution(equationLatex(params), "x", answerKey.solutionX);
   },
 };
 

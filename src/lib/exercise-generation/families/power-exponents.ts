@@ -113,11 +113,27 @@ export const powerExponentsZeroNegativeFamily: ExerciseFamilyDefinition<PowerExp
       return `${pattern} Derfor er ${resultDa}.`;
     }
 
-    // Negative base: the magnitude-based pattern above gives the correct
-    // SIZE, but the sign needs its own reasoning — the manuscript's own
-    // explicit point that the ordinary sign rules for a power (does the
-    // base get multiplied an even or odd number of times), not the
-    // exponent's own negativity, decide the sign.
+    // exponent === 0 is a special case even among negative bases: the
+    // reason a^0 = 1 is never "because the exponent is even" (0 isn't
+    // "an even number of multiplications" in any meaningful sense — it's
+    // the empty product) — it's the separate, unconditional fact that
+    // ANY nonzero base to the 0th power is 1. Claude Code educational
+    // review caught the general negative-base branch below applying its
+    // own "even exponent → positive" reasoning to exponent 0 too, which
+    // is numerically correct by coincidence (1 is positive) but teaches
+    // the wrong justification — a student could walk away believing
+    // "x^0 is positive because 0 is even," which is false for the same
+    // reason "x^0 is positive because 0 is odd" would also be false: the
+    // parity of the exponent plays no role here at all.
+    if (params.exponent === 0) {
+      return `${pattern} Et grundtal forskelligt fra 0 giver altid 1, når det opløftes i 0 — det gælder for ethvert fortegn, og har intet at gøre med om en eksponent er lige eller ulige. Derfor er ${resultDa}.`;
+    }
+
+    // Negative base, nonzero exponent: the magnitude-based pattern above
+    // gives the correct SIZE, but the sign needs its own reasoning — the
+    // manuscript's own explicit point that the ordinary sign rules for a
+    // power (does the base get multiplied an even or odd number of
+    // times), not the exponent's own negativity, decide the sign.
     const positiveExponentMagnitude = Math.abs(params.exponent);
     const signedBasePower = Math.pow(params.base, positiveExponentMagnitude);
     const parity = positiveExponentMagnitude % 2 === 0 ? "lige" : "ulige";

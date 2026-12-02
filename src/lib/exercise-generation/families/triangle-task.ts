@@ -8,6 +8,7 @@ import {
   describeScenarioDa,
   explainTriangleTask,
 } from "@/lib/validation/triangle-task";
+import { verifyByRecomputation } from "../quality/reference-checks";
 
 /**
  * The first real exercise family — triangle_task's sin-only right-triangle
@@ -119,5 +120,20 @@ export const triangleTaskSinFamily: ExerciseFamilyDefinition<TriangleTaskGivens,
       `Start med at afgøre, om den ukendte side rører ved vinkel ${params.givenAngleVertex} (og om den er hypotenusen).`,
       `Denne lektion bruger kun sinus: sin(${params.givenAngleVertex}) = modstående katete / hypotenuse.`,
     ];
+  },
+
+  // Independent of solveTriangleTask (which buildAnswerKey itself calls):
+  // recomputes sin(A) = opposite/hypotenuse directly from the raw givens
+  // in a FRESH expression, reading params.knownSideRole/knownSideValue
+  // and answerKey.unknownSideRole/unknownValue directly rather than going
+  // through the shared solver — catches a role-wiring bug in buildAnswerKey
+  // (returning the wrong side for the asked-for role) even if
+  // solveTriangleTask's own arithmetic is correct.
+  referenceCheck(params, answerKey) {
+    const sinTheta = Math.sin((params.givenAngleDegrees * Math.PI) / 180);
+    const expectedHypotenuse = params.knownSideRole === "hypotenuse" ? params.knownSideValue : params.knownSideValue / sinTheta;
+    const expectedOpposite = params.knownSideRole === "opposite" ? params.knownSideValue : expectedHypotenuse * sinTheta;
+    const expected = answerKey.unknownSideRole === "hypotenuse" ? expectedHypotenuse : expectedOpposite;
+    return verifyByRecomputation(answerKey.unknownValue, expected, 1e-6 * Math.max(1, Math.abs(expected)), "triangle-task.sin.right-triangle.v1");
   },
 };

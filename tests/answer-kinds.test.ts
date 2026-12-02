@@ -18,6 +18,29 @@ void test("decimal: within tolerance, including the half-ULP rounding allowance"
   assert.equal(gradeAnswerField(field, 3.2).correct, false);
 });
 
+void test("decimal: strictPrecision — the reusable rounding/precision contract (subscription-based QA directive §2's own worked example: \"Afrund 4,461 til 2 decimaler\")", () => {
+  const field: AnswerField = { kind: "decimal", expected: 4.46, decimalPlaces: 2, absoluteTolerance: 0, strictPrecision: true };
+  assert.equal(gradeAnswerField(field, "4,46").correct, true, "the correctly-rounded answer must be accepted");
+  assert.equal(gradeAnswerField(field, "4,461").correct, false, "an UNROUNDED answer must be rejected even though it's numerically close");
+  assert.equal(gradeAnswerField(field, "4,464").correct, false, "same: numerically close to the rounded value is not the same as BEING the rounded value");
+  assert.equal(gradeAnswerField(field, "4,46abc").correct, false, "a garbage tail must not be silently truncated away (parseFloat would do exactly that)");
+  assert.equal(gradeAnswerField(field, "4,460").correct, true, "a trailing zero adds no precision — must still be accepted");
+  assert.equal(gradeAnswerField(field, 4.46).correct, true, "a plain number (not just a string) must also work");
+  assert.equal(gradeAnswerField(field, "").correct, false, "empty input must not be accepted");
+});
+
+void test("decimal: strictPrecision — rounding carries across digits at the half-up boundary", () => {
+  // The manuscript's own example: 2,995 afrundet til 2 decimaler = 3,00 —
+  // the EXACT unrounded value must still be rejected (it's not the
+  // rounded answer, it's the input), while the correctly-carried result
+  // is accepted.
+  const field: AnswerField = { kind: "decimal", expected: 3.0, decimalPlaces: 2, absoluteTolerance: 0, strictPrecision: true };
+  assert.equal(gradeAnswerField(field, "3,00").correct, true);
+  assert.equal(gradeAnswerField(field, "3").correct, true, "trailing zeros are not required, just not extra precision");
+  assert.equal(gradeAnswerField(field, "2,995").correct, false, "the unrounded input itself must not be accepted as if it were the rounded answer");
+  assert.equal(gradeAnswerField(field, "2,99").correct, false, "rounded the wrong way");
+});
+
 void test("rational/decimal: a right-magnitude-wrong-sign answer gets a specific misconception message, not the generic 'wrong' outcome", () => {
   const rationalField: AnswerField = { kind: "rational", numerator: -1, denominator: 8 };
   const signFlipped = gradeAnswerField(rationalField, "1/8");

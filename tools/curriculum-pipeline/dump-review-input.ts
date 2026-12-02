@@ -19,7 +19,7 @@ import { getManuscriptEntry } from "../../src/lib/exercise-studio/manifest";
 import { buildReviewExamples } from "../../src/lib/exercise-generation/quality/review-examples";
 import { verifyFamilyMathematics } from "../../src/lib/exercise-generation/quality/math-verification";
 import { computeFamilyContentHash } from "../../src/lib/exercise-generation/content-hash";
-import { REVIEW_POLICY_VERSION } from "../../src/lib/exercise-generation/quality/claude-code-review";
+import { REVIEW_POLICY_VERSION, REQUIRED_REVIEW_CRITERIA } from "../../src/lib/exercise-generation/quality/claude-code-review";
 
 registerAllFamilies();
 
@@ -45,6 +45,7 @@ console.log(
   JSON.stringify(
     {
       reviewPolicyVersion: REVIEW_POLICY_VERSION,
+      requiredReviewCriteria: REQUIRED_REVIEW_CRITERIA,
       familyId: family.familyId,
       generatorVersion: family.generatorVersion,
       contentHash,
@@ -55,7 +56,16 @@ console.log(
       manuscript: manuscript ? { hovedemne: manuscript.hovedemne, underemne: manuscript.underemne, laeringsmaal: manuscript.laeringsmaal, manuskrift: manuscript.manuskrift } : null,
       lessonContext: context,
       examples,
-      mathVerification: { passed: mathVerification.passed, samplesChecked: mathVerification.samplesChecked, issueCount: mathVerification.issues.length },
+      // Copy this exact object into the written report's
+      // `mathVerificationSnapshot` field — loadReviewReport rejects the
+      // report outright if it doesn't match a fresh run byte-for-byte.
+      mathVerificationSnapshot: {
+        passed: mathVerification.passed,
+        samplesChecked: mathVerification.samplesChecked,
+        hasIndependentReferenceCheck: mathVerification.hasIndependentReferenceCheck,
+        boundaryCasesChecked: mathVerification.boundaryCasesChecked,
+      },
+      mathVerificationIssueCount: mathVerification.issues.length,
     },
     null,
     2,

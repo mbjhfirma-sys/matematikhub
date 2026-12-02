@@ -1,7 +1,17 @@
 import { createRng } from "../rng";
 import { getLessonContext } from "../lesson-contexts";
 import { gradeSingleAnswerKey, type SingleAnswerSubmission } from "../grade-single-answer";
-import type { ExerciseFamilyDefinition } from "../types";
+import type { ExerciseFamilyDefinition, DifficultyLevel } from "../types";
+
+/** Every difficulty tier this gate must exercise (remaining-critical-
+ * corrections directive §3: "verify every applicable supported lesson
+ * context and difficulty level"). Passing a tier to a family that
+ * ignores the parameter is a harmless no-op — types.ts's own contract —
+ * so looping over all three unconditionally, for every family, is both
+ * safe and the only way this gate can claim real coverage rather than
+ * silently checking "standard" alone forever, even for the families
+ * (today: basic-arithmetic.four-operations.v1) that actually branch on it. */
+const DIFFICULTY_LEVELS: readonly DifficultyLevel[] = ["foundational", "standard", "challenge"];
 
 /**
  * Deterministic, non-AI mathematical/structural verification gate
@@ -39,6 +49,18 @@ export type MathVerificationResult = {
   samplesChecked: number;
   passed: boolean;
   issues: MathVerificationIssue[];
+  /**
+   * Subscription-based QA directive §1/§3 — recorded honestly, not
+   * implied: whether this family supplied a `referenceCheck` (a genuine
+   * second oracle for mathematical correctness) that this run actually
+   * exercised. `false` does NOT mean the family is wrong — it means this
+   * gate, on its own, cannot prove the generator's own answer key is
+   * correct, only that it's internally consistent and well-formed. A
+   * reviewer (human or Claude Code) must weigh that honestly rather than
+   * read `passed: true` as "mathematically proven."
+   */
+  hasIndependentReferenceCheck: boolean;
+  boundaryCasesChecked: number;
 };
 
 const RANDOM_SAMPLE_COUNT = 24;
@@ -118,76 +140,108 @@ function perturbedWrongSubmission(answerKey: unknown): SingleAnswerSubmission | 
   return null;
 }
 
+/** One instance's worth of checks, shared between randomly/boundary-
+ * generated params — mutates `issues` in place and returns nothing,
+ * since every check after a failure is still worth attempting (a family
+ * can have more than one independent problem). */
+function checkOneInstance(family: ExerciseFamilyDefinition<unknown, unknown>, label: string, params: unknown, issues: MathVerificationIssue[]): void {
+  const paramIssues = family.validateParams(params);
+  if (paramIssues.length > 0) {
+    issues.push({ seed: label, stage: "validateParams", detail: paramIssues.join("; ") });
+    return;
+  }
+
+  let promptDa: string, explanationDa: string, hintsDa: string[], answerKey: unknown;
+  try {
+    promptDa = family.buildPromptDa(params);
+    explanationDa = family.buildExplanationDa(params);
+    hintsDa = family.buildHintsDa(params);
+    answerKey = family.buildAnswerKey(params);
+  } catch (err) {
+    issues.push({ seed: label, stage: "buildContent", detail: err instanceof Error ? err.message : String(err) });
+    return;
+  }
+
+  const leak = textLeaksCheck({
+    promptDa,
+    explanationDa,
+    ...Object.fromEntries(hintsDa.map((h, i) => [`hintsDa[${i}]`, h])),
+  });
+  if (leak) {
+    issues.push({ seed: label, stage: "textQuality", detail: leak });
+    return;
+  }
+  if (hintsDa.length === 0) {
+    issues.push({ seed: label, stage: "textQuality", detail: "hintsDa is empty — every family must offer at least one hint" });
+    return;
+  }
+
+  const wrongSubmission = perturbedWrongSubmission(answerKey);
+  if (wrongSubmission !== null) {
+    try {
+      const outcome = gradeSingleAnswerKey(answerKey, wrongSubmission);
+      if (outcome.correct) {
+        issues.push({
+          seed: label,
+          stage: "graderSoundness",
+          detail: `grader accepted a deliberately wrong submission (${JSON.stringify(wrongSubmission)}) as correct — tolerance or comparison is too loose`,
+        });
+      }
+    } catch (err) {
+      issues.push({ seed: label, stage: "graderSoundness", detail: `grading threw on a malformed submission instead of returning incorrect: ${err instanceof Error ? err.message : String(err)}` });
+    }
+  }
+
+  // The one check in this gate that is a genuine second oracle, not a
+  // structural/self-consistency check — see types.ts's own documentation
+  // on ExerciseFamilyDefinition.referenceCheck.
+  if (family.referenceCheck) {
+    try {
+      const result = family.referenceCheck(params, answerKey);
+      if (!result.ok) {
+        issues.push({ seed: label, stage: "independentVerification", detail: result.detail ?? "independent reference check failed" });
+      }
+    } catch (err) {
+      issues.push({ seed: label, stage: "independentVerification", detail: `reference check threw: ${err instanceof Error ? err.message : String(err)}` });
+    }
+  }
+}
+
 export function verifyFamilyMathematics(
   family: ExerciseFamilyDefinition<unknown, unknown>,
 ): MathVerificationResult {
   const issues: MathVerificationIssue[] = [];
   const context = getLessonContext(family.supportedLessonCodes[0]);
   const seeds = sampleSeeds(family.familyId, family.generatorVersion);
+  let samplesChecked = 0;
 
-  for (const seed of seeds) {
-    const rng = createRng(seed);
-    let params: unknown;
-    try {
-      params = family.generateParams(rng, context);
-    } catch (err) {
-      issues.push({ seed, stage: "generateParams", detail: err instanceof Error ? err.message : String(err) });
-      continue;
-    }
-
-    const paramIssues = family.validateParams(params);
-    if (paramIssues.length > 0) {
-      issues.push({ seed, stage: "validateParams", detail: paramIssues.join("; ") });
-      continue;
-    }
-
-    let promptDa: string, explanationDa: string, hintsDa: string[], answerKey: unknown;
-    try {
-      promptDa = family.buildPromptDa(params);
-      explanationDa = family.buildExplanationDa(params);
-      hintsDa = family.buildHintsDa(params);
-      answerKey = family.buildAnswerKey(params);
-    } catch (err) {
-      issues.push({ seed, stage: "buildContent", detail: err instanceof Error ? err.message : String(err) });
-      continue;
-    }
-
-    const leak = textLeaksCheck({
-      promptDa,
-      explanationDa,
-      ...Object.fromEntries(hintsDa.map((h, i) => [`hintsDa[${i}]`, h])),
-    });
-    if (leak) {
-      issues.push({ seed, stage: "textQuality", detail: leak });
-      continue;
-    }
-    if (hintsDa.length === 0) {
-      issues.push({ seed, stage: "textQuality", detail: "hintsDa is empty — every family must offer at least one hint" });
-      continue;
-    }
-
-    const wrongSubmission = perturbedWrongSubmission(answerKey);
-    if (wrongSubmission !== null) {
+  for (const difficulty of DIFFICULTY_LEVELS) {
+    for (const seed of seeds) {
+      const label = `${seed}:${difficulty}`;
+      samplesChecked++;
+      const rng = createRng(label);
+      let params: unknown;
       try {
-        const outcome = gradeSingleAnswerKey(answerKey, wrongSubmission);
-        if (outcome.correct) {
-          issues.push({
-            seed,
-            stage: "graderSoundness",
-            detail: `grader accepted a deliberately wrong submission (${JSON.stringify(wrongSubmission)}) as correct — tolerance or comparison is too loose`,
-          });
-        }
+        params = family.generateParams(rng, context, difficulty);
       } catch (err) {
-        issues.push({ seed, stage: "graderSoundness", detail: `grading threw on a malformed submission instead of returning incorrect: ${err instanceof Error ? err.message : String(err)}` });
+        issues.push({ seed: label, stage: "generateParams", detail: err instanceof Error ? err.message : String(err) });
+        continue;
       }
+      checkOneInstance(family, label, params, issues);
     }
   }
+
+  const boundaryCases = family.boundaryParams?.() ?? [];
+  boundaryCases.forEach((params, i) => checkOneInstance(family, `${family.familyId}:${family.generatorVersion}:deliberate-boundary-${i}`, params, issues));
+  samplesChecked += boundaryCases.length;
 
   return {
     familyId: family.familyId,
     generatorVersion: family.generatorVersion,
-    samplesChecked: seeds.length,
+    samplesChecked,
     passed: issues.length === 0,
     issues,
+    hasIndependentReferenceCheck: !!family.referenceCheck,
+    boundaryCasesChecked: boundaryCases.length,
   };
 }

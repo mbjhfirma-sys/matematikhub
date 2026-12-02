@@ -127,10 +127,13 @@ test.describe("chapter 9 (Funktionsforståelse) — real-browser checks", () => 
     const promptLocator = page.locator("main p.font-medium").first();
     await expect(promptLocator).toBeVisible({ timeout: 15000 });
     const prompt = (await promptLocator.textContent()) ?? "";
-    const m = prompt.match(/f\(x\) = (-?\d+)x\s*([+−])\s*(\d+).*Beregn f\((-?\d+)\)/);
+    // The "+b"/"−b" term is entirely OMITTED by the family's own display
+    // (lineLabel) when b === 0 — "f(x) = 2x", never "f(x) = 2x + 0" — so
+    // that group must be optional here too, not assumed always present.
+    const m = prompt.match(/f\(x\) = (-?\d+)x(?:\s*([+−])\s*(\d+))?.*Beregn f\((-?\d+)\)/);
     if (!m) throw new Error(`could not parse prompt: ${prompt}`);
     const a = Number(m[1]);
-    const b = m[2] === "+" ? Number(m[3]) : -Number(m[3]);
+    const b = m[2] ? (m[2] === "+" ? Number(m[3]) : -Number(m[3])) : 0;
     const targetX = Number(m[4]);
     const targetY = a * targetX + b;
     expect(Math.abs(targetY)).toBeLessThanOrEqual(8);

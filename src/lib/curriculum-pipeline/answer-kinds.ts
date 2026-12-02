@@ -19,7 +19,28 @@ function ce(): ComputeEngine {
 }
 
 export type RationalField = { kind: "rational"; numerator: number; denominator: number };
-export type DecimalField = { kind: "decimal"; expected: number; decimalPlaces: number; absoluteTolerance: number };
+export type DecimalField = {
+  kind: "decimal";
+  expected: number;
+  decimalPlaces: number;
+  absoluteTolerance: number;
+  /**
+   * Subscription-based QA directive §2 — when the LEARNING OBJECTIVE
+   * itself is "did you round/express this to exactly N decimals" (e.g.
+   * rounding.precision.v1), the generic tolerance below is actively
+   * wrong: `absoluteTolerance + half a unit at decimalPlaces` was built
+   * to forgive a student's own rounding of an otherwise-correct
+   * computed value, but that same slack also ACCEPTS an unrounded or
+   * over-precise submission (confirmed: "4,461" and "4,464" both passed
+   * against an expected 4,46) and a malformed one ("4,46abc" — parseFloat
+   * silently reads its valid numeric prefix and ignores the rest). Set
+   * this true ONLY for families where precision is the point; every
+   * other decimal-kind family keeps the original tolerant behavior
+   * (directive's own "preserve tolerance-based numerical grading where
+   * appropriate for other mathematical questions").
+   */
+  strictPrecision?: boolean;
+};
 export type ExpressionField = { kind: "expression"; expected: string };
 export type EquationField = { kind: "equation"; lhs: string; rhs: string; allowSideSwap: boolean };
 export type CategoricalField = { kind: "categorical"; accepted: string[]; caseInsensitive: boolean };
@@ -86,7 +107,7 @@ export function answerFieldStructuralIssues(field: AnswerField, path: string): s
  * silently left those unsubstituted, making any such field ungradeable as
  * correct for any student answer, ever. Strips LaTeX commands (`\frac`,
  * `\sqrt`, ...) first so their letters aren't mistaken for variables. */
-function extractVariables(...exprs: string[]): string[] {
+export function extractVariables(...exprs: string[]): string[] {
   const vars = new Set<string>();
   for (const expr of exprs) {
     const withoutCommands = expr.replace(/\\[a-zA-Z]+/g, " ");
@@ -129,7 +150,12 @@ export type SymbolicEquivalence = "equivalent" | "different" | "uncertain";
 const SAMPLE_POINTS = [0, 1, 2, -1, 0.5, 3, -2, 1.5];
 const MIN_SUCCESSFUL_SAMPLES = 4;
 
-function numericEquivalentOverSamples(studentExpr: string, expectedExpr: string, variables: string[]): SymbolicEquivalence {
+/** Exported for `quality/reference-checks.ts` — reuses this exact, already-
+ * proven symbolic-equivalence engine (the same one every student's
+ * expression/equation submission is graded against) as the independent
+ * oracle for a FAMILY's own claimed answer, instead of re-implementing
+ * numeric sampling a second time. */
+export function numericEquivalentOverSamples(studentExpr: string, expectedExpr: string, variables: string[]): SymbolicEquivalence {
   const a = safeParse(studentExpr);
   const b = safeParse(expectedExpr);
   if (!a || !b) return "different";
@@ -169,6 +195,32 @@ function numericEquivalentOverSamples(studentExpr: string, expectedExpr: string,
   }
   if (successfulSamples < MIN_SUCCESSFUL_SAMPLES) return "uncertain";
   return "equivalent";
+}
+
+/**
+ * Evaluates whether `lhsExpr = rhsExpr` holds at one SPECIFIC value of
+ * `variable` — substituting into the PARSED expression tree (so "3x"'s
+ * already-structural multiplication is preserved), not splicing text
+ * into the surface string (which breaks on bare adjacency like the text
+ * "3(5)", ambiguous between multiplication and function application).
+ * Exported for `quality/reference-checks.ts`'s equation-back-substitution
+ * check — a single concrete point, not the multi-sample equivalence-as-
+ * function check `numericEquivalentOverSamples` performs.
+ */
+export function substitutionSatisfiesEquation(lhsExpr: string, rhsExpr: string, variable: string, value: number): "satisfied" | "not_satisfied" | "could_not_evaluate" {
+  const lhs = safeParse(lhsExpr);
+  const rhs = safeParse(rhsExpr);
+  if (!lhs || !rhs) return "could_not_evaluate";
+  try {
+    const diff = ce()
+      .box(["Subtract", lhs, rhs])
+      .subs({ [variable]: ce().number(value) })
+      .N();
+    if (diff.isFinite !== true) return "could_not_evaluate";
+    return diff.isEqual(ce().box(0)) ? "satisfied" : "not_satisfied";
+  } catch {
+    return "could_not_evaluate";
+  }
 }
 
 function combineAnd(a: SymbolicEquivalence, b: SymbolicEquivalence): SymbolicEquivalence {
@@ -217,6 +269,58 @@ function parseExactRational(input: string): [number, number] | null {
   return null;
 }
 
+/** Strict Danish-decimal parsing for precision-locked answers — unlike
+ * `parseFloat`, a trailing non-numeric tail ("4,46abc") is rejected
+ * outright rather than silently truncated to its valid numeric prefix. */
+function parseStrictDanishDecimal(raw: string): number | null {
+  const trimmed = raw.trim();
+  if (!/^-?\d+([.,]\d+)?$/.test(trimmed)) return null;
+  const value = Number(trimmed.replace(",", "."));
+  return Number.isFinite(value) ? value : null;
+}
+
+/** Only floating-point representation noise (e.g. 4.46 stored as
+ * 4.459999999999999…) is forgiven here — never human rounding slack,
+ * which is the entire thing `strictPrecision` exists to NOT forgive. */
+const STRICT_PRECISION_EPSILON = 1e-6;
+
+/**
+ * The reusable strict rounding/precision grading contract (subscription-
+ * based QA directive §2). A submission is correct only if it (a) parses
+ * as a genuine number with no garbage tail, (b) carries no MORE decimal
+ * precision than `field.decimalPlaces` asks for (a trailing zero adds no
+ * precision — "4,460" and "4,46" scale to the identical integer — but a
+ * non-zero digit beyond the requested precision, "4,461", does, and is
+ * rejected even though it is numerically close to the rounded answer:
+ * being close to the rounded value is not the same as being the rounded
+ * value, which is the entire point of a rounding exercise), and (c) its
+ * rounded value matches the answer key's.
+ */
+function gradeStrictDecimal(field: DecimalField, studentValue: unknown): GradeOutcome {
+  if (typeof studentValue !== "string" && typeof studentValue !== "number") {
+    return { correct: false, reason: "Forventede et decimaltal." };
+  }
+  const parsed = parseStrictDanishDecimal(String(studentValue));
+  if (parsed === null) return { correct: false, reason: "Kunne ikke tolkes som et decimaltal." };
+
+  const scale = 10 ** field.decimalPlaces;
+  const scaledValue = parsed * scale;
+  const roundedScaledValue = Math.round(scaledValue);
+  if (Math.abs(scaledValue - roundedScaledValue) > STRICT_PRECISION_EPSILON) {
+    return {
+      correct: false,
+      reason: `Svaret skal angives med præcis ${field.decimalPlaces} decimal${field.decimalPlaces === 1 ? "" : "er"} — ikke mere.`,
+    };
+  }
+
+  const expectedScaled = Math.round(field.expected * scale);
+  if (roundedScaledValue === expectedScaled) return { correct: true };
+  if (expectedScaled !== 0 && roundedScaledValue === -expectedScaled) {
+    return { correct: false, reason: "Størrelsen er rigtig, men fortegnet er forkert — tjek om svaret skal være positivt eller negativt." };
+  }
+  return { correct: false };
+}
+
 export function gradeAnswerField(field: AnswerField, studentValue: unknown): GradeOutcome {
   switch (field.kind) {
     case "rubric":
@@ -247,6 +351,7 @@ export function gradeAnswerField(field: AnswerField, studentValue: unknown): Gra
     }
 
     case "decimal": {
+      if (field.strictPrecision) return gradeStrictDecimal(field, studentValue);
       const num = typeof studentValue === "number" ? studentValue : parseFloat(String(studentValue).replace(",", "."));
       if (!Number.isFinite(num)) return { correct: false, reason: "Kunne ikke tolkes som et decimaltal." };
       const tolerance = field.absoluteTolerance + 0.5 * 10 ** -field.decimalPlaces;

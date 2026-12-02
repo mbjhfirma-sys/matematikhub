@@ -175,6 +175,33 @@ export type ExerciseFamilyDefinition<TParams, TAnswerKey> = {
    * mathematical structure to recognize.
    */
   buildMisconceptionFeedbackDa?: (params: TParams, studentValue: unknown) => string | undefined;
+  /**
+   * Subscription-based QA directive §1 — a genuine SECOND oracle for
+   * mathematical correctness, independent of whatever arithmetic
+   * `buildAnswerKey` itself used to arrive at its answer. Optional,
+   * because writing one requires per-family mathematical knowledge (it
+   * cannot be synthesized generically the way `validateParams`'s
+   * structural checks can) — but when present, `math-verification.ts`
+   * treats a failure here as a hard gate failure, not a judgment call.
+   * Absence is recorded honestly in the verification result
+   * (`hasIndependentReferenceCheck: false`), never silently treated as
+   * "verified." See `quality/reference-checks.ts` for the shared,
+   * reusable verification primitives (symbolic equivalence via the same
+   * compute-engine the live grader uses, equation back-substitution,
+   * tolerance-aware numeric recomputation) most families' checks are
+   * built from.
+   */
+  referenceCheck?: (params: TParams, answerKey: TAnswerKey) => { ok: boolean; detail?: string };
+  /**
+   * Deliberately hand-constructed edge-case params, bypassing
+   * generateParams/rng entirely — subscription-based QA directive §3's
+   * "deliberate mathematical boundary cases rather than relying on seeds
+   * named boundary." A random seed can happen to never land on, say, "the
+   * rounding digit is exactly 5" or "the coefficient is exactly ±1"; this
+   * guarantees math-verification.ts always exercises the specific edge
+   * cases this family's own author knows are mathematically risky.
+   */
+  boundaryParams?: () => TParams[];
 };
 
 /**

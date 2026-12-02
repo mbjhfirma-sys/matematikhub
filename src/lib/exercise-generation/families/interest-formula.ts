@@ -3,6 +3,7 @@ import type { ExerciseFamilyDefinition, ExerciseLessonContext } from "../types";
 import type { DecimalField } from "@/lib/curriculum-pipeline/answer-kinds";
 import { formatKr } from "./money-format";
 import { formatNumberDa } from "@/lib/math/format-da";
+import { verifyByRecomputation } from "../quality/reference-checks";
 
 /**
  * Five HF-MAT-C-08 families sharing this file, all built directly around
@@ -90,6 +91,19 @@ export const interestCapitalGrowthFamily: ExerciseFamilyDefinition<InterestCapit
 
   buildHintsDa(params) {
     return [`Brug kapitalfremskrivningsformlen K = K₀ · (1+r)ⁿ med K₀ = ${params.K0}, r = ${formatNumberDa(params.percent / 100)} og n = ${params.n}.`];
+  },
+
+  // Independent of buildAnswerKey's own Math.pow-based computation:
+  // recomputes the SAME compound-growth value via logarithms/exponentials
+  // (K0 * e^(n * ln(1+r))) instead of repeated multiplication — a
+  // genuinely different numerical route through a different standard-
+  // library code path, catching e.g. a wrong exponent/base mix-up that
+  // Math.pow itself wouldn't reveal just by being re-called the same way.
+  referenceCheck(params, answerKey) {
+    const factor = 1 + params.percent / 100;
+    const finalViaLog = params.K0 * Math.exp(params.n * Math.log(factor));
+    const expectedViaLog = params.target === "final_capital" ? finalViaLog : finalViaLog - params.K0;
+    return verifyByRecomputation(answerKey.expected, roundToOere(expectedViaLog), 0.01, "interest-formula.capital-growth.v1");
   },
 
   // The chapter's own central misconception: simpel rente (K0·r·n, linear
@@ -311,6 +325,28 @@ export const interestFindRateFamily: ExerciseFamilyDefinition<InterestFindRatePa
 
   buildHintsDa(params) {
     return [`Tag den ${params.n}.-rod af forholdet mellem slutkapital og startkapital for at finde fremskrivningsfaktoren for ÉN termin, og træk derefter 1 fra.`];
+  },
+
+  // The real risk this check targets: buildAnswerKey returns the EXACT
+  // rate that generated the problem, but the student only ever sees the
+  // ØRE-ROUNDED final capital K in buildPromptDa. If recovering r by
+  // taking the n'th root of (the rounded K / K0) drifts from the exact
+  // original rate by more than the grading tolerance, a student who
+  // computes correctly FROM WHAT THEY SEE could be marked wrong —
+  // exactly the "required mathematical precision is not respected" class
+  // of bug the subscription-based QA directive names explicitly. This is
+  // a genuine round-trip check (forward formula → the student-visible
+  // rounded value → inverse formula), not a restatement of the generator.
+  referenceCheck(params, answerKey) {
+    const K = roundToOere(params.K0 * Math.pow(1 + params.percentSigned / 100, params.n));
+    const recoveredRate = Math.pow(K / params.K0, 1 / params.n) - 1;
+    const expectedValue = params.answerUnit === "rate" ? recoveredRate : recoveredRate * 100;
+    // Matches the generic decimal grader's own tolerance for this
+    // answer's decimalPlaces (2 either way) — the real question this
+    // check asks is "would the GRADER accept the value recovered from
+    // what the student actually sees," not an arbitrarily tighter bound.
+    const tolerance = params.answerUnit === "rate" ? 0.005 : 0.5;
+    return verifyByRecomputation(answerKey.expected, expectedValue, tolerance, "interest-formula.find-rate.v1 (recovered from the displayed rounded capital)");
   },
 
   // Divided the total growth evenly across n terminer (simpel rente) —

@@ -97,6 +97,12 @@ export const roundingPrecisionFamily: ExerciseFamilyDefinition<RoundingPrecision
       expected: roundThousandths(params.thousandths, params.targetDecimals),
       decimalPlaces: params.targetDecimals,
       absoluteTolerance: 0,
+      // The entire point of this family is "did you round to EXACTLY this
+      // many decimals" — the generic tolerant grader (half a unit at
+      // decimalPlaces) accepted an unrounded "4,461" as if it were the
+      // correctly-rounded "4,46", which defeated the lesson (subscription-
+      // based QA directive §2).
+      strictPrecision: true,
     };
   },
 
@@ -109,5 +115,21 @@ export const roundingPrecisionFamily: ExerciseFamilyDefinition<RoundingPrecision
 
   buildHintsDa() {
     return ["Kig på cifferet lige efter den decimal, du vil beholde. Er det 5 eller derover, rundes op — ellers beholdes decimalen uændret."];
+  },
+
+  // Deliberate mathematical boundary cases (subscription-based QA
+  // directive §3), not left to chance via randomly-seeded sampling — a
+  // random seed could run for a long time without ever hitting "the
+  // dropped digit is exactly 5" or "rounding carries across a whole-
+  // number digit", both real, manuscript-cited risk points for this
+  // specific lesson (2,995 → 3,00 is the manuscript's own example).
+  boundaryParams(): RoundingPrecisionParams[] {
+    return [
+      { thousandths: 2995, targetDecimals: 2 }, // 2,995 → 3,00 — carries across the hundredths AND the whole-number digit
+      { thousandths: 1995, targetDecimals: 1 }, // 1,995 → 2,0 — same carry, 1-decimal target
+      { thousandths: 9995, targetDecimals: 2 }, // 9,995 → 10,00 — carries into a NEW whole-number digit
+      { thousandths: 0, targetDecimals: 2 }, // the zero boundary
+      { thousandths: 1005, targetDecimals: 2 }, // the dropped digit is exactly 5, no other digit involved
+    ];
   },
 };

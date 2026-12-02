@@ -2,6 +2,7 @@ import { randInt, pick, type Rng } from "../rng";
 import type { ExerciseFamilyDefinition, ExerciseLessonContext } from "../types";
 import type { ExpressionField } from "@/lib/curriculum-pipeline/answer-kinds";
 import { formatPolynomial, formatSignedTerm, formatLeadingTerm, formatVariableCoefficient } from "./algebra-format";
+import { verifyExpressionEquivalence } from "../quality/reference-checks";
 
 /**
  * algebra-basics.combine-like-terms.v1 — HF-MAT-C-04-03 ("Reduktion af
@@ -107,5 +108,14 @@ export const algebraCombineLikeTermsFamily: ExerciseFamilyDefinition<CombineLike
 
   buildHintsDa() {
     return ["Kun led med samme bogstav i samme potens kan samles — læg koefficienterne sammen og behold bogstavdelen."];
+  },
+
+  // Independent of this family's own hand-written "sum the coefficients"
+  // logic: verifies, via the general compute-engine numeric-sampling
+  // equivalence check (the SAME engine that grades a student's own
+  // submission), that the original unreduced expression really is
+  // algebraically equivalent to the claimed reduced form.
+  referenceCheck(params, answerKey) {
+    return verifyExpressionEquivalence(promptExpression(params), answerKey.expected);
   },
 };

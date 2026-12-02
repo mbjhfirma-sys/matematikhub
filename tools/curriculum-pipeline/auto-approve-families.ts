@@ -26,7 +26,7 @@
  */
 import { registerAllFamilies } from "../../src/lib/exercise-generation/families/index";
 import { listFamilies, getFamily } from "../../src/lib/exercise-generation/registry";
-import { getFamilyApprovalStatus, recordAutomatedQaDecision } from "../../src/lib/exercise-generation/family-approval";
+import { getFamilyApprovalStatus, recordAutomatedQaDecision, isBlockedByHumanReview } from "../../src/lib/exercise-generation/family-approval";
 import { verifyFamilyMathematics } from "../../src/lib/exercise-generation/quality/math-verification";
 import { reviewFamilyEducationalQuality } from "../../src/lib/exercise-generation/quality/ai-review";
 
@@ -81,12 +81,25 @@ async function main() {
   let needsChanges = 0;
   const flagged: { familyId: string; reason: string }[] = [];
 
+  const overrideHumanReview = process.argv.includes("--override-human-review");
+
   for (const family of targets) {
     const status = await getFamilyApprovalStatus(family.familyId, family.generatorVersion);
     if (status === "approved") {
       skipped++;
       console.log(`SKIP      ${family.familyId} — already approved and content hash unchanged`);
       continue;
+    }
+
+    // Remaining-critical-corrections directive §5: never silently
+    // override an explicit human rejection/needs-changes decision.
+    if (!overrideHumanReview) {
+      const blocking = await isBlockedByHumanReview(family.familyId, family.generatorVersion);
+      if (blocking) {
+        skipped++;
+        console.log(`SKIP      ${family.familyId} — blocked by a human reviewer decision (${blocking.reviewer}, "${blocking.decision}"); re-run with --override-human-review to override`);
+        continue;
+      }
     }
 
     try {

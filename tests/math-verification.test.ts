@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { verifyFamilyMathematics } from "../src/lib/exercise-generation/quality/math-verification";
-import { getFamily, hasFamily } from "../src/lib/exercise-generation/registry";
+import { listFamilies } from "../src/lib/exercise-generation/registry";
 import { registerAllFamilies } from "../src/lib/exercise-generation/families/index";
 import type { ExerciseFamilyDefinition } from "../src/lib/exercise-generation/types";
 
@@ -73,25 +73,61 @@ void test("verifyFamilyMathematics: catches a grader with a tolerance so loose i
   assert.ok(result.issues.every((i) => i.stage === "graderSoundness"));
 });
 
-void test("verifyFamilyMathematics: every currently registered family passes (regression shield — a genuine failure here means a real bug shipped)", () => {
+void test("verifyFamilyMathematics: every CURRENTLY REGISTERED family passes (subscription-based QA directive §3: discovered dynamically via the registry itself, not a fixed snapshot that would silently stop covering new families)", () => {
   const failures: string[] = [];
-  for (const familyId of REGISTERED_FAMILY_IDS_SNAPSHOT) {
-    if (!hasFamily(familyId)) continue; // tolerate a family being renamed/removed without failing this test on drift alone
-    const result = verifyFamilyMathematics(getFamily(familyId));
-    if (!result.passed) failures.push(`${familyId}: ${result.issues.length} issue(s), e.g. ${JSON.stringify(result.issues[0])}`);
+  for (const family of listFamilies()) {
+    const result = verifyFamilyMathematics(family);
+    if (!result.passed) failures.push(`${family.familyId}: ${result.issues.length} issue(s), e.g. ${JSON.stringify(result.issues[0])}`);
   }
   assert.deepEqual(failures, []);
 });
 
-// A fixed snapshot, not "every registered family" dynamically — so this
-// test's failure set is reproducible and doesn't silently grow/shrink as
-// unrelated families are added elsewhere in the same test run.
-const REGISTERED_FAMILY_IDS_SNAPSHOT = [
-  "triangle-task.sin.right-triangle.v1",
-  "linear-equation.two-step.v1",
-  "basic-arithmetic.four-operations.v1",
-  "rounding.precision.v1",
-  "fraction-arithmetic.addition.v1",
-  "percentage-calculate.of-quantity.v1",
-  "interest-formula.capital-growth.v1",
-];
+void test("verifyFamilyMathematics: independent-reference-check coverage is recorded honestly, never silently implied", () => {
+  const withCheck: string[] = [];
+  const withoutCheck: string[] = [];
+  for (const family of listFamilies()) {
+    const result = verifyFamilyMathematics(family);
+    (result.hasIndependentReferenceCheck ? withCheck : withoutCheck).push(family.familyId);
+  }
+  // A living fact about current coverage, not a target this test enforces
+  // either way — it exists so a future reader can see the real number
+  // directly from a test run instead of trusting a stale doc comment.
+  assert.ok(withCheck.length > 0, "at least one family should have a referenceCheck wired up by now");
+  assert.ok(withoutCheck.length + withCheck.length === listFamilies().length);
+});
+
+void test("verifyFamilyMathematics: a deliberately WRONG answer key is caught by an independent referenceCheck, not waved through by structural checks alone", () => {
+  // This is the regression test the directive explicitly asks for: proof
+  // that the strengthened gate can actually detect "the generator
+  // produces an incorrect answer key" — something NONE of the purely
+  // structural checks (validateParams, text leaks, grader soundness) can
+  // ever catch on their own, since they only check the family's output is
+  // well-formed and self-consistent, never that it's the mathematically
+  // correct value.
+  const wrongFamily = makeFamily({
+    buildAnswerKey: (p) => ({ kind: "decimal", expected: p.a + p.b + 1, decimalPlaces: 0, absoluteTolerance: 1e-9 }), // deliberately off by one
+    referenceCheck: (p, answerKey) => {
+      const key = answerKey as { expected: number };
+      return key.expected === p.a + p.b ? { ok: true } : { ok: false, detail: `independent recomputation gives ${p.a + p.b}, answer key has ${key.expected}` };
+    },
+  });
+  const result = verifyFamilyMathematics(wrongFamily);
+  assert.equal(result.passed, false);
+  assert.ok(result.issues.some((i) => i.stage === "independentVerification"));
+  assert.equal(result.hasIndependentReferenceCheck, true);
+});
+
+void test("verifyFamilyMathematics: deliberate boundaryParams are exercised in addition to random seeds, and a boundary-only failure is still caught", () => {
+  const family = makeFamily({
+    // generateParams/validateParams never produce b < 0 — only a
+    // deliberately hand-constructed boundary case does — so a failure
+    // here can ONLY be reached via boundaryParams, proving it's actually
+    // exercised, not just declared.
+    boundaryParams: () => [{ a: 5, b: -1 }],
+    validateParams: (p) => (p.b < 0 ? ["b must not be negative — this boundary case is deliberately invalid"] : []),
+  });
+  const result = verifyFamilyMathematics(family);
+  assert.equal(result.boundaryCasesChecked, 1);
+  assert.equal(result.passed, false);
+  assert.ok(result.issues.some((i) => i.seed.includes("deliberate-boundary-0") && i.stage === "validateParams"));
+});

@@ -2,6 +2,7 @@ import { readFileSync, existsSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { z } from "zod";
 import { computeFamilyContentHash } from "../content-hash";
+import { verifyFamilyMathematics } from "./math-verification";
 import type { ExerciseFamilyDefinition } from "../types";
 
 /**
@@ -36,29 +37,103 @@ import type { ExerciseFamilyDefinition } from "../types";
  * the one unconditional authority both review paths defer to).
  */
 
-export const REVIEW_POLICY_VERSION = "claude-code-review-v1";
+/**
+ * Bumped from "claude-code-review-v1" (remaining-critical-corrections
+ * directive §4): the schema now demands meaningful evidence, not just
+ * non-empty strings — a minimum review checklist, an explicit account of
+ * what math-verification evidence was actually looked at, and internal
+ * consistency between verdict and findings. Every report written under
+ * v1 is now rejected as `policy_version_outdated` by `loadReviewReport`,
+ * which is the deliberate, honest mechanism forcing a full re-review
+ * under the stricter bar (directive §6) rather than grandfathering old
+ * reports in under a bar they were never actually held to.
+ */
+export const REVIEW_POLICY_VERSION = "claude-code-review-v2";
+
+/** Every report must cover at least these criteria — a reviewer cannot
+ * skip a whole category by simply not mentioning it. "generel pædagogisk
+ * værdi" is encouraged but not required: it's a catch-all a reviewer adds
+ * when something genuinely doesn't fit the other four, not a box every
+ * family necessarily has something to say about. */
+export const REQUIRED_REVIEW_CRITERIA = ["manuskript-sammenhæng", "dansk sprogkvalitet", "notation", "hint-kvalitet"] as const;
 
 export const claudeCodeReviewFindingSchema = z.object({
   criterion: z.string().min(1),
   severity: z.enum(["blocking", "minor", "ok"]),
   note: z.string().min(1),
+  /**
+   * Default (omitted) means "open" — a real, unresolved problem. A
+   * "blocking" finding may ONLY coexist with an "approve" verdict when
+   * explicitly marked "fixed_during_review": the review process itself
+   * (this session or a dispatched subagent) found AND corrected the
+   * defect in the source before finishing, and the recorded contentHash
+   * is of the CORRECTED code — never a way to approve past a known,
+   * still-present blocking problem.
+   */
+  status: z.enum(["open", "fixed_during_review"]).optional(),
 });
 
-export const claudeCodeReviewReportSchema = z.object({
-  schemaVersion: z.literal(1),
-  familyId: z.string().min(1),
-  generatorVersion: z.string().min(1),
-  contentHash: z.string().min(1),
-  reviewPolicyVersion: z.string().min(1),
-  reviewedLessonCodes: z.array(z.string().min(1)).min(1),
-  reviewedDifficultyLevels: z.array(z.string().min(1)).min(1),
-  reviewer: z.object({ kind: z.literal("claude_code_session"), model: z.string().min(1) }),
-  findings: z.array(claudeCodeReviewFindingSchema),
-  verdict: z.enum(["approve", "needs_changes", "uncertain"]),
-  summary: z.string().min(1),
-  knownLimitations: z.array(z.string()),
-  reviewedAt: z.string().min(1),
+/** What math-verification.ts concluded, as the reviewer actually saw it
+ * — not trusted blindly (loadReviewReport recomputes fresh and compares),
+ * but required so a stale report can be DETECTED instead of silently
+ * assumed current. */
+export const mathVerificationSnapshotSchema = z.object({
+  passed: z.boolean(),
+  samplesChecked: z.number().int().nonnegative(),
+  hasIndependentReferenceCheck: z.boolean(),
+  boundaryCasesChecked: z.number().int().nonnegative(),
 });
+
+export const claudeCodeReviewReportSchema = z
+  .object({
+    schemaVersion: z.literal(1),
+    familyId: z.string().min(1),
+    generatorVersion: z.string().min(1),
+    contentHash: z.string().min(1),
+    reviewPolicyVersion: z.string().min(1),
+    reviewedLessonCodes: z.array(z.string().min(1)).min(1),
+    reviewedDifficultyLevels: z.array(z.enum(["foundational", "standard", "challenge"])).min(1),
+    reviewer: z.object({ kind: z.literal("claude_code_session"), model: z.string().min(1) }),
+    findings: z.array(claudeCodeReviewFindingSchema),
+    mathVerificationSnapshot: mathVerificationSnapshotSchema,
+    verdict: z.enum(["approve", "needs_changes", "uncertain"]),
+    summary: z.string().min(1),
+    knownLimitations: z.array(z.string()),
+    reviewedAt: z.string().min(1),
+  })
+  .superRefine((report, ctx) => {
+    const unresolvedBlocking = report.findings.filter((f) => f.severity === "blocking" && f.status !== "fixed_during_review");
+    if (report.verdict === "approve" && unresolvedBlocking.length > 0) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: `verdict is "approve" but ${unresolvedBlocking.length} blocking finding(s) are not marked "fixed_during_review": ${unresolvedBlocking.map((f) => f.criterion).join(", ")}`,
+        path: ["findings"],
+      });
+    }
+    const coveredCriteria = new Set(report.findings.map((f) => f.criterion));
+    const missing = REQUIRED_REVIEW_CRITERIA.filter((c) => !coveredCriteria.has(c));
+    if (missing.length > 0) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: `missing required review criteria: ${missing.join(", ")}`, path: ["findings"] });
+    }
+    if (!report.mathVerificationSnapshot.passed && report.verdict === "approve") {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: `verdict is "approve" but the reviewer's own recorded math-verification snapshot says passed: false`,
+        path: ["mathVerificationSnapshot"],
+      });
+    }
+    const reviewedAtMs = Date.parse(report.reviewedAt);
+    if (Number.isNaN(reviewedAtMs)) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: `reviewedAt is not a valid timestamp: "${report.reviewedAt}"`, path: ["reviewedAt"] });
+    } else {
+      const now = Date.now();
+      const EARLIEST_PLAUSIBLE = Date.parse("2025-01-01T00:00:00.000Z");
+      const FUTURE_SKEW_MS = 5 * 60 * 1000; // clock skew between this session and the system clock, not a real review timestamp
+      if (reviewedAtMs < EARLIEST_PLAUSIBLE || reviewedAtMs > now + FUTURE_SKEW_MS) {
+        ctx.addIssue({ code: z.ZodIssueCode.custom, message: `reviewedAt "${report.reviewedAt}" is not plausible (before this system existed, or in the future)`, path: ["reviewedAt"] });
+      }
+    }
+  });
 
 export type ClaudeCodeReviewReport = z.infer<typeof claudeCodeReviewReportSchema>;
 
@@ -79,7 +154,9 @@ export type ReportRejectionReason =
   | "family_id_mismatch"
   | "generator_version_mismatch"
   | "content_hash_stale"
-  | "policy_version_outdated";
+  | "policy_version_outdated"
+  | "lesson_code_not_supported"
+  | "math_verification_stale";
 
 export type ReportLoadResult =
   | { ok: true; report: ClaudeCodeReviewReport }
@@ -125,6 +202,37 @@ export function loadReviewReport(family: ExerciseFamilyDefinition<unknown, unkno
   }
   if (report.reviewPolicyVersion !== REVIEW_POLICY_VERSION) {
     return { ok: false, reason: "policy_version_outdated", detail: `report used policy "${report.reviewPolicyVersion}", current policy is "${REVIEW_POLICY_VERSION}"` };
+  }
+
+  const unsupported = report.reviewedLessonCodes.filter((code) => !family.supportedLessonCodes.includes(code));
+  if (unsupported.length > 0) {
+    return {
+      ok: false,
+      reason: "lesson_code_not_supported",
+      detail: `report claims to have reviewed lesson code(s) this family doesn't support: ${unsupported.join(", ")} (family supports: ${family.supportedLessonCodes.join(", ")})`,
+    };
+  }
+
+  // Remaining-critical-corrections directive §4's "reject... incomplete
+  // or stale mathematical verification evidence": a report's own
+  // embedded snapshot of what math-verification.ts found must match a
+  // FRESH run exactly. `contentHash` alone only proves the FAMILY's code
+  // hasn't changed — it says nothing about math-verification.ts's own
+  // logic changing underneath an otherwise-unchanged family (exactly
+  // what happened this session: the gate itself got strictly stronger).
+  const freshMath = verifyFamilyMathematics(family);
+  const snapshot = report.mathVerificationSnapshot;
+  const staleMath =
+    snapshot.passed !== freshMath.passed ||
+    snapshot.samplesChecked !== freshMath.samplesChecked ||
+    snapshot.hasIndependentReferenceCheck !== freshMath.hasIndependentReferenceCheck ||
+    snapshot.boundaryCasesChecked !== freshMath.boundaryCasesChecked;
+  if (staleMath) {
+    return {
+      ok: false,
+      reason: "math_verification_stale",
+      detail: `report's recorded math-verification snapshot (${JSON.stringify(snapshot)}) no longer matches a fresh run (${JSON.stringify({ passed: freshMath.passed, samplesChecked: freshMath.samplesChecked, hasIndependentReferenceCheck: freshMath.hasIndependentReferenceCheck, boundaryCasesChecked: freshMath.boundaryCasesChecked })})`,
+    };
   }
 
   return { ok: true, report };
