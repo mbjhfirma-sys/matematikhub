@@ -165,8 +165,8 @@ void test("linearEquationTwoStepFamily: promptDa and explanation reflect the act
 
   const positive = linearEquationTwoStepFamily.buildExplanationDa({ a: 3, b: 7, c: 22, solutionX: 5 });
   const negative = linearEquationTwoStepFamily.buildExplanationDa({ a: 4, b: -6, c: 10, solutionX: 4 });
-  assert.match(positive, /træk 7 fra/);
-  assert.match(negative, /læg 6 til/);
+  assert.match(positive, /trække 7 fra/);
+  assert.match(negative, /lægge 6 til/);
   assert.notEqual(positive, negative);
 });
 

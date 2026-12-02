@@ -111,6 +111,20 @@ function magnitudeNote(result: Fraction): string {
   return Math.abs(reduced.n) > reduced.d ? ` (= ${formatMixedNumber(reduced)})` : "";
 }
 
+/**
+ * Every buildExplanationDa below ended its sentence with
+ * "rawN/rawD = reducedN/reducedD" unconditionally — redundant and
+ * confusing whenever the raw result already happens to be in lowest
+ * terms (e.g. "3/7 + 6/7 = 9/7 = 9/7"), which a Claude Code educational
+ * review caught across all four operations in this file. Appends the
+ * reduced form only when it's actually a different string.
+ */
+function reducedSuffix(rawN: number, rawD: number, result: Fraction): string {
+  const rawFormatted = formatFraction({ n: rawN, d: rawD });
+  const reducedFormatted = formatFraction(reduceFraction(result));
+  return rawFormatted === reducedFormatted ? "" : ` = ${reducedFormatted}`;
+}
+
 const MAX_GENERATION_ATTEMPTS = 20;
 
 function generateWithRetry(rng: Rng, build: (rng: Rng) => FractionBinaryOpParams): FractionBinaryOpParams {
@@ -146,13 +160,13 @@ export const fractionAdditionFamily: ExerciseFamilyDefinition<FractionBinaryOpPa
     const b = toFraction(params.bN, params.bD);
     if (params.aD === params.bD) {
       const sum = addFractions(a, b);
-      return `Nævnerne er ens, så du lægger bare tællerne sammen: ${params.aN}/${params.aD} + ${params.bN}/${params.bD} = ${params.aN + params.bN}/${params.aD} = ${formatFraction(reduceFraction(sum))}${magnitudeNote(sum)}.`;
+      return `Nævnerne er ens, så du lægger bare tællerne sammen: ${params.aN}/${params.aD} + ${params.bN}/${params.bD} = ${params.aN + params.bN}/${params.aD}${reducedSuffix(params.aN + params.bN, params.aD, sum)}${magnitudeNote(sum)}.`;
     }
     const lcd = leastCommonDenominator(a, b);
     const scaledAN = params.aN * (lcd / params.aD);
     const scaledBN = params.bN * (lcd / params.bD);
     const sum = addFractions(a, b);
-    return `Fællesnævner for ${params.aD} og ${params.bD} er ${lcd}. ${params.aN}/${params.aD} = ${scaledAN}/${lcd} og ${params.bN}/${params.bD} = ${scaledBN}/${lcd}. ${scaledAN}/${lcd} + ${scaledBN}/${lcd} = ${scaledAN + scaledBN}/${lcd} = ${formatFraction(reduceFraction(sum))}${magnitudeNote(sum)}.`;
+    return `Fællesnævner for ${params.aD} og ${params.bD} er ${lcd}. ${params.aN}/${params.aD} = ${scaledAN}/${lcd} og ${params.bN}/${params.bD} = ${scaledBN}/${lcd}. ${scaledAN}/${lcd} + ${scaledBN}/${lcd} = ${scaledAN + scaledBN}/${lcd}${reducedSuffix(scaledAN + scaledBN, lcd, sum)}${magnitudeNote(sum)}.`;
   },
 
   buildHintsDa() {
@@ -200,12 +214,12 @@ export const fractionSubtractionFamily: ExerciseFamilyDefinition<FractionBinaryO
     const b = toFraction(params.bN, params.bD);
     const difference = subtractFractions(a, b);
     if (params.aD === params.bD) {
-      return `Nævnerne er ens, så du trækker bare tællerne fra hinanden: ${params.aN}/${params.aD} − ${params.bN}/${params.bD} = ${params.aN - params.bN}/${params.aD} = ${formatFraction(reduceFraction(difference))}${magnitudeNote(difference)}.`;
+      return `Nævnerne er ens, så du trækker bare tællerne fra hinanden: ${params.aN}/${params.aD} − ${params.bN}/${params.bD} = ${params.aN - params.bN}/${params.aD}${reducedSuffix(params.aN - params.bN, params.aD, difference)}${magnitudeNote(difference)}.`;
     }
     const lcd = leastCommonDenominator(a, b);
     const scaledAN = params.aN * (lcd / params.aD);
     const scaledBN = params.bN * (lcd / params.bD);
-    return `Fællesnævner for ${params.aD} og ${params.bD} er ${lcd}. ${params.aN}/${params.aD} = ${scaledAN}/${lcd} og ${params.bN}/${params.bD} = ${scaledBN}/${lcd}. ${scaledAN}/${lcd} − ${scaledBN}/${lcd} = ${scaledAN - scaledBN}/${lcd} = ${formatFraction(reduceFraction(difference))}${magnitudeNote(difference)}.`;
+    return `Fællesnævner for ${params.aD} og ${params.bD} er ${lcd}. ${params.aN}/${params.aD} = ${scaledAN}/${lcd} og ${params.bN}/${params.bD} = ${scaledBN}/${lcd}. ${scaledAN}/${lcd} − ${scaledBN}/${lcd} = ${scaledAN - scaledBN}/${lcd}${reducedSuffix(scaledAN - scaledBN, lcd, difference)}${magnitudeNote(difference)}.`;
   },
 
   buildHintsDa() {
@@ -246,7 +260,7 @@ export const fractionMultiplicationFamily: ExerciseFamilyDefinition<FractionBina
 
   buildExplanationDa(params) {
     const product = multiplyFractions(toFraction(params.aN, params.aD), toFraction(params.bN, params.bD));
-    return `Gang tæller med tæller og nævner med nævner: (${params.aN}×${params.bN})/(${params.aD}×${params.bD}) = ${params.aN * params.bN}/${params.aD * params.bD} = ${formatFraction(reduceFraction(product))}${magnitudeNote(product)}.`;
+    return `Gang tæller med tæller og nævner med nævner: (${params.aN}×${params.bN})/(${params.aD}×${params.bD}) = ${params.aN * params.bN}/${params.aD * params.bD}${reducedSuffix(params.aN * params.bN, params.aD * params.bD, product)}${magnitudeNote(product)}.`;
   },
 
   buildHintsDa() {
@@ -294,7 +308,7 @@ export const fractionDivisionFamily: ExerciseFamilyDefinition<FractionBinaryOpPa
 
   buildExplanationDa(params) {
     const quotient = divideFractions(toFraction(params.aN, params.aD), toFraction(params.bN, params.bD));
-    return `Behold den første brøk, skift division til multiplikation, og vend den anden brøk om: ${operandText(params.aN, params.aD)} ÷ ${operandText(params.bN, params.bD)} = ${operandText(params.aN, params.aD)} × ${params.bD}/${params.bN} = ${params.aN * params.bD}/${params.aD * params.bN} = ${formatFraction(reduceFraction(quotient))}${magnitudeNote(quotient)}.`;
+    return `Behold den første brøk, skift division til multiplikation, og vend den anden brøk om: ${operandText(params.aN, params.aD)} ÷ ${operandText(params.bN, params.bD)} = ${operandText(params.aN, params.aD)} × ${params.bD}/${params.bN} = ${params.aN * params.bD}/${params.aD * params.bN}${reducedSuffix(params.aN * params.bD, params.aD * params.bN, quotient)}${magnitudeNote(quotient)}.`;
   },
 
   buildHintsDa() {

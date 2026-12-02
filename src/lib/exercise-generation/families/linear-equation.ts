@@ -104,8 +104,11 @@ export const linearEquationTwoStepFamily: ExerciseFamilyDefinition<LinearEquatio
   // instance's own sign choices, same discipline as triangle-task's
   // framing sentence.
   buildExplanationDa(params) {
-    const constantAction = params.b > 0 ? `træk ${params.b} fra` : `læg ${Math.abs(params.b)} til`;
-    const divideAction = params.a > 0 ? `divider med ${params.a}` : `divider med ${params.a} (husk fortegnet)`;
+    // Infinitive form ("skal du trække", not "skal du træk") — the
+    // imperative form read naturally in buildHintsDa's own standalone
+    // commands below, but not after "skal du", which needs the infinitive.
+    const constantAction = params.b > 0 ? `trække ${params.b} fra` : `lægge ${Math.abs(params.b)} til`;
+    const divideAction = params.a > 0 ? `dividere med ${params.a}` : `dividere med ${params.a} (husk fortegnet)`;
     return (
       `For at finde x skal du først ${constantAction} på begge sider, så det konstante led forsvinder. ` +
       `Derefter skal du ${divideAction} for at få x til at stå alene. Løsningen er x = ${params.solutionX} — ` +

@@ -95,8 +95,12 @@ export const algebraCombineLikeTermsFamily: ExerciseFamilyDefinition<CombineLike
 
   buildExplanationDa(params) {
     const hasQuadratic = params.quadraticA !== null && params.quadraticB !== null;
+    // x^2 (caret), not the x² unicode superscript, to match
+    // formatPolynomial's own convention in the "Samlet: ..." sentence
+    // this leads into — a Claude Code educational review caught the two
+    // notations mixed within one explanation.
     const quadraticNote = hasQuadratic
-      ? `Saml x²-leddene: ${formatVariableCoefficient(params.quadraticA!, true)}x²${formatVariableCoefficient(params.quadraticB!, false)}x² = ${formatVariableCoefficient(params.quadraticA! + params.quadraticB!, true)}x². `
+      ? `Saml x^2-leddene: ${formatVariableCoefficient(params.quadraticA!, true)}x^2${formatVariableCoefficient(params.quadraticB!, false)}x^2 = ${formatVariableCoefficient(params.quadraticA! + params.quadraticB!, true)}x^2. `
       : "";
     return `${quadraticNote}Saml x-leddene: ${formatVariableCoefficient(params.linearA, true)}x${formatVariableCoefficient(params.linearB, false)}x = ${formatVariableCoefficient(params.linearA + params.linearB, true)}x. Saml konstanterne: ${formatLeadingTerm(params.constantA)}${formatSignedTerm(params.constantB)} = ${formatLeadingTerm(params.constantA + params.constantB)}. Samlet: ${reducedExpression(params)}.`;
   },

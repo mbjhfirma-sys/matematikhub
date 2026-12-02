@@ -113,7 +113,13 @@ export const numberRepresentationsConvertFamily: ExerciseFamilyDefinition<
   },
 
   buildExplanationDa(params) {
-    return `${formatGiven(params)} svarer til: brøken ${params.numerator}/${params.denominator}, decimaltallet ${String(params.decimal).replace(".", ",")}, og ${String(params.percent).replace(".", ",")} %. Det er tre forskellige skrivemåder for samme størrelse.`;
+    // Previously prefixed with "${formatGiven(params)} svarer til:" —
+    // circular for 2 of the 3 "given" cases, since formatGiven repeats
+    // the exact value already restated inside the list that follows
+    // (e.g. "5 % svarer til: ..., og 5 %."). Stating the three forms
+    // plainly, without singling the given one back out, reads cleanly
+    // regardless of which representation the student started from.
+    return `Brøken ${params.numerator}/${params.denominator}, decimaltallet ${String(params.decimal).replace(".", ",")} og ${String(params.percent).replace(".", ",")} % er alle den samme størrelse.`;
   },
 
   buildHintsDa(params) {

@@ -136,8 +136,21 @@ export const basicArithmeticFourOperationsFamily: ExerciseFamilyDefinition<Basic
 
   buildExplanationDa(params) {
     const value = computeValue(params);
-    const opName = { "+": "lægger sammen", "−": "trækker fra", "·": "ganger", "÷": "dividerer" }[params.op];
-    return `Her ${opName} du ${formatSigned(params.a)} og ${formatSigned(params.b)}. ${formatSigned(params.a)} ${params.op} ${formatSigned(params.b)} = ${value}.`;
+    const a = formatSigned(params.a);
+    const b = formatSigned(params.b);
+    // Each Danish verb has its own correct word order — "lægge sammen"
+    // and "trække fra" are particle verbs that split around their
+    // object (the particle goes AFTER both operands, not fused into the
+    // verb before them, which is what a single generic "Her {opName} du
+    // A og B" template got wrong for every operation except "·"); "÷"
+    // takes "med", not "og", as its connecting preposition.
+    const sentence = {
+      "+": `Her lægger du ${a} og ${b} sammen`,
+      "−": `Her trækker du ${b} fra ${a}`,
+      "·": `Her ganger du ${a} og ${b}`,
+      "÷": `Her dividerer du ${a} med ${b}`,
+    }[params.op];
+    return `${sentence}. ${a} ${params.op} ${b} = ${value}.`;
   },
 
   buildHintsDa(params) {
