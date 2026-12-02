@@ -51,6 +51,42 @@ export async function getFamilyApprovalStatus(familyId: string, generatorVersion
   return currentHash === latest.contentHash ? "approved" : "stale";
 }
 
+export type FamilyApprovalRecord = {
+  decision: "approved" | "needs_changes" | "rejected";
+  approvalSource: string;
+  reviewer: string;
+  decidedAt: Date;
+  notes: string | null;
+  mathVerification: unknown;
+  aiReviewFindings: unknown;
+  aiModel: string | null;
+};
+
+/** The full latest decision row, provenance included — Exercise Studio's
+ * read path (§8: "distinguish automatically verified content from
+ * human-reviewed content... display mathematical test results,
+ * educational review results"). `getFamilyApprovalStatus` stays the
+ * lighter-weight boolean-ish check most call sites actually need. */
+export async function getLatestFamilyApprovalRecord(familyId: string, generatorVersion: string): Promise<FamilyApprovalRecord | null> {
+  const [latest] = await db
+    .select()
+    .from(exerciseFamilyApprovals)
+    .where(and(eq(exerciseFamilyApprovals.familyId, familyId), eq(exerciseFamilyApprovals.generatorVersion, generatorVersion)))
+    .orderBy(desc(exerciseFamilyApprovals.decidedAt))
+    .limit(1);
+  if (!latest) return null;
+  return {
+    decision: latest.decision,
+    approvalSource: latest.approvalSource,
+    reviewer: latest.reviewer,
+    decidedAt: latest.decidedAt,
+    notes: latest.notes,
+    mathVerification: latest.mathVerification,
+    aiReviewFindings: latest.aiReviewFindings,
+    aiModel: latest.aiModel,
+  };
+}
+
 export async function approveFamily(familyId: string, generatorVersion: string, reviewer: string, notes?: string) {
   // Critical approval-integrity audit (section 9): "validate that
   // approval actions reference real registered families and versions" —
@@ -88,5 +124,55 @@ export async function requestFamilyChanges(familyId: string, generatorVersion: s
     reviewer,
     notes,
     contentHash,
+  });
+}
+
+/**
+ * Autonomous QA directive §5: records a decision produced by the
+ * deterministic math-verification + AI educational review pipeline
+ * (`tools/curriculum-pipeline/auto-approve-families.ts`), never by a human
+ * clicking a button. `reviewer` is set to the fixed, clearly-synthetic
+ * string below rather than a real person's name — §5's own "never falsely
+ * label AI-reviewed content as approved by a qualified mathematics
+ * teacher" — and `approvalSource: "automated"` is the real, machine-
+ * checked marker `getFamilyApprovalStatus`/Exercise Studio rely on, not
+ * this string.
+ *
+ * Only ever called with `decision: "approved"` once BOTH gates have
+ * passed, or `decision: "needs_changes"` when either gate found a real or
+ * unresolved problem — never called to force an approval past a failing
+ * gate; that bypass simply doesn't exist as an argument this function
+ * accepts.
+ */
+export const AUTOMATED_QA_REVIEWER = "automated-qa";
+
+export async function recordAutomatedQaDecision(
+  familyId: string,
+  generatorVersion: string,
+  input: {
+    decision: "approved" | "needs_changes";
+    mathVerification: unknown;
+    aiReviewFindings: unknown;
+    aiModel: string | null;
+    notes: string;
+  },
+) {
+  if (!hasFamily(familyId)) throw new Error(`cannot record a decision for "${familyId}": no such family is currently registered`);
+  const family = getFamily(familyId);
+  if (family.generatorVersion !== generatorVersion) {
+    throw new Error(`cannot record a decision for "${familyId}"@"${generatorVersion}": the currently registered generatorVersion is "${family.generatorVersion}"`);
+  }
+  const contentHash = computeFamilyContentHash(family);
+  await db.insert(exerciseFamilyApprovals).values({
+    familyId,
+    generatorVersion,
+    decision: input.decision,
+    reviewer: AUTOMATED_QA_REVIEWER,
+    approvalSource: "automated",
+    notes: input.notes,
+    contentHash,
+    mathVerification: input.mathVerification,
+    aiReviewFindings: input.aiReviewFindings,
+    aiModel: input.aiModel,
   });
 }
