@@ -2,19 +2,57 @@
   "schemaVersion": 1,
   "familyId": "number-representations.convert.v1",
   "generatorVersion": "number-representations-v1",
-  "contentHash": "f2c4d70ec32248a48b7bbd8688ea38d99dca9443d0c0f6dc97014aa1922e0875",
-  "reviewPolicyVersion": "claude-code-review-v1",
-  "reviewedLessonCodes": ["HF-MAT-C-01-06"],
-  "reviewedDifficultyLevels": ["standard"],
-  "reviewer": { "kind": "claude_code_session", "model": "claude-sonnet-5" },
-  "findings": [
-    { "criterion": "manuskript-sammenhæng", "severity": "ok", "note": "Dækker omregning mellem brøk/decimaltal/procent præcis som manuskriptets eget eksempel (25/100 = 1/4 = 0,25 = 25%)." },
-    { "criterion": "dansk sprogkvalitet", "severity": "blocking", "note": "RETTET under denne gennemgang: forklaringen gentog cirkulært det allerede givne tal, fx '5 % svarer til: brøken 1/20, decimaltallet 0,05, og 5 %' — den givne værdi optrådte to gange, hvilket var forvirrende snarere end oplysende. Omskrevet til en ikke-cirkulær formulering; verificeret på ny." },
-    { "criterion": "notation", "severity": "ok", "note": "Korrekt dansk decimalkomma og procenttegn." },
-    { "criterion": "hint-kvalitet", "severity": "ok", "note": "Hintene peger mod den rigtige omregningsmetode uden at afsløre facit." }
+  "contentHash": "dd751fdeb5e536c02e67beaa6d446907b85ad940dee47a0e3b6f48579174c8ba",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": [
+    "HF-MAT-C-01-06"
   ],
+  "reviewedDifficultyLevels": [
+    "foundational",
+    "standard",
+    "challenge"
+  ],
+  "reviewer": {
+    "kind": "claude_code_session",
+    "model": "claude-sonnet-5"
+  },
+  "findings": [
+    {
+      "criterion": "manuskript-sammenhæng",
+      "severity": "ok",
+      "note": "Brøk/decimal/procent-omregning, matcher lektionens metode."
+    },
+    {
+      "criterion": "dansk sprogkvalitet",
+      "severity": "ok",
+      "note": "Klart dansk, den tidligere rettede cirkulæritet ('svarer til: X' hvor X var det samme udtryk) er stadig væk."
+    },
+    {
+      "criterion": "notation",
+      "severity": "ok",
+      "note": "Korrekt %/decimal/brøk-notation."
+    },
+    {
+      "criterion": "hint-kvalitet",
+      "severity": "ok",
+      "note": "Peger mod metoden."
+    },
+    {
+      "criterion": "generel pædagogisk værdi",
+      "severity": "minor",
+      "note": "Eksempel 4 og 5 blev (ved et tilfælde, ikke en generator-fejl) identiske ('1/5 som decimaltal') — en stikprøve-tilfældighed med de 5 faste review-seeds, ikke et tegn på et reelt lille parameterrum."
+    }
+  ],
+  "mathVerificationSnapshot": {
+    "passed": true,
+    "samplesChecked": 81,
+    "hasIndependentReferenceCheck": false,
+    "boundaryCasesChecked": 0
+  },
   "verdict": "approve",
-  "summary": "Fandt og rettede en reel sproglig cirkularitet i forklaringen, hvor den givne værdi blev gentaget i facit-listen. Efter rettelsen er forklaringen klar og ikke-cirkulær.",
-  "knownLimitations": ["Rettelsen blev udført i kildekoden under denne gennemgang, ikke kun registreret som et fund — reviewet gennemgang er derfor af den RETTEDE version (contentHash ovenfor matcher den rettede kode)."],
-  "reviewedAt": "2026-12-02T15:00:00.000Z"
+  "summary": "Reverificeret under v2. Ét mindre, ikke-blokerende stikprøve-tilfælde noteret (to identiske eksempler blandt de 5 faste seeds).",
+  "knownLimitations": [
+    "Eksempel 4 og 5 er identiske pga. de faste review-seeds — ikke undersøgt om generatorens reelle parameterrum er bredere end disse 5 stikprøver antyder."
+  ],
+  "reviewedAt": "2026-12-02T20:53:35.058Z"
 }

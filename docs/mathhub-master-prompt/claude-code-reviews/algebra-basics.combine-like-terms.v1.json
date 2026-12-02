@@ -2,19 +2,52 @@
   "schemaVersion": 1,
   "familyId": "algebra-basics.combine-like-terms.v1",
   "generatorVersion": "algebra-reduce-v1",
-  "contentHash": "d29535de5247b1beb476a3b05909b704434bed9db8a01e23a2ebc122b7cb7645",
-  "reviewPolicyVersion": "claude-code-review-v1",
-  "reviewedLessonCodes": ["HF-MAT-C-04-03"],
-  "reviewedDifficultyLevels": ["standard"],
-  "reviewer": { "kind": "claude_code_session", "model": "claude-sonnet-5" },
-  "findings": [
-    { "criterion": "manuskript-sammenhæng", "severity": "ok", "note": "Dækker samling af ens led (x², x, konstant), matcher manuskriptets egne eksempler inkl. kontrol ved indsættelse." },
-    { "criterion": "dansk sprogkvalitet", "severity": "ok", "note": "Klart dansk." },
-    { "criterion": "notation", "severity": "blocking", "note": "RETTET under denne gennemgang: forklaringen blandede to notationer for anden potens inden for samme sætning — 'x²' (unicode-hævet) i mellemregningerne, men 'x^2' (caretnotation, fra den delte formatPolynomial-funktion) i den afsluttende 'Samlet: ...'-sætning. Rettet til konsekvent 'x^2' gennem hele forklaringen, matchende den delte formateringskonvention." },
-    { "criterion": "hint-kvalitet", "severity": "ok", "note": "Peger mod metoden (kun ens led kan samles) uden at afsløre facit." }
+  "contentHash": "bfb78baaec76decf447b63cbbeef5cbc7836a7e7fe2bbdfd41d4c3fad2c57ae6",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": [
+    "HF-MAT-C-04-03"
   ],
+  "reviewedDifficultyLevels": [
+    "foundational",
+    "standard",
+    "challenge"
+  ],
+  "reviewer": {
+    "kind": "claude_code_session",
+    "model": "claude-sonnet-5"
+  },
+  "findings": [
+    {
+      "criterion": "manuskript-sammenhæng",
+      "severity": "ok",
+      "note": "Dækker samling af ens led (x², x, konstant), matcher manuskriptets egne eksempler."
+    },
+    {
+      "criterion": "dansk sprogkvalitet",
+      "severity": "ok",
+      "note": "Klart dansk gennem alle 5 eksempler."
+    },
+    {
+      "criterion": "notation",
+      "severity": "ok",
+      "note": "Konsekvent x^2-notation gennem hele forklaringen (tidligere blandet x²/x^2-fund fra forrige gennemgang er stadig rettet og verificeret her)."
+    },
+    {
+      "criterion": "hint-kvalitet",
+      "severity": "ok",
+      "note": "Peger mod metoden uden at afsløre facit."
+    }
+  ],
+  "mathVerificationSnapshot": {
+    "passed": true,
+    "samplesChecked": 81,
+    "hasIndependentReferenceCheck": true,
+    "boundaryCasesChecked": 0
+  },
   "verdict": "approve",
-  "summary": "Fandt og rettede en reel notationsinkonsistens (blandet x²/x^2 inden for samme forklaring). Efter rettelsen er notationen konsekvent.",
-  "knownLimitations": ["Rettelsen blev udført i kildekoden under denne gennemgang, ikke kun registreret som et fund — reviewet gennemgang er derfor af den RETTEDE version (contentHash ovenfor matcher den rettede kode)."],
-  "reviewedAt": "2026-12-02T15:30:00.000Z"
+  "summary": "Reverificeret under den strengere v2-politik, inkl. en ny uafhængig referencekontrol (symbolsk ækvivalens mellem det oprindelige og det reducerede udtryk via compute-engine). Ingen nye fund.",
+  "knownLimitations": [
+    "Kun 3 svære vanskelighedsgrader ('foundational'/'standard'/'challenge') testet — familien implementerer ikke selv vanskelighedsgrader, så alle tre giver identisk opførsel (dokumenteret, ikke en fejl)."
+  ],
+  "reviewedAt": "2026-12-02T20:53:35.058Z"
 }

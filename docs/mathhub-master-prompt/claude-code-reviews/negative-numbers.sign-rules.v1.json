@@ -2,20 +2,50 @@
   "schemaVersion": 1,
   "familyId": "negative-numbers.sign-rules.v1",
   "generatorVersion": "negative-numbers-v1",
-  "contentHash": "11b922ad3af6030c37258b76f96854432eb7ac3f7498bd221ca12f8c457eb960",
-  "reviewPolicyVersion": "claude-code-review-v1",
-  "reviewedLessonCodes": ["HF-MAT-C-01-04"],
-  "reviewedDifficultyLevels": ["standard"],
-  "reviewer": { "kind": "claude_code_session", "model": "claude-sonnet-5" },
-  "findings": [
-    { "criterion": "manuskript-sammenhæng", "severity": "ok", "note": "Dækker addition/subtraktion/multiplikation/division med negative tal og fortegnsreglen, som manuskriptet beskriver." },
-    { "criterion": "dansk sprogkvalitet", "severity": "ok", "note": "Korrekt og klart dansk." },
-    { "criterion": "notation", "severity": "ok", "note": "Ingen fund." },
-    { "criterion": "hint-kvalitet", "severity": "ok", "note": "Hintene peger mod fortegnsreglen uden at afsløre facit." },
-    { "criterion": "misconception-feedback", "severity": "minor", "note": "Familien har ingen specifik fejltype-genkendelse, selvom lektionens centrale pointe (dobbelt fortegn, fx 5 − (−3) vs. 5 + (−3)) er en oplagt kandidat til en specifik misconception-hook." }
+  "contentHash": "87222ffefb47a8f816ae92120b0291417226c8cfac659ed6166bc66264d46097",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": [
+    "HF-MAT-C-01-04"
   ],
+  "reviewedDifficultyLevels": [
+    "foundational",
+    "standard",
+    "challenge"
+  ],
+  "reviewer": {
+    "kind": "claude_code_session",
+    "model": "claude-sonnet-5"
+  },
+  "findings": [
+    {
+      "criterion": "manuskript-sammenhæng",
+      "severity": "ok",
+      "note": "Fortegnsregler for +,−,·,÷ med negative tal, matcher lektionens scope."
+    },
+    {
+      "criterion": "dansk sprogkvalitet",
+      "severity": "ok",
+      "note": "Klart dansk."
+    },
+    {
+      "criterion": "notation",
+      "severity": "ok",
+      "note": "Konsekvent parentes om negative tal."
+    },
+    {
+      "criterion": "hint-kvalitet",
+      "severity": "ok",
+      "note": "Regel-hint uden facit."
+    }
+  ],
+  "mathVerificationSnapshot": {
+    "passed": true,
+    "samplesChecked": 81,
+    "hasIndependentReferenceCheck": false,
+    "boundaryCasesChecked": 0
+  },
   "verdict": "approve",
-  "summary": "Fagligt og sprogligt solid, dækker fortegnsreglen korrekt for alle fire regningsarter. Kunne med fordel have en specifik fejltype-genkendelse for dobbelt-fortegn-forveksling.",
-  "knownLimitations": ["Kun 3 faste seeds undersøgt direkte; relied on math-verification.ts for matematisk korrekthed."],
-  "reviewedAt": "2026-12-02T15:00:00.000Z"
+  "summary": "Reverificeret under v2. Ingen nye fund.",
+  "knownLimitations": [],
+  "reviewedAt": "2026-12-02T20:53:35.058Z"
 }

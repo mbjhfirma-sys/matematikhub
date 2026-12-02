@@ -2,21 +2,55 @@
   "schemaVersion": 1,
   "familyId": "triangle-task.sin.right-triangle.v1",
   "generatorVersion": "triangle-task-v1",
-  "contentHash": "70130879e3b984323d843eb7e5dd19474aa87e2b4912d8d52f1b7ae5aaaf12f2",
-  "reviewPolicyVersion": "claude-code-review-v1",
-  "reviewedLessonCodes": ["HF-MAT-C-17-07"],
-  "reviewedDifficultyLevels": ["standard"],
-  "reviewer": { "kind": "claude_code_session", "model": "claude-sonnet-5" },
-  "findings": [
-    { "criterion": "manuskript-sammenhæng", "severity": "ok", "note": "Opgaven bruger kun sinus i en retvinklet trekant, nøjagtig som manuskriptet, og introducerer ikke cosinus/tangens." },
-    { "criterion": "dansk sprogkvalitet", "severity": "ok", "note": "Klart og korrekt dansk, matcher manuskriptets egne fagtermer (modstående katete, hypotenuse)." },
-    { "criterion": "notation", "severity": "minor", "note": "Decimaltal bruger nu korrekt komma (0,643). Mindre inkonsistens: hintet skriver 'sin(A)', forklaringen skriver 'sinus(A)'." },
-    { "criterion": "hint-kvalitet", "severity": "minor", "note": "Hint 1 ('rører ved vinkel A') er lidt upræcist — både hypotenusen og en anden side rører ved A, så hintet skelner ikke klart hvilken side der er den modstående katete." },
-    { "criterion": "forklarings-kvalitet", "severity": "minor", "note": "Omskrivningen fra sinus(A) = a/c til c = a/sinus(A) vises uden mellemtrin — det er netop det trin, der kan være svært, når den ukendte står i nævneren." },
-    { "criterion": "generel pædagogisk værdi", "severity": "ok", "note": "De 3 undersøgte eksempler har samme struktur (a kendt, c søges), men det er en egenskab ved disse specifikke seeds, ikke familien — generateParams varierer rent faktisk hvilken side der er kendt/ukendt." }
+  "contentHash": "3b89bbdb9bd51db579738a5a7d822a50002efb0e8c46a2fe9e54b1f874fb0ca3",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": [
+    "HF-MAT-C-17-07"
   ],
+  "reviewedDifficultyLevels": [
+    "foundational",
+    "standard",
+    "challenge"
+  ],
+  "reviewer": {
+    "kind": "claude_code_session",
+    "model": "claude-sonnet-5"
+  },
+  "findings": [
+    {
+      "criterion": "manuskript-sammenhæng",
+      "severity": "ok",
+      "note": "Sinus i retvinklet trekant, kun sinus-relationen, matcher lektionens scope præcist."
+    },
+    {
+      "criterion": "dansk sprogkvalitet",
+      "severity": "ok",
+      "note": "Klart dansk, korrekt decimalkomma gennem alle 5 eksempler (den tidligere rettede '0.643'/'23.3'-fejl er stadig væk)."
+    },
+    {
+      "criterion": "notation",
+      "severity": "ok",
+      "note": "Korrekt trekants- og vinkelnotation."
+    },
+    {
+      "criterion": "hint-kvalitet",
+      "severity": "ok",
+      "note": "To hints: identificer siden/vinklen, og hvilken relation der bruges — uden at afsløre facit."
+    },
+    {
+      "criterion": "generel pædagogisk værdi",
+      "severity": "ok",
+      "note": "De 5 eksempler dækker nu begge retninger (find hypotenuse fra katete, og omvendt), mod kun én retning i den oprindelige 3-stikprøve."
+    }
+  ],
+  "mathVerificationSnapshot": {
+    "passed": true,
+    "samplesChecked": 81,
+    "hasIndependentReferenceCheck": true,
+    "boundaryCasesChecked": 0
+  },
   "verdict": "approve",
-  "summary": "Fagligt og sprogligt solid, afgrænset korrekt til sinus, og decimalnotationen er nu korrekt. Kun mindre forbedringsmuligheder tilbage (hint-præcision, mellemtrin i omskrivning).",
-  "knownLimitations": ["Kun 3 faste seeds undersøgt direkte; relied on math-verification.ts (27 stikprøver) for matematisk korrekthed."],
-  "reviewedAt": "2026-12-02T14:40:00.000Z"
+  "summary": "Reverificeret under v2, inkl. en ny uafhængig referencekontrol (sinus-relationen genberegnet direkte fra rå parametre, uden at kalde den delte solveTriangleTask — fanger en evt. rolle-wiring-fejl i buildAnswerKey selv hvis den delte solver er korrekt).",
+  "knownLimitations": [],
+  "reviewedAt": "2026-12-02T20:53:35.058Z"
 }

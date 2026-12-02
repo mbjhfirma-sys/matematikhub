@@ -2,20 +2,50 @@
   "schemaVersion": 1,
   "familyId": "fraction-meaning.visualize.v1",
   "generatorVersion": "fraction-meaning-v1",
-  "contentHash": "4b2ddda9ba9b02ce1380f9bb6d9976d2c87ca577a67410a54c73d6c7e034fe9a",
-  "reviewPolicyVersion": "claude-code-review-v1",
-  "reviewedLessonCodes": ["HF-MAT-C-02-01"],
-  "reviewedDifficultyLevels": ["standard"],
-  "reviewer": { "kind": "claude_code_session", "model": "claude-sonnet-5" },
-  "findings": [
-    { "criterion": "manuskript-sammenhæng", "severity": "ok", "note": "Dækker tæller/nævner/brøkstreg og en brøk større end 1, som manuskriptets pizza-eksempel." },
-    { "criterion": "dansk sprogkvalitet", "severity": "ok", "note": "Klart og korrekt dansk." },
-    { "criterion": "notation", "severity": "ok", "note": "Korrekt tæller/nævner-notation." },
-    { "criterion": "hint-kvalitet", "severity": "ok", "note": "Hintet forklarer metoden (tæl dele i alt, tæl markerede dele) uden at afsløre facit." },
-    { "criterion": "forklarings-kvalitet", "severity": "ok", "note": "Forklaringen for brøker større end 1 (5/4) oversætter korrekt til blandet form (1 1/4), som matcher manuskriptets egen tallinje-pointe." }
+  "contentHash": "6a55bd3a242083b0c532ce52e426afc37dca72d14ba0a6de84f2a0f5748310f0",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": [
+    "HF-MAT-C-02-01"
   ],
+  "reviewedDifficultyLevels": [
+    "foundational",
+    "standard",
+    "challenge"
+  ],
+  "reviewer": {
+    "kind": "claude_code_session",
+    "model": "claude-sonnet-5"
+  },
+  "findings": [
+    {
+      "criterion": "manuskript-sammenhæng",
+      "severity": "ok",
+      "note": "Visuel brøk-identifikation, inkl. brøker over 1 (flere figurer) som manuskriptet selv dækker."
+    },
+    {
+      "criterion": "dansk sprogkvalitet",
+      "severity": "ok",
+      "note": "Klart dansk."
+    },
+    {
+      "criterion": "notation",
+      "severity": "ok",
+      "note": "tæller/nævner-notation konsekvent."
+    },
+    {
+      "criterion": "hint-kvalitet",
+      "severity": "ok",
+      "note": "Forklarer metoden (tæl dele, tæl markerede) uden at afsløre facit."
+    }
+  ],
+  "mathVerificationSnapshot": {
+    "passed": true,
+    "samplesChecked": 81,
+    "hasIndependentReferenceCheck": false,
+    "boundaryCasesChecked": 0
+  },
   "verdict": "approve",
-  "summary": "Fagligt og sprogligt solid, dækker brøkbegrebet (del af helhed, brøk større end 1) som manuskriptet beskriver det.",
-  "knownLimitations": ["Vurderet ud fra tekstbeskrivelsen af figuren (promptDa/hintsDa/explanationDa), ikke den faktiske renderede grafik; kun 3 faste seeds undersøgt direkte."],
-  "reviewedAt": "2026-12-02T15:05:00.000Z"
+  "summary": "Reverificeret under v2. Eksempel 1 og 5 (brøk > 1, flere figurer) korrekt forklaret med omregning til blandet tal.",
+  "knownLimitations": [],
+  "reviewedAt": "2026-12-02T20:53:35.058Z"
 }

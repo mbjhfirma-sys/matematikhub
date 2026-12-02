@@ -2,21 +2,55 @@
   "schemaVersion": 1,
   "familyId": "fraction-algebra.simplify.v1",
   "generatorVersion": "fraction-algebra-v1",
-  "contentHash": "e1bbd8a38abcf4c630b3c59edd44a9598724ed31d77ae935b45721278a86423d",
-  "reviewPolicyVersion": "claude-code-review-v1",
-  "reviewedLessonCodes": ["HF-MAT-C-02-07"],
-  "reviewedDifficultyLevels": ["standard"],
-  "reviewer": { "kind": "claude_code_session", "model": "claude-sonnet-5" },
-  "findings": [
-    { "criterion": "manuskript-sammenhæng", "severity": "ok", "note": "Dækker forkortelse af algebraiske brøker med fælles taludsnit, matcher manuskriptets egen metode (faktorisering, substitution som kontrol)." },
-    { "criterion": "dansk sprogkvalitet", "severity": "ok", "note": "Klart og korrekt dansk." },
-    { "criterion": "notation", "severity": "ok", "note": "Korrekt notation." },
-    { "criterion": "hint-kvalitet", "severity": "ok", "note": "Peger mod metoden (find fælles faktor) uden at afsløre facit." },
-    { "criterion": "forklarings-kvalitet", "severity": "ok", "note": "God pædagogisk detalje: hver forklaring inkluderer en substitutionskontrol (indsæt en værdi for x), som direkte matcher manuskriptets egen 'kontroller med en værdi'-metode." },
-    { "criterion": "misconception-feedback", "severity": "minor", "note": "Ingen specifik fejltype-genkendelse, selvom lektionens centrale faldgrube (forkortelse af et led i en sum, fx (x+2)/x fejlagtigt til 2) er en oplagt kandidat." }
+  "contentHash": "58dd3ee5f13e679ad6e4ef3e187e7dbbd0a901cb438aead40be4eed0910dc1ff",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": [
+    "HF-MAT-C-02-07"
   ],
+  "reviewedDifficultyLevels": [
+    "foundational",
+    "standard",
+    "challenge"
+  ],
+  "reviewer": {
+    "kind": "claude_code_session",
+    "model": "claude-sonnet-5"
+  },
+  "findings": [
+    {
+      "criterion": "manuskript-sammenhæng",
+      "severity": "ok",
+      "note": "Forkortning af algebraisk brøk (tal/tal, x kun i tælleren), matcher det dokumenterede scope-limit (ingen x i nævneren)."
+    },
+    {
+      "criterion": "dansk sprogkvalitet",
+      "severity": "ok",
+      "note": "Klart dansk."
+    },
+    {
+      "criterion": "notation",
+      "severity": "ok",
+      "note": "Konsekvent (ax)/b-notation."
+    },
+    {
+      "criterion": "hint-kvalitet",
+      "severity": "ok",
+      "note": "Peger mod GCD-metoden."
+    },
+    {
+      "criterion": "generel pædagogisk værdi",
+      "severity": "ok",
+      "note": "Hver forklaring indeholder et konkret talcheck (indsætter en værdi for x) som uafhængig sandsynliggørelse for eleven, udover selve forkortningen."
+    }
+  ],
+  "mathVerificationSnapshot": {
+    "passed": true,
+    "samplesChecked": 81,
+    "hasIndependentReferenceCheck": false,
+    "boundaryCasesChecked": 0
+  },
   "verdict": "approve",
-  "summary": "Fagligt og sprogligt solid, med en god pædagogisk detalje (substitutionskontrol i hver forklaring). Kunne med fordel have en specifik fejltype-genkendelse for led-vs-faktor-forvekslingen.",
-  "knownLimitations": ["Kun 3 faste seeds undersøgt direkte; relied on math-verification.ts for matematisk korrekthed."],
-  "reviewedAt": "2026-12-02T15:15:00.000Z"
+  "summary": "Reverificeret under v2. Ingen nye fund over 5 eksempler.",
+  "knownLimitations": [],
+  "reviewedAt": "2026-12-02T20:53:35.058Z"
 }

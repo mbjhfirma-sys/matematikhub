@@ -2,20 +2,50 @@
   "schemaVersion": 1,
   "familyId": "fraction-arithmetic.addition.v1",
   "generatorVersion": "fraction-arithmetic-v1",
-  "contentHash": "16c9005f51e92f5150b33ea9d86c8df72f802d4af4519472e4d8e5af9293749f",
-  "reviewPolicyVersion": "claude-code-review-v1",
-  "reviewedLessonCodes": ["HF-MAT-C-02-03"],
-  "reviewedDifficultyLevels": ["standard"],
-  "reviewer": { "kind": "claude_code_session", "model": "claude-sonnet-5" },
-  "findings": [
-    { "criterion": "manuskript-sammenhæng", "severity": "ok", "note": "Dækker addition med ens og forskellige nævnere, fællesnævner-metoden, matcher manuskriptets egne eksempler." },
-    { "criterion": "dansk sprogkvalitet", "severity": "blocking", "note": "RETTET under denne gennemgang: forklaringen viste altid 'rawresultat = reduceret resultat' selv når de var identiske (fx '4/5 + 3/5 = 7/5 = 7/5'), hvilket var forvirrende gentagelse. Samme fejl fundet i subtraction/multiplication/division i samme fil — rettet med en fælles hjælpefunktion (reducedSuffix) der kun viser den reducerede form, hvis den faktisk er anderledes." },
-    { "criterion": "notation", "severity": "ok", "note": "Korrekt brøknotation." },
-    { "criterion": "hint-kvalitet", "severity": "ok", "note": "Hintet peger mod fællesnævner-metoden uden at afsløre facit." },
-    { "criterion": "misconception-feedback", "severity": "ok", "note": "Har en specifik fejltype-genkendelse for 'læg sammen på tværs' (addition-stil fejl ved forskellige nævnere)." }
+  "contentHash": "e4f1a64ccd2da94f958ab24e9bd0d8bf21eb902b0cc79b4972e6c2d723f60209",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": [
+    "HF-MAT-C-02-03"
   ],
+  "reviewedDifficultyLevels": [
+    "foundational",
+    "standard",
+    "challenge"
+  ],
+  "reviewer": {
+    "kind": "claude_code_session",
+    "model": "claude-sonnet-5"
+  },
+  "findings": [
+    {
+      "criterion": "manuskript-sammenhæng",
+      "severity": "ok",
+      "note": "Matcher lektionens egen metode."
+    },
+    {
+      "criterion": "dansk sprogkvalitet",
+      "severity": "ok",
+      "note": "Klart dansk."
+    },
+    {
+      "criterion": "notation",
+      "severity": "ok",
+      "note": "Korrekt brøknotation gennem alle 5 eksempler."
+    },
+    {
+      "criterion": "hint-kvalitet",
+      "severity": "ok",
+      "note": "Peger mod metoden uden at afsløre facit."
+    }
+  ],
+  "mathVerificationSnapshot": {
+    "passed": true,
+    "samplesChecked": 81,
+    "hasIndependentReferenceCheck": false,
+    "boundaryCasesChecked": 0
+  },
   "verdict": "approve",
-  "summary": "Fandt og rettede en reel, gennemgående redundans i resultatvisningen, delt med tre andre familier i samme fil. Efter rettelsen er forklaringen klar.",
-  "knownLimitations": ["Rettelsen blev udført i kildekoden under denne gennemgang og gælder for alle fire regningsarter i filen (se separate rapporter for subtraction/multiplication/division)."],
-  "reviewedAt": "2026-12-02T15:10:00.000Z"
+  "summary": "Reverificeret under v2 — den tidligere rettede redundans ('= X' gentaget unødigt når resultatet allerede var reduceret) er stadig korrekt væk i alle 5 eksempler.",
+  "knownLimitations": [],
+  "reviewedAt": "2026-12-02T20:53:35.058Z"
 }

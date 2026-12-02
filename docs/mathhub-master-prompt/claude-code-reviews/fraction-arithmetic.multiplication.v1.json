@@ -2,20 +2,52 @@
   "schemaVersion": 1,
   "familyId": "fraction-arithmetic.multiplication.v1",
   "generatorVersion": "fraction-arithmetic-v1",
-  "contentHash": "8844121b0af0f25a62b78c0125e549a10e96d8f572273138e0fff26077c27683",
-  "reviewPolicyVersion": "claude-code-review-v1",
-  "reviewedLessonCodes": ["HF-MAT-C-02-05"],
-  "reviewedDifficultyLevels": ["standard"],
-  "reviewer": { "kind": "claude_code_session", "model": "claude-sonnet-5" },
-  "findings": [
-    { "criterion": "manuskript-sammenhæng", "severity": "ok", "note": "Dækker tæller-gange-tæller/nævner-gange-nævner og et helt tal som faktor, matcher manuskriptets arealmodel-forklaring." },
-    { "criterion": "dansk sprogkvalitet", "severity": "blocking", "note": "RETTET under denne gennemgang (samme fejl som addition/subtraction): redundant 'raw = reduceret' selv når identiske (fx '4/3 = 4/3'). Rettet med samme fælles hjælpefunktion." },
-    { "criterion": "notation", "severity": "ok", "note": "Korrekt brøknotation." },
-    { "criterion": "hint-kvalitet", "severity": "ok", "note": "Peger mod metoden (ingen fællesnævner nødvendig) uden at afsløre facit." },
-    { "criterion": "misconception-feedback", "severity": "ok", "note": "Har en specifik fejltype-genkendelse for 'fællesnævner-fejlen' ved forskellige nævnere." }
+  "contentHash": "664afc22453429216df47f5f18685afd6f4d8e31f29f254db7874849e99b2250",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": [
+    "HF-MAT-C-02-05"
   ],
+  "reviewedDifficultyLevels": [
+    "foundational",
+    "standard",
+    "challenge"
+  ],
+  "reviewer": {
+    "kind": "claude_code_session",
+    "model": "claude-sonnet-5"
+  },
+  "findings": [
+    {
+      "criterion": "manuskript-sammenhæng",
+      "severity": "ok",
+      "note": "Matcher lektionens egen metode."
+    },
+    {
+      "criterion": "dansk sprogkvalitet",
+      "severity": "ok",
+      "note": "Klart dansk."
+    },
+    {
+      "criterion": "notation",
+      "severity": "ok",
+      "note": "Korrekt brøknotation gennem alle 5 eksempler."
+    },
+    {
+      "criterion": "hint-kvalitet",
+      "severity": "ok",
+      "note": "Peger mod metoden uden at afsløre facit."
+    }
+  ],
+  "mathVerificationSnapshot": {
+    "passed": true,
+    "samplesChecked": 81,
+    "hasIndependentReferenceCheck": false,
+    "boundaryCasesChecked": 0
+  },
   "verdict": "approve",
-  "summary": "Samme redundans-fejl som addition/subtraction.v1, rettet med den samme fælles hjælpefunktion. Indholdet matcher manuskriptets arealmodel-forklaring godt.",
-  "knownLimitations": ["Note: contentHash er uændret fra før rettelsen, fordi content-hash.ts's egne 3 faste probe-seeds ikke tilfældigvis rammer et 'allerede reduceret' tilfælde — selve koden er dog rettet, verificeret direkte via dump-review-input.ts's andre (review-)seeds."],
-  "reviewedAt": "2026-12-02T15:10:00.000Z"
+  "summary": "Reverificeret under v2. Ingen nye fund.",
+  "knownLimitations": [
+    "Content-hash for denne familie reagerede ikke på den tidligere redundans-rettelse via de daværende 3 probe-seeds (kendt, dokumenteret begrænsning i den probe-baserede hash — nu delvist adresseret ved at udvide til 8 probe-seeds plus boundaryParams-probing, men stadig fundamentalt probabilistisk for enhver grenafhængig ændring)."
+  ],
+  "reviewedAt": "2026-12-02T20:53:35.058Z"
 }

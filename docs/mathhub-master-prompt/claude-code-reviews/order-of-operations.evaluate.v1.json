@@ -2,20 +2,55 @@
   "schemaVersion": 1,
   "familyId": "order-of-operations.evaluate.v1",
   "generatorVersion": "order-of-operations-v1",
-  "contentHash": "e1736ced3324dd3dd373aaf66a23131bc038ab9e4017cb665534a30ae1edd178",
-  "reviewPolicyVersion": "claude-code-review-v1",
-  "reviewedLessonCodes": ["HF-MAT-C-01-05"],
-  "reviewedDifficultyLevels": ["standard"],
-  "reviewer": { "kind": "claude_code_session", "model": "claude-sonnet-5" },
-  "findings": [
-    { "criterion": "manuskript-sammenhæng", "severity": "ok", "note": "Følger manuskriptets egen rækkefølge (parentes, potens, gange/division, plus/minus) og bruger lignende eksempler." },
-    { "criterion": "dansk sprogkvalitet", "severity": "ok", "note": "Klart og korrekt dansk." },
-    { "criterion": "notation", "severity": "ok", "note": "Ingen fund." },
-    { "criterion": "hint-kvalitet", "severity": "ok", "note": "Hintene peger mod rækkefølgen uden at regne opgaven for eleven." },
-    { "criterion": "misconception-feedback", "severity": "ok", "note": "Familien har en specifik fejltype-genkendelse (hasMisconceptionHook: true), passende for et emne hvor venstre-til-højre-fejl er almindelig." }
+  "contentHash": "d58ef544caad806c63d323ad196a2a7c470aee706826329fbe7f70bb0edbc38e",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": [
+    "HF-MAT-C-01-05"
   ],
+  "reviewedDifficultyLevels": [
+    "foundational",
+    "standard",
+    "challenge"
+  ],
+  "reviewer": {
+    "kind": "claude_code_session",
+    "model": "claude-sonnet-5"
+  },
+  "findings": [
+    {
+      "criterion": "manuskript-sammenhæng",
+      "severity": "ok",
+      "note": "Regnearternes hierarki inkl. parentes og potens, matcher lektionens metode."
+    },
+    {
+      "criterion": "dansk sprogkvalitet",
+      "severity": "ok",
+      "note": "Klart dansk."
+    },
+    {
+      "criterion": "notation",
+      "severity": "ok",
+      "note": "Korrekt."
+    },
+    {
+      "criterion": "hint-kvalitet",
+      "severity": "ok",
+      "note": "Regel-hint uden facit."
+    },
+    {
+      "criterion": "generel pædagogisk værdi",
+      "severity": "ok",
+      "note": "Har en specifik misconception-feedback-hook for den klassiske 'venstre-mod-højre uden hierarki'-fejl, verificeret separat i tests/."
+    }
+  ],
+  "mathVerificationSnapshot": {
+    "passed": true,
+    "samplesChecked": 81,
+    "hasIndependentReferenceCheck": false,
+    "boundaryCasesChecked": 0
+  },
   "verdict": "approve",
-  "summary": "Solid, trin-for-trin forklaring der matcher manuskriptets egen pædagogiske struktur, med en relevant misconception-hook.",
-  "knownLimitations": ["Kun 3 faste seeds undersøgt direkte; relied on math-verification.ts for matematisk korrekthed."],
-  "reviewedAt": "2026-12-02T15:00:00.000Z"
+  "summary": "Reverificeret under v2. Ingen nye fund.",
+  "knownLimitations": [],
+  "reviewedAt": "2026-12-02T20:53:35.058Z"
 }

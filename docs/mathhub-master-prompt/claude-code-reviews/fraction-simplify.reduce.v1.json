@@ -2,19 +2,50 @@
   "schemaVersion": 1,
   "familyId": "fraction-simplify.reduce.v1",
   "generatorVersion": "fraction-simplify-v1",
-  "contentHash": "5a33839be0e3a745c58375443b430adbe3b0e027e277765e572145345e4b1738",
-  "reviewPolicyVersion": "claude-code-review-v1",
-  "reviewedLessonCodes": ["HF-MAT-C-02-02"],
-  "reviewedDifficultyLevels": ["standard"],
-  "reviewer": { "kind": "claude_code_session", "model": "claude-sonnet-5" },
-  "findings": [
-    { "criterion": "manuskript-sammenhæng", "severity": "ok", "note": "Dækker forkortelse til fælles divisor, som manuskriptets egne eksempler (12/18, 42/56)." },
-    { "criterion": "dansk sprogkvalitet", "severity": "ok", "note": "Klart og korrekt dansk." },
-    { "criterion": "notation", "severity": "ok", "note": "Ingen fund." },
-    { "criterion": "hint-kvalitet", "severity": "ok", "note": "Hintet peger mod metoden (find største fælles divisor) uden at afsløre facit." }
+  "contentHash": "ee336f2ac3f2da5a4af2928254aaed94987a339aec52e5eca3753aa51987176b",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": [
+    "HF-MAT-C-02-02"
   ],
+  "reviewedDifficultyLevels": [
+    "foundational",
+    "standard",
+    "challenge"
+  ],
+  "reviewer": {
+    "kind": "claude_code_session",
+    "model": "claude-sonnet-5"
+  },
+  "findings": [
+    {
+      "criterion": "manuskript-sammenhæng",
+      "severity": "ok",
+      "note": "Forkortning til laveste fælles form, matcher lektionens metode (største fælles divisor)."
+    },
+    {
+      "criterion": "dansk sprogkvalitet",
+      "severity": "ok",
+      "note": "Klart dansk."
+    },
+    {
+      "criterion": "notation",
+      "severity": "ok",
+      "note": "Korrekt brøknotation."
+    },
+    {
+      "criterion": "hint-kvalitet",
+      "severity": "ok",
+      "note": "Peger mod GCD-metoden."
+    }
+  ],
+  "mathVerificationSnapshot": {
+    "passed": true,
+    "samplesChecked": 81,
+    "hasIndependentReferenceCheck": false,
+    "boundaryCasesChecked": 0
+  },
   "verdict": "approve",
-  "summary": "Dette er en reverificering under den strengere gennemgang (familien var allerede godkendt via den tidligere Anthropic-API-baserede review) — intet nyt fund, indholdet forbliver solidt.",
-  "knownLimitations": ["Reverificering af en allerede godkendt familie — kun 3 faste seeds undersøgt direkte."],
-  "reviewedAt": "2026-12-02T15:10:00.000Z"
+  "summary": "Reverificeret under v2. Ingen nye fund over 5 eksempler.",
+  "knownLimitations": [],
+  "reviewedAt": "2026-12-02T20:53:35.058Z"
 }

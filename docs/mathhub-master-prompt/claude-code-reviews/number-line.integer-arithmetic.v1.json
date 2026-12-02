@@ -2,20 +2,50 @@
   "schemaVersion": 1,
   "familyId": "number-line.integer-arithmetic.v1",
   "generatorVersion": "number-line-integer-v1",
-  "contentHash": "4e2ff53faff51560830b44d8fc74f533e407e775f3dc7009ea6db278cb265a15",
-  "reviewPolicyVersion": "claude-code-review-v1",
-  "reviewedLessonCodes": ["HF-MAT-C-01-02"],
-  "reviewedDifficultyLevels": ["standard"],
-  "reviewer": { "kind": "claude_code_session", "model": "claude-sonnet-5" },
-  "findings": [
-    { "criterion": "manuskript-sammenhæng", "severity": "ok", "note": "Dækker sammenligning af tal og addition/subtraktion som bevægelse på tallinjen, som manuskriptet beskriver." },
-    { "criterion": "dansk sprogkvalitet", "severity": "ok", "note": "Korrekt og klart dansk." },
-    { "criterion": "notation", "severity": "ok", "note": "Ingen fund." },
-    { "criterion": "hint-kvalitet", "severity": "ok", "note": "Hintene peger mod metoden (position på tallinjen, retning af bevægelse) uden at afsløre facit." },
-    { "criterion": "forklarings-kvalitet", "severity": "ok", "note": "Forklaringerne genbruger manuskriptets egen pointe om, at positionen (ikke cifrene) afgør størrelsen." }
+  "contentHash": "e061d1fb3f75d9a274a73e20a13f006bad333ac4e5e0ebc6573ce47052c1caf3",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": [
+    "HF-MAT-C-01-02"
   ],
+  "reviewedDifficultyLevels": [
+    "foundational",
+    "standard",
+    "challenge"
+  ],
+  "reviewer": {
+    "kind": "claude_code_session",
+    "model": "claude-sonnet-5"
+  },
+  "findings": [
+    {
+      "criterion": "manuskript-sammenhæng",
+      "severity": "ok",
+      "note": "Sammenligning og flytning på tallinjen, matcher lektionens metode."
+    },
+    {
+      "criterion": "dansk sprogkvalitet",
+      "severity": "ok",
+      "note": "Klart dansk."
+    },
+    {
+      "criterion": "notation",
+      "severity": "ok",
+      "note": "Korrekt."
+    },
+    {
+      "criterion": "hint-kvalitet",
+      "severity": "ok",
+      "note": "Peger mod tallinje-princippet."
+    }
+  ],
+  "mathVerificationSnapshot": {
+    "passed": true,
+    "samplesChecked": 81,
+    "hasIndependentReferenceCheck": false,
+    "boundaryCasesChecked": 0
+  },
   "verdict": "approve",
-  "summary": "Solid, fagligt og sprogligt korrekt, godt afstemt med manuskriptets egen tallinje-model.",
-  "knownLimitations": ["Kun 3 faste seeds undersøgt direkte; relied on math-verification.ts for matematisk korrekthed."],
-  "reviewedAt": "2026-12-02T14:50:00.000Z"
+  "summary": "Reverificeret under v2. Ingen nye fund.",
+  "knownLimitations": [],
+  "reviewedAt": "2026-12-02T20:53:35.058Z"
 }

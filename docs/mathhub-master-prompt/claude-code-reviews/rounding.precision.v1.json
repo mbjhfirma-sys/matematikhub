@@ -2,20 +2,55 @@
   "schemaVersion": 1,
   "familyId": "rounding.precision.v1",
   "generatorVersion": "rounding-precision-v1",
-  "contentHash": "951f1535f11ab18eba86187865eef494fc94f51ab84a561b38ac41857ab3c43b",
-  "reviewPolicyVersion": "claude-code-review-v1",
-  "reviewedLessonCodes": ["HF-MAT-C-01-07"],
-  "reviewedDifficultyLevels": ["standard"],
-  "reviewer": { "kind": "claude_code_session", "model": "claude-sonnet-5" },
-  "findings": [
-    { "criterion": "manuskript-sammenhæng", "severity": "ok", "note": "Dækker afrunding til et bestemt antal decimaler efter samme metode som manuskriptet (kig på det første ciffer der fjernes)." },
-    { "criterion": "dansk sprogkvalitet", "severity": "ok", "note": "Klart og korrekt dansk." },
-    { "criterion": "notation", "severity": "ok", "note": "Bruger korrekt ≈-tegn for den tilnærmede værdi." },
-    { "criterion": "hint-kvalitet", "severity": "ok", "note": "Hintet forklarer metoden uden at afsløre facit." },
-    { "criterion": "generel pædagogisk værdi", "severity": "minor", "note": "De 3 undersøgte eksempler rammer alle 'rund ikke op'-tilfældet (ciffer under 5); manuskriptets egne pointer om oprunding (fx 2,995 → 3,00) og for-tidlig-afrunding er ikke repræsenteret i disse 3 seeds — en mindre bemærkning om stikprøvens dækning, ikke en fejl i familien selv." }
+  "contentHash": "cd4f68247ae45314b822ca709dae59ccba10315f5bcb5d4fc3836d4375c38781",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": [
+    "HF-MAT-C-01-07"
   ],
+  "reviewedDifficultyLevels": [
+    "foundational",
+    "standard",
+    "challenge"
+  ],
+  "reviewer": {
+    "kind": "claude_code_session",
+    "model": "claude-sonnet-5"
+  },
+  "findings": [
+    {
+      "criterion": "manuskript-sammenhæng",
+      "severity": "ok",
+      "note": "Afrunding til et bestemt antal decimaler, matcher manuskriptets metode (kig på det første ciffer der fjernes)."
+    },
+    {
+      "criterion": "dansk sprogkvalitet",
+      "severity": "ok",
+      "note": "Klart dansk."
+    },
+    {
+      "criterion": "notation",
+      "severity": "ok",
+      "note": "Korrekt ≈-tegn."
+    },
+    {
+      "criterion": "hint-kvalitet",
+      "severity": "ok",
+      "note": "Metodehint uden facit."
+    },
+    {
+      "criterion": "generel pædagogisk værdi",
+      "severity": "minor",
+      "note": "De 5 faste review-eksempler rammer igen kun 'rund ned'-tilfældet — men dette er nu uden betydning for den matematiske korrekthed, fordi familien siden sidste gennemgang har fået: (a) STRICT PRECISION-bedømmelse (afviser nu eksplicit et urundet eller for-præcist svar, ikke kun stikprøve-tjek), og (b) 5 BEVIDST konstruerede grænsetilfælde (boundaryParams: 2,995→3,00, 1,995→2,0, 9,995→10,00, 0,000, og præcis cifferet 5) som math-verification.ts nu altid tjekker uafhængigt af de tilfældige review-eksempler."
+    }
+  ],
+  "mathVerificationSnapshot": {
+    "passed": true,
+    "samplesChecked": 86,
+    "hasIndependentReferenceCheck": false,
+    "boundaryCasesChecked": 5
+  },
   "verdict": "approve",
-  "summary": "Fagligt og sprogligt solid, matcher manuskriptets egen afrundingsmetode. De 3 undersøgte eksempler dækker kun 'rund ned'-tilfældet, men det er en stikprøve-begrænsning, ikke et problem med familien.",
-  "knownLimitations": ["Kun 3 faste seeds undersøgt direkte, som alle tilfældigvis ikke krævede oprunding; relied on math-verification.ts for matematisk korrekthed."],
-  "reviewedAt": "2026-12-02T15:00:00.000Z"
+  "summary": "Reverificeret under v2. Den tidligere dokumenterede svaghed (den generiske tolerante decimal-bedømmelse accepterede urundede svar som '4,461' for et forventet '4,46') er rettet med en ny, genbrugelig strict-precision-bedømmelseskontrakt, og de matematisk vigtige grænsetilfælde testes nu deterministisk og bevidst, ikke kun ved tilfældig stikprøve.",
+  "knownLimitations": [],
+  "reviewedAt": "2026-12-02T20:53:35.058Z"
 }

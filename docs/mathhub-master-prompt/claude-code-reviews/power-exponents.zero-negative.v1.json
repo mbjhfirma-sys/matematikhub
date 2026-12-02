@@ -2,20 +2,53 @@
   "schemaVersion": 1,
   "familyId": "power-exponents.zero-negative.v1",
   "generatorVersion": "power-exponents-v1",
-  "contentHash": "54148075f150ecdc4f3d660dd4f5d00824d284249a273a2c2d671cdad1a428f6",
-  "reviewPolicyVersion": "claude-code-review-v1",
-  "reviewedLessonCodes": ["HF-MAT-C-03-03"],
-  "reviewedDifficultyLevels": ["standard"],
-  "reviewer": { "kind": "claude_code_session", "model": "claude-sonnet-5" },
-  "findings": [
-    { "criterion": "manuskript-sammenhæng", "severity": "ok", "note": "Dækker a^0=1 og negative eksponenter som reciprok værdi, matcher manuskriptets tabel-mønster-metode." },
-    { "criterion": "dansk sprogkvalitet", "severity": "ok", "note": "Klart dansk." },
-    { "criterion": "notation", "severity": "ok", "note": "Korrekt." },
-    { "criterion": "forklarings-kvalitet", "severity": "minor", "note": "I eksemplet med negativt grundtal ((-4)^(-2)) bygger forklaringen først mønstret op med 'grundtallet 4' (uden fortegn) og tilføjer derefter fortegnskorrektionen separat. Det matcher manuskriptets egen to-trins metode (størrelse via mønster, fortegn separat), men formuleringen 'dividerer vi med grundtallet 4' kunne forveksles med at grundtallet faktisk er 4, ikke -4 — en lille klarhedsforbedring ville være at skrive 'det tallige grundtal' eller lignende." },
-    { "criterion": "hint-kvalitet", "severity": "ok", "note": "Eksemplet med negativt grundtal har et ekstra, relevant hint om fortegnsreglen." }
+  "contentHash": "105787b9b80c6310141b35d5dc91bf2c62ddfd562896338d32f79692027b4268",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": [
+    "HF-MAT-C-03-03"
   ],
+  "reviewedDifficultyLevels": [
+    "foundational",
+    "standard",
+    "challenge"
+  ],
+  "reviewer": {
+    "kind": "claude_code_session",
+    "model": "claude-sonnet-5"
+  },
+  "findings": [
+    {
+      "criterion": "manuskript-sammenhæng",
+      "severity": "ok",
+      "note": "Nulte/negativ eksponent via mønster-nedtælling, matcher manuskriptets egen video-tabel-metode."
+    },
+    {
+      "criterion": "dansk sprogkvalitet",
+      "severity": "ok",
+      "note": "Klart dansk."
+    },
+    {
+      "criterion": "notation",
+      "severity": "blocking",
+      "status": "fixed_during_review",
+      "note": "RETTET under denne gennemgang: for et negativt grundtal MED eksponent 0 brugte forklaringen fortegnsreglen 'eksponenten er lige, derfor positivt' som begrundelse — matematisk vildledende, da a^0=1 gælder for ETHVERT grundtal ≠ 0 uanset paritet, ikke fordi 0 'er lige' i fortegnsregel-forstand. Selve TALLET var korrekt (1), men begrundelsen kunne lære eleven en forkert generel regel. Tilføjet et særskilt, korrekt begrundet specialtilfælde for eksponent=0."
+    },
+    {
+      "criterion": "hint-kvalitet",
+      "severity": "ok",
+      "note": "Hintet for negativt grundtal er korrekt og uafhængigt af den rettede fejl i forklaringen."
+    }
+  ],
+  "mathVerificationSnapshot": {
+    "passed": true,
+    "samplesChecked": 81,
+    "hasIndependentReferenceCheck": false,
+    "boundaryCasesChecked": 0
+  },
   "verdict": "approve",
-  "summary": "Fagligt korrekt og matcher manuskriptets to-trins metode for negativt grundtal. En mindre formuleringsforbedring ville gøre størrelsesberegningens grundlag tydeligere.",
-  "knownLimitations": ["Kun 3 faste seeds undersøgt direkte; relied on math-verification.ts for matematisk korrekthed."],
-  "reviewedAt": "2026-12-02T15:25:00.000Z"
+  "summary": "Fandt og rettede en reel pædagogisk/matematisk begrundelsesfejl (ikke en forkert talværdi, men en forkert FORKLARING på hvorfor a^0=1 for negativt a). Content-hash-mekanismens 3→8 probe-seed-udvidelse fangede ændringen; den oprindelige 3-seed-hash gjorde det ikke (dokumenteret som en kendt, nu delvist adresseret begrænsning).",
+  "knownLimitations": [
+    "Den matematiske RESULTATVÆRDI var aldrig forkert — kun forklaringens begrundelse for fortegnet ved eksponent=0. Ingen elever kan have fået forkert facit af denne fejl, kun en potentielt misvisende forklaring."
+  ],
+  "reviewedAt": "2026-12-02T20:53:35.058Z"
 }

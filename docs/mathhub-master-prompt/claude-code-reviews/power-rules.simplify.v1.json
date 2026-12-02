@@ -2,21 +2,50 @@
   "schemaVersion": 1,
   "familyId": "power-rules.simplify.v1",
   "generatorVersion": "power-rules-v1",
-  "contentHash": "739e2a6f5f4ea172f433209b0ac3b32c5761f567da354e8f608a94fc1335e10c",
-  "reviewPolicyVersion": "claude-code-review-v1",
-  "reviewedLessonCodes": ["HF-MAT-C-03-02"],
-  "reviewedDifficultyLevels": ["standard"],
-  "reviewer": { "kind": "claude_code_session", "model": "claude-sonnet-5" },
-  "findings": [
-    { "criterion": "manuskript-sammenhæng", "severity": "ok", "note": "Dækker potens-i-potens og potens af produkt/brøk, matcher manuskriptets egne regler." },
-    { "criterion": "dansk sprogkvalitet", "severity": "ok", "note": "Klart og korrekt dansk." },
-    { "criterion": "notation", "severity": "ok", "note": "Korrekt potensnotation." },
-    { "criterion": "hint-kvalitet", "severity": "ok", "note": "Peger mod den rigtige regel uden at afsløre facit." },
-    { "criterion": "forklarings-kvalitet", "severity": "minor", "note": "Mellemregningen viser ikke de konkrete talværdier for hver faktor (fx '8^3/2^3 = 64' uden at vise 512/8'), hvilket gør springet til facit lidt stort." },
-    { "criterion": "generel pædagogisk værdi", "severity": "minor", "note": "Eksemplet (8/2)^3 har en brøk der går op (8/2=4), så eleven kunne i princippet regne 4^3 direkte uden at bruge potensreglen — en brøk der ikke går helt op ville tydeligere kræve reglen." }
+  "contentHash": "ae5955d60540c07af721747abbf762654798df8fddc10f2b3caa987f206ee4c0",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": [
+    "HF-MAT-C-03-02"
   ],
+  "reviewedDifficultyLevels": [
+    "foundational",
+    "standard",
+    "challenge"
+  ],
+  "reviewer": {
+    "kind": "claude_code_session",
+    "model": "claude-sonnet-5"
+  },
+  "findings": [
+    {
+      "criterion": "manuskript-sammenhæng",
+      "severity": "ok",
+      "note": "Potensregler (potens af produkt/brøk, potens i potens), matcher lektionens metode."
+    },
+    {
+      "criterion": "dansk sprogkvalitet",
+      "severity": "ok",
+      "note": "Klart dansk."
+    },
+    {
+      "criterion": "notation",
+      "severity": "ok",
+      "note": "Korrekt."
+    },
+    {
+      "criterion": "hint-kvalitet",
+      "severity": "ok",
+      "note": "Regel-hint uden facit."
+    }
+  ],
+  "mathVerificationSnapshot": {
+    "passed": true,
+    "samplesChecked": 81,
+    "hasIndependentReferenceCheck": false,
+    "boundaryCasesChecked": 0
+  },
   "verdict": "approve",
-  "summary": "Dette er en reverificering under den strengere gennemgang (allerede godkendt). Fagligt korrekt; to mindre pædagogiske forbedringsmuligheder noteret (mellemregning, eksempelvalg), ikke blokerende.",
-  "knownLimitations": ["Reverificering af en allerede godkendt familie — kun 3 faste seeds undersøgt direkte."],
-  "reviewedAt": "2026-12-02T15:20:00.000Z"
+  "summary": "Reverificeret under v2. Ingen nye fund.",
+  "knownLimitations": [],
+  "reviewedAt": "2026-12-02T20:53:35.058Z"
 }

@@ -2,20 +2,50 @@
   "schemaVersion": 1,
   "familyId": "fraction-arithmetic.subtraction.v1",
   "generatorVersion": "fraction-arithmetic-v1",
-  "contentHash": "7f45dbeeb0817c03ab936ca453fe8a0a79f09620f1424357e0898575971e68e5",
-  "reviewPolicyVersion": "claude-code-review-v1",
-  "reviewedLessonCodes": ["HF-MAT-C-02-04"],
-  "reviewedDifficultyLevels": ["standard"],
-  "reviewer": { "kind": "claude_code_session", "model": "claude-sonnet-5" },
-  "findings": [
-    { "criterion": "manuskript-sammenhæng", "severity": "ok", "note": "Dækker subtraktion med ens og forskellige nævnere, inklusive negativt resultat, som manuskriptet beskriver." },
-    { "criterion": "dansk sprogkvalitet", "severity": "blocking", "note": "RETTET under denne gennemgang (samme fejl som fraction-arithmetic.addition.v1): redundant 'raw = reduceret' selv når identiske. Rettet med samme fælles hjælpefunktion." },
-    { "criterion": "notation", "severity": "ok", "note": "Negativt resultat vises korrekt med minus foran tælleren." },
-    { "criterion": "hint-kvalitet", "severity": "ok", "note": "Peger mod fællesnævner-metoden uden at afsløre facit." },
-    { "criterion": "misconception-feedback", "severity": "ok", "note": "Har en specifik fejltype-genkendelse for 'træk fra på tværs'." }
+  "contentHash": "773c1130c73ce47118b63c373cbc2e2a324c155c5b814b92140f42f286f777b7",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": [
+    "HF-MAT-C-02-04"
   ],
+  "reviewedDifficultyLevels": [
+    "foundational",
+    "standard",
+    "challenge"
+  ],
+  "reviewer": {
+    "kind": "claude_code_session",
+    "model": "claude-sonnet-5"
+  },
+  "findings": [
+    {
+      "criterion": "manuskript-sammenhæng",
+      "severity": "ok",
+      "note": "Matcher lektionens egen metode."
+    },
+    {
+      "criterion": "dansk sprogkvalitet",
+      "severity": "ok",
+      "note": "Klart dansk."
+    },
+    {
+      "criterion": "notation",
+      "severity": "ok",
+      "note": "Korrekt brøknotation gennem alle 5 eksempler."
+    },
+    {
+      "criterion": "hint-kvalitet",
+      "severity": "ok",
+      "note": "Peger mod metoden uden at afsløre facit."
+    }
+  ],
+  "mathVerificationSnapshot": {
+    "passed": true,
+    "samplesChecked": 81,
+    "hasIndependentReferenceCheck": false,
+    "boundaryCasesChecked": 0
+  },
   "verdict": "approve",
-  "summary": "Samme redundans-fejl som addition.v1, rettet med den samme fælles hjælpefunktion. Indholdet er herefter klart og fagligt korrekt, inklusive det negative resultat.",
-  "knownLimitations": ["Se fraction-arithmetic.addition.v1's rapport for detaljer om den delte rettelse."],
-  "reviewedAt": "2026-12-02T15:10:00.000Z"
+  "summary": "Reverificeret under v2. De 5 eksempler dækker nu også negative differenser (1/6−2/7=-5/42), som ikke var repræsenteret i den oprindelige 3-eksempel-stikprøve — korrekt håndteret.",
+  "knownLimitations": [],
+  "reviewedAt": "2026-12-02T20:53:35.058Z"
 }
