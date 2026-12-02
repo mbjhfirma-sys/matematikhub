@@ -14,15 +14,20 @@ import { getTotalXp } from "@/lib/xp/get-total";
 import { PracticeRunner } from "@/components/practice/PracticeRunner";
 import { OpgaveloeserRunner } from "@/components/opgaveloeser/OpgaveloeserRunnerDynamic";
 import { Card } from "@/components/ui/Card";
+import { UdforskSessionBanner } from "@/components/udforsk/UdforskSessionBanner";
 
 type TangentQuestion = Extract<ClientQuestion, { activityType: "tangent_line" }>;
 
 export default async function DemonstratePage({
   params,
+  searchParams,
 }: {
   params: Promise<{ lessonId: string }>;
+  searchParams: Promise<{ udforsk?: string }>;
 }) {
   const { lessonId } = await params;
+  const { udforsk } = await searchParams;
+  const fromUdforsk = udforsk === "1";
   const user = await requireUser();
 
   const [lesson] = await db.select().from(lessons).where(eq(lessons.id, lessonId)).limit(1);
@@ -60,6 +65,7 @@ export default async function DemonstratePage({
     if (DynamicWidget && family && modeAwarenessSatisfied) {
       return (
         <div className="mx-auto flex max-w-3xl flex-col gap-8">
+          {fromUdforsk && <UdforskSessionBanner currentLessonId={lesson.id} />}
           <div>
             <p className="text-sm text-neutral-400">
               <Link href={`/lessons/${lesson.id}`} className="hover:text-neutral-600 dark:hover:text-neutral-300">
