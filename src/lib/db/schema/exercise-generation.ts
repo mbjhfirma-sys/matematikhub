@@ -32,6 +32,33 @@ export const exerciseFamilyApprovals = pgTable("exercise_family_approvals", {
    * "nothing to compare against" rather than a forced re-review.
    */
   contentHash: text("content_hash"),
+  /**
+   * Autonomous QA directive (§5): "distinguish automatically verified
+   * content from human-reviewed content... never falsely label AI-reviewed
+   * content as approved by a qualified mathematics teacher." `reviewer`
+   * alone is a free-text field a human reads, not something code should
+   * ever string-sniff to tell the two apart — this is the real,
+   * machine-checked distinction. Defaults to "human" so every pre-existing
+   * row (and every row inserted through the unchanged approveFamily/
+   * requestFamilyChanges human path) keeps its true provenance without a
+   * backfill.
+   */
+  approvalSource: text("approval_source").notNull().default("human"),
+  /** Structured result of the deterministic math-verification gate
+   * (§2) that ran before this decision — null for human-only rows that
+   * predate this gate. Never the authority on correctness by itself; it
+   * records what the deterministic checks found, for audit and for the
+   * Exercise Studio dashboard (§8) to display. */
+  mathVerification: jsonb("math_verification"),
+  /** Structured findings from the AI educational review (§3) — null for
+   * rows that never went through it (human-only approvals, or automated
+   * rows that failed the math gate before AI review ever ran). */
+  aiReviewFindings: jsonb("ai_review_findings"),
+  /** Which model produced `aiReviewFindings`, e.g. "claude-sonnet-5-5" —
+   * null when no AI review ran. Recorded per-row (not assumed from a
+   * global constant) so a future model change doesn't retroactively
+   * misattribute an older decision. */
+  aiModel: text("ai_model"),
 });
 
 /**
