@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "familyId": "rounding.precision.v1",
+  "generatorVersion": "rounding-precision-v1",
+  "contentHash": "951f1535f11ab18eba86187865eef494fc94f51ab84a561b38ac41857ab3c43b",
+  "reviewPolicyVersion": "claude-code-review-v1",
+  "reviewedLessonCodes": ["HF-MAT-C-01-07"],
+  "reviewedDifficultyLevels": ["standard"],
+  "reviewer": { "kind": "claude_code_session", "model": "claude-sonnet-5" },
+  "findings": [
+    { "criterion": "manuskript-sammenhæng", "severity": "ok", "note": "Dækker afrunding til et bestemt antal decimaler efter samme metode som manuskriptet (kig på det første ciffer der fjernes)." },
+    { "criterion": "dansk sprogkvalitet", "severity": "ok", "note": "Klart og korrekt dansk." },
+    { "criterion": "notation", "severity": "ok", "note": "Bruger korrekt ≈-tegn for den tilnærmede værdi." },
+    { "criterion": "hint-kvalitet", "severity": "ok", "note": "Hintet forklarer metoden uden at afsløre facit." },
+    { "criterion": "generel pædagogisk værdi", "severity": "minor", "note": "De 3 undersøgte eksempler rammer alle 'rund ikke op'-tilfældet (ciffer under 5); manuskriptets egne pointer om oprunding (fx 2,995 → 3,00) og for-tidlig-afrunding er ikke repræsenteret i disse 3 seeds — en mindre bemærkning om stikprøvens dækning, ikke en fejl i familien selv." }
+  ],
+  "verdict": "approve",
+  "summary": "Fagligt og sprogligt solid, matcher manuskriptets egen afrundingsmetode. De 3 undersøgte eksempler dækker kun 'rund ned'-tilfældet, men det er en stikprøve-begrænsning, ikke et problem med familien.",
+  "knownLimitations": ["Kun 3 faste seeds undersøgt direkte, som alle tilfældigvis ikke krævede oprunding; relied on math-verification.ts for matematisk korrekthed."],
+  "reviewedAt": "2026-12-02T15:00:00.000Z"
+}

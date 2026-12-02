@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "familyId": "root-meaning.square-root.v1",
+  "generatorVersion": "root-meaning-square-root-v1",
+  "contentHash": "2d27461213acc78fca88050ca50bf9bfd1c6ab2671da4f20bcc5956265dce683",
+  "reviewPolicyVersion": "claude-code-review-v1",
+  "reviewedLessonCodes": ["HF-MAT-C-03-04"],
+  "reviewedDifficultyLevels": ["standard"],
+  "reviewer": { "kind": "claude_code_session", "model": "claude-sonnet-5" },
+  "findings": [
+    { "criterion": "manuskript-sammenhæng", "severity": "ok", "note": "Dækker kvadratrod af perfekte kvadrater, matcher manuskriptets geometriske forklaring." },
+    { "criterion": "dansk sprogkvalitet", "severity": "ok", "note": "Klart og korrekt dansk." },
+    { "criterion": "notation", "severity": "ok", "note": "Korrekt rodtegn-notation." },
+    { "criterion": "hint-kvalitet", "severity": "ok", "note": "Peger mod metoden uden at afsløre facit." },
+    { "criterion": "generel pædagogisk værdi", "severity": "minor", "note": "Alle 3 undersøgte eksempler bruger perfekte kvadrater (64, 16, 9); manuskriptets egen pointe om ikke-perfekte kvadrater (√10, √20, indkredsning mellem to hele tal) er ikke repræsenteret i disse 3 seeds — en stikprøve-bemærkning, ikke nødvendigvis en mangel i familien selv." }
+  ],
+  "verdict": "approve",
+  "summary": "Dette er en reverificering under den strengere gennemgang (allerede godkendt). Fagligt og sprogligt solid for perfekte kvadrater; stikprøven dækkede ikke manuskriptets ikke-perfekte-kvadrat-eksempler.",
+  "knownLimitations": ["Reverificering af en allerede godkendt familie — kun 3 faste seeds undersøgt direkte, alle perfekte kvadrater."],
+  "reviewedAt": "2026-12-02T15:25:00.000Z"
+}

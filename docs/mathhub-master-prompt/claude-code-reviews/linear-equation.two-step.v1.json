@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "familyId": "linear-equation.two-step.v1",
+  "generatorVersion": "linear-equation-v1",
+  "contentHash": "eae8e3b01551abed2e3711d6273d27dada15d8d14b4de7362f0ada5f9088516f",
+  "reviewPolicyVersion": "claude-code-review-v1",
+  "reviewedLessonCodes": ["HF-MAT-C-05-06"],
+  "reviewedDifficultyLevels": ["standard"],
+  "reviewer": { "kind": "claude_code_session", "model": "claude-sonnet-5" },
+  "findings": [
+    { "criterion": "manuskript-sammenhæng", "severity": "ok", "note": "Opgaverne følger manuskriptets egen rækkefølge (fjern konstant led først, divider med koefficienten bagefter) og dækker både positiv og negativ koefficient." },
+    { "criterion": "dansk sprogkvalitet", "severity": "blocking", "note": "RETTET under denne gennemgang: forklaringen brugte bydeform ('skal du først træk 5 fra', 'skal du divider med -4') i stedet for infinitiv ('skal du trække 5 fra', 'skal du dividere med -4') — en reel, gennemgående grammatikfejl i alle eksempler. Fixet i buildExplanationDa; verificeret på ny." },
+    { "criterion": "hint-kvalitet", "severity": "ok", "note": "Hintene peger mod metoden (fjern konstant først, derefter koefficient) uden at afsløre facit." },
+    { "criterion": "notation", "severity": "ok", "note": "Fortegn og decimalnotation er korrekt." }
+  ],
+  "verdict": "approve",
+  "summary": "Fandt og rettede en reel, gennemgående dansk grammatikfejl (bydeform i stedet for infinitiv efter 'skal du') i forklaringsteksten. Efter rettelsen er indholdet fagligt og sprogligt solidt.",
+  "knownLimitations": ["Grammatikfejlen blev rettet i kildekoden under denne gennemgang, ikke kun registreret som et fund — reviewet gennemgang er derfor af den RETTEDE version (contentHash ovenfor matcher den rettede kode)."],
+  "reviewedAt": "2026-12-02T14:55:00.000Z"
+}

@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "familyId": "negative-numbers.sign-rules.v1",
+  "generatorVersion": "negative-numbers-v1",
+  "contentHash": "11b922ad3af6030c37258b76f96854432eb7ac3f7498bd221ca12f8c457eb960",
+  "reviewPolicyVersion": "claude-code-review-v1",
+  "reviewedLessonCodes": ["HF-MAT-C-01-04"],
+  "reviewedDifficultyLevels": ["standard"],
+  "reviewer": { "kind": "claude_code_session", "model": "claude-sonnet-5" },
+  "findings": [
+    { "criterion": "manuskript-sammenhæng", "severity": "ok", "note": "Dækker addition/subtraktion/multiplikation/division med negative tal og fortegnsreglen, som manuskriptet beskriver." },
+    { "criterion": "dansk sprogkvalitet", "severity": "ok", "note": "Korrekt og klart dansk." },
+    { "criterion": "notation", "severity": "ok", "note": "Ingen fund." },
+    { "criterion": "hint-kvalitet", "severity": "ok", "note": "Hintene peger mod fortegnsreglen uden at afsløre facit." },
+    { "criterion": "misconception-feedback", "severity": "minor", "note": "Familien har ingen specifik fejltype-genkendelse, selvom lektionens centrale pointe (dobbelt fortegn, fx 5 − (−3) vs. 5 + (−3)) er en oplagt kandidat til en specifik misconception-hook." }
+  ],
+  "verdict": "approve",
+  "summary": "Fagligt og sprogligt solid, dækker fortegnsreglen korrekt for alle fire regningsarter. Kunne med fordel have en specifik fejltype-genkendelse for dobbelt-fortegn-forveksling.",
+  "knownLimitations": ["Kun 3 faste seeds undersøgt direkte; relied on math-verification.ts for matematisk korrekthed."],
+  "reviewedAt": "2026-12-02T15:00:00.000Z"
+}

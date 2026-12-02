@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "familyId": "number-representations.convert.v1",
+  "generatorVersion": "number-representations-v1",
+  "contentHash": "f2c4d70ec32248a48b7bbd8688ea38d99dca9443d0c0f6dc97014aa1922e0875",
+  "reviewPolicyVersion": "claude-code-review-v1",
+  "reviewedLessonCodes": ["HF-MAT-C-01-06"],
+  "reviewedDifficultyLevels": ["standard"],
+  "reviewer": { "kind": "claude_code_session", "model": "claude-sonnet-5" },
+  "findings": [
+    { "criterion": "manuskript-sammenhæng", "severity": "ok", "note": "Dækker omregning mellem brøk/decimaltal/procent præcis som manuskriptets eget eksempel (25/100 = 1/4 = 0,25 = 25%)." },
+    { "criterion": "dansk sprogkvalitet", "severity": "blocking", "note": "RETTET under denne gennemgang: forklaringen gentog cirkulært det allerede givne tal, fx '5 % svarer til: brøken 1/20, decimaltallet 0,05, og 5 %' — den givne værdi optrådte to gange, hvilket var forvirrende snarere end oplysende. Omskrevet til en ikke-cirkulær formulering; verificeret på ny." },
+    { "criterion": "notation", "severity": "ok", "note": "Korrekt dansk decimalkomma og procenttegn." },
+    { "criterion": "hint-kvalitet", "severity": "ok", "note": "Hintene peger mod den rigtige omregningsmetode uden at afsløre facit." }
+  ],
+  "verdict": "approve",
+  "summary": "Fandt og rettede en reel sproglig cirkularitet i forklaringen, hvor den givne værdi blev gentaget i facit-listen. Efter rettelsen er forklaringen klar og ikke-cirkulær.",
+  "knownLimitations": ["Rettelsen blev udført i kildekoden under denne gennemgang, ikke kun registreret som et fund — reviewet gennemgang er derfor af den RETTEDE version (contentHash ovenfor matcher den rettede kode)."],
+  "reviewedAt": "2026-12-02T15:00:00.000Z"
+}

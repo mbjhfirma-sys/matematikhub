@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "familyId": "root-meaning.nth-root.v1",
+  "generatorVersion": "root-meaning-nth-root-v1",
+  "contentHash": "c37fccec19cdccd4dc4fa5e6b5ce1e48c7f8130637972a7102a98d94361e9077",
+  "reviewPolicyVersion": "claude-code-review-v1",
+  "reviewedLessonCodes": ["HF-MAT-C-03-05"],
+  "reviewedDifficultyLevels": ["standard"],
+  "reviewer": { "kind": "claude_code_session", "model": "claude-sonnet-5" },
+  "findings": [
+    { "criterion": "manuskript-sammenhæng", "severity": "ok", "note": "Dækker kubikrod/n'te rod af perfekte tal, matcher manuskriptets egen metode." },
+    { "criterion": "dansk sprogkvalitet", "severity": "ok", "note": "Klart og korrekt dansk." },
+    { "criterion": "notation", "severity": "ok", "note": "Korrekt rodtegn med orden (³√, ⁴√)." },
+    { "criterion": "hint-kvalitet", "severity": "ok", "note": "Peger mod metoden uden at afsløre facit." },
+    { "criterion": "generel pædagogisk værdi", "severity": "minor", "note": "De 3 eksempler bruger kun positive tal under roden; manuskriptets pointe om lige vs. ulige rod af negative tal (³√(−8) vs. ⁴√(−81)) er ikke repræsenteret i disse 3 seeds." }
+  ],
+  "verdict": "approve",
+  "summary": "Dette er en reverificering under den strengere gennemgang (allerede godkendt). Fagligt og sprogligt solid for positive tal; stikprøven dækkede ikke lige/ulige-rod-af-negativt-tal-pointen.",
+  "knownLimitations": ["Reverificering af en allerede godkendt familie — kun 3 faste seeds undersøgt direkte, alle med positive tal under roden."],
+  "reviewedAt": "2026-12-02T15:30:00.000Z"
+}

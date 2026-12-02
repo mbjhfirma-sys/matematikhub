@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "familyId": "fraction-arithmetic.division.v1",
+  "generatorVersion": "fraction-arithmetic-v1",
+  "contentHash": "e6cc2e0b56d98dd424a491ea69e889cd440117f9b3140794a205a2b89a379c12",
+  "reviewPolicyVersion": "claude-code-review-v1",
+  "reviewedLessonCodes": ["HF-MAT-C-02-06"],
+  "reviewedDifficultyLevels": ["standard"],
+  "reviewer": { "kind": "claude_code_session", "model": "claude-sonnet-5" },
+  "findings": [
+    { "criterion": "manuskript-sammenhæng", "severity": "ok", "note": "Dækker 'vend om og gang' metoden, matcher manuskriptets egne eksempler." },
+    { "criterion": "dansk sprogkvalitet", "severity": "ok", "note": "Verificeret: redundans-fejlen fra addition/subtraction/multiplication (samme fil) var allerede rettet før denne gennemgang og er korrekt — 1/7 ÷ 1/2 = 2/7 vises nu uden redundant gentagelse, mens genuint forskellige reduktioner (2/6 = 1/3) stadig vises korrekt." },
+    { "criterion": "notation", "severity": "ok", "note": "Korrekt brøknotation." },
+    { "criterion": "hint-kvalitet", "severity": "ok", "note": "Peger mod 'vend om og gang' uden at afsløre facit." },
+    { "criterion": "misconception-feedback", "severity": "ok", "note": "Har en specifik fejltype-genkendelse for 'glemte at vende brøken'." }
+  ],
+  "verdict": "approve",
+  "summary": "Solid, korrekt matematisk og sprogligt. Den delte redundans-rettelse (se addition.v1's rapport) virker korrekt for både genuint forskellige og identiske raw/reduceret-tilfælde.",
+  "knownLimitations": ["Kun 3 faste seeds undersøgt direkte; relied on math-verification.ts for matematisk korrekthed."],
+  "reviewedAt": "2026-12-02T15:15:00.000Z"
+}

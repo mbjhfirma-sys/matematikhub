@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "familyId": "fraction-meaning.visualize.v1",
+  "generatorVersion": "fraction-meaning-v1",
+  "contentHash": "4b2ddda9ba9b02ce1380f9bb6d9976d2c87ca577a67410a54c73d6c7e034fe9a",
+  "reviewPolicyVersion": "claude-code-review-v1",
+  "reviewedLessonCodes": ["HF-MAT-C-02-01"],
+  "reviewedDifficultyLevels": ["standard"],
+  "reviewer": { "kind": "claude_code_session", "model": "claude-sonnet-5" },
+  "findings": [
+    { "criterion": "manuskript-sammenhæng", "severity": "ok", "note": "Dækker tæller/nævner/brøkstreg og en brøk større end 1, som manuskriptets pizza-eksempel." },
+    { "criterion": "dansk sprogkvalitet", "severity": "ok", "note": "Klart og korrekt dansk." },
+    { "criterion": "notation", "severity": "ok", "note": "Korrekt tæller/nævner-notation." },
+    { "criterion": "hint-kvalitet", "severity": "ok", "note": "Hintet forklarer metoden (tæl dele i alt, tæl markerede dele) uden at afsløre facit." },
+    { "criterion": "forklarings-kvalitet", "severity": "ok", "note": "Forklaringen for brøker større end 1 (5/4) oversætter korrekt til blandet form (1 1/4), som matcher manuskriptets egen tallinje-pointe." }
+  ],
+  "verdict": "approve",
+  "summary": "Fagligt og sprogligt solid, dækker brøkbegrebet (del af helhed, brøk større end 1) som manuskriptet beskriver det.",
+  "knownLimitations": ["Vurderet ud fra tekstbeskrivelsen af figuren (promptDa/hintsDa/explanationDa), ikke den faktiske renderede grafik; kun 3 faste seeds undersøgt direkte."],
+  "reviewedAt": "2026-12-02T15:05:00.000Z"
+}

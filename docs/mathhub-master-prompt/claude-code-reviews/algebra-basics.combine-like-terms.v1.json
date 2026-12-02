@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "familyId": "algebra-basics.combine-like-terms.v1",
+  "generatorVersion": "algebra-reduce-v1",
+  "contentHash": "d29535de5247b1beb476a3b05909b704434bed9db8a01e23a2ebc122b7cb7645",
+  "reviewPolicyVersion": "claude-code-review-v1",
+  "reviewedLessonCodes": ["HF-MAT-C-04-03"],
+  "reviewedDifficultyLevels": ["standard"],
+  "reviewer": { "kind": "claude_code_session", "model": "claude-sonnet-5" },
+  "findings": [
+    { "criterion": "manuskript-sammenhæng", "severity": "ok", "note": "Dækker samling af ens led (x², x, konstant), matcher manuskriptets egne eksempler inkl. kontrol ved indsættelse." },
+    { "criterion": "dansk sprogkvalitet", "severity": "ok", "note": "Klart dansk." },
+    { "criterion": "notation", "severity": "blocking", "note": "RETTET under denne gennemgang: forklaringen blandede to notationer for anden potens inden for samme sætning — 'x²' (unicode-hævet) i mellemregningerne, men 'x^2' (caretnotation, fra den delte formatPolynomial-funktion) i den afsluttende 'Samlet: ...'-sætning. Rettet til konsekvent 'x^2' gennem hele forklaringen, matchende den delte formateringskonvention." },
+    { "criterion": "hint-kvalitet", "severity": "ok", "note": "Peger mod metoden (kun ens led kan samles) uden at afsløre facit." }
+  ],
+  "verdict": "approve",
+  "summary": "Fandt og rettede en reel notationsinkonsistens (blandet x²/x^2 inden for samme forklaring). Efter rettelsen er notationen konsekvent.",
+  "knownLimitations": ["Rettelsen blev udført i kildekoden under denne gennemgang, ikke kun registreret som et fund — reviewet gennemgang er derfor af den RETTEDE version (contentHash ovenfor matcher den rettede kode)."],
+  "reviewedAt": "2026-12-02T15:30:00.000Z"
+}

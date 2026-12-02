@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "familyId": "basic-arithmetic.four-operations.v1",
+  "generatorVersion": "basic-arithmetic-v1",
+  "contentHash": "9f177fc17f48895551d2fd4f04dd35aa440204c64825efcda9d5a3416493b84a",
+  "reviewPolicyVersion": "claude-code-review-v1",
+  "reviewedLessonCodes": ["HF-MAT-C-01-03"],
+  "reviewedDifficultyLevels": ["standard"],
+  "reviewer": { "kind": "claude_code_session", "model": "claude-sonnet-5" },
+  "findings": [
+    { "criterion": "manuskript-sammenhæng", "severity": "ok", "note": "Opgaverne bruger kun de tilladte fortegnskombinationer (aldrig to negative tal ved multiplikation/division, som hører til næste lektion)." },
+    { "criterion": "dansk sprogkvalitet", "severity": "blocking", "note": "RETTET under denne gennemgang: en generisk skabelon ('Her {opName} du A og B') gav grammatisk forkerte sætninger for addition ('Her lægger sammen du -5 og -19' — forkert ordstilling for et sammensat verbum) og division ('Her dividerer du 4 og -4' — forkert forholdsord, skal være 'med' ikke 'og'). Omskrevet til én korrekt sætning pr. regningsart; verificeret på ny for alle fire regningsarter." },
+    { "criterion": "hint-kvalitet", "severity": "ok", "note": "Hintene passer til regningsarten og afslører ikke facit." },
+    { "criterion": "forklarings-kvalitet", "severity": "minor", "note": "Forklaringen angiver kun facit og den bogstavelige udregning, uden at nævne kontrol med den modsatte regningsart (fx (-1)·4 = -4 som check på -4 ÷ 1), selvom det er et centralt begreb i lektionens læringsmål." }
+  ],
+  "verdict": "approve",
+  "summary": "Fandt og rettede to reelle danske grammatikfejl (forkert ordstilling ved addition, forkert forholdsord ved division) i den generiske forklarings-skabelon. Efter rettelsen er sproget korrekt for alle fire regningsarter.",
+  "knownLimitations": ["Grammatikfejlen blev rettet i kildekoden under denne gennemgang, ikke kun registreret som et fund — reviewet gennemgang er derfor af den RETTEDE version (contentHash ovenfor matcher den rettede kode). Den mindre pædagogiske forbedring (kontrol med modsat regningsart) blev ikke implementeret."],
+  "reviewedAt": "2026-12-02T14:55:00.000Z"
+}

@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "familyId": "number-sets.classify.v1",
+  "generatorVersion": "number-sets-classify-v1",
+  "contentHash": "1a9bbad641c49672b2e287f231a1600c6bd6d37a56e50d33a234b16446500620",
+  "reviewPolicyVersion": "claude-code-review-v1",
+  "reviewedLessonCodes": ["HF-MAT-C-01-01"],
+  "reviewedDifficultyLevels": ["standard"],
+  "reviewer": { "kind": "claude_code_session", "model": "claude-sonnet-5" },
+  "findings": [
+    { "criterion": "manuskript-sammenhæng", "severity": "ok", "note": "Dækker præcis de fire talmængder fra manuskriptet og bruger samme indlejrede-cirkel-model." },
+    { "criterion": "dansk sprogkvalitet", "severity": "ok", "note": "Klart og korrekt dansk." },
+    { "criterion": "notation", "severity": "ok", "note": "Ingen fund." },
+    { "criterion": "hint-kvalitet", "severity": "ok", "note": "Hintet for √13 gentager manuskriptets egen pointe ('rodtegn gør ikke i sig selv irrationalt') uden at afsløre facit; hintet for 0,375/19 peger korrekt mod metoden (start med den mindste mængde)." },
+    { "criterion": "forklarings-kvalitet", "severity": "ok", "note": "Forklaringerne begrunder klassifikationen (fx 'kan ikke skrives som en brøk, så irrationalt')." }
+  ],
+  "verdict": "approve",
+  "summary": "Solid, fagligt og sprogligt korrekt, godt afstemt med manuskriptets egen model for talmængder.",
+  "knownLimitations": ["Kun 3 faste seeds undersøgt direkte; relied on math-verification.ts for matematisk korrekthed."],
+  "reviewedAt": "2026-12-02T14:50:00.000Z"
+}

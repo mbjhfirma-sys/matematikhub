@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "familyId": "power-meaning.evaluate.v1",
+  "generatorVersion": "power-meaning-v1",
+  "contentHash": "6b4f5277f14cfbad2d6672d977d8150011a760364d199a15720b49ec88486131",
+  "reviewPolicyVersion": "claude-code-review-v1",
+  "reviewedLessonCodes": ["HF-MAT-C-03-01"],
+  "reviewedDifficultyLevels": ["standard"],
+  "reviewer": { "kind": "claude_code_session", "model": "claude-sonnet-5" },
+  "findings": [
+    { "criterion": "manuskript-sammenhæng", "severity": "ok", "note": "Dækker grundtal/eksponent og fortegn ved parentes, matcher manuskriptets egne eksempler ((-3)^2 vs -3^2)." },
+    { "criterion": "dansk sprogkvalitet", "severity": "ok", "note": "Klart og korrekt dansk." },
+    { "criterion": "notation", "severity": "ok", "note": "Korrekt brug af parentes om negativt grundtal." },
+    { "criterion": "hint-kvalitet", "severity": "ok", "note": "Peger mod metoden (skriv potensen ud som gentagen multiplikation) uden at afsløre facit." },
+    { "criterion": "misconception-feedback", "severity": "ok", "note": "Har en specifik fejltype-genkendelse." }
+  ],
+  "verdict": "approve",
+  "summary": "Dette er en reverificering under den strengere gennemgang (allerede godkendt via den tidligere Anthropic-API-baserede review) — intet nyt fund, indholdet forbliver solidt.",
+  "knownLimitations": ["Reverificering af en allerede godkendt familie — kun 3 faste seeds undersøgt direkte."],
+  "reviewedAt": "2026-12-02T15:20:00.000Z"
+}
