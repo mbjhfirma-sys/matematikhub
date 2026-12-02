@@ -103,7 +103,10 @@ test.describe("approved dynamic families appear and work inside the real lesson 
     const expectedRounded = Math.round(answer * 10) / 10;
     await page.getByPlaceholder(`${unknownLetter} = ?`).fill(String(expectedRounded));
     await page.getByRole("button", { name: "Tjek", exact: true }).click();
-    await expect(page.getByText(`= ${expectedRounded} cm.`)).toBeVisible({ timeout: 10000 });
+    // Danish decimal comma, not JS's own dot — explainTriangleTask renders
+    // "4,5 cm.", confirmed fixed (and caught by the autonomous QA
+    // pipeline's AI educational review) earlier this session.
+    await expect(page.getByText(`= ${String(expectedRounded).replace(".", ",")} cm.`)).toBeVisible({ timeout: 10000 });
 
     // Completion feeds back into LessonStepPath's own step-done tracking via
     // the onGraded prop — navigate away, then confirm this step's own button

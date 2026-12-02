@@ -149,7 +149,9 @@ test.describe("dynamically generated triangle_task, via /practice-dynamic (HF-MA
     // 9 + 13: contextual feedback (the generated worked explanation,
     // including the new natural-language framing) and completion.
     await expect(page.getByText(/Derfor bruger vi sinus/)).toBeVisible();
-    await expect(page.getByText(`= ${expectedRounded} cm.`)).toBeVisible();
+    // Danish decimal comma, not JS's own dot — see the matching note in
+    // generated-practice-in-lesson-flow.spec.ts.
+    await expect(page.getByText(`= ${String(expectedRounded).replace(".", ",")} cm.`)).toBeVisible();
 
     // 15: visiting again now generates a genuinely NEW instance (the
     // previous one is complete) — different parameters, not the same
