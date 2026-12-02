@@ -1,6 +1,7 @@
 import { randInt, pick, type Rng } from "../rng";
 import type { ExerciseFamilyDefinition, ExerciseLessonContext } from "../types";
 import type { DecimalField } from "@/lib/curriculum-pipeline/answer-kinds";
+import { verifyNumericExpressionValue } from "../quality/reference-checks";
 
 /**
  * order-of-operations.evaluate.v1 — HF-MAT-C-01-05 ("Regningsarternes
@@ -130,6 +131,25 @@ export const orderOfOperationsEvaluateFamily: ExerciseFamilyDefinition<OrderOfOp
   },
 
   validateParams,
+
+  referenceCheck(params, answerKey) {
+    let expr: string;
+    switch (params.variant) {
+      case 1:
+        expr = `${params.a}+${params.b}*${params.c}`;
+        break;
+      case 2:
+        expr = `(${params.a}+${params.b})*${params.c}`;
+        break;
+      case 3:
+        expr = `(${params.a}+${params.b})^{2}+${params.d}/${params.e}-${params.f}*${params.g}`;
+        break;
+      case 4:
+        expr = `${params.a}/${params.b}*${params.c}`;
+        break;
+    }
+    return verifyNumericExpressionValue(expr, answerKey.expected, 1e-9);
+  },
 
   buildPromptDa(params) {
     return `Udregn, i den rigtige rækkefølge: ${buildPromptExpression(params)}`;

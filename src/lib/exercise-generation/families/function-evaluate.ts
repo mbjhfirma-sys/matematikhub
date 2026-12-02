@@ -1,6 +1,7 @@
 import { randInt, pick, type Rng } from "../rng";
 import type { ExerciseFamilyDefinition, ExerciseLessonContext } from "../types";
 import type { DecimalField } from "@/lib/curriculum-pipeline/answer-kinds";
+import { verifyNumericExpressionValue } from "../quality/reference-checks";
 
 /**
  * Two HF-MAT-C-09 families sharing the "evaluate f at a given input"
@@ -57,6 +58,10 @@ export const functionNotationEvaluateFamily: ExerciseFamilyDefinition<FunctionNo
   },
 
   validateParams: validateNotationParams,
+
+  referenceCheck(params, answerKey) {
+    return verifyNumericExpressionValue(`${params.a}*${params.inputX}+${params.b}`, answerKey.expected, 1e-9);
+  },
 
   buildPromptDa(params) {
     return `Funktionen f er givet ved f(x) = ${lineLabel(params.a, params.b)}. Bestem f(${params.inputX}).`;
@@ -157,6 +162,16 @@ export const functionValuesEvaluateFamily: ExerciseFamilyDefinition<FunctionValu
   },
 
   validateParams: validateValuesParams,
+
+  referenceCheck(params, answerKey) {
+    const expr =
+      params.shape === "linear"
+        ? `${params.a}*${params.inputX}+${params.b}`
+        : params.shape === "quadratic"
+          ? `${params.a}*(${params.inputX})^{2}+${params.c}`
+          : `${params.perHour}*${params.inputX}+${params.startFee}`;
+    return verifyNumericExpressionValue(expr, answerKey.expected, 1e-9);
+  },
 
   buildPromptDa(params) {
     if (params.shape === "linear") return `Funktionen f er givet ved f(x) = ${lineLabel(params.a, params.b)}. Bestem f(${params.inputX}).`;

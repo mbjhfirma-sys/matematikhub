@@ -3,6 +3,7 @@ import type { ExerciseFamilyDefinition, ExerciseLessonContext } from "../types";
 import type { DecimalField } from "@/lib/curriculum-pipeline/answer-kinds";
 import { formatKr } from "./money-format";
 import { formatNumberDa } from "@/lib/math/format-da";
+import { verifyByRecomputation } from "../quality/reference-checks";
 
 /**
  * interest-compare.two-accounts.v1 — HF-MAT-C-08-10 ("Sammenligning af to
@@ -73,6 +74,16 @@ export const interestCompareTwoAccountsFamily: ExerciseFamilyDefinition<Interest
   },
 
   validateParams,
+
+  referenceCheck(params, answerKey) {
+    const prevA = params.A0 * Math.pow(1 + params.rA / 100, params.targetN - 1);
+    const prevB = params.B0 * Math.pow(1 + params.rB / 100, params.targetN - 1);
+    const nowA = params.A0 * Math.pow(1 + params.rA / 100, params.targetN);
+    const nowB = params.B0 * Math.pow(1 + params.rB / 100, params.targetN);
+    if (prevB > prevA) return { ok: false, detail: `B already exceeds A before targetN=${params.targetN} (prevA=${prevA}, prevB=${prevB})` };
+    if (!(nowB > nowA)) return { ok: false, detail: `B has not yet overtaken A at targetN=${params.targetN} (nowA=${nowA}, nowB=${nowB})` };
+    return verifyByRecomputation(answerKey.expected, params.targetN, 0, "interest-compare.two-accounts boundary check");
+  },
 
   buildPromptDa(params) {
     return `Konto A starter med ${formatKr(params.A0)} og får ${params.rA} % i rente om året. Konto B starter med ${formatKr(params.B0)} og får ${params.rB} % i rente om året. Efter hvor mange hele år har konto B for første gang overhalet konto A?`;

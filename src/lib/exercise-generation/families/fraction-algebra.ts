@@ -1,6 +1,7 @@
 import { randInt, type Rng } from "../rng";
 import type { ExerciseFamilyDefinition, ExerciseLessonContext } from "../types";
 import { gcd, type ExactFractionAnswerKey } from "@/lib/math/fraction";
+import { verifyExactFraction } from "../quality/reference-checks";
 
 /**
  * fraction-algebra.simplify.v1 — HF-MAT-C-02-07 ("Brøker med bogstaver").
@@ -65,6 +66,10 @@ export const fractionAlgebraSimplifyFamily: ExerciseFamilyDefinition<FractionAlg
   },
 
   validateParams,
+
+  referenceCheck(params, answerKey) {
+    return verifyExactFraction(answerKey.numerator, answerKey.denominator, params.coeffNumerator, params.coeffDenominator, true);
+  },
 
   buildPromptDa(params) {
     return `Forkort den algebraiske brøk mest muligt: (${params.coeffNumerator}x)/${params.coeffDenominator}. Skriv svaret som koefficienten til x i tælleren og tallet i nævneren (fx "2/3" for udtrykket 2x/3).`;

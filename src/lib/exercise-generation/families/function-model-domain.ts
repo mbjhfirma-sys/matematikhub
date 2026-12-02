@@ -1,6 +1,7 @@
 import { randInt, pick, type Rng } from "../rng";
 import type { ExerciseFamilyDefinition, ExerciseLessonContext } from "../types";
 import type { DecimalField } from "@/lib/curriculum-pipeline/answer-kinds";
+import { verifyEquationBySubstitution } from "../quality/reference-checks";
 
 /**
  * function-model.domain-boundary.v1 — HF-MAT-C-09-11 ("Relevante
@@ -57,6 +58,10 @@ export const functionModelDomainBoundaryFamily: ExerciseFamilyDefinition<Functio
   },
 
   validateParams,
+
+  referenceCheck(params, answerKey) {
+    return verifyEquationBySubstitution(`${params.startAmount}-${params.ratePerUnit}*x=0`, "x", answerKey.expected);
+  },
 
   buildPromptDa(params) {
     return `${params.scenario.nounDa[0].toUpperCase()}${params.scenario.nounDa.slice(1)} indeholder ${params.startAmount} ${params.scenario.unitDa}. Der ${params.scenario.verbDa} den med ${params.ratePerUnit} ${params.scenario.unitDa} pr. tidsenhed. Modellen er M(t) = ${params.startAmount}-${params.ratePerUnit}·t, hvor t er antal tidsenheder. Hvor mange tidsenheder går der, før modellen ikke længere giver mening (M(t)=0)?`;

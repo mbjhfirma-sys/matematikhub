@@ -1,6 +1,7 @@
 import { randInt, type Rng } from "../rng";
 import type { ExerciseFamilyDefinition, ExerciseLessonContext } from "../types";
-import type { ExpressionField } from "@/lib/curriculum-pipeline/answer-kinds";
+import { evaluateNumericExpression, type ExpressionField } from "@/lib/curriculum-pipeline/answer-kinds";
+import { verifyByRecomputation } from "../quality/reference-checks";
 
 /**
  * formula-model.from-text.v1 — HF-MAT-C-06-06 ("Opstilling af formler fra
@@ -37,6 +38,23 @@ export const formulaModelFromTextFamily: ExerciseFamilyDefinition<FormulaModelPa
 
   validateParams() {
     return [];
+  },
+
+  // Evaluates the claimed formula at x=0 and x=1 (naive token substitution
+  // is safe here — `x` only ever appears as the free variable in this
+  // family's own generated string, never student input) and checks it
+  // reproduces the start value and the one-step-later value independently
+  // derived from params — catches e.g. a generator swapping in the wrong
+  // start/rate field for the chosen template.
+  referenceCheck(params, answerKey) {
+    const start = params.template === "garden" ? params.startArea : params.startVolume;
+    const atZero = evaluateNumericExpression(answerKey.expected.replace(/x/g, "(0)"));
+    if (atZero === null) return { ok: false, detail: "could not independently evaluate the claimed formula at x=0" };
+    const zeroCheck = verifyByRecomputation(start, atZero, 1e-9, "formula-model at x=0 (should equal the start value)");
+    if (!zeroCheck.ok) return zeroCheck;
+    const atOne = evaluateNumericExpression(answerKey.expected.replace(/x/g, "(1)"));
+    if (atOne === null) return { ok: false, detail: "could not independently evaluate the claimed formula at x=1" };
+    return verifyByRecomputation(start - params.rate, atOne, 1e-9, "formula-model at x=1 (should equal start minus one rate step)");
   },
 
   buildPromptDa(params) {

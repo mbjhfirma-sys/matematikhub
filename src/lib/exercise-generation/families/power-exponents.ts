@@ -2,6 +2,7 @@ import { pick, type Rng } from "../rng";
 import type { ExerciseFamilyDefinition, ExerciseLessonContext } from "../types";
 import type { RationalField } from "@/lib/curriculum-pipeline/answer-kinds";
 import { makeFraction, reduceFraction, divideFractions, formatFraction } from "@/lib/math/fraction";
+import { verifyExactFraction } from "../quality/reference-checks";
 
 /**
  * power-exponents.zero-negative.v1 — HF-MAT-C-03-03 ("Nulte og negative
@@ -94,6 +95,16 @@ export const powerExponentsZeroNegativeFamily: ExerciseFamilyDefinition<PowerExp
   },
 
   validateParams,
+
+  // Raw value recomputed directly via Math.pow (independent of
+  // `reduceFraction`'s own sign-normalization logic, where a bug could
+  // hide even if the magnitude were right) — value equivalence only,
+  // since RationalField here accepts any correct equivalent fraction.
+  referenceCheck(params, answerKey) {
+    if (params.exponent === 0) return verifyExactFraction(answerKey.numerator, answerKey.denominator, 1, 1, false);
+    const rawDenominator = Math.pow(params.base, Math.abs(params.exponent));
+    return verifyExactFraction(answerKey.numerator, answerKey.denominator, 1, rawDenominator, false);
+  },
 
   buildPromptDa(params) {
     return `Beregn: ${formatSigned(params.base)}^${formatSigned(params.exponent)}`;

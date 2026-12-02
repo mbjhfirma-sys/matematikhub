@@ -3,6 +3,7 @@ import type { ExerciseFamilyDefinition, ExerciseLessonContext } from "../types";
 import type { DecimalField } from "@/lib/curriculum-pipeline/answer-kinds";
 import { formatKr } from "./money-format";
 import { formatNumberDa } from "@/lib/math/format-da";
+import { verifyNumericExpressionValue } from "../quality/reference-checks";
 
 /**
  * Three HF-MAT-C-07 families sharing this file — "beregn en procentdel",
@@ -73,6 +74,10 @@ export const percentageCalculateOfQuantityFamily: ExerciseFamilyDefinition<Perce
   },
 
   validateParams: validateOfQuantityParams,
+
+  referenceCheck(params, answerKey) {
+    return verifyNumericExpressionValue(`(${params.percent}*${params.baseAmount})/100`, answerKey.expected, 1e-9);
+  },
 
   buildPromptDa(params) {
     switch (params.scenario) {
@@ -181,6 +186,10 @@ export const percentageCalculateShareFamily: ExerciseFamilyDefinition<Percentage
 
   validateParams: validateShareParams,
 
+  referenceCheck(params, answerKey) {
+    return verifyNumericExpressionValue(`(${params.part}*100)/${params.whole}`, answerKey.expected, 1e-9);
+  },
+
   buildPromptDa(params) {
     return `${params.whole} ${params.scenario.wholeNoun} er med i en undersøgelse. ${params.part} af dem ${params.scenario.predicateDa}. Hvor mange procent af ${params.scenario.wholeNoun} er det?`;
   },
@@ -261,6 +270,12 @@ export const percentageCalculateFindOriginalFamily: ExerciseFamilyDefinition<Per
   },
 
   validateParams: validateFindOriginalParams,
+
+  referenceCheck(params, answerKey) {
+    const factorPercent = params.scenario === "discount" ? 100 - params.percent : 100 + params.percent;
+    const resultAmount = params.resultNumerator / 100;
+    return verifyNumericExpressionValue(`(${resultAmount}*100)/${factorPercent}`, answerKey.expected, 1e-6);
+  },
 
   buildPromptDa(params) {
     const resultAmount = params.resultNumerator / 100;

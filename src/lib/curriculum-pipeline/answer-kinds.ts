@@ -223,6 +223,29 @@ export function substitutionSatisfiesEquation(lhsExpr: string, rhsExpr: string, 
   }
 }
 
+/**
+ * Evaluates a plain numeric expression (ASCII `+ - * /`, `{}`-braced
+ * exponents, `\sqrt{}`/`\frac{}{}` where needed) via this exact same
+ * compute-engine parse/evaluate path. Exported for
+ * `quality/reference-checks.ts`'s `verifyNumericExpressionValue` — a
+ * general-purpose CAS parser is a structurally different code path than
+ * any family's own hand-written JS arithmetic (a `switch` over operators,
+ * a closed-form formula, ...), so reusing it as a second oracle catches a
+ * real bug in the latter. Returns null (never throws) for anything that
+ * doesn't parse to a finite real number — callers must treat that as "the
+ * check could not run," not as a failure of the family being checked.
+ */
+export function evaluateNumericExpression(expr: string): number | null {
+  const parsed = safeParse(expr);
+  if (!parsed) return null;
+  try {
+    const n = parsed.N();
+    return n.isFinite === true ? n.re : null;
+  } catch {
+    return null;
+  }
+}
+
 function combineAnd(a: SymbolicEquivalence, b: SymbolicEquivalence): SymbolicEquivalence {
   if (a === "different" || b === "different") return "different";
   if (a === "uncertain" || b === "uncertain") return "uncertain";

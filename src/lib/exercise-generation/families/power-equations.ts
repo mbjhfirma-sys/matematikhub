@@ -1,6 +1,7 @@
 import { randInt, pick, type Rng } from "../rng";
 import type { ExerciseFamilyDefinition, ExerciseLessonContext } from "../types";
 import type { DecimalField, UnorderedSetField } from "@/lib/curriculum-pipeline/answer-kinds";
+import { verifyEquationBySubstitution } from "../quality/reference-checks";
 
 /**
  * power-equations.isolate-root.v1 — HF-MAT-C-03-06 ("Potensligninger").
@@ -70,6 +71,17 @@ export const powerEquationsIsolateRootFamily: ExerciseFamilyDefinition<PowerEqua
   },
 
   validateParams,
+
+  // Equation-as-displayed back-substitution (independent of `k`/`rhs`'s
+  // own derivation): both claimed roots must actually satisfy
+  // coefficient·x^order + constant = rhs.
+  referenceCheck(params) {
+    const equation = `${params.coefficient}*x^{${params.order}}+(${params.constant})=${rhs(params)}`;
+    const first = verifyEquationBySubstitution(equation, "x", params.root);
+    if (!first.ok) return first;
+    if (params.order === 2) return verifyEquationBySubstitution(equation, "x", -params.root);
+    return { ok: true };
+  },
 
   buildPromptDa(params) {
     const coefficientText = params.coefficient === 1 ? "x" : `${params.coefficient}x`;

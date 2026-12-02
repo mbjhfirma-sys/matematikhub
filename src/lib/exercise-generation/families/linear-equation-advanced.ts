@@ -1,6 +1,7 @@
 import { randInt, pick, type Rng } from "../rng";
 import type { ExerciseFamilyDefinition, ExerciseLessonContext } from "../types";
 import type { DecimalField } from "@/lib/curriculum-pipeline/answer-kinds";
+import { verifyEquationBySubstitution } from "../quality/reference-checks";
 
 /**
  * Three HF-MAT-C-05 families sharing this file — linear-equation.
@@ -61,6 +62,11 @@ export const linearEquationBothSidesFamily: ExerciseFamilyDefinition<BothSidesPa
   },
 
   validateParams: validateBothSidesParams,
+
+  referenceCheck(params, answerKey) {
+    const equation = `${params.a}*x+(${params.b})=${params.c}*x+(${params.d})`;
+    return verifyEquationBySubstitution(equation, "x", answerKey.expected);
+  },
 
   buildPromptDa(params) {
     return `Løs ligningen: ${params.a}x ${formatSignedTerm(params.b)} = ${params.c}x ${formatSignedTerm(params.d)}`;
@@ -130,6 +136,11 @@ export const linearEquationParenthesesFamily: ExerciseFamilyDefinition<Parenthes
   },
 
   validateParams: validateParenthesesParams,
+
+  referenceCheck(params, answerKey) {
+    const equation = `${params.k}*(x+(${params.m}))=${params.c}*x+(${params.d})`;
+    return verifyEquationBySubstitution(equation, "x", answerKey.expected);
+  },
 
   buildPromptDa(params) {
     return `Løs ligningen: ${params.k}(x ${formatSignedTerm(params.m)}) = ${params.c}x ${formatSignedTerm(params.d)}`;
@@ -207,6 +218,11 @@ export const linearEquationFractionsFamily: ExerciseFamilyDefinition<FractionsPa
   },
 
   validateParams: validateFractionsParams,
+
+  referenceCheck(params, answerKey) {
+    const equation = `x/${params.p}+x/${params.q}=${fractionsC(params)}`;
+    return verifyEquationBySubstitution(equation, "x", answerKey.expected);
+  },
 
   buildPromptDa(params) {
     return `Løs ligningen: x/${params.p} + x/${params.q} = ${fractionsC(params)}`;

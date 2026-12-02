@@ -2,6 +2,7 @@ import { randInt, type Rng } from "../rng";
 import type { ExerciseFamilyDefinition, ExerciseLessonContext } from "../types";
 import type { DecimalField } from "@/lib/curriculum-pipeline/answer-kinds";
 import { formatKr } from "./money-format";
+import { verifyNumericExpressionValue } from "../quality/reference-checks";
 
 /**
  * Two HF-MAT-C-07 families sharing this file — vækstraten r = p/100
@@ -72,6 +73,11 @@ export const percentageGrowthRateFamily: ExerciseFamilyDefinition<PercentageGrow
   },
 
   validateParams: validateGrowthRateParams,
+
+  referenceCheck(params, answerKey) {
+    const expr = params.direction === "percent_to_rate" ? `${params.percentSigned}/100` : `(${params.percentSigned}*${params.baseAmount})/100`;
+    return verifyNumericExpressionValue(expr, answerKey.expected, 1e-9);
+  },
 
   buildPromptDa(params) {
     if (params.direction === "percent_to_rate") {
@@ -168,6 +174,11 @@ export const percentageGrowthFactorFamily: ExerciseFamilyDefinition<PercentageGr
   },
 
   validateParams: validateGrowthFactorParams,
+
+  referenceCheck(params, answerKey) {
+    const expr = params.direction === "rate_to_factor" ? `1+${params.percentSigned}/100` : `(${params.percentSigned})`;
+    return verifyNumericExpressionValue(expr, answerKey.expected, 1e-9);
+  },
 
   buildPromptDa(params) {
     const factor = 1 + params.percentSigned / 100;

@@ -46,13 +46,14 @@
   "mathVerificationSnapshot": {
     "passed": true,
     "samplesChecked": 81,
-    "hasIndependentReferenceCheck": false,
-    "boundaryCasesChecked": 0
+    "hasIndependentReferenceCheck": true,
+    "boundaryCasesChecked": 0,
+    "mathVerificationStatus": "verified"
   },
   "verdict": "approve",
   "summary": "Reverificeret under v2. Ét mindre, ikke-blokerende stikprøve-tilfælde noteret (to identiske eksempler blandt de 5 faste seeds).",
   "knownLimitations": [
     "Eksempel 4 og 5 er identiske pga. de faste review-seeds — ikke undersøgt om generatorens reelle parameterrum er bredere end disse 5 stikprøver antyder."
   ],
-  "reviewedAt": "2026-12-02T20:53:35.058Z"
+  "reviewedAt": "2026-12-02T22:37:03.395Z"
 }

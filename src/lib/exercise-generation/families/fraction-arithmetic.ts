@@ -1,5 +1,6 @@
 import { randInt, type Rng } from "../rng";
 import type { ExerciseFamilyDefinition, ExerciseLessonContext } from "../types";
+import { verifyExactFraction } from "../quality/reference-checks";
 import {
   addFractions,
   divideFractions,
@@ -147,6 +148,14 @@ export const fractionAdditionFamily: ExerciseFamilyDefinition<FractionBinaryOpPa
   generateParams: (rng: Rng, context: ExerciseLessonContext) => generateWithRetry(rng, buildAdditionSubtractionCandidate),
   validateParams: validateOperands,
 
+  // Cross-multiplication sum, written fresh here rather than calling
+  // `addFractions` again — independent of a bug shared by both.
+  referenceCheck(params, answerKey) {
+    const rawN = params.aN * params.bD + params.bN * params.aD;
+    const rawD = params.aD * params.bD;
+    return verifyExactFraction(answerKey.numerator, answerKey.denominator, rawN, rawD, true);
+  },
+
   buildPromptDa(params) {
     return `Beregn og forkort hvis muligt: ${operandText(params.aN, params.aD)} + ${operandText(params.bN, params.bD)}`;
   },
@@ -201,6 +210,12 @@ export const fractionSubtractionFamily: ExerciseFamilyDefinition<FractionBinaryO
   generateParams: (rng: Rng, context: ExerciseLessonContext) => generateWithRetry(rng, buildAdditionSubtractionCandidate),
   validateParams: validateOperands,
 
+  referenceCheck(params, answerKey) {
+    const rawN = params.aN * params.bD - params.bN * params.aD;
+    const rawD = params.aD * params.bD;
+    return verifyExactFraction(answerKey.numerator, answerKey.denominator, rawN, rawD, true);
+  },
+
   buildPromptDa(params) {
     return `Beregn og forkort hvis muligt: ${operandText(params.aN, params.aD)} − ${operandText(params.bN, params.bD)}`;
   },
@@ -250,6 +265,10 @@ export const fractionMultiplicationFamily: ExerciseFamilyDefinition<FractionBina
   generateParams: (rng: Rng, context: ExerciseLessonContext) => generateWithRetry(rng, buildMultiplicationCandidate),
   validateParams: validateOperands,
 
+  referenceCheck(params, answerKey) {
+    return verifyExactFraction(answerKey.numerator, answerKey.denominator, params.aN * params.bN, params.aD * params.bD, true);
+  },
+
   buildPromptDa(params) {
     return `Beregn og forkort hvis muligt: ${operandText(params.aN, params.aD)} · ${operandText(params.bN, params.bD)}`;
   },
@@ -297,6 +316,10 @@ export const fractionDivisionFamily: ExerciseFamilyDefinition<FractionBinaryOpPa
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   generateParams: (rng: Rng, context: ExerciseLessonContext) => generateWithRetry(rng, buildDivisionCandidate),
   validateParams: validateOperands,
+
+  referenceCheck(params, answerKey) {
+    return verifyExactFraction(answerKey.numerator, answerKey.denominator, params.aN * params.bD, params.aD * params.bN, true);
+  },
 
   buildPromptDa(params) {
     return `Beregn og forkort hvis muligt: ${operandText(params.aN, params.aD)} ÷ ${operandText(params.bN, params.bD)}`;

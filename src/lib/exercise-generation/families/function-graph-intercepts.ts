@@ -2,6 +2,7 @@ import { randInt, pick, type Rng } from "../rng";
 import type { ExerciseFamilyDefinition, ExerciseLessonContext } from "../types";
 import type { DecimalField } from "@/lib/curriculum-pipeline/answer-kinds";
 import { xIntercept } from "@/components/math-board/graph-math";
+import { verifyByRecomputation } from "../quality/reference-checks";
 
 /**
  * function-graph.intercepts.v1 — HF-MAT-C-09-12 ("Nulpunkter og skæring
@@ -61,6 +62,13 @@ export const functionGraphInterceptsFamily: ExerciseFamilyDefinition<FunctionGra
   },
 
   validateParams,
+
+  // Recomputes -b/a directly (independent of the shared `xIntercept`
+  // helper the generator itself calls for the "zero" case).
+  referenceCheck(params, answerKey) {
+    const recomputed = params.target === "zero" ? -params.b / params.a : params.b;
+    return verifyByRecomputation(answerKey.expected, recomputed, 1e-9, "function-graph.intercepts");
+  },
 
   buildPromptDa(params) {
     if (params.target === "zero") return `Funktionen f er givet ved f(x) = ${lineLabel(params.a, params.b)}. Bestem funktionens nulpunkt.`;

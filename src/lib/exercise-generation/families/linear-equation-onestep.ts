@@ -1,6 +1,7 @@
 import { randInt, pick, type Rng } from "../rng";
 import type { ExerciseFamilyDefinition, ExerciseLessonContext } from "../types";
 import type { DecimalField } from "@/lib/curriculum-pipeline/answer-kinds";
+import { verifyEquationBySubstitution } from "../quality/reference-checks";
 
 /**
  * linear-equation.one-step-additive.v1 (HF-MAT-C-05-04) and
@@ -43,6 +44,10 @@ export const linearEquationOneStepAdditiveFamily: ExerciseFamilyDefinition<OneSt
 
   validateParams(params) {
     return params.a <= 0 ? ["a must be positive"] : [];
+  },
+
+  referenceCheck(params, answerKey) {
+    return verifyEquationBySubstitution(`x+(${params.sign * params.a})=${params.b}`, "x", answerKey.expected);
   },
 
   buildPromptDa(params) {
@@ -108,6 +113,12 @@ export const linearEquationOneStepMultiplicativeFamily: ExerciseFamilyDefinition
   },
 
   validateParams: validateOneStepMultiplicativeParams,
+
+  referenceCheck(params, answerKey) {
+    const b = multiplicativeB(params);
+    const lhs = params.form === "times" ? `${params.a}*x` : `x/${params.a}`;
+    return verifyEquationBySubstitution(`${lhs}=${b}`, "x", answerKey.expected);
+  },
 
   buildPromptDa(params) {
     const b = multiplicativeB(params);

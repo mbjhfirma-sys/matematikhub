@@ -42,13 +42,14 @@
   "mathVerificationSnapshot": {
     "passed": true,
     "samplesChecked": 81,
-    "hasIndependentReferenceCheck": false,
-    "boundaryCasesChecked": 0
+    "hasIndependentReferenceCheck": true,
+    "boundaryCasesChecked": 0,
+    "mathVerificationStatus": "verified"
   },
   "verdict": "approve",
   "summary": "Fandt og rettede en reel pædagogisk/matematisk begrundelsesfejl (ikke en forkert talværdi, men en forkert FORKLARING på hvorfor a^0=1 for negativt a). Content-hash-mekanismens 3→8 probe-seed-udvidelse fangede ændringen; den oprindelige 3-seed-hash gjorde det ikke (dokumenteret som en kendt, nu delvist adresseret begrænsning).",
   "knownLimitations": [
     "Den matematiske RESULTATVÆRDI var aldrig forkert — kun forklaringens begrundelse for fortegnet ved eksponent=0. Ingen elever kan have fået forkert facit af denne fejl, kun en potentielt misvisende forklaring."
   ],
-  "reviewedAt": "2026-12-02T20:53:35.058Z"
+  "reviewedAt": "2026-12-02T22:37:03.407Z"
 }

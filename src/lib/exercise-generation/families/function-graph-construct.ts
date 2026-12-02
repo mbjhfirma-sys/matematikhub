@@ -1,6 +1,7 @@
 import { randInt, type Rng } from "../rng";
 import type { ExerciseFamilyDefinition, ExerciseLessonContext } from "../types";
 import type { PointAnswerKey } from "@/lib/math/point";
+import { verifyNumericExpressionValue } from "../quality/reference-checks";
 
 /**
  * function-graph.construct.v1 — HF-MAT-C-09-07 ("Fra funktionsforskrift
@@ -57,6 +58,10 @@ export const functionGraphConstructFamily: ExerciseFamilyDefinition<FunctionGrap
   },
 
   validateParams,
+
+  referenceCheck(params, answerKey) {
+    return verifyNumericExpressionValue(`${params.a}*${params.targetX}+${params.b}`, answerKey.y, 1e-9);
+  },
 
   buildPromptDa(params) {
     return `Funktionen f er givet ved f(x) = ${lineLabel(params.a, params.b)}. Beregn f(${params.targetX}), og placér derefter punktet (${params.targetX}, f(${params.targetX})) på grafen.`;

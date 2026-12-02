@@ -42,12 +42,13 @@
     "passed": true,
     "samplesChecked": 81,
     "hasIndependentReferenceCheck": true,
-    "boundaryCasesChecked": 0
+    "boundaryCasesChecked": 0,
+    "mathVerificationStatus": "verified"
   },
   "verdict": "approve",
   "summary": "Reverificeret under den strengere v2-politik, inkl. en ny uafhængig referencekontrol (symbolsk ækvivalens mellem det oprindelige og det reducerede udtryk via compute-engine). Ingen nye fund.",
   "knownLimitations": [
     "Kun 3 svære vanskelighedsgrader ('foundational'/'standard'/'challenge') testet — familien implementerer ikke selv vanskelighedsgrader, så alle tre giver identisk opførsel (dokumenteret, ikke en fejl)."
   ],
-  "reviewedAt": "2026-12-02T20:53:35.058Z"
+  "reviewedAt": "2026-12-02T22:37:03.336Z"
 }

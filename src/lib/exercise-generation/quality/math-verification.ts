@@ -43,6 +43,20 @@ const DIFFICULTY_LEVELS: readonly DifficultyLevel[] = ["foundational", "standard
 
 export type MathVerificationIssue = { seed: string; stage: string; detail: string };
 
+/**
+ * "COMPLETE MATHEMATICAL VERIFICATION COVERAGE" directive §2 — the
+ * explicit distinction a plain boolean `hasIndependentReferenceCheck`
+ * couldn't make: a family without a `referenceCheck` is either
+ * genuinely unverified (a real gap — "incomplete") or genuinely has
+ * nothing to verify (a documented, justified exemption — "exempt").
+ * Collapsing those two into one `false` is exactly what let a family
+ * slip through with `passed: true` and no independent mathematical
+ * evidence at all; `familyApproval.ts`'s publication-eligibility check
+ * treats only "verified" and "exempt" as eligible for automatic
+ * approval, never "incomplete" — see `isPublicationEligible` below.
+ */
+export type MathVerificationStatus = "verified" | "exempt" | "incomplete";
+
 export type MathVerificationResult = {
   familyId: string;
   generatorVersion: string;
@@ -57,11 +71,27 @@ export type MathVerificationResult = {
    * gate, on its own, cannot prove the generator's own answer key is
    * correct, only that it's internally consistent and well-formed. A
    * reviewer (human or Claude Code) must weigh that honestly rather than
-   * read `passed: true` as "mathematically proven."
+   * read `passed: true` as "mathematically proven." Kept alongside the
+   * richer `mathVerificationStatus` below for backward compatibility with
+   * existing callers/snapshots.
    */
   hasIndependentReferenceCheck: boolean;
   boundaryCasesChecked: number;
+  mathVerificationStatus: MathVerificationStatus;
+  /** Only set when `mathVerificationStatus === "exempt"` — the family's
+   * own stated reason there is no computation to independently verify. */
+  noIndependentCheckJustification?: string;
 };
+
+/** Automatic-publication eligibility per the math-verification status
+ * alone (one input among several a publication tool must check — see
+ * `family-approval.ts`'s own `isBlockedByHumanReview` for the other
+ * half of that decision). "incomplete" is never eligible, regardless of
+ * `passed` — a family that merely never contradicted itself is not the
+ * same as one with genuine independent mathematical evidence. */
+export function isMathVerificationPublicationEligible(result: Pick<MathVerificationResult, "passed" | "mathVerificationStatus">): boolean {
+  return result.passed && result.mathVerificationStatus !== "incomplete";
+}
 
 const RANDOM_SAMPLE_COUNT = 24;
 const FIXED_BOUNDARY_SEEDS = ["boundary-1", "boundary-2", "boundary-3"] as const;
@@ -211,29 +241,41 @@ export function verifyFamilyMathematics(
   family: ExerciseFamilyDefinition<unknown, unknown>,
 ): MathVerificationResult {
   const issues: MathVerificationIssue[] = [];
-  const context = getLessonContext(family.supportedLessonCodes[0]);
+  // "COMPLETE MATHEMATICAL VERIFICATION COVERAGE" directive §3: "verify
+  // every applicable supported lesson context" — every entry in
+  // `supportedLessonCodes`, not just the first. Most families support
+  // exactly one, so this is a no-op for them; for the handful that
+  // support several (e.g. function-values.evaluate.v1's §09-05/§09-10),
+  // this is real, previously-missing coverage of a context this gate
+  // silently never exercised.
+  const lessonCodes = family.supportedLessonCodes;
   const seeds = sampleSeeds(family.familyId, family.generatorVersion);
   let samplesChecked = 0;
 
-  for (const difficulty of DIFFICULTY_LEVELS) {
-    for (const seed of seeds) {
-      const label = `${seed}:${difficulty}`;
-      samplesChecked++;
-      const rng = createRng(label);
-      let params: unknown;
-      try {
-        params = family.generateParams(rng, context, difficulty);
-      } catch (err) {
-        issues.push({ seed: label, stage: "generateParams", detail: err instanceof Error ? err.message : String(err) });
-        continue;
+  for (const lessonCode of lessonCodes) {
+    const context = getLessonContext(lessonCode);
+    for (const difficulty of DIFFICULTY_LEVELS) {
+      for (const seed of seeds) {
+        const label = `${seed}:${lessonCode}:${difficulty}`;
+        samplesChecked++;
+        const rng = createRng(label);
+        let params: unknown;
+        try {
+          params = family.generateParams(rng, context, difficulty);
+        } catch (err) {
+          issues.push({ seed: label, stage: "generateParams", detail: err instanceof Error ? err.message : String(err) });
+          continue;
+        }
+        checkOneInstance(family, label, params, issues);
       }
-      checkOneInstance(family, label, params, issues);
     }
   }
 
   const boundaryCases = family.boundaryParams?.() ?? [];
   boundaryCases.forEach((params, i) => checkOneInstance(family, `${family.familyId}:${family.generatorVersion}:deliberate-boundary-${i}`, params, issues));
   samplesChecked += boundaryCases.length;
+
+  const mathVerificationStatus: MathVerificationStatus = family.referenceCheck ? "verified" : family.noIndependentCheckNeeded ? "exempt" : "incomplete";
 
   return {
     familyId: family.familyId,
@@ -243,5 +285,7 @@ export function verifyFamilyMathematics(
     issues,
     hasIndependentReferenceCheck: !!family.referenceCheck,
     boundaryCasesChecked: boundaryCases.length,
+    mathVerificationStatus,
+    ...(mathVerificationStatus === "exempt" ? { noIndependentCheckJustification: family.noIndependentCheckNeeded } : {}),
   };
 }

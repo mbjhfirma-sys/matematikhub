@@ -1,6 +1,7 @@
 import { randInt, pick, type Rng } from "../rng";
 import type { ExerciseFamilyDefinition, ExerciseLessonContext } from "../types";
 import type { DecimalField } from "@/lib/curriculum-pipeline/answer-kinds";
+import { verifyNumericExpressionValue } from "../quality/reference-checks";
 
 /**
  * power-meaning.evaluate.v1 — HF-MAT-C-03-01 ("Hvad er en potens?").
@@ -86,6 +87,16 @@ export const powerMeaningEvaluateFamily: ExerciseFamilyDefinition<PowerMeaningPa
   },
 
   validateParams,
+
+  referenceCheck(params, answerKey) {
+    const expr =
+      params.sign === "positive"
+        ? `${params.magnitude}^{${params.exponent}}`
+        : params.sign === "bare"
+          ? `-${params.magnitude}^{${params.exponent}}`
+          : `(-${params.magnitude})^{${params.exponent}}`;
+    return verifyNumericExpressionValue(expr, answerKey.expected, 1e-9);
+  },
 
   buildPromptDa(params) {
     return `Beregn: ${buildExpression(params)}`;

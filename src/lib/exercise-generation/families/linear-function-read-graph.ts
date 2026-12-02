@@ -74,6 +74,8 @@ export const linearFunctionReadGraphFamily: ExerciseFamilyDefinition<LinearFunct
 
   validateParams,
 
+  noIndependentCheckNeeded: "the answer key is a direct echo of a or b — reading a coefficient straight off the graph has no derived value to independently re-check",
+
   buildPromptDa(params) {
     if (params.asks === "intercept") {
       return "På figuren ser du grafen for en lineær funktion f(x) = ax + b. Aflæs begyndelsesværdien b på grafen.";

@@ -1,6 +1,7 @@
 import { randInt, type Rng } from "../rng";
 import type { ExerciseFamilyDefinition, ExerciseLessonContext } from "../types";
 import type { DecimalField } from "@/lib/curriculum-pipeline/answer-kinds";
+import { verifyNumericExpressionValue } from "../quality/reference-checks";
 
 /**
  * linear-function.intercept-from-point.v1 — HF-MAT-C-10-03
@@ -53,6 +54,10 @@ export const linearFunctionInterceptFromPointFamily: ExerciseFamilyDefinition<In
   },
 
   validateParams,
+
+  referenceCheck(params, answerKey) {
+    return verifyNumericExpressionValue(`${params.y}-(${params.a}*${params.x})`, answerKey.expected, 1e-9);
+  },
 
   buildPromptDa(params) {
     return `En lineær funktion har hældningskoefficienten a = ${params.a} og går gennem punktet (${params.x}, ${params.y}). Bestem begyndelsesværdien b.`;

@@ -1,4 +1,4 @@
-import { numericEquivalentOverSamples, extractVariables, substitutionSatisfiesEquation } from "@/lib/curriculum-pipeline/answer-kinds";
+import { numericEquivalentOverSamples, extractVariables, substitutionSatisfiesEquation, evaluateNumericExpression } from "@/lib/curriculum-pipeline/answer-kinds";
 
 /**
  * Shared, reusable building blocks for `ExerciseFamilyDefinition.
@@ -73,4 +73,65 @@ export function verifyByRecomputation(expected: number, recomputed: number, tole
     ok: false,
     detail: `${detailPrefix}: independent recomputation gives ${recomputed}, but the answer key has ${expected} (difference ${Math.abs(expected - recomputed)} exceeds tolerance ${tolerance})`,
   };
+}
+
+/**
+ * Evaluates a numeric expression built FRESH from a family's own raw
+ * params (never the family's own prompt-rendering string — a sibling
+ * function written independently here, so a bug shared between the
+ * rendered prompt and the computed answer still gets caught) through the
+ * compute-engine CAS parser, and compares it to the claimed answer. The
+ * single most reusable check across the plain-arithmetic/order-of-
+ * operations/powers/percentage families — see `evaluateNumericExpression`
+ * for the exact syntax (ASCII operators, `{}`-braced exponents).
+ */
+export function verifyNumericExpressionValue(expression: string, claimedValue: number, tolerance: number): ReferenceCheckOutcome {
+  const recomputed = evaluateNumericExpression(expression);
+  if (recomputed === null) return { ok: false, detail: `could not independently evaluate expression "${expression}"` };
+  return verifyByRecomputation(claimedValue, recomputed, tolerance, `expression "${expression}"`);
+}
+
+function gcdExact(a: number, b: number): number {
+  a = Math.abs(a);
+  b = Math.abs(b);
+  while (b !== 0) {
+    [a, b] = [b, a % b];
+  }
+  return a === 0 ? 1 : a;
+}
+
+/**
+ * Independent exact-fraction cross-check for the fraction-domain families.
+ * `rawNumerator`/`rawDenominator` must be computed by the CALLER using a
+ * formula written fresh for the check (cross-multiplication, not a call
+ * into `@/lib/math/fraction.ts`'s own `addFractions`/`reduceFraction`/...
+ * — those are exactly the functions the generator itself used to build
+ * the answer key, so calling them again here would not be independent of
+ * a bug shared by both). Compares by cross-multiplication only — never
+ * floats — so it is exact for arbitrarily large integers. `requireLowest
+ * Terms` additionally rejects a correct-but-unreduced claim, for the
+ * lessons whose own point is the reduction step itself.
+ */
+export function verifyExactFraction(
+  claimedNumerator: number,
+  claimedDenominator: number,
+  rawNumerator: number,
+  rawDenominator: number,
+  requireLowestTerms: boolean,
+): ReferenceCheckOutcome {
+  if (claimedDenominator === 0) return { ok: false, detail: "claimed denominator is 0" };
+  if (rawDenominator === 0) return { ok: false, detail: "independently recomputed denominator is 0" };
+  if (claimedNumerator * rawDenominator !== rawNumerator * claimedDenominator) {
+    return {
+      ok: false,
+      detail: `claimed ${claimedNumerator}/${claimedDenominator} is not equal in value to the independently recomputed ${rawNumerator}/${rawDenominator}`,
+    };
+  }
+  if (requireLowestTerms) {
+    const divisor = gcdExact(claimedNumerator, claimedDenominator);
+    if (divisor !== 1) {
+      return { ok: false, detail: `claimed ${claimedNumerator}/${claimedDenominator} is not in lowest terms (common factor ${divisor})` };
+    }
+  }
+  return { ok: true };
 }

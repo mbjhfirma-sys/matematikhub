@@ -1,6 +1,7 @@
 import { randInt, type Rng } from "../rng";
 import type { ExerciseFamilyDefinition, ExerciseLessonContext } from "../types";
 import type { DecimalField } from "@/lib/curriculum-pipeline/answer-kinds";
+import { verifyNumericExpressionValue } from "../quality/reference-checks";
 
 /**
  * linear-function.slope-from-points.v1 — HF-MAT-C-10-02
@@ -53,6 +54,10 @@ export const linearFunctionSlopeFromPointsFamily: ExerciseFamilyDefinition<Slope
   },
 
   validateParams,
+
+  referenceCheck(params, answerKey) {
+    return verifyNumericExpressionValue(`(${params.y2}-(${params.y1}))/(${params.x2}-(${params.x1}))`, answerKey.expected, 1e-9);
+  },
 
   buildPromptDa(params) {
     return `En lineær funktion går gennem punkterne (${params.x1}, ${params.y1}) og (${params.x2}, ${params.y2}). Bestem hældningskoefficienten a.`;

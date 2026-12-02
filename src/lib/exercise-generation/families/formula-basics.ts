@@ -1,6 +1,7 @@
 import { randInt, type Rng } from "../rng";
 import type { ExerciseFamilyDefinition, ExerciseLessonContext } from "../types";
 import type { DecimalField } from "@/lib/curriculum-pipeline/answer-kinds";
+import { verifyNumericExpressionValue } from "../quality/reference-checks";
 
 /**
  * Two HF-MAT-C-06 families sharing this file: formula-basics.
@@ -47,6 +48,11 @@ export const formulaBasicsIdentifyComponentsFamily: ExerciseFamilyDefinition<For
 
   validateParams() {
     return [];
+  },
+
+  referenceCheck(params, answerKey) {
+    const expr = params.template === "rectangle-area" ? `${params.b}*${params.h}` : `${params.startFee}+${params.perKm}*${params.km}`;
+    return verifyNumericExpressionValue(expr, answerKey.expected, 1e-9);
   },
 
   buildPromptDa(params) {
@@ -111,6 +117,10 @@ export const formulaBasicsSubstituteFamily: ExerciseFamilyDefinition<SubstituteF
 
   validateParams(params) {
     return (params.h * params.g) % 2 !== 0 ? ["h*g must be even for a clean integer area"] : [];
+  },
+
+  referenceCheck(params, answerKey) {
+    return verifyNumericExpressionValue(`(${params.h}*${params.g})/2`, answerKey.expected, 1e-9);
   },
 
   buildPromptDa(params) {

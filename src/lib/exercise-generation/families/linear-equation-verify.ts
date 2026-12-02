@@ -1,6 +1,7 @@
 import { randInt, pick, type Rng } from "../rng";
 import type { ExerciseFamilyDefinition, ExerciseLessonContext } from "../types";
 import type { DecimalField } from "@/lib/curriculum-pipeline/answer-kinds";
+import { verifyNumericExpressionValue } from "../quality/reference-checks";
 
 /**
  * linear-equation.verify-solution.v1 — HF-MAT-C-05-10 ("Kontrol af
@@ -60,6 +61,10 @@ export const linearEquationVerifySolutionFamily: ExerciseFamilyDefinition<Verify
   },
 
   validateParams,
+
+  referenceCheck(params, answerKey) {
+    return verifyNumericExpressionValue(`${params.a}*(${params.candidateX})+(${params.b})`, answerKey.expected, 1e-9);
+  },
 
   buildPromptDa(params) {
     return `Ligningen er ${params.a}x ${formatSignedTerm(params.b)} = ${params.c}. Sæt x = ${params.candidateX} ind i venstre side. Hvad bliver værdien?`;

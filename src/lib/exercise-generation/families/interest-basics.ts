@@ -2,6 +2,7 @@ import { randInt, pick, type Rng } from "../rng";
 import type { ExerciseFamilyDefinition, ExerciseLessonContext } from "../types";
 import type { DecimalField } from "@/lib/curriculum-pipeline/answer-kinds";
 import { formatKr } from "./money-format";
+import { verifyNumericExpressionValue, verifyByRecomputation } from "../quality/reference-checks";
 
 /**
  * Two HF-MAT-C-08 families sharing this file — a single rentetilskrivning
@@ -66,6 +67,11 @@ export const interestBasicsComputeInterestFamily: ExerciseFamilyDefinition<Inter
   },
 
   validateParams: validateBasicsParams,
+
+  referenceCheck(params, answerKey) {
+    const expr = params.target === "interest_amount" ? `(${params.startCapital}*${params.percent})/100` : `(${params.startCapital}*(100+${params.percent}))/100`;
+    return verifyNumericExpressionValue(expr, answerKey.expected, 1e-6);
+  },
 
   buildPromptDa(params) {
     const question = params.target === "interest_amount" ? "rentetilskrivningen (i kr.)" : "saldoen (slutkapitalen) efter én termin";
@@ -142,6 +148,21 @@ export const interestYearByYearFamily: ExerciseFamilyDefinition<InterestYearByYe
   },
 
   validateParams: validateYearByYearParams,
+
+  // Recomputes the same year-by-year øre rounding via Math.round directly
+  // (independent of `applyPercentToOre`'s own floor((x+50)/100) round-
+  // half-up trick) — the two should always agree for positive amounts,
+  // so a divergence would reveal a bug in one of the two roundings.
+  referenceCheck(params, answerKey) {
+    let ore = params.startCapital * 100;
+    let interestOre = 0;
+    for (let year = 0; year < params.askYear; year++) {
+      const nextOre = Math.round((ore * (100 + params.percent)) / 100);
+      interestOre = nextOre - ore;
+      ore = nextOre;
+    }
+    return verifyByRecomputation(answerKey.expected, interestOre / 100, 1e-9, "interest-compound.year-by-year (Math.round variant)");
+  },
 
   buildPromptDa(params) {
     return `En opsparing starter med ${formatKr(params.startCapital)} og får ${params.percent} % i rente hvert år, som bliver stående på kontoen (rentes rente). Hvor mange kroner er selve rentetilskrivningen i år ${params.askYear} — altså IKKE den samlede saldo, men beløbet der tilskrives det pågældende år?`;

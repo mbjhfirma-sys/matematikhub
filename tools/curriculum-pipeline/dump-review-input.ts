@@ -64,6 +64,7 @@ console.log(
         samplesChecked: mathVerification.samplesChecked,
         hasIndependentReferenceCheck: mathVerification.hasIndependentReferenceCheck,
         boundaryCasesChecked: mathVerification.boundaryCasesChecked,
+        mathVerificationStatus: mathVerification.mathVerificationStatus,
       },
       mathVerificationIssueCount: mathVerification.issues.length,
     },

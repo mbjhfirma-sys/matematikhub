@@ -1,6 +1,7 @@
 import { randInt, pick, type Rng } from "../rng";
 import type { ExerciseFamilyDefinition, ExerciseLessonContext } from "../types";
 import type { DecimalField } from "@/lib/curriculum-pipeline/answer-kinds";
+import { verifyEquationBySubstitution } from "../quality/reference-checks";
 
 /**
  * Two HF-MAT-C-05 families sharing this file:
@@ -62,6 +63,10 @@ export const linearEquationIdentifySolutionFamily: ExerciseFamilyDefinition<Iden
   },
 
   validateParams: validateIdentifySolutionParams,
+
+  referenceCheck(params, answerKey) {
+    return verifyEquationBySubstitution(`x+(${params.sign * params.a})=${params.b}`, "x", answerKey.expected);
+  },
 
   buildPromptDa(params) {
     const op = params.sign === 1 ? "+" : "−";
@@ -134,6 +139,8 @@ export const linearEquationRecognizeFormFamily: ExerciseFamilyDefinition<Identif
   },
 
   validateParams: validateIdentifyCoefficientsParams,
+
+  noIndependentCheckNeeded: "the answer key is a direct echo of params[question] (a/b/c already in standard form) — reading off a coefficient has no derived value to independently re-check",
 
   buildPromptDa(params) {
     return `Ligningen ${params.a}x ${formatSignedTerm(params.b)} = ${params.c} har standardformen ax + b = c. ${questionTextDa[params.question]}`;

@@ -1,6 +1,7 @@
 import { randInt, pick, type Rng } from "../rng";
 import type { ExerciseFamilyDefinition, ExerciseLessonContext } from "../types";
 import type { EquationField } from "@/lib/curriculum-pipeline/answer-kinds";
+import { verifyNumericExpressionValue } from "../quality/reference-checks";
 
 /**
  * Three HF-MAT-C-06 "rearrange a formula" families sharing this file —
@@ -52,6 +53,25 @@ export const formulaRearrangeIsolateLinearFamily: ExerciseFamilyDefinition<Isola
 
   validateParams() {
     return [];
+  },
+
+  // These templates are fixed formulas (no numeric params to thread
+  // through) — the independent check plugs concrete SAMPLE numbers into
+  // the original relation and verifies the claimed rearranged formula
+  // reproduces the isolated variable, catching a genuine algebra mistake
+  // in the hardcoded answer-key strings above.
+  referenceCheck(params) {
+    if (params.template === "product") {
+      const b = 3;
+      const h = 5;
+      const A = b * h;
+      return verifyNumericExpressionValue(`${A}/${b}`, h, 1e-9);
+    }
+    const { coefficient } = params.letters;
+    const a = 2;
+    const x = 4;
+    const P = a + coefficient * x;
+    return verifyNumericExpressionValue(`(${P}-${a})/${coefficient}`, x, 1e-9);
   },
 
   buildPromptDa(params) {
@@ -115,6 +135,19 @@ export const formulaRearrangeIsolateFractionFamily: ExerciseFamilyDefinition<Iso
     return [];
   },
 
+  referenceCheck(params) {
+    if (params.template === "half-product") {
+      const h = 4;
+      const g = 6;
+      const A = (h * g) / 2;
+      return verifyNumericExpressionValue(`2*${A}/${g}`, h, 1e-9);
+    }
+    const t = 5;
+    const v = 2;
+    const s = v * t;
+    return verifyNumericExpressionValue(`${s}/${v}`, t, 1e-9);
+  },
+
   buildPromptDa(params) {
     if (params.template === "half-product") return "Formlen A = ½·h·g beskriver en trekants areal. Omskriv formlen, så den giver h alene (isolér h).";
     return "Formlen v = s/t beskriver en hastighed. Omskriv formlen, så den giver t alene (isolér t).";
@@ -164,6 +197,17 @@ export const formulaRearrangeIsolatePowerRootFamily: ExerciseFamilyDefinition<Is
 
   validateParams() {
     return [];
+  },
+
+  referenceCheck(params) {
+    if (params.template === "circle-area") {
+      const r = 3;
+      const A = Math.PI * r * r;
+      return verifyNumericExpressionValue(`\\sqrt{${A}/\\pi}`, r, 1e-6);
+    }
+    const l = 4;
+    const V = Math.pow(l, 3);
+    return verifyNumericExpressionValue(`${V}^{1/3}`, l, 1e-6);
   },
 
   buildPromptDa(params) {

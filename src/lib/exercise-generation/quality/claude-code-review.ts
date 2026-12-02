@@ -2,7 +2,7 @@ import { readFileSync, existsSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { z } from "zod";
 import { computeFamilyContentHash } from "../content-hash";
-import { verifyFamilyMathematics } from "./math-verification";
+import { verifyFamilyMathematics, isMathVerificationPublicationEligible } from "./math-verification";
 import type { ExerciseFamilyDefinition } from "../types";
 
 /**
@@ -82,6 +82,14 @@ export const mathVerificationSnapshotSchema = z.object({
   samplesChecked: z.number().int().nonnegative(),
   hasIndependentReferenceCheck: z.boolean(),
   boundaryCasesChecked: z.number().int().nonnegative(),
+  /**
+   * "COMPLETE MATHEMATICAL VERIFICATION COVERAGE" directive §2 —
+   * distinguishes a genuine gap ("incomplete") from a documented,
+   * justified exemption ("exempt") instead of collapsing both into
+   * `hasIndependentReferenceCheck: false`. See `math-verification.ts`'s
+   * `MathVerificationStatus`.
+   */
+  mathVerificationStatus: z.enum(["verified", "exempt", "incomplete"]),
 });
 
 export const claudeCodeReviewReportSchema = z
@@ -122,6 +130,19 @@ export const claudeCodeReviewReportSchema = z
         path: ["mathVerificationSnapshot"],
       });
     }
+    // Directive §2: "require sufficient independent mathematical evidence
+    // for automatic publication... a family without a referenceCheck can
+    // still return passed:true and receive automatic approval" is exactly
+    // the gap this closes — "incomplete" (no referenceCheck AND no stated
+    // exemption) can never coexist with an "approve" verdict, regardless
+    // of how clean every other check came back.
+    if (!isMathVerificationPublicationEligible(report.mathVerificationSnapshot) && report.verdict === "approve") {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: `verdict is "approve" but mathVerificationStatus is "${report.mathVerificationSnapshot.mathVerificationStatus}" — independent mathematical evidence is required (a referenceCheck, or a documented exemption) before automatic publication`,
+        path: ["mathVerificationSnapshot"],
+      });
+    }
     const reviewedAtMs = Date.parse(report.reviewedAt);
     if (Number.isNaN(reviewedAtMs)) {
       ctx.addIssue({ code: z.ZodIssueCode.custom, message: `reviewedAt is not a valid timestamp: "${report.reviewedAt}"`, path: ["reviewedAt"] });
@@ -156,6 +177,8 @@ export type ReportRejectionReason =
   | "content_hash_stale"
   | "policy_version_outdated"
   | "lesson_code_not_supported"
+  | "lesson_code_coverage_incomplete"
+  | "difficulty_coverage_incomplete"
   | "math_verification_stale";
 
 export type ReportLoadResult =
@@ -212,6 +235,30 @@ export function loadReviewReport(family: ExerciseFamilyDefinition<unknown, unkno
       detail: `report claims to have reviewed lesson code(s) this family doesn't support: ${unsupported.join(", ")} (family supports: ${family.supportedLessonCodes.join(", ")})`,
     };
   }
+  // "COMPLETE MATHEMATICAL VERIFICATION COVERAGE" directive §3: "check
+  // that educational review reports cover the required contexts and
+  // difficulty levels" — a subset check alone (above) only caught a
+  // report claiming MORE than the family supports; this catches the
+  // opposite, equally real gap: a report that only ever looked at ONE of
+  // a multi-lesson-code family's contexts (e.g. function-values.
+  // evaluate.v1's §09-05/§09-10), or skipped a difficulty tier entirely.
+  const missingLessonCodes = family.supportedLessonCodes.filter((code) => !report.reviewedLessonCodes.includes(code));
+  if (missingLessonCodes.length > 0) {
+    return {
+      ok: false,
+      reason: "lesson_code_coverage_incomplete",
+      detail: `report never reviewed lesson code(s) this family supports: ${missingLessonCodes.join(", ")}`,
+    };
+  }
+  const ALL_DIFFICULTY_LEVELS = ["foundational", "standard", "challenge"] as const;
+  const missingDifficulties = ALL_DIFFICULTY_LEVELS.filter((d) => !report.reviewedDifficultyLevels.includes(d));
+  if (missingDifficulties.length > 0) {
+    return {
+      ok: false,
+      reason: "difficulty_coverage_incomplete",
+      detail: `report never reviewed difficulty level(s): ${missingDifficulties.join(", ")}`,
+    };
+  }
 
   // Remaining-critical-corrections directive §4's "reject... incomplete
   // or stale mathematical verification evidence": a report's own
@@ -222,16 +269,24 @@ export function loadReviewReport(family: ExerciseFamilyDefinition<unknown, unkno
   // what happened this session: the gate itself got strictly stronger).
   const freshMath = verifyFamilyMathematics(family);
   const snapshot = report.mathVerificationSnapshot;
+  const freshSnapshotForComparison = {
+    passed: freshMath.passed,
+    samplesChecked: freshMath.samplesChecked,
+    hasIndependentReferenceCheck: freshMath.hasIndependentReferenceCheck,
+    boundaryCasesChecked: freshMath.boundaryCasesChecked,
+    mathVerificationStatus: freshMath.mathVerificationStatus,
+  };
   const staleMath =
-    snapshot.passed !== freshMath.passed ||
-    snapshot.samplesChecked !== freshMath.samplesChecked ||
-    snapshot.hasIndependentReferenceCheck !== freshMath.hasIndependentReferenceCheck ||
-    snapshot.boundaryCasesChecked !== freshMath.boundaryCasesChecked;
+    snapshot.passed !== freshSnapshotForComparison.passed ||
+    snapshot.samplesChecked !== freshSnapshotForComparison.samplesChecked ||
+    snapshot.hasIndependentReferenceCheck !== freshSnapshotForComparison.hasIndependentReferenceCheck ||
+    snapshot.boundaryCasesChecked !== freshSnapshotForComparison.boundaryCasesChecked ||
+    snapshot.mathVerificationStatus !== freshSnapshotForComparison.mathVerificationStatus;
   if (staleMath) {
     return {
       ok: false,
       reason: "math_verification_stale",
-      detail: `report's recorded math-verification snapshot (${JSON.stringify(snapshot)}) no longer matches a fresh run (${JSON.stringify({ passed: freshMath.passed, samplesChecked: freshMath.samplesChecked, hasIndependentReferenceCheck: freshMath.hasIndependentReferenceCheck, boundaryCasesChecked: freshMath.boundaryCasesChecked })})`,
+      detail: `report's recorded math-verification snapshot (${JSON.stringify(snapshot)}) no longer matches a fresh run (${JSON.stringify(freshSnapshotForComparison)})`,
     };
   }
 

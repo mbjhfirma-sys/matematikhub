@@ -1,6 +1,7 @@
 import { randInt, pick, type Rng } from "../rng";
 import type { ExerciseFamilyDefinition, ExerciseLessonContext } from "../types";
 import type { DecimalField } from "@/lib/curriculum-pipeline/answer-kinds";
+import { verifyNumericExpressionValue } from "../quality/reference-checks";
 
 /**
  * scientific-notation.convert.v1 — HF-MAT-C-03-07 ("Videnskabelig
@@ -69,6 +70,10 @@ export const scientificNotationConvertFamily: ExerciseFamilyDefinition<Scientifi
   },
 
   validateParams,
+
+  referenceCheck(params, answerKey) {
+    return verifyNumericExpressionValue(`${params.coefficient}*10^{${params.exponent}}`, answerKey.expected, Math.abs(answerKey.expected) * 1e-9 + 1e-9);
+  },
 
   buildPromptDa(params) {
     const exponentText = params.exponent < 0 ? `(${params.exponent})` : `${params.exponent}`;

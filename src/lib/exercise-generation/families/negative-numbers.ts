@@ -1,6 +1,7 @@
 import { randInt, pick, type Rng } from "../rng";
 import type { ExerciseFamilyDefinition, ExerciseLessonContext } from "../types";
 import type { DecimalField } from "@/lib/curriculum-pipeline/answer-kinds";
+import { verifyNumericExpressionValue } from "../quality/reference-checks";
 
 /**
  * negative-numbers.sign-rules.v1 — HF-MAT-C-01-04 ("Regning med negative
@@ -115,6 +116,26 @@ export const negativeNumbersSignRulesFamily: ExerciseFamilyDefinition<NegativeNu
 
   validateParams,
   buildPromptDa,
+
+  referenceCheck(params, answerKey) {
+    const { template, a, b } = params;
+    let expr: string;
+    switch (template) {
+      case "add_neg":
+        expr = `(${a})+(${-b})`;
+        break;
+      case "sub_neg":
+        expr = `(${a})-(${-b})`;
+        break;
+      case "mul":
+        expr = `(${a})*(${b})`;
+        break;
+      case "div":
+        expr = `(${a})/(${b})`;
+        break;
+    }
+    return verifyNumericExpressionValue(expr, answerKey.expected, 1e-9);
+  },
 
   buildAnswerKey(params): DecimalField {
     return { kind: "decimal", expected: computeValue(params), decimalPlaces: 0, absoluteTolerance: 0 };

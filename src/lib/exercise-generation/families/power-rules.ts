@@ -1,6 +1,7 @@
 import { randInt, type Rng } from "../rng";
 import type { ExerciseFamilyDefinition, ExerciseLessonContext } from "../types";
 import type { DecimalField } from "@/lib/curriculum-pipeline/answer-kinds";
+import { verifyNumericExpressionValue } from "../quality/reference-checks";
 
 /**
  * power-rules.simplify.v1 — HF-MAT-C-03-02 ("Potensregneregler"). Five
@@ -98,6 +99,28 @@ export const powerRulesSimplifyFamily: ExerciseFamilyDefinition<PowerRulesParams
   },
 
   validateParams,
+
+  referenceCheck(params, answerKey) {
+    let expr: string;
+    switch (params.variant) {
+      case 1:
+        expr = `${params.a}^{${params.m}}*${params.a}^{${params.n}}`;
+        break;
+      case 2:
+        expr = `${params.a}^{${params.m}}/${params.a}^{${params.n}}`;
+        break;
+      case 3:
+        expr = `(${params.a}^{${params.m}})^{${params.n}}`;
+        break;
+      case 4:
+        expr = `(${params.a}*${params.b})^{${params.n}}`;
+        break;
+      case 5:
+        expr = `(${params.a}/${params.b})^{${params.n}}`;
+        break;
+    }
+    return verifyNumericExpressionValue(expr, answerKey.expected, 1e-6);
+  },
 
   buildPromptDa(params) {
     return `Beregn: ${buildExpression(params)}`;

@@ -2,6 +2,7 @@ import { randInt, type Rng } from "../rng";
 import type { ExerciseFamilyDefinition, ExerciseLessonContext } from "../types";
 import type { DecimalField } from "@/lib/curriculum-pipeline/answer-kinds";
 import { intersectLines } from "@/components/math-board/graph-math";
+import { verifyNumericExpressionValue } from "../quality/reference-checks";
 
 /**
  * function-intersection.find-point.v1 — HF-MAT-C-09-13 ("Skæring mellem
@@ -66,6 +67,15 @@ export const functionIntersectionFindPointFamily: ExerciseFamilyDefinition<Funct
   },
 
   validateParams,
+
+  // Checks BOTH lines independently evaluate to the claimed y at the
+  // given solutionX — not via `intersectLines`, which `validateParams`
+  // already uses.
+  referenceCheck(params, answerKey) {
+    const viaF = verifyNumericExpressionValue(`${params.a1}*${params.solutionX}+${params.b1}`, answerKey.expected, 1e-9);
+    if (!viaF.ok) return viaF;
+    return verifyNumericExpressionValue(`${params.a2}*${params.solutionX}+${params.b2}`, answerKey.expected, 1e-9);
+  },
 
   buildPromptDa(params) {
     return `To funktioner er givet ved f(x) = ${lineLabel(params.a1, params.b1)} og g(x) = ${lineLabel(params.a2, params.b2)}. Du har allerede fundet, at f(x) = g(x) netop når x = ${params.solutionX}. Hvad er den fælles funktionsværdi (y-koordinaten) i skæringspunktet?`;

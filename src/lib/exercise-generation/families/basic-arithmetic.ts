@@ -1,6 +1,7 @@
 import { randInt, pick, type Rng } from "../rng";
 import type { DifficultyLevel, ExerciseFamilyDefinition, ExerciseLessonContext } from "../types";
 import type { DecimalField } from "@/lib/curriculum-pipeline/answer-kinds";
+import { verifyNumericExpressionValue } from "../quality/reference-checks";
 
 /**
  * basic-arithmetic.four-operations.v1 — HF-MAT-C-01-03 ("De fire
@@ -125,6 +126,11 @@ export const basicArithmeticFourOperationsFamily: ExerciseFamilyDefinition<Basic
   },
 
   validateParams,
+
+  referenceCheck(params, answerKey) {
+    const opText = { "+": "+", "−": "-", "·": "*", "÷": "/" }[params.op];
+    return verifyNumericExpressionValue(`(${params.a})${opText}(${params.b})`, answerKey.expected, 1e-9);
+  },
 
   buildPromptDa(params) {
     return `Udregn: ${formatSigned(params.a)} ${params.op} ${formatSigned(params.b)}`;

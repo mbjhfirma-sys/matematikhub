@@ -2,6 +2,7 @@ import { randInt, type Rng } from "../rng";
 import type { ExerciseFamilyDefinition, ExerciseLessonContext } from "../types";
 import type { DecimalField } from "@/lib/curriculum-pipeline/answer-kinds";
 import { intersectLines } from "@/components/math-board/graph-math";
+import { verifyNumericExpressionValue } from "../quality/reference-checks";
 
 /**
  * linear-equation.graphical-solve.v1 — HF-MAT-C-05-11 ("Grafisk
@@ -79,6 +80,14 @@ export const linearEquationGraphicalSolveFamily: ExerciseFamilyDefinition<Graphi
   },
 
   validateParams,
+
+  // The defining property of a solution — f(x) - g(x) = 0 at the claimed
+  // x — checked directly, independent of `intersectLines` and of
+  // `solutionY`'s own stored value.
+  referenceCheck(params, answerKey) {
+    const x = answerKey.expected;
+    return verifyNumericExpressionValue(`(${params.a1}*${x}+${params.b1})-(${params.a2}*${x}+${params.b2})`, 0, 1e-9);
+  },
 
   buildPromptDa(params) {
     return `Løs ligningen grafisk: ${lineLabel(params.a1, params.b1)} = ${lineLabel(params.a2, params.b2)}. Aflæs skæringspunktet mellem graferne for f(x) = ${lineLabel(params.a1, params.b1)} og g(x) = ${lineLabel(params.a2, params.b2)} på figuren, og skriv løsningen (x-værdien).`;

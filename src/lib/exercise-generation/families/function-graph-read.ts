@@ -1,6 +1,7 @@
 import { randInt, type Rng } from "../rng";
 import type { ExerciseFamilyDefinition, ExerciseLessonContext } from "../types";
 import type { DecimalField } from "@/lib/curriculum-pipeline/answer-kinds";
+import { verifyNumericExpressionValue, verifyEquationBySubstitution } from "../quality/reference-checks";
 
 /**
  * Two HF-MAT-C-09 families sharing `SingleFunctionGraphBoard` (the
@@ -61,6 +62,10 @@ export const functionGraphReadValueFamily: ExerciseFamilyDefinition<FunctionGrap
 
   validateParams: validateReadParams,
 
+  referenceCheck(params, answerKey) {
+    return verifyNumericExpressionValue(`${params.a}*${params.inputX}+${params.b}`, answerKey.expected, 1e-9);
+  },
+
   buildPromptDa(params) {
     return `På figuren ser du grafen for funktionen f. Aflæs f(${params.inputX}) på grafen.`;
   },
@@ -120,6 +125,10 @@ export const functionGraphFindInputFamily: ExerciseFamilyDefinition<FunctionGrap
   },
 
   validateParams: validateFindInputParams,
+
+  referenceCheck(params, answerKey) {
+    return verifyEquationBySubstitution(`${params.a}*x+(${params.b})=${params.targetY}`, "x", answerKey.expected);
+  },
 
   buildPromptDa(params) {
     return `På figuren ser du grafen for funktionen f. Løs ligningen f(x) = ${params.targetY} ved hjælp af grafen eller algebraisk.`;

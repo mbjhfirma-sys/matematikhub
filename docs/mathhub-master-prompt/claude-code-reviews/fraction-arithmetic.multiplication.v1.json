@@ -41,13 +41,14 @@
   "mathVerificationSnapshot": {
     "passed": true,
     "samplesChecked": 81,
-    "hasIndependentReferenceCheck": false,
-    "boundaryCasesChecked": 0
+    "hasIndependentReferenceCheck": true,
+    "boundaryCasesChecked": 0,
+    "mathVerificationStatus": "verified"
   },
   "verdict": "approve",
   "summary": "Reverificeret under v2. Ingen nye fund.",
   "knownLimitations": [
     "Content-hash for denne familie reagerede ikke på den tidligere redundans-rettelse via de daværende 3 probe-seeds (kendt, dokumenteret begrænsning i den probe-baserede hash — nu delvist adresseret ved at udvide til 8 probe-seeds plus boundaryParams-probing, men stadig fundamentalt probabilistisk for enhver grenafhængig ændring)."
   ],
-  "reviewedAt": "2026-12-02T20:53:35.058Z"
+  "reviewedAt": "2026-12-02T22:37:03.363Z"
 }

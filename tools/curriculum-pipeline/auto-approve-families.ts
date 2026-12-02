@@ -21,14 +21,15 @@
  * never re-spends an AI call re-reviewing content that hasn't changed.
  *
  * Usage:
- *   node --env-file=.env --import tsx tools/curriculum-pipeline/auto-approve-families.ts [familyId ...]
- *   (no arguments: runs every registered family)
+ *   node --env-file=.env --import tsx tools/curriculum-pipeline/auto-approve-families.ts --confirm-db=<hostname> [familyId ...]
+ *   (no familyId arguments: runs every registered family; --confirm-db must match the live DATABASE_URL's hostname)
  */
 import { registerAllFamilies } from "../../src/lib/exercise-generation/families/index";
 import { listFamilies, getFamily } from "../../src/lib/exercise-generation/registry";
 import { getFamilyApprovalStatus, recordAutomatedQaDecision, isBlockedByHumanReview } from "../../src/lib/exercise-generation/family-approval";
 import { verifyFamilyMathematics } from "../../src/lib/exercise-generation/quality/math-verification";
 import { reviewFamilyEducationalQuality } from "../../src/lib/exercise-generation/quality/ai-review";
+import { maskedDatabaseTarget, requireExplicitDatabaseConfirmation } from "./db-target-guard";
 
 async function processFamily(familyId: string, generatorVersion: string) {
   const family = getFamily(familyId);
@@ -64,7 +65,8 @@ async function processFamily(familyId: string, generatorVersion: string) {
 
 async function main() {
   registerAllFamilies();
-  const requested = process.argv.slice(2);
+  const args = process.argv.slice(2);
+  const requested = args.filter((a) => !a.startsWith("--"));
   const all = listFamilies();
   const targets = requested.length > 0 ? all.filter((f) => requested.includes(f.familyId)) : all;
 
@@ -74,6 +76,13 @@ async function main() {
     process.exit(1);
   }
 
+  // "COMPLETE MATHEMATICAL VERIFICATION COVERAGE" directive §3: this
+  // path writes real approval rows (and spends real Anthropic API
+  // credits per family) — require the same explicit database
+  // confirmation `apply-claude-code-reviews.ts` requires, rather than
+  // merely printing the hostname.
+  requireExplicitDatabaseConfirmation(args, false);
+  console.log(`Target database: ${maskedDatabaseTarget()}`);
   console.log(`Running autonomous QA for ${targets.length} famil${targets.length === 1 ? "y" : "ies"}...\n`);
 
   let skipped = 0;

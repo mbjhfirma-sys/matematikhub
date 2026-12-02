@@ -1,6 +1,7 @@
 import { randInt, pick, type Rng } from "../rng";
 import type { ExerciseFamilyDefinition, ExerciseLessonContext } from "../types";
 import type { DecimalField } from "@/lib/curriculum-pipeline/answer-kinds";
+import { verifyEquationBySubstitution } from "../quality/reference-checks";
 
 /**
  * linear-equation.word-problem.v1 — HF-MAT-C-05-13 ("Opstilling af
@@ -61,6 +62,12 @@ export const linearEquationWordProblemFamily: ExerciseFamilyDefinition<WordProbl
       if (validateParams().length === 0) return candidate;
     }
     throw new Error("linear-equation.word-problem.v1: exhausted generation attempts without a valid instance");
+  },
+
+  referenceCheck(params, answerKey) {
+    const total = totalPrice(params);
+    const lhs = params.template === "rental" ? `${params.ratePerUnit}*x+${params.setupFee}` : `${params.pricePerTicket}*x+${params.groupFee}`;
+    return verifyEquationBySubstitution(`${lhs}=${total}`, "x", answerKey.expected);
   },
 
   validateParams,

@@ -3,7 +3,7 @@ import type { ExerciseFamilyDefinition, ExerciseLessonContext } from "../types";
 import type { DecimalField } from "@/lib/curriculum-pipeline/answer-kinds";
 import { formatKr } from "./money-format";
 import { formatNumberDa } from "@/lib/math/format-da";
-import { verifyByRecomputation } from "../quality/reference-checks";
+import { verifyByRecomputation, verifyNumericExpressionValue } from "../quality/reference-checks";
 
 /**
  * Five HF-MAT-C-08 families sharing this file, all built directly around
@@ -165,6 +165,10 @@ export const interestRollforwardFamily: ExerciseFamilyDefinition<InterestRollfor
 
   validateParams: validateRollforwardParams,
 
+  referenceCheck(params, answerKey) {
+    return verifyNumericExpressionValue(`(${params.currentCapital}*(100+${params.percent}))/100`, answerKey.expected, 1e-6);
+  },
+
   buildPromptDa(params) {
     return `Kapitalen på en opsparingskonto er lige blevet til ${formatKr(params.currentCapital)} efter termin ${params.stepLabel}. Renten er ${params.percent} % pr. termin. Hvor stor er kapitalen efter den NÆSTE rentetilskrivning (termin ${params.stepLabel + 1})?`;
   },
@@ -224,6 +228,17 @@ export const interestFindStartingCapitalFamily: ExerciseFamilyDefinition<Interes
   },
 
   validateParams: validateFindStartingCapitalParams,
+
+  // Same round-trip discipline as interest-formula.find-rate.v1 below:
+  // recovers K0 from the STUDENT-VISIBLE, øre-rounded K (via logarithms,
+  // not Math.pow's inverse) rather than trusting the generator's own
+  // exact K0 never drifted from what's actually displayed.
+  referenceCheck(params, answerKey) {
+    const K = roundToOere(params.K0 * Math.pow(1 + params.percent / 100, params.n));
+    const factor = 1 + params.percent / 100;
+    const recoveredK0 = Math.exp(Math.log(K) - params.n * Math.log(factor));
+    return verifyByRecomputation(answerKey.expected, recoveredK0, 0.5, "interest-formula.find-starting-capital (recovered from displayed rounded K via log/exp)");
+  },
 
   buildPromptDa(params) {
     const K = roundToOere(params.K0 * Math.pow(1 + params.percent / 100, params.n));
@@ -427,6 +442,21 @@ export const interestFindPeriodsFamily: ExerciseFamilyDefinition<InterestFindPer
   },
 
   validateParams: validateFindPeriodsParams,
+
+  // Re-derives the boundary condition directly (prevAmount below the
+  // threshold, targetAmount at or above it) instead of calling the
+  // generator's own `smallestNAtLeast` search loop.
+  referenceCheck(params, answerKey) {
+    const prevAmount = params.K0 * Math.pow(1 + params.percent / 100, params.targetN - 1);
+    const targetAmount = params.K0 * Math.pow(1 + params.percent / 100, params.targetN);
+    if (prevAmount >= params.threshold) {
+      return { ok: false, detail: `amount after ${params.targetN - 1} periods (${prevAmount}) already reaches threshold ${params.threshold} — targetN is not the smallest n` };
+    }
+    if (targetAmount < params.threshold) {
+      return { ok: false, detail: `amount after ${params.targetN} periods (${targetAmount}) does not yet reach threshold ${params.threshold}` };
+    }
+    return verifyByRecomputation(answerKey.expected, params.targetN, 0, "interest-formula.find-periods boundary check");
+  },
 
   buildPromptDa(params) {
     return `Du sætter ${formatKr(params.K0)} i banken til en rente på ${params.percent} % pr. år, som bliver stående på kontoen. Renten tilskrives kun én gang om året. Hvor mange hele år skal der gå, før kapitalen er mindst ${formatKr(params.threshold)}?`;

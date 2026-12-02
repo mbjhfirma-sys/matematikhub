@@ -1,6 +1,7 @@
 import { randInt, type Rng } from "../rng";
 import type { ExerciseFamilyDefinition, ExerciseLessonContext } from "../types";
 import type { DecimalField } from "@/lib/curriculum-pipeline/answer-kinds";
+import { verifyNumericExpressionValue } from "../quality/reference-checks";
 
 /**
  * percentage-basics.convert.v1 — HF-MAT-C-07-01 ("Hvad betyder procent?").
@@ -63,6 +64,13 @@ export const percentageBasicsConvertFamily: ExerciseFamilyDefinition<PercentageC
   },
 
   validateParams,
+
+  // "to_percent"'s answer is a direct echo of `percentWhole` (no
+  // computation to verify); "to_decimal" genuinely divides by 100.
+  referenceCheck(params, answerKey) {
+    if (params.direction === "to_percent") return { ok: true };
+    return verifyNumericExpressionValue(`${params.percentWhole}/100`, answerKey.expected, 1e-9);
+  },
 
   buildPromptDa(params) {
     if (params.direction === "to_decimal") {

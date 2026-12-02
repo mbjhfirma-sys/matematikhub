@@ -1,6 +1,7 @@
 import { randInt, type Rng } from "../rng";
 import type { ExerciseFamilyDefinition, ExerciseLessonContext } from "../types";
 import { gcd, reduceFraction, type ExactFractionAnswerKey } from "@/lib/math/fraction";
+import { verifyExactFraction } from "../quality/reference-checks";
 
 /**
  * fraction-simplify.reduce.v1 — HF-MAT-C-02-02 ("Forkortelse og
@@ -62,6 +63,10 @@ export const fractionSimplifyReduceFamily: ExerciseFamilyDefinition<FractionSimp
   },
 
   validateParams,
+
+  referenceCheck(params, answerKey) {
+    return verifyExactFraction(answerKey.numerator, answerKey.denominator, params.numerator, params.denominator, true);
+  },
 
   buildPromptDa(params) {
     return `Forkort brøken ${params.numerator}/${params.denominator} så meget som muligt.`;

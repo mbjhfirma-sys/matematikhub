@@ -1,6 +1,7 @@
 import { randInt, pick, type Rng } from "../rng";
 import type { ExerciseFamilyDefinition, ExerciseLessonContext } from "../types";
 import type { DecimalField } from "@/lib/curriculum-pipeline/answer-kinds";
+import { verifyByRecomputation } from "../quality/reference-checks";
 
 /**
  * percentage-points.vs-relative.v1 — HF-MAT-C-07-10 ("Procent og
@@ -87,6 +88,23 @@ export const percentagePointsFamily: ExerciseFamilyDefinition<PercentagePointsPa
   },
 
   validateParams,
+
+  // First checks the RATIO TABLE's own internal consistency (an
+  // independently-derived invariant, not a lookup) — the lesson's own
+  // central risk is a mismatched numerator/denominator/relativePercent
+  // triple. Only then checks the "points" direction's subtraction.
+  referenceCheck(params, answerKey) {
+    const recomputedRelativePercent = (params.ratio.numerator / params.ratio.denominator - 1) * 100;
+    if (Math.abs(recomputedRelativePercent - params.ratio.relativePercent) > 1e-6) {
+      return {
+        ok: false,
+        detail: `ratio ${params.ratio.numerator}/${params.ratio.denominator} implies a relative change of ${recomputedRelativePercent} %, but the table has ${params.ratio.relativePercent} %`,
+      };
+    }
+    if (params.direction === "relative") return { ok: true };
+    const toPercent = (params.fromPercent * params.ratio.numerator) / params.ratio.denominator;
+    return verifyByRecomputation(answerKey.expected, toPercent - params.fromPercent, 1e-9, "percentage-points: toPercent - fromPercent");
+  },
 
   buildPromptDa(params) {
     const toPercent = toPercentOf(params);

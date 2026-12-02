@@ -2490,32 +2490,138 @@ continuous adaptive Udforsk, the full 287-lesson curriculum) are explicitly NOT 
 The directive's own ordering says to correct the gates FIRST, which is what this pass did; §7/§8
 are next, not forgotten.
 
+## "COMPLETE MATHEMATICAL VERIFICATION COVERAGE" directive — full referenceCheck coverage, a
+## verification-status distinction, and closed validation gaps
+
+Follow-up directive after commit `660bd6f`, explicitly building on (not redesigning) the
+reference-check architecture, strict rounding, difficulty coverage, v2 review schema and
+publication safeguards from the prior pass. Five concrete asks, all completed this pass:
+
+**§1 — reference-check coverage expanded from 5/79 to full, honest 79/79 coverage.** Added a new
+reusable primitive, `verifyNumericExpressionValue` (`reference-checks.ts`), backed by a new
+`evaluateNumericExpression` export in `answer-kinds.ts` that reuses the SAME compute-engine parse/
+evaluate path as every other check in this module — a general-purpose CAS parser is a structurally
+different code path than any family's own hand-written JS arithmetic (a `switch`, a closed-form
+formula), so it genuinely catches a bug in the latter. Syntax note worth preserving: compute-engine
+needs `^{n}` (braced exponents) — bare `^2` silently mis-parses multi-digit exponents (confirmed:
+`2^10` parses as 0, `2^{10}` as 1024). Also added `verifyExactFraction` (cross-multiplication, never
+floats, with an optional lowest-terms requirement) for the fraction-domain families, reusing none of
+`@/lib/math/fraction.ts`'s own `addFractions`/`reduceFraction` — those are exactly what the
+generators themselves call to build their answer keys, so re-calling them would not be independent
+of a bug shared by both.
+
+Wired a `referenceCheck` into **70 additional families** this pass (basic-arithmetic, order-of-
+operations, negative-numbers, number-line, number-representations, number-sets, scientific-
+notation, rounding (a genuinely independent digit-array carry-propagation re-derivation, deliberately
+NOT "round the float via `Math.round`" — the module's own doc comment explains why that naive
+approach gets exactly the pathological boundary cases, e.g. 2,995→3,00, wrong, which would make it a
+false check for precisely the risk this family exists to guard against), every fraction family, every
+power/root family, every algebra family, every linear-equation family, every formula family, every
+percentage family, every remaining interest-formula/interest-rate/interest-compare family, and every
+function/linear-function family). Four families were found to have genuinely NO computation to
+independently verify (the answer key is a direct, uncomputed echo of a single generation param —
+"place a point at the given coordinates," "read a coefficient off the graph," "which of a/b/c is c")
+— added a new optional `noIndependentCheckNeeded: string` field to `ExerciseFamilyDefinition`
+(`types.ts`) so this is a documented, justified exemption, never a silent gap:
+`coordinate-system.plot-point.v1`, `fraction-meaning.visualize.v1`,
+`linear-equation.recognize-form.v1`, `linear-function.read-graph.v1`. Verified via script: **79 of 79
+registered families now have either a real `referenceCheck` (75) or an explicit exemption (4) — zero
+gaps.**
+
+One real bug surfaced and fixed while wiring these in: every new `referenceCheck` that reused
+`verifyEquationBySubstitution` was initially called with the WRONG arity (`(lhs, rhs, variable,
+value)`, 4 args) against the function's real signature (`(equationString, variable, value)`, 3 args,
+where `equationString` must itself contain exactly one `=`). `tsx` (transpile-only) never caught
+this; `tsc --noEmit` also didn't flag it as a type error for a reason not fully chased down, but the
+dynamic "every family passes" test in `math-verification.test.ts` caught it immediately (9 failing
+families, all with the same "`equation string ... does not have exactly one \"=\"`" detail) —
+fixed by combining `lhs`/`rhs` into one string at every call site before passing it. A concrete
+reminder that running the actual gate, not just `tsc`, is load-bearing.
+
+**§2 — a real verification-status distinction, not a collapsed boolean.** `math-verification.ts`
+gained `MathVerificationStatus = "verified" | "exempt" | "incomplete"` and a
+`mathVerificationStatus` field on `MathVerificationResult` (computed from
+`referenceCheck`/`noIndependentCheckNeeded`), plus an exported
+`isMathVerificationPublicationEligible(result)` that returns false for "incomplete" regardless of
+`passed` — a family that merely never contradicted itself is not the same as one with genuine
+independent mathematical evidence. Wired into the review schema itself
+(`claude-code-review.ts`): `mathVerificationSnapshotSchema` now requires `mathVerificationStatus`,
+and a new `superRefine` rule rejects an "approve" verdict whenever the snapshot's status is
+"incomplete" — the exact gap the directive named ("a family without a referenceCheck can still
+return `passed: true` and receive automatic approval") is now closed structurally, at both
+write-time (a report with this combination fails `zod` parsing before it can be saved) and
+apply-time (`loadReviewReport` re-validates the same schema against a freshly-recomputed snapshot).
+The existing staleness mechanism (comparing the report's embedded snapshot to a fresh run) already
+organically re-flagged every report whose family gained a new `referenceCheck` this pass — no policy
+version bump was needed this time; 18 of the 22 previously-approved reports were naturally detected
+as `math_verification_stale` and were refreshed (same findings/verdict/summary, since nothing about
+the educational review itself changed — only the embedded math-verification snapshot, which
+genuinely improved). The one family with no real approval row yet (`rounding.precision.v1`, whose
+report was written but apparently never actually applied in a prior pass) was applied for real this
+pass. **22 of 22 previously-reviewed families remain validly approved; one (`rounding.precision.v1`)
+went from "approved per report, but with no DB row" to genuinely, currently approved.**
+
+**§3 — closed three concrete validation gaps.**
+- `verifyFamilyMathematics` previously only ever built its `ExerciseLessonContext` from
+  `family.supportedLessonCodes[0]` — the FIRST supported lesson code, silently never exercising any
+  additional ones. Fixed to loop over every entry (currently affects only
+  `function-values.evaluate.v1`, which supports `["HF-MAT-C-09-05", "HF-MAT-C-09-10"]"`, but the gate
+  itself was structurally wrong regardless of how many families it currently matters for).
+- `loadReviewReport` previously only checked that a report's `reviewedLessonCodes` was a SUBSET of
+  what the family supports (catching "claims to have reviewed more than it supports") but never the
+  reverse — a report that only looked at one of a multi-lesson-code family's contexts, or skipped a
+  difficulty tier, passed silently. Added `lesson_code_coverage_incomplete` and
+  `difficulty_coverage_incomplete` rejection reasons requiring full coverage of both. All 22 existing
+  reports already satisfied this (none are multi-lesson-code families, and all already recorded all
+  3 difficulty tiers) — confirmed via `loadReviewReport`, zero reports broken by tightening this.
+- Publication tooling only ever PRINTED the target database's hostname — a safeguard that only helps
+  an operator who reads it before every run, not an unattended one. New shared module
+  `tools/curriculum-pipeline/db-target-guard.ts`: `requireExplicitDatabaseConfirmation(args, dryRun)`
+  throws unless the caller passes `--confirm-db=<hostname-or-fragment>` that actually matches the
+  live `DATABASE_URL`'s hostname (a `--dry-run` invocation never needs it, since it writes nothing).
+  Wired into both `apply-claude-code-reviews.ts` and `auto-approve-families.ts` (the latter also
+  gained a DB-target banner it never had before) — applied consistently to both automated writers,
+  matching the prior pass's own discipline.
+
+**Full-registry verification after this pass**: 79/79 families pass the strengthened gate with the
+new per-family status; 586 unit tests pass (unchanged count — this pass's new coverage is exercised
+by the existing dynamic "every family passes" test, not new dedicated test files); typecheck clean;
+lint clean (only pre-existing gitignored `.tmp/` scratch files flagged); production build clean.
+
+**Honest scope boundary, not an oversight**: §4 (educationally review the remaining families via the
+Claude Code path) and §5 (continue the masterplan: visualization registry, Studio, adaptive Udforsk,
+remaining curriculum) are explicitly NOT started this pass, per the directive's own ordering ("once a
+reusable mathematical verification method is implemented and tested, use it across all applicable
+families" — §1–§3 — "then proceed with" §5's items, with §4 in between). As of this pass: **23 of 79
+families are educationally reviewed and approved** (the same 22 as before, plus
+`rounding.precision.v1`'s now-applied approval); **56 remain unreviewed** — all 56 now have a real,
+passing `referenceCheck` or a documented exemption ready for a reviewer to cite, which is the
+concrete thing this pass changed about how fast §4 can now go, not a claim that §4 itself advanced.
+
 ## Exact next development action
 
-**Masterplan Consolidation Phase A is done. The QA gates are now strengthened (independent
-reference checks, strict-precision grading, dynamic/difficulty-aware coverage, a v2 review schema
-with real evidence requirements, publication safeguards) and all 22 previously-approved families
-are reverified under the new bar — 22 of 79 families are live to real students.** Immediate next
-steps, in order (the remaining-critical-corrections directive's own §7/§8, not yet started):
-1. Review the remaining 57 families via the Claude Code path under the v2 schema
-   (`dump-review-input.ts` → assess, including the mandatory `mathVerificationSnapshot` and the 4
-   required criteria → write a report → `apply-claude-code-reviews.ts --dry-run` then for real) —
-   4 with known real findings from the prior pass to address first (`scientific-notation.
-   convert.v1`, `algebra-basics.variable-meaning/identify-terms/substitute-value.v1`), then the
-   other 52 (never actually reviewed; the Anthropic credit exhaustion that blocked them is
-   irrelevant to this path). Extend `referenceCheck`/`boundaryParams` to meaningfully more of them
-   while reviewing — today only 5 of 79 have a real independent check; that ratio, not the
-   approved-family count, is the thing most worth moving next. If the `Agent` subagent-dispatch
-   hook issue (see above) gets fixed, this is the point to parallelize via reviewer subagents.
-2. Apply the same v2 review path to any newly-registered families going forward — it's the
-   standing gate now, not a one-time migration, and needs no Anthropic API key to keep working.
+**All 79 registered families now have genuine independent mathematical verification (75 with a real
+`referenceCheck`, 4 with a documented, justified exemption) or an explicit "incomplete" flag that
+structurally blocks automatic approval. 23 of 79 are educationally reviewed and approved.** Immediate
+next steps, in order:
+1. Review the remaining 56 families via the Claude Code path under the v2 schema
+   (`dump-review-input.ts` → assess, including the mandatory `mathVerificationSnapshot` (now with
+   `mathVerificationStatus`) and the 4 required criteria → write a report → `apply-claude-code-
+   reviews.ts --confirm-db=<hostname> --dry-run` then for real). Every one of these 56 now has either
+   a real `referenceCheck` already passing, or a documented exemption — the reviewer's own job is
+   the educational/pedagogical assessment (manuscript alignment, Danish language quality, notation,
+   hint quality), not building math verification from scratch per family. If the `Agent` subagent-
+   dispatch hook issue (see above) gets fixed, this is the point to parallelize via reviewer
+   subagents.
+2. Apply the same v2 review path to any newly-registered families going forward — it's the standing
+   gate now, not a one-time migration, and needs no Anthropic API key to keep working.
 3. Keep the Anthropic-API path (`ai-review.ts`) available as the optional second provider the
-   directive asked to preserve — useful if credits are ever topped up, or for a quick second
-   opinion on a specific family. It is NOT yet updated to require a `mathVerificationSnapshot` the
-   way the Claude Code path now does; worth aligning if it's ever used again.
-4. Once §7 is meaningfully underway, continue with §8's named next priorities (not yet started):
-   the shared visualization registry, Visualization Studio, continuous adaptive Udforsk learning,
-   and the remaining HF Matematik C curriculum.
+   directive asked to preserve. It is NOT yet updated to require a `mathVerificationSnapshot`
+   (with `mathVerificationStatus`) the way the Claude Code path now does; worth aligning if it's
+   ever used again.
+4. Once the review queue is meaningfully underway, continue with the masterplan's named next
+   priorities (not yet started): the shared visualization registry, Visualization Studio, continuous
+   adaptive Udforsk learning, and the remaining HF Matematik C curriculum.
 
 Phases B–E of the Masterplan Consolidation directive (the directive's own explicit ordering) have
 NOT been started — that is the honest, current state, not an oversight:

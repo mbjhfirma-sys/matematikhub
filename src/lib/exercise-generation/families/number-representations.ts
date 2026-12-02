@@ -102,6 +102,22 @@ export const numberRepresentationsConvertFamily: ExerciseFamilyDefinition<
 
   validateParams,
 
+  // Independent of NICE_VALUES itself: recomputes decimal and percent
+  // directly from numerator/denominator and checks them against the
+  // table row, catching a mismatched entry the table's own internal
+  // consistency wouldn't otherwise be checked against.
+  referenceCheck(params) {
+    const recomputedDecimal = params.numerator / params.denominator;
+    if (Math.abs(recomputedDecimal - params.decimal) > 1e-9) {
+      return { ok: false, detail: `${params.numerator}/${params.denominator} = ${recomputedDecimal}, but the table row has decimal ${params.decimal}` };
+    }
+    const recomputedPercent = recomputedDecimal * 100;
+    if (Math.abs(recomputedPercent - params.percent) > 1e-9) {
+      return { ok: false, detail: `${params.decimal} as a percent is ${recomputedPercent}, but the table row has percent ${params.percent}` };
+    }
+    return { ok: true };
+  },
+
   buildPromptDa(params) {
     return `Skriv ${formatGiven(params)} ${askedLabel(params.asked)}.`;
   },

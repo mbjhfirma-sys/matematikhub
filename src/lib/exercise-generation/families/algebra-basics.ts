@@ -1,6 +1,7 @@
 import { randInt, pick, type Rng } from "../rng";
 import type { ExerciseFamilyDefinition, ExerciseLessonContext } from "../types";
 import type { DecimalField } from "@/lib/curriculum-pipeline/answer-kinds";
+import { verifyNumericExpressionValue, verifyByRecomputation } from "../quality/reference-checks";
 
 /**
  * Three numeric-answer HF-MAT-C-04 families sharing this one file —
@@ -63,6 +64,10 @@ export const algebraVariableMeaningFamily: ExerciseFamilyDefinition<VariableMean
   },
 
   validateParams: validateVariableMeaningParams,
+
+  referenceCheck(params, answerKey) {
+    return verifyNumericExpressionValue(`${params.a}*${params.x}+${params.b}`, answerKey.expected, 1e-9);
+  },
 
   buildPromptDa(params) {
     if (params.template === "price") {
@@ -169,6 +174,15 @@ export const algebraIdentifyTermsFamily: ExerciseFamilyDefinition<IdentifyTermsP
 
   validateParams: validateIdentifyTermsParams,
 
+  // Only "term_count" has any derived logic worth independently
+  // re-checking — "coefficient_x"/"constant_term" are direct lookups of
+  // an input param, with nothing to compute.
+  referenceCheck(params, answerKey) {
+    if (params.question !== "term_count") return { ok: true };
+    const recomputedCount = params.quadraticCoefficient === null ? 2 : 3;
+    return verifyByRecomputation(answerKey.expected, recomputedCount, 0, "algebra-basics.identify-terms term_count");
+  },
+
   buildPromptDa(params) {
     const expr = identifyTermsExpression(params);
     if (params.question === "coefficient_x") return `Hvad er koefficienten til x i udtrykket ${expr}?`;
@@ -241,6 +255,11 @@ export const algebraSubstituteValueFamily: ExerciseFamilyDefinition<SubstituteVa
   },
 
   validateParams: validateSubstituteValueParams,
+
+  referenceCheck(params, answerKey) {
+    const expr = `${params.quadraticCoefficient}*(${params.x})^{2}+${params.linearCoefficient}*(${params.x})+${params.constant}`;
+    return verifyNumericExpressionValue(expr, answerKey.expected, 1e-9);
+  },
 
   buildPromptDa(params) {
     const expr = `${formatVariableCoeff(params.quadraticCoefficient, true)}x²${formatVariableCoeff(params.linearCoefficient, false)}x${formatSigned(params.constant)}`;

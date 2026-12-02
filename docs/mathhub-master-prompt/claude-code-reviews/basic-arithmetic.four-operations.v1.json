@@ -41,11 +41,12 @@
   "mathVerificationSnapshot": {
     "passed": true,
     "samplesChecked": 81,
-    "hasIndependentReferenceCheck": false,
-    "boundaryCasesChecked": 0
+    "hasIndependentReferenceCheck": true,
+    "boundaryCasesChecked": 0,
+    "mathVerificationStatus": "verified"
   },
   "verdict": "approve",
   "summary": "Reverificeret under v2-politikken. Den strengere gates nye difficulty-level-loop bekræfter konkret, at denne families foundational- og challenge-grene (den ene reelle bruger af DifficultyLevel i hele registeret) begge er matematisk korrekte, ikke kun 'standard'-grenen som tidligere.",
   "knownLimitations": [],
-  "reviewedAt": "2026-12-02T20:53:35.058Z"
+  "reviewedAt": "2026-12-02T22:37:03.356Z"
 }

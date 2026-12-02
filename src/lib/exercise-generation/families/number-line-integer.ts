@@ -1,6 +1,7 @@
 import { randInt, type Rng } from "../rng";
 import type { ExerciseFamilyDefinition, ExerciseLessonContext } from "../types";
 import type { DecimalField } from "@/lib/curriculum-pipeline/answer-kinds";
+import { verifyByRecomputation } from "../quality/reference-checks";
 
 /**
  * number-line.integer-arithmetic.v1 — HF-MAT-C-01-02 ("Tallinjen og
@@ -72,6 +73,15 @@ export const numberLineIntegerArithmeticFamily: ExerciseFamilyDefinition<NumberL
   },
 
   validateParams,
+
+  // "compare" has no independently-derivable formula beyond the max
+  // operation itself (there's no second oracle for "which number is
+  // larger" other than comparison) — recomputed via a fresh comparison
+  // written here, independent of `computeValue`'s own ternary.
+  referenceCheck(params, answerKey) {
+    const recomputed = params.template === "movement" ? params.start + params.delta : params.a > params.b ? params.a : params.b;
+    return verifyByRecomputation(answerKey.expected, recomputed, 1e-9, `number-line.integer-arithmetic.${params.template}`);
+  },
 
   buildPromptDa(params) {
     if (params.template === "movement") {

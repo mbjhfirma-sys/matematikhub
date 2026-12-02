@@ -202,6 +202,21 @@ export type ExerciseFamilyDefinition<TParams, TAnswerKey> = {
    * cases this family's own author knows are mathematically risky.
    */
   boundaryParams?: () => TParams[];
+  /**
+   * "COMPLETE MATHEMATICAL VERIFICATION COVERAGE" directive §2 — families
+   * genuinely have no computation to independently re-check: the answer
+   * key is a direct, uncomputed echo of a single generation parameter
+   * (e.g. "place the point at the coordinates you were given," or "which
+   * of a/b/c is the constant term" read straight off a param), not a
+   * derived value a generator could get mathematically wrong. Set this to
+   * a short, specific justification instead of leaving `referenceCheck`
+   * unset silently — `math-verification.ts` records an explicit "exempt"
+   * status for these, never conflating "nothing to check" with "an
+   * independent check is still owed." Do not use this as an excuse to
+   * skip writing a real `referenceCheck` for any family that DOES compute
+   * something from its params.
+   */
+  noIndependentCheckNeeded?: string;
 };
 
 /**

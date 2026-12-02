@@ -124,6 +124,29 @@ export const numberSetsClassifyFamily: ExerciseFamilyDefinition<NumberSetClassif
 
   validateParams,
 
+  // Independent of `correctLabels`'s own per-category lookup table: re-
+  // derives set membership from the actual mathematical invariants
+  // (integer-ness, sign, perfect-square-ness of the radicand) instead of
+  // branching on `category` the same way the generator itself does.
+  referenceCheck(params, answerKey) {
+    const isIrrationalRoot = params.category === "irrational_root";
+    const expected: NumberSetLabel[] = [];
+    if (isIrrationalRoot) {
+      expected.push("irrationalt tal", "reelt tal");
+    } else {
+      const effectiveValue = params.category === "perfect_square_root" ? Math.sqrt(params.value) : params.value;
+      if (Number.isInteger(effectiveValue) && effectiveValue >= 1) expected.push("naturligt tal");
+      if (Number.isInteger(effectiveValue)) expected.push("helt tal");
+      expected.push("rationalt tal", "reelt tal");
+    }
+    const claimed = new Set(answerKey.accepted);
+    const mismatch = expected.length !== claimed.size || expected.some((label) => !claimed.has(label));
+    if (mismatch) {
+      return { ok: false, detail: `independently-derived sets {${expected.join(", ")}} do not match claimed accepted sets {${answerKey.accepted.join(", ")}}` };
+    }
+    return { ok: true };
+  },
+
   buildPromptDa(params) {
     return `Hvilke talmængder hører ${formatValue(params)} til? Vælg alle der passer.`;
   },

@@ -53,6 +53,8 @@ export const coordinateSystemPlotPointFamily: ExerciseFamilyDefinition<Coordinat
 
   validateParams,
 
+  noIndependentCheckNeeded: "the answer key is a direct echo of targetX/targetY — the student places a point AT the given coordinates, there is no derived value to independently re-check",
+
   buildPromptDa(params) {
     return `Placér punktet A med koordinaterne (${params.targetX}, ${params.targetY}) i koordinatsystemet.`;
   },

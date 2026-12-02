@@ -56,6 +56,8 @@ export const fractionMeaningVisualizeFamily: ExerciseFamilyDefinition<FractionMe
 
   validateParams,
 
+  noIndependentCheckNeeded: "the answer key is a direct echo of shadedParts/denominator — the figure IS the generator's own params rendered visually, there is no derived value to independently re-check",
+
   buildPromptDa() {
     return "Figuren nedenfor er delt i lige store dele, og nogle af dem er markeret. Hvilken brøk svarer til den markerede del? Skriv brøken som tæller/nævner.";
   },

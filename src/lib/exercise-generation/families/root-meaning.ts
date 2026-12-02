@@ -1,6 +1,7 @@
 import { randInt, pick, type Rng } from "../rng";
 import type { ExerciseFamilyDefinition, ExerciseLessonContext } from "../types";
 import type { DecimalField } from "@/lib/curriculum-pipeline/answer-kinds";
+import { verifyByRecomputation } from "../quality/reference-checks";
 
 /**
  * root-meaning.square-root.v1 (HF-MAT-C-03-04) and root-meaning.nth-root.v1
@@ -47,6 +48,12 @@ export const rootMeaningSquareRootFamily: ExerciseFamilyDefinition<SquareRootPar
   },
 
   validateParams: validateSquareRootParams,
+
+  // The inverse relationship as the oracle: squaring the claimed root
+  // (plain multiplication, not Math.sqrt) must give back the radicand.
+  referenceCheck(params, answerKey) {
+    return verifyByRecomputation(params.radicand, answerKey.expected * answerKey.expected, 1e-9, "root-meaning.square-root: claimed root squared");
+  },
 
   buildPromptDa(params) {
     return `Beregn: √${params.radicand}`;
@@ -107,6 +114,13 @@ export const rootMeaningNthRootFamily: ExerciseFamilyDefinition<NthRootParams, D
   },
 
   validateParams: validateNthRootParams,
+
+  // Same inverse-relationship oracle as the square-root family above,
+  // generalized to order 3/4: raising the claimed result back to the
+  // power must reproduce the radicand.
+  referenceCheck(params, answerKey) {
+    return verifyByRecomputation(params.radicand, Math.pow(answerKey.expected, params.order), 1e-9, `root-meaning.nth-root: claimed result^${params.order}`);
+  },
 
   buildPromptDa(params) {
     const radicandText = params.radicand < 0 ? `(${params.radicand})` : `${params.radicand}`;

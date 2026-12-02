@@ -1,6 +1,7 @@
 import { randInt, type Rng } from "../rng";
 import type { ExerciseFamilyDefinition, ExerciseLessonContext } from "../types";
 import type { DecimalField } from "@/lib/curriculum-pipeline/answer-kinds";
+import { verifyByRecomputation } from "../quality/reference-checks";
 
 /**
  * rounding.precision.v1 — HF-MAT-C-01-07 ("Afrunding og præcision").
@@ -48,6 +49,32 @@ function roundThousandths(thousandths: number, targetDecimals: 1 | 2): number {
   return roundedTenths / 10;
 }
 
+/**
+ * Independent re-derivation of the SAME rounding decision via digit-array
+ * carry propagation — structurally different from `roundThousandths`'s
+ * floor/mod arithmetic trick, so a bug in one would not automatically
+ * reproduce in the other. Deliberately NOT "round the float via
+ * Math.round" as the oracle — the module's own doc comment explains why
+ * that naive approach gets exactly the pathological boundary cases
+ * (2,995 → 3,00) wrong, which would make it a false, not a genuine,
+ * independent check for precisely the risk this family exists to guard
+ * against.
+ */
+function roundThousandthsViaDigitCarry(thousandths: number, targetDecimals: 1 | 2): number {
+  const wholePart = Math.floor(thousandths / 1000);
+  const frac = thousandths % 1000;
+  const fracDigits = [Math.floor(frac / 100), Math.floor((frac % 100) / 10), frac % 10];
+  const kept = fracDigits.slice(0, targetDecimals);
+  let carry = fracDigits[targetDecimals] >= 5 ? 1 : 0;
+  for (let i = kept.length - 1; i >= 0 && carry > 0; i--) {
+    kept[i] += carry;
+    carry = kept[i] >= 10 ? 1 : 0;
+    if (carry) kept[i] -= 10;
+  }
+  const fracValue = kept.reduce((acc, d, i) => acc + d / Math.pow(10, i + 1), 0);
+  return wholePart + carry + fracValue;
+}
+
 function validateParams(params: RoundingPrecisionParams): string[] {
   const issues: string[] = [];
   if (!Number.isInteger(params.thousandths) || params.thousandths < 0) issues.push("thousandths must be a non-negative integer");
@@ -85,6 +112,11 @@ export const roundingPrecisionFamily: ExerciseFamilyDefinition<RoundingPrecision
   },
 
   validateParams,
+
+  referenceCheck(params, answerKey) {
+    const recomputed = roundThousandthsViaDigitCarry(params.thousandths, params.targetDecimals);
+    return verifyByRecomputation(answerKey.expected, recomputed, 1e-9, "rounding.precision.v1 (digit-carry variant)");
+  },
 
   buildPromptDa(params) {
     const unit = params.targetDecimals === 1 ? "1 decimal" : "2 decimaler";

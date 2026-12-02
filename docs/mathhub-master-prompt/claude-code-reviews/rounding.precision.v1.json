@@ -46,11 +46,12 @@
   "mathVerificationSnapshot": {
     "passed": true,
     "samplesChecked": 86,
-    "hasIndependentReferenceCheck": false,
-    "boundaryCasesChecked": 5
+    "hasIndependentReferenceCheck": true,
+    "boundaryCasesChecked": 5,
+    "mathVerificationStatus": "verified"
   },
   "verdict": "approve",
   "summary": "Reverificeret under v2. Den tidligere dokumenterede svaghed (den generiske tolerante decimal-bedømmelse accepterede urundede svar som '4,461' for et forventet '4,46') er rettet med en ny, genbrugelig strict-precision-bedømmelseskontrakt, og de matematisk vigtige grænsetilfælde testes nu deterministisk og bevidst, ikke kun ved tilfældig stikprøve.",
   "knownLimitations": [],
-  "reviewedAt": "2026-12-02T20:53:35.058Z"
+  "reviewedAt": "2026-12-02T22:37:03.422Z"
 }

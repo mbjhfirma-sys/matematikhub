@@ -47,10 +47,11 @@
     "passed": true,
     "samplesChecked": 81,
     "hasIndependentReferenceCheck": true,
-    "boundaryCasesChecked": 0
+    "boundaryCasesChecked": 0,
+    "mathVerificationStatus": "verified"
   },
   "verdict": "approve",
   "summary": "Reverificeret under v2, inkl. en ny uafhængig referencekontrol (sinus-relationen genberegnet direkte fra rå parametre, uden at kalde den delte solveTriangleTask — fanger en evt. rolle-wiring-fejl i buildAnswerKey selv hvis den delte solver er korrekt).",
   "knownLimitations": [],
-  "reviewedAt": "2026-12-02T20:53:35.058Z"
+  "reviewedAt": "2026-12-02T22:37:03.424Z"
 }

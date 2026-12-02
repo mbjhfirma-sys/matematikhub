@@ -3,6 +3,7 @@ import type { ExerciseFamilyDefinition, ExerciseLessonContext } from "../types";
 import type { DecimalField } from "@/lib/curriculum-pipeline/answer-kinds";
 import { formatKr } from "./money-format";
 import { formatNumberDa } from "@/lib/math/format-da";
+import { verifyNumericExpressionValue, verifyByRecomputation } from "../quality/reference-checks";
 
 /**
  * Two HF-MAT-C-08 families sharing this file — converting a rente between
@@ -62,6 +63,14 @@ export const interestConvertPeriodsFamily: ExerciseFamilyDefinition<InterestConv
   },
 
   validateParams: validateConvertPeriodsParams,
+
+  referenceCheck(params, answerKey) {
+    const expr =
+      params.direction === "periodic_to_total"
+        ? `((1+${params.knownPercent}/100)^{${params.n}}-1)*100`
+        : `((1+${params.knownPercent}/100)^{1/${params.n}}-1)*100`;
+    return verifyNumericExpressionValue(expr, answerKey.expected, 0.01);
+  },
 
   buildPromptDa(params) {
     if (params.direction === "periodic_to_total") {
@@ -167,6 +176,21 @@ export const interestNegativeRateFamily: ExerciseFamilyDefinition<InterestNegati
   },
 
   validateParams: validateNegativeRateParams,
+
+  referenceCheck(params, answerKey) {
+    if (params.mode === "capital_after_n") {
+      return verifyNumericExpressionValue(`${params.K0}*(1-${params.percentMagnitude}/100)^{${params.n}}`, answerKey.expected, 0.01);
+    }
+    const prevAmount = params.K0 * Math.pow(1 - params.percentMagnitude / 100, params.targetN - 1);
+    const targetAmount = params.K0 * Math.pow(1 - params.percentMagnitude / 100, params.targetN);
+    if (prevAmount < params.threshold) {
+      return { ok: false, detail: `amount after ${params.targetN - 1} periods (${prevAmount}) is already below threshold ${params.threshold}` };
+    }
+    if (targetAmount >= params.threshold) {
+      return { ok: false, detail: `amount after ${params.targetN} periods (${targetAmount}) has not yet dropped below threshold ${params.threshold}` };
+    }
+    return verifyByRecomputation(answerKey.expected, params.targetN, 0, "interest-rate.negative-rate find_periods_below boundary check");
+  },
 
   buildPromptDa(params) {
     if (params.mode === "capital_after_n") {

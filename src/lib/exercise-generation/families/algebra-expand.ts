@@ -2,6 +2,7 @@ import { randInt, pick, type Rng } from "../rng";
 import type { ExerciseFamilyDefinition, ExerciseLessonContext } from "../types";
 import type { ExpressionField } from "@/lib/curriculum-pipeline/answer-kinds";
 import { formatPolynomial, formatSignedTerm, formatLeadingTerm, formatVariableCoefficient } from "./algebra-format";
+import { verifyExpressionEquivalence } from "../quality/reference-checks";
 
 /**
  * Three HF-MAT-C-04 "expanding" families sharing this file —
@@ -54,6 +55,11 @@ export const algebraDistributeFamily: ExerciseFamilyDefinition<DistributeParams,
   },
 
   validateParams: validateDistributeParams,
+
+  referenceCheck(params, answerKey) {
+    const original = `${params.factor}*(${params.b}*x+(${params.c}))`;
+    return verifyExpressionEquivalence(original, answerKey.expected);
+  },
 
   buildPromptDa(params) {
     const bx = params.b === 1 ? "x" : `${params.b}x`;
@@ -115,6 +121,11 @@ export const algebraNegativeSignFamily: ExerciseFamilyDefinition<NegativeSignPar
 
   validateParams: validateNegativeSignParams,
 
+  referenceCheck(params, answerKey) {
+    const original = `${params.leadingCoefficient}*x-(${params.innerCoefficient}*x+(${params.innerConstant}))`;
+    return verifyExpressionEquivalence(original, answerKey.expected);
+  },
+
   buildPromptDa(params) {
     const innerX = formatVariableCoefficient(params.innerCoefficient, true);
     return `Ophæv parentesen og reducér: ${params.leadingCoefficient}x − (${innerX}x${formatSignedTerm(params.innerConstant)})`;
@@ -169,6 +180,11 @@ export const algebraBinomialProductFamily: ExerciseFamilyDefinition<BinomialProd
   },
 
   validateParams: validateBinomialProductParams,
+
+  referenceCheck(params, answerKey) {
+    const original = `(x+(${params.q}))*(x+(${params.s}))`;
+    return verifyExpressionEquivalence(original, answerKey.expected);
+  },
 
   buildPromptDa(params) {
     return `Gang parenteserne ud og reducér: (x${formatSignedTerm(params.q)})(x${formatSignedTerm(params.s)})`;

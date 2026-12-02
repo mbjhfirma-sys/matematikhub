@@ -16,9 +16,15 @@
  * rather than a redundant audit-log row; the target database is printed,
  * never assumed; `--dry-run` previews the outcome without writing.
  *
+ * "COMPLETE MATHEMATICAL VERIFICATION COVERAGE" directive §3 addition: a
+ * non-dry-run invocation now REFUSES to write at all unless
+ * `--confirm-db=<hostname-or-fragment>` explicitly matches the live
+ * `DATABASE_URL` — printing the hostname alone (the prior safeguard) did
+ * nothing to stop an unattended run against the wrong database.
+ *
  * Usage:
- *   node --env-file=.env --import tsx tools/curriculum-pipeline/apply-claude-code-reviews.ts [--dry-run] [--override-human-review] [familyId ...]
- *   (no familyId arguments: processes every family with a report file on disk)
+ *   node --env-file=.env --import tsx tools/curriculum-pipeline/apply-claude-code-reviews.ts --confirm-db=<hostname> [--dry-run] [--override-human-review] [familyId ...]
+ *   (no familyId arguments: processes every family with a report file on disk; --dry-run never needs --confirm-db)
  */
 import { registerAllFamilies } from "../../src/lib/exercise-generation/families/index";
 import { getFamily, hasFamily } from "../../src/lib/exercise-generation/registry";
@@ -26,6 +32,7 @@ import { recordAutomatedQaDecision, getLatestFamilyApprovalRecord, isBlockedByHu
 import { verifyFamilyMathematics } from "../../src/lib/exercise-generation/quality/math-verification";
 import { computeFamilyContentHash } from "../../src/lib/exercise-generation/content-hash";
 import { loadReviewReport, listReviewedFamilyIds } from "../../src/lib/exercise-generation/quality/claude-code-review";
+import { maskedDatabaseTarget, requireExplicitDatabaseConfirmation } from "./db-target-guard";
 
 type ProcessOptions = { dryRun: boolean; overrideHumanReview: boolean };
 
@@ -81,16 +88,6 @@ async function processFamily(familyId: string, options: ProcessOptions) {
   return { familyId, outcome: decision === "approved" ? ("approved" as const) : ("needs_changes" as const), reason: mathResult.passed ? `claude_code_review_${report.verdict}` : "math_verification_failed" };
 }
 
-function maskedDatabaseTarget(): string {
-  const url = process.env.DATABASE_URL;
-  if (!url) return "(DATABASE_URL not set)";
-  try {
-    return new URL(url).hostname;
-  } catch {
-    return "(unparseable DATABASE_URL)";
-  }
-}
-
 async function main() {
   const args = process.argv.slice(2);
   const options: ProcessOptions = { dryRun: args.includes("--dry-run"), overrideHumanReview: args.includes("--override-human-review") };
@@ -99,6 +96,7 @@ async function main() {
   registerAllFamilies();
   const targets = requested.length > 0 ? requested : listReviewedFamilyIds();
 
+  requireExplicitDatabaseConfirmation(args, options.dryRun);
   console.log(`Target database: ${maskedDatabaseTarget()}${options.dryRun ? "  [DRY RUN — no writes]" : ""}`);
   if (targets.length === 0) {
     console.log("No review reports found to apply.");

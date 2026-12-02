@@ -1,6 +1,7 @@
 import { randInt, type Rng } from "../rng";
 import type { ExerciseFamilyDefinition, ExerciseLessonContext } from "../types";
 import type { DecimalField } from "@/lib/curriculum-pipeline/answer-kinds";
+import { verifyNumericExpressionValue } from "../quality/reference-checks";
 
 /**
  * function-table.complete.v1 — HF-MAT-C-09-06 ("Værditabeller"). Shows a
@@ -70,6 +71,11 @@ export const functionTableCompleteFamily: ExerciseFamilyDefinition<FunctionTable
   },
 
   validateParams,
+
+  referenceCheck(params, answerKey) {
+    const blankX = params.xValues[params.blankIndex];
+    return verifyNumericExpressionValue(`${params.a}*${blankX}+${params.b}`, answerKey.expected, 1e-9);
+  },
 
   buildPromptDa(params) {
     const blankX = params.xValues[params.blankIndex];

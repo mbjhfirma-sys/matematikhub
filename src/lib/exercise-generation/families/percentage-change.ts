@@ -3,6 +3,7 @@ import type { ExerciseFamilyDefinition, ExerciseLessonContext } from "../types";
 import type { DecimalField } from "@/lib/curriculum-pipeline/answer-kinds";
 import { formatKr } from "./money-format";
 import { formatNumberDa } from "@/lib/math/format-da";
+import { verifyNumericExpressionValue, verifyByRecomputation } from "../quality/reference-checks";
 
 /**
  * Three HF-MAT-C-07 families sharing this file — apply a fremskrivnings-
@@ -99,6 +100,10 @@ export const percentageApplyFactorFamily: ExerciseFamilyDefinition<PercentageApp
 
   validateParams: validateApplyFactorParams,
 
+  referenceCheck(params, answerKey) {
+    return verifyNumericExpressionValue(`(${params.baseAmount}*(100+${params.percentSigned}))/100`, answerKey.expected, 1e-6);
+  },
+
   buildPromptDa(params) {
     const change = changePhrase(params.percentSigned);
     switch (params.scenario.label) {
@@ -192,6 +197,16 @@ export const percentageFindRateFamily: ExerciseFamilyDefinition<PercentageFindRa
 
   validateParams: validateFindRateParams,
 
+  // Recomputes via the inverse relationship r = S/B − 1 (division, not
+  // the generator's own forward multiplication) — independent of
+  // `(before*(100+percentSigned))/100`'s own derivation of "after".
+  referenceCheck(params, answerKey) {
+    const after = (params.before * (100 + params.percentSigned)) / 100;
+    const recomputedRate = after / params.before - 1;
+    const recomputedValue = params.answerUnit === "rate" ? recomputedRate : recomputedRate * 100;
+    return verifyByRecomputation(answerKey.expected, recomputedValue, 1e-6, "percentage-change.find-rate: S/B - 1");
+  },
+
   buildPromptDa(params) {
     const afterNumerator = params.before * (100 + params.percentSigned);
     const after = afterNumerator / 100;
@@ -276,6 +291,15 @@ export const percentageRepeatedFamily: ExerciseFamilyDefinition<PercentageRepeat
   },
 
   validateParams: validateRepeatedParams,
+
+  // Recomputes via decimal growth factors (1+r) multiplied together,
+  // independent of the generator's own percent-space integer formula
+  // ((100+p1)*(100+p2)-10000)/100.
+  referenceCheck(params, answerKey) {
+    const f1 = 1 + params.percent1 / 100;
+    const f2 = 1 + params.percent2 / 100;
+    return verifyByRecomputation(answerKey.expected, (f1 * f2 - 1) * 100, 1e-6, "percentage-change.repeated: (F1*F2-1)*100");
+  },
 
   buildPromptDa(params) {
     return `En vare til ${formatKr(params.baseAmount)} ${stepVerbPhrase(params.percent1)}. Bagefter ${stepVerbPhrase(params.percent2)} (regnet af den NYE pris). Hvad er den samlede procentvise ændring fra start til slut, i procent (med fortegn)?`;
