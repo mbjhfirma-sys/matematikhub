@@ -2265,20 +2265,97 @@ concept dispatch (§13), and continuous-learning orchestration beyond "pick one 
 topics" (§12's richer activity-type mixing). This is the vertical slice the directive's own phase
 ordering asked for first — not the finished feature.
 
+## Subscription-based educational QA: a Claude Code review path, zero API cost
+
+The product owner didn't want to keep paying for Anthropic API credits for ordinary educational
+review (the prior pass's pipeline had 52 of 79 families blocked by exhausted credits). This
+directive replaced the API call with the SAME kind of structured review, done directly by a
+Claude Code development session reading the real manuscript/context/examples — costing the
+existing subscription, never a separately billed API request.
+
+**Built:**
+- `src/lib/exercise-generation/quality/claude-code-review.ts` — the report schema (zod) and
+  `loadReviewReport`, which independently re-checks a report's `contentHash` against the family's
+  CURRENT code before accepting it (rejects missing/malformed/mismatched/stale reports outright —
+  never trusts arbitrary imported JSON).
+- `tools/curriculum-pipeline/dump-review-input.ts` — prints everything needed to review one family
+  (manuscript, lesson context, 3 representative examples via the newly-shared
+  `review-examples.ts`, the math-verification result) in one shot.
+- `tools/curriculum-pipeline/apply-claude-code-reviews.ts` — the separate "publish" step. Writing a
+  report is pure data; only this tool, re-running `verifyFamilyMathematics` FRESH every time and
+  never reading correctness from the report, can turn a report into a real approval decision. This
+  is how "the reviewer should not directly publish content" is actually enforced, not just stated.
+- Reports live as real files under `docs/mathhub-master-prompt/claude-code-reviews/<familyId>.json`
+  — git-tracked, so they're a genuine cross-session checkpoint: a family with a valid report on
+  disk has already been reviewed, full stop, no database round-trip needed to know that.
+- Exercise Studio now distinguishes "automatisk QA, Claude Code-gennemgang" from "automatisk QA,
+  Anthropic API" from "menneskelig reviewer" everywhere a decision's source is shown.
+
+**A known environment issue, not a design choice**: the plan was to dispatch separate reviewer
+subagents per batch (directive's own "use separate reviewer subagents where supported and
+appropriate"). The `Agent` tool call was denied twice by the auto-mode classifier with "a hook
+changed this call's input after auto mode reviewed it" — some plugin's hook rewrites the Agent
+prompt after the classifier already approved the original content, so the classifier can never
+actually review what would run. Per the harness's own instruction ("if denied again, do not
+retry"), this pass's entire review workload was done directly, not via subagents. Worth fixing
+(or at least flagging to whoever manages this environment's hooks/plugins) before the next batch,
+since subagent dispatch would substantially parallelize the remaining review work.
+
+**Found and fixed, along the way — the deterministic math gate itself got stronger first**, per
+this directive's own explicit priority ("complete outstanding mathematical QA corrections...
+before automatically approving additional exercise families"): `math-verification.ts` gained a
+regex check for the exact decimal-comma bug class the AI review caught once in `triangle-task`
+(a raw JS dot instead of the Danish comma). Running the strengthened gate against all 79 families
+surfaced the SAME bug in 15 more families (growth/interest factors and rates interpolated raw via
+template literals) — none of which were among the 8 already-approved. Fixed all 15 in one pass
+(`interest-formula.ts`, `interest-rate.ts`, `interest-compare.ts`, `percentage-calculate.ts`,
+`percentage-change.ts`, `scientific-notation.ts`); all 79 families now pass the strengthened gate.
+
+**First real Claude Code review batch — 22 families reviewed directly:**
+
+| Outcome | Count | Detail |
+|---|---|---|
+| **Newly approved (real bugs found and fixed first)** | 14 | Two Danish grammar bugs (`linear-equation.two-step.v1`: imperative instead of infinitive after "skal du"; `basic-arithmetic.four-operations.v1`: wrong word order/preposition in a generic per-operation template), one circular wording bug (`number-representations.convert.v1`), one repeated cosmetic redundancy across 4 families in one file (`fraction-arithmetic.{addition,subtraction,multiplication,division}.v1` all showing "X = X" when already reduced), and `fraction-algebra.simplify.v1`, `fraction-meaning.visualize.v1`, `number-sets.classify.v1`, `number-line.integer-arithmetic.v1`, `order-of-operations.evaluate.v1`, `rounding.precision.v1`, `negative-numbers.sign-rules.v1` — approved as-is after review. |
+| **Reverified (already approved via the old API path)** | 8 | `triangle-task.sin.right-triangle.v1`, `power-meaning.evaluate.v1`, `power-rules.simplify.v1`, `power-exponents.zero-negative.v1`, `root-meaning.square-root.v1`, `root-meaning.nth-root.v1`, `fraction-simplify.reduce.v1` — all confirmed solid under the Claude Code review. `algebra-basics.combine-like-terms.v1` had a real notation bug (mixed `x²`/`x^2` within one sentence, from a shared formatting helper using a different convention than the family's own inline text) — found and fixed. |
+
+Applying all 22 via `apply-claude-code-reviews.ts` took the real production approved-family count
+from 8 to **22**, confirmed directly against production (`pickApprovedFamily`/`getUdforskTopics`
+both reflect it immediately — Udforsk's own topic list grew from 8 to 22 with zero code change,
+exactly the "coverage grows automatically as families earn approval" design from the Phase B
+section above). Full isolated-branch e2e suite (51 specs), 578 unit tests, typecheck, lint, and
+production build all pass clean after every fix.
+
+**Investigated and resolved, not fixed in code**: `algebra-basics.identify-terms.v1`'s prior
+anomaly (the Anthropic-API reviewer once claimed "no concrete task submitted to review"). Dumped
+its real generated examples directly — completely well-formed, no actual defect. The anomaly was a
+one-off model response during the now-deprecated API path, not a content bug; it simply needs a
+normal review under this new path (not yet done this pass).
+
+**Honestly still queued** (the checkpoint files make this directly resumable, no re-derivation
+needed): 4 families from the original 18-flagged list not yet reviewed this pass
+(`scientific-notation.convert.v1`, `algebra-basics.variable-meaning.v1`,
+`algebra-basics.identify-terms.v1`, `algebra-basics.substitute-value.v1`); 52 families never
+reviewed at all (previously blocked by exhausted Anthropic API credits — irrelevant now under this
+review path, simply not yet gotten to).
+
 ## Exact next development action
 
-**Masterplan Consolidation Phase A is done** (see the section above), and the **Autonomous
-Educational Approval and Quality Assurance directive's core pipeline is built, tested, and
-running in production** (see directly above) — 8 families are live to real students for the first
-time ever. Immediate next steps for that directive, in order:
-1. Top up the Anthropic account's credit balance, then re-run the orchestrator for the 52
-   credit-blocked families.
-2. Look at `algebra-basics.identify-terms.v1`'s anomalous review response directly.
-3. Work through the 18 genuinely-flagged families' real findings (Exercise Studio → each lesson's
-   detail page) as its own focused content-polish pass — not attempted this pass, since it's
-   real per-family judgment work, not a mechanical fix.
-4. Apply the same orchestrator to any newly-registered families going forward, as part of normal
-   curriculum authoring — it's now the standing gate, not a one-time migration.
+**Masterplan Consolidation Phase A is done**, and the **educational QA pipeline now has two
+working providers (Anthropic API, Claude Code session) and 22 of 79 families are live to real
+students** (see the two sections above). Immediate next steps for the QA directive, in order:
+1. Review the remaining 57 families via the Claude Code path (`dump-review-input.ts` →
+   assess → write a report under `docs/mathhub-master-prompt/claude-code-reviews/` → run
+   `apply-claude-code-reviews.ts`) — 4 with known real findings to address first
+   (`scientific-notation.convert.v1`, `algebra-basics.variable-meaning/identify-terms/
+   substitute-value.v1`), then the other 52 (never actually reviewed; the Anthropic credit
+   exhaustion that blocked them is irrelevant to this path). If the `Agent` subagent-dispatch
+   hook issue (see above) gets fixed, this is the point to parallelize via reviewer subagents
+   instead of one session doing all 57 directly.
+2. Apply the same review path to any newly-registered families going forward — it's the standing
+   gate now, not a one-time migration, and needs no Anthropic API key to keep working.
+3. Keep the Anthropic-API path (`ai-review.ts`) available as the optional second provider the
+   directive asked to preserve — useful if credits are ever topped up, or for a quick second
+   opinion on a specific family.
 
 Phases B–E of the Masterplan Consolidation directive (the directive's own explicit ordering) have
 NOT been started — that is the honest, current state, not an oversight:
