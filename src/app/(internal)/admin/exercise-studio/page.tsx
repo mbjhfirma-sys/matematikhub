@@ -5,7 +5,7 @@ import { getLessonPipelineStage } from "@/lib/curriculum-pipeline/status";
 import { getLessonContextOrNull } from "@/lib/exercise-generation/lesson-contexts";
 import { hasFamily, getFamily } from "@/lib/exercise-generation/registry";
 import { registerAllFamilies } from "@/lib/exercise-generation/families/index";
-import { getFamilyApprovalStatus } from "@/lib/exercise-generation/family-approval";
+import { getFamilyApprovalStatus, getLatestFamilyApprovalRecord } from "@/lib/exercise-generation/family-approval";
 import { getManuscriptManifest, groupByChapter } from "@/lib/exercise-studio/manifest";
 import { ExerciseStudioBrowser, type BrowserChapter } from "@/components/exercise-studio/ExerciseStudioBrowser";
 
@@ -47,13 +47,19 @@ export default async function ExerciseStudioIndexPage() {
   // "registreret, uvurderet" rather than reusing the "ingen familie" label,
   // since a registered-but-unapproved family is a materially different
   // state from no family existing at all.
+  // Autonomous QA directive §8/§5 — the dashboard must distinguish
+  // automated from human-reviewed approval at a glance, never let the two
+  // read the same. "needs_changes" additionally shows it came from the
+  // automated gate (vs. a human's own rejection) since that one is
+  // expected to clear once the flagged findings are addressed, not a
+  // standing human veto.
   const APPROVAL_LABELS_DA: Record<string, string> = {
     approved: "godkendt",
     unreviewed: "registreret, uvurderet",
     needs_changes: "afvist, skal ændres",
     stale: "godkendt indhold er ændret siden",
   };
-  const familyStatusByCode = new Map<string, string>();
+  const familyStatusByCode = new Map<string, { label: string; approved: boolean }>();
   await Promise.all(
     manifest.map(async (m) => {
       const context = getLessonContextOrNull(m.videoId);
@@ -62,7 +68,14 @@ export default async function ExerciseStudioIndexPage() {
       if (!registeredFamilyId) return;
       const family = getFamily(registeredFamilyId);
       const status = await getFamilyApprovalStatus(family.familyId, family.generatorVersion);
-      familyStatusByCode.set(m.videoId, APPROVAL_LABELS_DA[status]);
+      let label = APPROVAL_LABELS_DA[status];
+      if (status === "approved" || status === "needs_changes") {
+        const record = await getLatestFamilyApprovalRecord(family.familyId, family.generatorVersion);
+        if (record?.approvalSource === "automated") {
+          label += status === "approved" ? " (automatisk QA)" : " (automatisk QA, se Exercise Studio)";
+        }
+      }
+      familyStatusByCode.set(m.videoId, { label, approved: status === "approved" });
     }),
   );
 
@@ -72,14 +85,14 @@ export default async function ExerciseStudioIndexPage() {
     lessons: chapter.lessons.map((lesson) => {
       const stage = stageByCode.get(lesson.videoId) ?? "unknown";
       const context = getLessonContextOrNull(lesson.videoId);
-      const familyLabel = familyStatusByCode.get(lesson.videoId) ?? "ingen familie";
+      const familyStatus = familyStatusByCode.get(lesson.videoId);
       return {
         videoId: lesson.videoId,
         underemne: lesson.underemne,
         stage,
         contextLabel: context ? context.reviewStatus : "ingen kontekst",
-        familyLabel,
-        familyApproved: familyLabel === "godkendt",
+        familyLabel: familyStatus?.label ?? "ingen familie",
+        familyApproved: familyStatus?.approved ?? false,
       };
     }),
   }));

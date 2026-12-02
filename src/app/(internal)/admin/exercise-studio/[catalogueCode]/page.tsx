@@ -7,7 +7,9 @@ import { getLessonPipelineStage } from "@/lib/curriculum-pipeline/status";
 import { getLessonContextOrNull } from "@/lib/exercise-generation/lesson-contexts";
 import { hasFamily, getFamily } from "@/lib/exercise-generation/registry";
 import { registerAllFamilies } from "@/lib/exercise-generation/families/index";
-import { getFamilyApprovalStatus } from "@/lib/exercise-generation/family-approval";
+import { getFamilyApprovalStatus, getLatestFamilyApprovalRecord } from "@/lib/exercise-generation/family-approval";
+import type { MathVerificationResult } from "@/lib/exercise-generation/quality/math-verification";
+import type { AiReviewResult } from "@/lib/exercise-generation/quality/ai-review";
 import { getManuscriptEntry } from "@/lib/exercise-studio/manifest";
 import { ExercisePreviewPanel } from "@/components/exercise-studio/ExercisePreviewPanel";
 
@@ -33,6 +35,7 @@ export default async function ExerciseStudioLessonPage({ params }: { params: Pro
   const registeredFamilyId = context?.compatibleFamilyIds.find((id) => hasFamily(id));
   const family = registeredFamilyId ? getFamily(registeredFamilyId) : null;
   const approvalStatus = family ? await getFamilyApprovalStatus(family.familyId, family.generatorVersion) : null;
+  const approvalRecord = family ? await getLatestFamilyApprovalRecord(family.familyId, family.generatorVersion) : null;
 
   return (
     <div className="flex flex-col gap-6">
@@ -97,6 +100,14 @@ export default async function ExerciseStudioLessonPage({ params }: { params: Pro
         )}
       </Section>
 
+      {family && approvalRecord && (
+        <Section
+          title={`Seneste beslutning (${approvalRecord.approvalSource === "automated" ? "automatisk QA" : "menneskelig reviewer"}) — ${approvalRecord.decision}`}
+        >
+          <AutomatedQaRecord record={approvalRecord} />
+        </Section>
+      )}
+
       {family && (
         <Section title="Forhåndsvisning, afprøvning og godkendelse">
           <ExercisePreviewPanel
@@ -125,6 +136,71 @@ function Field({ label, value, mono }: { label: string; value: string; mono?: bo
     <div>
       <p className="text-xs font-medium text-neutral-400 uppercase">{label}</p>
       <p className={`text-neutral-800 dark:text-neutral-200 ${mono ? "font-mono text-xs" : ""}`}>{value}</p>
+    </div>
+  );
+}
+
+/**
+ * Autonomous QA directive §8 — the dashboard must show, not just a
+ * godkendt/afvist label, WHY: the deterministic math-verification result
+ * and the AI educational review's own structured findings, so a human
+ * deciding whether to override an automated decision has the same
+ * information the gate itself acted on, not a black box.
+ */
+function AutomatedQaRecord({
+  record,
+}: {
+  record: { reviewer: string; decidedAt: Date; notes: string | null; mathVerification: unknown; aiReviewFindings: unknown; aiModel: string | null };
+}) {
+  const math = record.mathVerification as MathVerificationResult | null;
+  const ai = record.aiReviewFindings as AiReviewResult | null;
+  return (
+    <div className="flex flex-col gap-4 text-sm">
+      <Field label="Afgjort af" value={`${record.reviewer} · ${record.decidedAt.toLocaleString("da-DK")}`} />
+      {record.notes && <Field label="Opsummering" value={record.notes} />}
+
+      {math && (
+        <div>
+          <p className="text-xs font-medium text-neutral-400 uppercase">Deterministisk matematisk verifikation</p>
+          <p className="text-neutral-800 dark:text-neutral-200">
+            {math.passed ? "Bestået" : "Ikke bestået"} — {math.samplesChecked} stikprøver, {math.issues.length} fund.
+          </p>
+          {math.issues.length > 0 && (
+            <ul className="mt-1 list-inside list-disc text-neutral-700 dark:text-neutral-300">
+              {math.issues.slice(0, 10).map((issue, i) => (
+                <li key={i}>
+                  <span className="font-mono text-xs text-neutral-400">{issue.stage}</span> — {issue.detail}
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      )}
+
+      {ai && (
+        <div>
+          <p className="text-xs font-medium text-neutral-400 uppercase">AI-baseret fagdidaktisk review ({ai.model})</p>
+          <p className="text-neutral-800 dark:text-neutral-200">Vurdering: {ai.verdict}</p>
+          <ul className="mt-1 flex flex-col gap-1">
+            {ai.findings.map((finding, i) => (
+              <li key={i} className="text-neutral-700 dark:text-neutral-300">
+                <span
+                  className={`mr-1.5 inline-block rounded px-1.5 py-0.5 text-xs font-medium ${
+                    finding.severity === "blocking"
+                      ? "bg-red-100 text-red-700 dark:bg-red-950 dark:text-red-400"
+                      : finding.severity === "minor"
+                        ? "bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-400"
+                        : "bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-400"
+                  }`}
+                >
+                  {finding.severity}
+                </span>
+                <strong>{finding.criterion}:</strong> {finding.note}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
     </div>
   );
 }
