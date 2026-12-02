@@ -131,6 +131,17 @@ void test("explainTriangleTask: the framing sentence genuinely varies with which
   assert.notEqual(hypotenuseKnown, oppositeKnown, "the explanation text must differ, not just the trailing numbers");
 });
 
+void test("explainTriangleTask: uses Danish decimal comma, never a raw dot, for a non-round ratio", () => {
+  // 40 degrees has no "nice" sine (sin(40 deg) ~= 0.6428), unlike LESSON_17_07's
+  // 30 degrees — exercises the actual decimal-formatting path, not just an
+  // integer that happens to render the same either way. Caught for real by
+  // the autonomous QA directive's AI educational review, which flagged
+  // explainTriangleTask rendering "0.643" instead of "0,643".
+  const text = explainTriangleTask({ ...LESSON_17_07, givenAngleDegrees: 40 });
+  assert.doesNotMatch(text, /\d\.\d/, `must not contain a raw decimal point in a number: ${text}`);
+  assert.match(text, /0,643/);
+});
+
 void test("explainTriangleTask: still correct when solving for the hypotenuse instead", () => {
   const givens = {
     rightAngleVertex: "C" as const,

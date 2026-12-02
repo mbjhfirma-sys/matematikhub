@@ -11,6 +11,8 @@
  * from targetPoints instead of storing them.
  */
 
+import { formatNumberDa } from "@/lib/math/format-da";
+
 export type TriangleVertex = "A" | "B" | "C";
 export type TriangleSideRole = "hypotenuse" | "opposite" | "adjacent";
 
@@ -155,8 +157,11 @@ export function explainTriangleTask(g: TriangleTaskGivens): string {
   const numLetter = letters[NUMERATOR_ROLE[rel]];
   const denLetter = letters[DENOMINATOR_ROLE[rel]];
   const ratio = { sin: Math.sin, cos: Math.cos, tan: Math.tan }[rel]((g.givenAngleDegrees * Math.PI) / 180);
-  const ratioRounded = Math.round(ratio * 1000) / 1000;
-  const unknownValue = Math.round(sides[g.unknownSideRole] * 10) / 10;
+  // Danish decimal comma, not JS's default dot (AI educational review
+  // caught this rendering as "0.643" / "23.3" — see format-da.ts).
+  const ratioRounded = formatNumberDa(Math.round(ratio * 1000) / 1000);
+  const unknownValue = formatNumberDa(Math.round(sides[g.unknownSideRole] * 10) / 10);
+  const knownSideValueDa = formatNumberDa(g.knownSideValue);
 
   // A natural-language framing sentence before the formula — explains WHY
   // this relationship applies to THIS instance specifically (which side is
@@ -175,8 +180,8 @@ export function explainTriangleTask(g: TriangleTaskGivens): string {
 
   const calculationDa =
     g.unknownSideRole === NUMERATOR_ROLE[rel]
-      ? `${formula}. ${substituted}, så ${numLetter} = ${denLetter} · ${relDa}(${g.givenAngleDegrees}°) = ${g.knownSideValue} · ${ratioRounded} = ${unknownValue} cm.`
-      : `${formula}. ${substituted}, så ${denLetter} = ${numLetter} / ${relDa}(${g.givenAngleDegrees}°) = ${g.knownSideValue} / ${ratioRounded} = ${unknownValue} cm.`;
+      ? `${formula}. ${substituted}, så ${numLetter} = ${denLetter} · ${relDa}(${g.givenAngleDegrees}°) = ${knownSideValueDa} · ${ratioRounded} = ${unknownValue} cm.`
+      : `${formula}. ${substituted}, så ${denLetter} = ${numLetter} / ${relDa}(${g.givenAngleDegrees}°) = ${knownSideValueDa} / ${ratioRounded} = ${unknownValue} cm.`;
 
   return `${framingDa} ${calculationDa}`;
 }
