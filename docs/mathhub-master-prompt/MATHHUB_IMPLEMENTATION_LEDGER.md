@@ -1905,8 +1905,8 @@ two active instances where there should be exactly one. Fixed with the IDENTICAL
 codebase already uses for the same race shape (`round_attempts_one_open_per_skill` in
 `rounds.ts`/`service.ts` — reuse, not a new mechanism): a new partial unique index,
 `exercise_instances_one_active_per_lesson_mode` on `(user_id, lesson_id, mode) WHERE is_complete =
-false` (migration 0028, additive, applied to the isolated branch — production has 0 rows in this
-table currently, confirmed directly, so this is safe to apply there too whenever authorized), plus
+false` (migration 0028, additive — **applied to production with explicit authorization in the
+Autonomous QA pass below**, alongside migration 0029), plus
 `.onConflictDoNothing()` on the insert and a re-select of the row that actually won when this
 request's own insert was rejected. **Verified with a real concurrency test**
 (`verify-concurrent-instance-creation.ts`): 10 genuinely concurrent `getActiveExerciseInstance`
@@ -2157,13 +2157,85 @@ remaining work, not resolved by building the new mechanism alone.
   family later, same as HF-MAT-C-05-06 and HF-MAT-C-17-07 already have both. Exercise Studio
   (master prompt item 4) needs to surface both review mechanisms, not just one.
 
+## Autonomous Educational Approval and Quality Assurance (new directive, this pass)
+
+The product owner decided mandatory per-family human approval doesn't scale — confirmed, at the
+start of this pass, by production having approved exactly 0 of 79 registered exercise families.
+Not a content-quality problem: nobody had gotten through reviewing 79 families by hand, so
+`pickApprovedFamily` had never once returned a real family to an ordinary (non-reviewer) student,
+for ANY of the 287 lessons, since the day the approval mechanism was built. The Phase A
+ChapterPlayer integration fix (above) made the *plumbing* real; this is what made the *gate* real.
+
+**Built, this pass:**
+- `src/lib/exercise-generation/quality/math-verification.ts` — deterministic, non-AI gate.
+  Generates ~27 instances per family (24 random seeds + 3 fixed boundary ones) and checks what's
+  actually verifiable without a second mathematical oracle: generation never throwing, the
+  family's own independent `validateParams` never rejecting what `generateParams` produced, no
+  leaked `undefined`/`NaN`/`Infinity` token in the Danish text, every family offering at least one
+  hint, and a grader that can't be fooled by a deliberately wrong answer. This is the authority on
+  correctness.
+- `src/lib/exercise-generation/quality/ai-review.ts` — one `claude-sonnet-5-5` call per (family,
+  generatorVersion, content hash), never per student instance, assessing only genuine judgment
+  calls (manuscript alignment, Danish language, notation, hint/explanation quality, pedagogical
+  value) via a structured JSON verdict. Explicitly told the math is already verified elsewhere —
+  never re-litigates correctness. Resolves to `"uncertain"` (never a guessed approval) on any
+  failure, including a response truncated by the token budget.
+- `family-approval.ts`'s `recordAutomatedQaDecision` — records with `reviewer: "automated-qa"` and
+  the new `approval_source: "automated"` column, a real machine-checked marker never inferred from
+  the reviewer string, so an automated decision can never be mistaken for a human teacher's.
+  `approveFamily`/`requestFamilyChanges` (the human path) are completely untouched.
+- `tools/curriculum-pipeline/auto-approve-families.ts` — the orchestrator. Skips already-approved,
+  non-stale families; runs the math gate, then (only if it passes) the AI gate; approves only when
+  both pass; records full findings either way. Deliberately does NOT attempt to auto-rewrite a
+  family's content to force a passing verdict — a family that fails either gate is left unapproved
+  with its specific findings on file, for a focused follow-up pass (bounded correction, per the
+  directive's own instruction, not an unbounded autonomous rewrite loop).
+- `instance-store.ts` runtime safety: the existing "`validateParams` must never fail" check now
+  gets up to 3 fresh-seed attempts before throwing, instead of failing on the very first draw.
+- Exercise Studio dashboard (both the overview list and the lesson detail page) now shows
+  `approval_source` and, on the detail page, the full math-verification and AI-review findings —
+  so a human deciding whether to override an automated decision sees exactly what the gate saw.
+- **Real bug found and fixed by the AI review, on its very first real run**: `explainTriangleTask`
+  was rendering worked-solution numbers with a raw JS decimal point ("0.643") instead of the
+  Danish decimal comma ("0,643"). Fixed via a new small shared helper (`src/lib/math/format-da.ts`)
+  and a regression test using a genuinely non-round angle; re-verified the finding cleared on
+  re-review. This is the concrete proof the pipeline isn't rubber-stamping.
+
+**First real production run (79 families), after migration 0029 (additive — `approval_source`,
+`math_verification`, `ai_review_findings`, `ai_model`) was applied with explicit authorization:**
+
+| Outcome | Count | Detail |
+|---|---|---|
+| **Approved — live now** | 8 | `triangle-task.sin.right-triangle.v1`, `fraction-simplify.reduce.v1`, `power-meaning.evaluate.v1`, `power-rules.simplify.v1`, `power-exponents.zero-negative.v1`, `root-meaning.square-root.v1`, `root-meaning.nth-root.v1`, `algebra-basics.combine-like-terms.v1` — confirmed via `pickApprovedFamily("HF-MAT-C-17-07")` directly against production returning the real family, not a mock. |
+| **Genuinely reviewed, flagged with real findings** | 18 | Real AI-review findings on file in Exercise Studio (e.g. `basic-arithmetic.four-operations.v1`: explanations restate the answer without explaining the sign rule; several others: templated hints/explanations identical across examples). Candidates for a focused content-polish follow-up pass, not a code bug. |
+| **Blocked by exhausted Anthropic API credits** | 52 | The account ran out of credit balance mid-batch (confirmed via the literal 400 response, not guessed). Every one correctly defaulted to the safe `needs_changes` rather than a guessed approval — nothing was wrongly published. Re-running `node --env-file=.env --import tsx tools/curriculum-pipeline/auto-approve-families.ts` after topping up credits will skip the 8 already-approved families and reprocess the rest. |
+| **Edge case worth a look** | 1 | `algebra-basics.identify-terms.v1` — the model's own response said it received "no concrete task to assess, only examples and context," which is a real anomaly in that specific family's generated examples for the 3 fixed review seeds, not a credit or parsing failure. Needs a quick direct look before the next run. |
+
+**A real mistake made and caught this pass, worth recording**: the first full production run used
+`temperature: 0` on the AI-review call for consistency — reasonable in principle, but
+`claude-sonnet-5-5` rejects that parameter outright (confirmed via a literal 400, "`temperature` is
+deprecated for this model"), so all 79 families came back `uncertain` on that run. No harm done
+(the safe default fired every time, nothing was wrongly approved), but it was a wasted batch of 79
+calls that one more verification pass before the real run would have caught. Removed the parameter;
+re-verified against 2 real families before re-running the full batch.
+
 ## Exact next development action
 
-**Masterplan Consolidation Phase A is done** (see the section above) — the most severe finding
-(Mine kurser/ChapterPlayer never surfaced any dynamic content at all, for any of the 287 lessons)
-is fixed and verified live, plus the triangle stage-enforcement, concurrency, and symbolic-
-validation/approval-integrity fixes the audit named specifically. Phases B–E (the directive's own
-explicit ordering) have NOT been started — that is the honest, current state, not an oversight:
+**Masterplan Consolidation Phase A is done** (see the section above), and the **Autonomous
+Educational Approval and Quality Assurance directive's core pipeline is built, tested, and
+running in production** (see directly above) — 8 families are live to real students for the first
+time ever. Immediate next steps for that directive, in order:
+1. Top up the Anthropic account's credit balance, then re-run the orchestrator for the 52
+   credit-blocked families.
+2. Look at `algebra-basics.identify-terms.v1`'s anomalous review response directly.
+3. Work through the 18 genuinely-flagged families' real findings (Exercise Studio → each lesson's
+   detail page) as its own focused content-polish pass — not attempted this pass, since it's
+   real per-family judgment work, not a mechanical fix.
+4. Apply the same orchestrator to any newly-registered families going forward, as part of normal
+   curriculum authoring — it's now the standing gate, not a one-time migration.
+
+Phases B–E of the Masterplan Consolidation directive (the directive's own explicit ordering) have
+NOT been started — that is the honest, current state, not an oversight:
 
 **Phase B — educational quality and continuous learning foundation (next, per the directive's own
 ordering):**
@@ -2206,11 +2278,9 @@ ordering):**
 11. Expand Udforsk subject coverage once the engine itself exists (Phase B).
 
 **Phase E — production readiness, and smaller items carried forward:**
-12. **Production migration for `exercise_instances_one_active_per_lesson_mode`** (0028) — generated
-    and verified on the isolated branch (a real concurrency test confirms it closes the race);
-    production currently has 0 rows in this table, so it's safe to apply, but needs the user's own
-    explicit authorization first, per this project's standing migration procedure — not yet asked
-    this pass.
+12. ~~Production migration for `exercise_instances_one_active_per_lesson_mode` (0028)~~ — **done**,
+    applied to production with explicit authorization (see the Autonomous QA section above,
+    alongside migration 0029).
 13. Strengthen symbolic validation further — a true symbolic/CAS equality engine (logarithm
     domains, extraneous-root detection, alternative-form recognition) remains a substantially
     larger undertaking than this pass's two targeted fixes (domain-exclusion handling, honest
