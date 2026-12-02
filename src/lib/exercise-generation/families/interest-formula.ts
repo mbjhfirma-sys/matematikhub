@@ -2,6 +2,7 @@ import { randInt, type Rng } from "../rng";
 import type { ExerciseFamilyDefinition, ExerciseLessonContext } from "../types";
 import type { DecimalField } from "@/lib/curriculum-pipeline/answer-kinds";
 import { formatKr } from "./money-format";
+import { formatNumberDa } from "@/lib/math/format-da";
 
 /**
  * Five HF-MAT-C-08 families sharing this file, all built directly around
@@ -82,13 +83,13 @@ export const interestCapitalGrowthFamily: ExerciseFamilyDefinition<InterestCapit
     const factor = 1 + params.percent / 100;
     const final = roundToOere(params.K0 * Math.pow(factor, params.n));
     const gained = roundToOere(final - params.K0);
-    const base = `K = K₀ · (1+r)ⁿ = ${params.K0} · ${factor}^${params.n} = ${formatKr(final)}`;
+    const base = `K = K₀ · (1+r)ⁿ = ${params.K0} · ${formatNumberDa(factor)}^${params.n} = ${formatKr(final)}`;
     if (params.target === "final_capital") return base;
     return `${base} Rentegevinsten er slutkapitalen minus startkapitalen: ${formatKr(final)} − ${formatKr(params.K0)} = ${formatKr(gained)}`;
   },
 
   buildHintsDa(params) {
-    return [`Brug kapitalfremskrivningsformlen K = K₀ · (1+r)ⁿ med K₀ = ${params.K0}, r = ${params.percent / 100} og n = ${params.n}.`];
+    return [`Brug kapitalfremskrivningsformlen K = K₀ · (1+r)ⁿ med K₀ = ${params.K0}, r = ${formatNumberDa(params.percent / 100)} og n = ${params.n}.`];
   },
 
   // The chapter's own central misconception: simpel rente (K0·r·n, linear
@@ -162,11 +163,11 @@ export const interestRollforwardFamily: ExerciseFamilyDefinition<InterestRollfor
   buildExplanationDa(params) {
     const factor = 1 + params.percent / 100;
     const expected = (params.currentCapital * (100 + params.percent)) / 100;
-    return `Hver rentetilskrivning ganger kapitalen med den samme faktor (1+r) = ${factor}, uanset hvilken termin vi er ved: ${formatKr(params.currentCapital)} · ${factor} = ${formatKr(expected)} Det er netop fordi hvert trin ganger med den SAMME faktor, at man efter n terminer kan skrive det samlede resultat som K₀·(1+r)ⁿ i stedet for at gange trin for trin.`;
+    return `Hver rentetilskrivning ganger kapitalen med den samme faktor (1+r) = ${formatNumberDa(factor)}, uanset hvilken termin vi er ved: ${formatKr(params.currentCapital)} · ${formatNumberDa(factor)} = ${formatKr(expected)} Det er netop fordi hvert trin ganger med den SAMME faktor, at man efter n terminer kan skrive det samlede resultat som K₀·(1+r)ⁿ i stedet for at gange trin for trin.`;
   },
 
   buildHintsDa(params) {
-    return [`Gang den nuværende kapital med fremskrivningsfaktoren (1+r) = ${1 + params.percent / 100} én gang mere.`];
+    return [`Gang den nuværende kapital med fremskrivningsfaktoren (1+r) = ${formatNumberDa(1 + params.percent / 100)} én gang mere.`];
   },
 };
 
@@ -222,11 +223,11 @@ export const interestFindStartingCapitalFamily: ExerciseFamilyDefinition<Interes
   buildExplanationDa(params) {
     const factor = Math.pow(1 + params.percent / 100, params.n);
     const K = roundToOere(params.K0 * factor);
-    return `Startkapitalen findes ved at dividere slutkapitalen med fremskrivningsfaktoren opløftet i n: K₀ = K/(1+r)ⁿ = ${formatKr(K)}/${factor.toFixed(6)} = ${formatKr(params.K0)} Du skal dividere med HELE produktet (1+r)ⁿ, ikke blot trække n gange renten fra.`;
+    return `Startkapitalen findes ved at dividere slutkapitalen med fremskrivningsfaktoren opløftet i n: K₀ = K/(1+r)ⁿ = ${formatKr(K)}/${factor.toFixed(6).replace(".", ",")} = ${formatKr(params.K0)} Du skal dividere med HELE produktet (1+r)ⁿ, ikke blot trække n gange renten fra.`;
   },
 
   buildHintsDa(params) {
-    return [`Divider slutkapitalen med (1 + ${params.percent / 100})^${params.n} — ikke med n gange renten.`];
+    return [`Divider slutkapitalen med (1 + ${formatNumberDa(params.percent / 100)})^${params.n} — ikke med n gange renten.`];
   },
 
   // Divided by (1 + r·n) — the simpel-rente denominator — instead of
@@ -305,7 +306,7 @@ export const interestFindRateFamily: ExerciseFamilyDefinition<InterestFindRatePa
   buildExplanationDa(params) {
     const K = roundToOere(params.K0 * Math.pow(1 + params.percentSigned / 100, params.n));
     const factor = 1 + params.percentSigned / 100;
-    return `Divider slutkapital med startkapital: ${K}/${params.K0} = ${(K / params.K0).toFixed(6)}. Det er den samlede faktor over ${params.n} terminer. Tag den ${params.n}. rod for at finde faktoren for ÉN termin: ${factor.toFixed(6)}. Træk 1 fra og gang med 100: r = ${factor - 1 >= 0 ? "+" : ""}${((factor - 1) * 100).toFixed(2)} %. Du skal IKKE blot dividere den samlede ændring med ${params.n} — den anden termins ændring beregnes af et andet (allerede ændret) beløb end den første.`;
+    return `Divider slutkapital med startkapital: ${formatNumberDa(K)}/${params.K0} = ${(K / params.K0).toFixed(6).replace(".", ",")}. Det er den samlede faktor over ${params.n} terminer. Tag den ${params.n}. rod for at finde faktoren for ÉN termin: ${factor.toFixed(6).replace(".", ",")}. Træk 1 fra og gang med 100: r = ${factor - 1 >= 0 ? "+" : ""}${((factor - 1) * 100).toFixed(2).replace(".", ",")} %. Du skal IKKE blot dividere den samlede ændring med ${params.n} — den anden termins ændring beregnes af et andet (allerede ændret) beløb end den første.`;
   },
 
   buildHintsDa(params) {
@@ -403,7 +404,7 @@ export const interestFindPeriodsFamily: ExerciseFamilyDefinition<InterestFindPer
     const prevAmount = roundToOere(amountAfter(params.K0, params.percent, params.targetN - 1));
     const targetAmount = roundToOere(amountAfter(params.K0, params.percent, params.targetN));
     const approxN = Math.log(params.threshold / params.K0) / Math.log(1 + params.percent / 100);
-    return `En digital eller logaritmisk løsning af ligningen giver et ca.-resultat på n ≈ ${approxN.toFixed(2)}. Men renten tilskrives kun ved hele år, så vi undersøger de faktiske hele år: efter ${params.targetN - 1} år er der ${formatKr(prevAmount)} (ikke nok), og efter ${params.targetN} år er der ${formatKr(targetAmount)} (nok). Derfor skal der gå ${params.targetN} hele år.`;
+    return `En digital eller logaritmisk løsning af ligningen giver et ca.-resultat på n ≈ ${approxN.toFixed(2).replace(".", ",")}. Men renten tilskrives kun ved hele år, så vi undersøger de faktiske hele år: efter ${params.targetN - 1} år er der ${formatKr(prevAmount)} (ikke nok), og efter ${params.targetN} år er der ${formatKr(targetAmount)} (nok). Derfor skal der gå ${params.targetN} hele år.`;
   },
 
   buildHintsDa() {

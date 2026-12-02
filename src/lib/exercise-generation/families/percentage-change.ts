@@ -2,6 +2,7 @@ import { randInt, pick, type Rng } from "../rng";
 import type { ExerciseFamilyDefinition, ExerciseLessonContext } from "../types";
 import type { DecimalField } from "@/lib/curriculum-pipeline/answer-kinds";
 import { formatKr } from "./money-format";
+import { formatNumberDa } from "@/lib/math/format-da";
 
 /**
  * Three HF-MAT-C-07 families sharing this file — apply a fremskrivnings-
@@ -121,12 +122,12 @@ export const percentageApplyFactorFamily: ExerciseFamilyDefinition<PercentageApp
     const factor = 1 + params.percentSigned / 100;
     const expected = (params.baseAmount * (100 + params.percentSigned)) / 100;
     const unit = params.scenario.unitless ? "" : " kr.";
-    return `S = B · (1+r) = ${params.baseAmount} · ${factor} = ${expected}${unit}.`;
+    return `S = B · (1+r) = ${params.baseAmount} · ${formatNumberDa(factor)} = ${formatNumberDa(expected)}${unit}.`;
   },
 
   buildHintsDa(params) {
     const factor = 1 + params.percentSigned / 100;
-    return [`Brug S = B · F, hvor F = 1 + r = ${factor}. Multiplicer den oprindelige størrelse med F.`];
+    return [`Brug S = B · F, hvor F = 1 + r = ${formatNumberDa(factor)}. Multiplicer den oprindelige størrelse med F.`];
   },
 
   // Answered with the absolute CHANGE (B · r) instead of the new total
@@ -208,7 +209,7 @@ export const percentageFindRateFamily: ExerciseFamilyDefinition<PercentageFindRa
   buildExplanationDa(params) {
     const after = (params.before * (100 + params.percentSigned)) / 100;
     const r = params.percentSigned / 100;
-    return `r = S/B − 1 = ${after}/${params.before} − 1 = ${formatSignedDecimal(r)}, altså ${params.percentSigned} %. Bemærk at nævneren er begyndelsesværdien (${params.before}), ikke slutværdien — hvis du gik den modsatte vej (fra ${after} til ${params.before}), ville grundlaget være ${after}, og du ville få en anden procentvis ændring.`;
+    return `r = S/B − 1 = ${formatNumberDa(after)}/${params.before} − 1 = ${formatSignedDecimal(r)}, altså ${params.percentSigned} %. Bemærk at nævneren er begyndelsesværdien (${params.before}), ikke slutværdien — hvis du gik den modsatte vej (fra ${formatNumberDa(after)} til ${params.before}), ville grundlaget være ${formatNumberDa(after)}, og du ville få en anden procentvis ændring.`;
   },
 
   buildHintsDa(params) {
@@ -292,7 +293,7 @@ export const percentageRepeatedFamily: ExerciseFamilyDefinition<PercentageRepeat
     const netPercent = ((100 + params.percent1) * (100 + params.percent2) - 10000) / 100;
     const naiveSum = params.percent1 + params.percent2;
     const misconceptionNote = naiveSum !== netPercent ? ` Bemærk at ${params.percent1} % og ${params.percent2} % IKKE blot kan lægges sammen til ${naiveSum} % — det andet trin beregnes af den nye pris, ikke den oprindelige.` : "";
-    return `Gentagne procentvise ændringer ganges sammen som faktorer: F₁ · F₂ = ${f1} · ${f2} = ${combined}. Den samlede ændring er (${combined} − 1) · 100 = ${netPercent} %.${misconceptionNote}`;
+    return `Gentagne procentvise ændringer ganges sammen som faktorer: F₁ · F₂ = ${formatNumberDa(f1)} · ${formatNumberDa(f2)} = ${formatNumberDa(combined)}. Den samlede ændring er (${formatNumberDa(combined)} − 1) · 100 = ${formatNumberDa(netPercent)} %.${misconceptionNote}`;
   },
 
   buildHintsDa() {

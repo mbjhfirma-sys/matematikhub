@@ -2,6 +2,7 @@ import { randInt, type Rng } from "../rng";
 import type { ExerciseFamilyDefinition, ExerciseLessonContext } from "../types";
 import type { DecimalField } from "@/lib/curriculum-pipeline/answer-kinds";
 import { formatKr } from "./money-format";
+import { formatNumberDa } from "@/lib/math/format-da";
 
 /**
  * Two HF-MAT-C-08 families sharing this file — converting a rente between
@@ -81,10 +82,10 @@ export const interestConvertPeriodsFamily: ExerciseFamilyDefinition<InterestConv
   buildExplanationDa(params) {
     if (params.direction === "periodic_to_total") {
       const total = roundToOere((Math.pow(1 + params.knownPercent / 100, params.n) - 1) * 100);
-      return `R = (1+r)ⁿ − 1 = (1+${params.knownPercent / 100})^${params.n} − 1 ≈ ${total} %. Bemærk at dette er lidt mere end ${params.knownPercent * params.n} % — det skyldes rentes rente: hver termin beregnes af den allerede voksede kapital.`;
+      return `R = (1+r)ⁿ − 1 = (1+${formatNumberDa(params.knownPercent / 100)})^${params.n} − 1 ≈ ${formatNumberDa(total)} %. Bemærk at dette er lidt mere end ${formatNumberDa(params.knownPercent * params.n)} % — det skyldes rentes rente: hver termin beregnes af den allerede voksede kapital.`;
     }
     const periodic = roundToOere((Math.pow(1 + params.knownPercent / 100, 1 / params.n) - 1) * 100);
-    return `r = (1+R)^(1/n) − 1 = (1+${params.knownPercent / 100})^(1/${params.n}) − 1 ≈ ${periodic} %. Bemærk at dette er lidt MINDRE end ${(params.knownPercent / params.n).toFixed(2)} % (den effektive rente divideret jævnt med ${params.n}) — igen på grund af rentes rente.`;
+    return `r = (1+R)^(1/n) − 1 = (1+${formatNumberDa(params.knownPercent / 100)})^(1/${params.n}) − 1 ≈ ${formatNumberDa(periodic)} %. Bemærk at dette er lidt MINDRE end ${(params.knownPercent / params.n).toFixed(2).replace(".", ",")} % (den effektive rente divideret jævnt med ${params.n}) — igen på grund af rentes rente.`;
   },
 
   buildHintsDa(params) {
@@ -186,17 +187,17 @@ export const interestNegativeRateFamily: ExerciseFamilyDefinition<InterestNegati
     const factor = 1 - params.percentMagnitude / 100;
     if (params.mode === "capital_after_n") {
       const expected = roundToOere(amountAfterSigned(params.K0, -params.percentMagnitude, params.n));
-      return `Fremskrivningsfaktoren er F = 1 + r = 1 − ${params.percentMagnitude / 100} = ${factor}. K = K₀ · Fⁿ = ${params.K0} · ${factor}^${params.n} = ${formatKr(expected)}`;
+      return `Fremskrivningsfaktoren er F = 1 + r = 1 − ${formatNumberDa(params.percentMagnitude / 100)} = ${formatNumberDa(factor)}. K = K₀ · Fⁿ = ${params.K0} · ${formatNumberDa(factor)}^${params.n} = ${formatKr(expected)}`;
     }
     const prevAmount = roundToOere(amountAfterSigned(params.K0, -params.percentMagnitude, params.targetN - 1));
     const targetAmount = roundToOere(amountAfterSigned(params.K0, -params.percentMagnitude, params.targetN));
-    return `Fremskrivningsfaktoren er F = ${factor} (mellem 0 og 1, da renten er negativ). Efter ${params.targetN - 1} år er der stadig ${formatKr(prevAmount)} (ikke under grænsen endnu). Efter ${params.targetN} år er der ${formatKr(targetAmount)} (under grænsen). Derfor er svaret ${params.targetN} hele år.`;
+    return `Fremskrivningsfaktoren er F = ${formatNumberDa(factor)} (mellem 0 og 1, da renten er negativ). Efter ${params.targetN - 1} år er der stadig ${formatKr(prevAmount)} (ikke under grænsen endnu). Efter ${params.targetN} år er der ${formatKr(targetAmount)} (under grænsen). Derfor er svaret ${params.targetN} hele år.`;
   },
 
   buildHintsDa(params) {
     const factor = 1 - params.percentMagnitude / 100;
     if (params.mode === "capital_after_n") {
-      return [`Fremskrivningsfaktoren er F = 1 + r = ${factor}, hvor r er negativ. Brug K = K₀ · Fⁿ.`];
+      return [`Fremskrivningsfaktoren er F = 1 + r = ${formatNumberDa(factor)}, hvor r er negativ. Brug K = K₀ · Fⁿ.`];
     }
     return ["Beregn kapitalen år for år, og find det første hele år, hvor beløbet er kommet under grænsen."];
   },

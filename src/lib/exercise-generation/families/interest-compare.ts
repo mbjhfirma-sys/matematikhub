@@ -2,6 +2,7 @@ import { randInt, type Rng } from "../rng";
 import type { ExerciseFamilyDefinition, ExerciseLessonContext } from "../types";
 import type { DecimalField } from "@/lib/curriculum-pipeline/answer-kinds";
 import { formatKr } from "./money-format";
+import { formatNumberDa } from "@/lib/math/format-da";
 
 /**
  * interest-compare.two-accounts.v1 — HF-MAT-C-08-10 ("Sammenligning af to
@@ -87,7 +88,7 @@ export const interestCompareTwoAccountsFamily: ExerciseFamilyDefinition<Interest
     const nowA = amountAfter(params.A0, params.rA, params.targetN);
     const nowB = amountAfter(params.B0, params.rB, params.targetN);
     const continuousN = Math.log(params.A0 / params.B0) / Math.log((1 + params.rB / 100) / (1 + params.rA / 100));
-    return `Opstil A(n) = ${params.A0}·${1 + params.rA / 100}ⁿ og B(n) = ${params.B0}·${1 + params.rB / 100}ⁿ. Den matematiske (kontinuerlige) skæring ligger ved n ≈ ${continuousN.toFixed(2)}. Efter ${params.targetN - 1} år har A stadig flest penge: A=${formatKr(prevA)} mod B=${formatKr(prevB)} Efter ${params.targetN} år er B størst: A=${formatKr(nowA)} mod B=${formatKr(nowB)} Da renten kun tilskrives ved hele år, er ${params.targetN} det første faktiske tidspunkt, hvor konto B har overhalet konto A.`;
+    return `Opstil A(n) = ${params.A0}·${formatNumberDa(1 + params.rA / 100)}ⁿ og B(n) = ${params.B0}·${formatNumberDa(1 + params.rB / 100)}ⁿ. Den matematiske (kontinuerlige) skæring ligger ved n ≈ ${continuousN.toFixed(2).replace(".", ",")}. Efter ${params.targetN - 1} år har A stadig flest penge: A=${formatKr(prevA)} mod B=${formatKr(prevB)} Efter ${params.targetN} år er B størst: A=${formatKr(nowA)} mod B=${formatKr(nowB)} Da renten kun tilskrives ved hele år, er ${params.targetN} det første faktiske tidspunkt, hvor konto B har overhalet konto A.`;
   },
 
   buildHintsDa() {

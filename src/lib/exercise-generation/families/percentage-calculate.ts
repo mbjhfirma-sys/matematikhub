@@ -2,6 +2,7 @@ import { randInt, pick, type Rng } from "../rng";
 import type { ExerciseFamilyDefinition, ExerciseLessonContext } from "../types";
 import type { DecimalField } from "@/lib/curriculum-pipeline/answer-kinds";
 import { formatKr } from "./money-format";
+import { formatNumberDa } from "@/lib/math/format-da";
 
 /**
  * Three HF-MAT-C-07 families sharing this file — "beregn en procentdel",
@@ -96,13 +97,13 @@ export const percentageCalculateOfQuantityFamily: ExerciseFamilyDefinition<Perce
     const expected = (params.percent * params.baseAmount) / 100;
     const decimal = params.percent / 100;
     const unit = COUNT_SCENARIOS.includes(params.scenario) ? "" : " kr.";
-    return `Omregn ${params.percent} % til decimaltal: ${params.percent}/100 = ${decimal}. Multiplicer med den samlede størrelse: ${decimal} · ${params.baseAmount} = ${expected}${unit}.`;
+    return `Omregn ${params.percent} % til decimaltal: ${params.percent}/100 = ${formatNumberDa(decimal)}. Multiplicer med den samlede størrelse: ${formatNumberDa(decimal)} · ${params.baseAmount} = ${formatNumberDa(expected)}${unit}.`;
   },
 
   buildHintsDa(params) {
     return [
       "Omregn procenten til decimaltal (divider med 100), og multiplicer derefter med den samlede størrelse.",
-      `${params.percent} % = ${params.percent}/100 = ${params.percent / 100}. Gang dette tal med ${params.baseAmount}.`,
+      `${params.percent} % = ${params.percent}/100 = ${formatNumberDa(params.percent / 100)}. Gang dette tal med ${params.baseAmount}.`,
     ];
   },
 
@@ -189,7 +190,7 @@ export const percentageCalculateShareFamily: ExerciseFamilyDefinition<Percentage
   },
 
   buildExplanationDa(params) {
-    return `Del divideret med helhed: ${params.part}/${params.whole} = ${params.part / params.whole}. Gang med 100 for at få procent: ${params.part / params.whole} · 100 = ${params.percent} %.`;
+    return `Del divideret med helhed: ${params.part}/${params.whole} = ${formatNumberDa(params.part / params.whole)}. Gang med 100 for at få procent: ${formatNumberDa(params.part / params.whole)} · 100 = ${params.percent} %.`;
   },
 
   buildHintsDa(params) {
@@ -277,17 +278,17 @@ export const percentageCalculateFindOriginalFamily: ExerciseFamilyDefinition<Per
     const resultAmount = params.resultNumerator / 100;
     if (params.scenario === "discount") {
       const remainingFraction = (100 - params.percent) / 100;
-      return `Den betalte pris er (100 % − ${params.percent} %) = ${100 - params.percent} % af den oprindelige pris, altså faktoren ${remainingFraction}. Du finder den oprindelige pris ved at dividere: ${formatKr(resultAmount)} / ${remainingFraction} = ${formatKr(params.original)} Du må ikke blot trække ${params.percent} % af den NYE pris fra — det giver et forkert resultat.`;
+      return `Den betalte pris er (100 % − ${params.percent} %) = ${100 - params.percent} % af den oprindelige pris, altså faktoren ${formatNumberDa(remainingFraction)}. Du finder den oprindelige pris ved at dividere: ${formatKr(resultAmount)} / ${formatNumberDa(remainingFraction)} = ${formatKr(params.original)} Du må ikke blot trække ${params.percent} % af den NYE pris fra — det giver et forkert resultat.`;
     }
     const growthFraction = (100 + params.percent) / 100;
-    return `Den nye pris er (100 % + ${params.percent} %) = ${100 + params.percent} % af den oprindelige pris, altså faktoren ${growthFraction}. Du finder den oprindelige pris ved at dividere: ${formatKr(resultAmount)} / ${growthFraction} = ${formatKr(params.original)} Du må ikke blot trække ${params.percent} % af den NYE pris fra — det giver et forkert resultat.`;
+    return `Den nye pris er (100 % + ${params.percent} %) = ${100 + params.percent} % af den oprindelige pris, altså faktoren ${formatNumberDa(growthFraction)}. Du finder den oprindelige pris ved at dividere: ${formatKr(resultAmount)} / ${formatNumberDa(growthFraction)} = ${formatKr(params.original)} Du må ikke blot trække ${params.percent} % af den NYE pris fra — det giver et forkert resultat.`;
   },
 
   buildHintsDa(params) {
     const factorPercent = params.scenario === "discount" ? 100 - params.percent : 100 + params.percent;
     return [
       "Find hvilken andel af den oprindelige pris, du faktisk kender beløbet for, og divider med den andel — gang eller træk ikke bagfra i den nye pris.",
-      `Den kendte pris svarer til ${factorPercent} % af den oprindelige pris, altså faktoren ${factorPercent / 100}. Divider den kendte pris med denne faktor.`,
+      `Den kendte pris svarer til ${factorPercent} % af den oprindelige pris, altså faktoren ${formatNumberDa(factorPercent / 100)}. Divider den kendte pris med denne faktor.`,
     ];
   },
 

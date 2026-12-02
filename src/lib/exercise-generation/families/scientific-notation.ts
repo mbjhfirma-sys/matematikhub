@@ -80,7 +80,11 @@ export const scientificNotationConvertFamily: ExerciseFamilyDefinition<Scientifi
   },
 
   buildExplanationDa(params) {
-    const value = computeValue(params);
+    // toFixed(decimalPlacesFor(...)), not a bare template interpolation —
+    // the raw value can be as small as 1e-6, where JS's default number
+    // stringification switches to exponential notation ("1e-6"), which
+    // would be an even worse leak than a dot instead of a comma.
+    const value = computeValue(params).toFixed(decimalPlacesFor(params)).replace(".", ",");
     const direction = params.exponent > 0 ? "til højre" : "til venstre";
     return `Eksponenten ${params.exponent} fortæller, at kommaet skal flyttes ${Math.abs(params.exponent)} pladser ${direction}: ${formatCoefficient(params.coefficient)} · 10^${params.exponent} = ${value}.`;
   },

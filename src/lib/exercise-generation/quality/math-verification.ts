@@ -54,9 +54,28 @@ function sampleSeeds(familyId: string, generatorVersion: string): string[] {
  * always a bug, never legitimate content — safe to flag unconditionally. */
 const LEAKED_TOKEN_PATTERN = /\b(undefined|NaN|Infinity)\b/;
 
+/**
+ * Danish notation uses a comma for decimals and a dot for thousands
+ * grouping — the OPPOSITE of JS's own default number stringification.
+ * explainTriangleTask rendered "0.643"/"23.3 cm." this way (caught only
+ * by the AI educational review, not this deterministic gate, earlier
+ * this session) — this turns that one-off catch into a standing
+ * regression guard. Danish thousands grouping is always EXACTLY 3
+ * digits per group (e.g. "12.345", "1.234.567"); 1-2 digits or 4+ digits
+ * after a dot is never that, so it's a safe, low-false-positive signal
+ * for "this is JS's raw decimal point (toFixed(2), toFixed(6), a bare
+ * float), not Danish notation." A genuine 3-digit case (toFixed(3)) is
+ * the one ambiguous gap this can't distinguish from real grouping —
+ * accepted as a boundary this check doesn't cover, not a reason to widen
+ * it further and start flagging real thousands amounts.
+ */
+const RAW_DECIMAL_POINT_PATTERN = /\d\.(\d{1,2}|\d{4,})\b/;
+
 function textLeaksCheck(texts: Record<string, string>): string | null {
   for (const [field, value] of Object.entries(texts)) {
     if (LEAKED_TOKEN_PATTERN.test(value)) return `${field} leaks a raw "${value.match(LEAKED_TOKEN_PATTERN)![0]}" token: ${JSON.stringify(value)}`;
+    if (RAW_DECIMAL_POINT_PATTERN.test(value))
+      return `${field} contains a raw JS decimal point instead of a Danish decimal comma: ${JSON.stringify(value)}`;
     if (value.trim().length === 0) return `${field} is empty`;
   }
   return null;
