@@ -10,6 +10,7 @@ import { registerAllFamilies } from "@/lib/exercise-generation/families/index";
 import { getFamilyApprovalStatus, getLatestFamilyApprovalRecord } from "@/lib/exercise-generation/family-approval";
 import type { MathVerificationResult } from "@/lib/exercise-generation/quality/math-verification";
 import type { AiReviewResult } from "@/lib/exercise-generation/quality/ai-review";
+import type { ClaudeCodeReviewReport } from "@/lib/exercise-generation/quality/claude-code-review";
 import { getManuscriptEntry } from "@/lib/exercise-studio/manifest";
 import { ExercisePreviewPanel } from "@/components/exercise-studio/ExercisePreviewPanel";
 
@@ -101,9 +102,7 @@ export default async function ExerciseStudioLessonPage({ params }: { params: Pro
       </Section>
 
       {family && approvalRecord && (
-        <Section
-          title={`Seneste beslutning (${approvalRecord.approvalSource === "automated" ? "automatisk QA" : "menneskelig reviewer"}) — ${approvalRecord.decision}`}
-        >
+        <Section title={`Seneste beslutning (${APPROVAL_SOURCE_LABELS_DA[approvalRecord.approvalSource] ?? approvalRecord.approvalSource}) — ${approvalRecord.decision}`}>
           <AutomatedQaRecord record={approvalRecord} />
         </Section>
       )}
@@ -147,13 +146,27 @@ function Field({ label, value, mono }: { label: string; value: string; mono?: bo
  * deciding whether to override an automated decision has the same
  * information the gate itself acted on, not a black box.
  */
+const APPROVAL_SOURCE_LABELS_DA: Record<string, string> = {
+  human: "menneskelig reviewer",
+  automated: "automatisk QA, Anthropic API",
+  claude_code_review: "automatisk QA, Claude Code-gennemgang",
+};
+
 function AutomatedQaRecord({
   record,
 }: {
-  record: { reviewer: string; decidedAt: Date; notes: string | null; mathVerification: unknown; aiReviewFindings: unknown; aiModel: string | null };
+  record: { reviewer: string; approvalSource: string; decidedAt: Date; notes: string | null; mathVerification: unknown; aiReviewFindings: unknown; aiModel: string | null };
 }) {
   const math = record.mathVerification as MathVerificationResult | null;
-  const ai = record.aiReviewFindings as AiReviewResult | null;
+  const isClaudeCodeReview = record.approvalSource === "claude_code_review";
+  // Both shapes carry {verdict, findings, summary} identically — only
+  // WHERE the model id lives differs (top-level for the Anthropic-API
+  // shape, under .reviewer for the Claude Code report schema, which also
+  // carries fields the API shape doesn't: reviewedLessonCodes,
+  // knownLimitations).
+  const ai = record.aiReviewFindings as (AiReviewResult & ClaudeCodeReviewReport) | null;
+  const reviewModel = isClaudeCodeReview ? ai?.reviewer?.model : ai?.model;
+  const reviewSectionLabel = isClaudeCodeReview ? "Claude Code-gennemgang" : "AI-baseret fagdidaktisk review";
   return (
     <div className="flex flex-col gap-4 text-sm">
       <Field label="Afgjort af" value={`${record.reviewer} · ${record.decidedAt.toLocaleString("da-DK")}`} />
@@ -179,7 +192,7 @@ function AutomatedQaRecord({
 
       {ai && (
         <div>
-          <p className="text-xs font-medium text-neutral-400 uppercase">AI-baseret fagdidaktisk review ({ai.model})</p>
+          <p className="text-xs font-medium text-neutral-400 uppercase">{reviewSectionLabel} ({reviewModel})</p>
           <p className="text-neutral-800 dark:text-neutral-200">Vurdering: {ai.verdict}</p>
           <ul className="mt-1 flex flex-col gap-1">
             {ai.findings.map((finding, i) => (
@@ -199,6 +212,11 @@ function AutomatedQaRecord({
               </li>
             ))}
           </ul>
+          {isClaudeCodeReview && ai.knownLimitations && ai.knownLimitations.length > 0 && (
+            <p className="mt-2 text-xs text-neutral-500 dark:text-neutral-400">
+              Kendte begrænsninger: {ai.knownLimitations.join("; ")}
+            </p>
+          )}
         </div>
       )}
     </div>

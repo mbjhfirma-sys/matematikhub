@@ -145,6 +145,13 @@ export async function requestFamilyChanges(familyId: string, generatorVersion: s
  * accepts.
  */
 export const AUTOMATED_QA_REVIEWER = "automated-qa";
+/** Subscription-based QA directive §2/§6 — the Claude Code development-
+ * session review path is a distinct, machine-checked source from the
+ * Anthropic-API one, never conflated with it in the dashboard or in
+ * audit queries. */
+export const CLAUDE_CODE_REVIEWER = "claude-code-session";
+
+export type AutomatedApprovalSource = "automated" | "claude_code_review";
 
 export async function recordAutomatedQaDecision(
   familyId: string,
@@ -155,6 +162,9 @@ export async function recordAutomatedQaDecision(
     aiReviewFindings: unknown;
     aiModel: string | null;
     notes: string;
+    /** Defaults to "automated" (the existing Anthropic-API pipeline) so
+     * every pre-existing call site keeps its exact prior behavior. */
+    source?: AutomatedApprovalSource;
   },
 ) {
   if (!hasFamily(familyId)) throw new Error(`cannot record a decision for "${familyId}": no such family is currently registered`);
@@ -162,13 +172,14 @@ export async function recordAutomatedQaDecision(
   if (family.generatorVersion !== generatorVersion) {
     throw new Error(`cannot record a decision for "${familyId}"@"${generatorVersion}": the currently registered generatorVersion is "${family.generatorVersion}"`);
   }
+  const source = input.source ?? "automated";
   const contentHash = computeFamilyContentHash(family);
   await db.insert(exerciseFamilyApprovals).values({
     familyId,
     generatorVersion,
     decision: input.decision,
-    reviewer: AUTOMATED_QA_REVIEWER,
-    approvalSource: "automated",
+    reviewer: source === "claude_code_review" ? CLAUDE_CODE_REVIEWER : AUTOMATED_QA_REVIEWER,
+    approvalSource: source,
     notes: input.notes,
     contentHash,
     mathVerification: input.mathVerification,

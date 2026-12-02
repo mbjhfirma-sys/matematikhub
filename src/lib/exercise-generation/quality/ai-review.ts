@@ -1,6 +1,6 @@
 import Anthropic from "@anthropic-ai/sdk";
-import { createRng } from "../rng";
 import { getLessonContext } from "../lesson-contexts";
+import { buildReviewExamples } from "./review-examples";
 import type { ExerciseFamilyDefinition } from "../types";
 
 /**
@@ -36,23 +36,8 @@ export type AiReviewResult = {
   model: string;
 };
 
-const REVIEW_SEEDS = ["ai-review-sample-1", "ai-review-sample-2", "ai-review-sample-3"] as const;
-
-function buildExamples(family: ExerciseFamilyDefinition<unknown, unknown>, context: ReturnType<typeof getLessonContext>) {
-  return REVIEW_SEEDS.map((seedTag) => {
-    const seed = `${family.familyId}:${family.generatorVersion}:${seedTag}`;
-    const rng = createRng(seed);
-    const params = family.generateParams(rng, context);
-    return {
-      promptDa: family.buildPromptDa(params),
-      hintsDa: family.buildHintsDa(params),
-      explanationDa: family.buildExplanationDa(params),
-    };
-  });
-}
-
 function buildPrompt(family: ExerciseFamilyDefinition<unknown, unknown>, context: ReturnType<typeof getLessonContext>): string {
-  const examples = buildExamples(family, context);
+  const examples = buildReviewExamples(family, context);
   return `Du er en uafhængig fagdidaktisk kvalitetskontrol for et dansk HF Matematik C-læringssystem. Du vurderer IKKE matematisk korrekthed — det er allerede tjekket deterministisk af et separat system, og du skal gå ud fra at tal, ligninger og facit er korrekte. Din opgave er kun at vurdere PÆDAGOGISK og SPROGLIG kvalitet.
 
 LEKTIONENS LÆRINGSMÅL: ${context.learningObjective}

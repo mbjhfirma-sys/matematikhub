@@ -71,9 +71,8 @@ export default async function ExerciseStudioIndexPage() {
       let label = APPROVAL_LABELS_DA[status];
       if (status === "approved" || status === "needs_changes") {
         const record = await getLatestFamilyApprovalRecord(family.familyId, family.generatorVersion);
-        if (record?.approvalSource === "automated") {
-          label += status === "approved" ? " (automatisk QA)" : " (automatisk QA, se Exercise Studio)";
-        }
+        const sourceLabel = record?.approvalSource === "automated" ? "automatisk QA, Anthropic API" : record?.approvalSource === "claude_code_review" ? "automatisk QA, Claude Code-gennemgang" : null;
+        if (sourceLabel) label += status === "approved" ? ` (${sourceLabel})` : ` (${sourceLabel}, se Exercise Studio)`;
       }
       familyStatusByCode.set(m.videoId, { label, approved: status === "approved" });
     }),
