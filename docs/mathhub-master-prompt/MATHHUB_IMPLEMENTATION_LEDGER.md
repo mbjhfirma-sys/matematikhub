@@ -2219,6 +2219,52 @@ deprecated for this model"), so all 79 families came back `uncertain` on that ru
 calls that one more verification pass before the real run would have caught. Removed the parameter;
 re-verified against 2 real families before re-running the full batch.
 
+## Masterplan Consolidation Phase B — first increment: Udforsk vertical slice
+
+A follow-up directive re-verified the repository against the same independent GitHub audit
+(84 lesson contexts, 80 lessons mapped to dynamic widgets, 9 widget types, 3 Demonstrate-aware —
+**all confirmed to still match exactly**, nothing had drifted beyond Phase A and the Autonomous QA
+work already logged above) and asked to continue into Phase B, in its own stated order. Section 12's
+own scoping — "complete a verified Udforsk vertical slice using existing mathematics... prove the
+architecture before expanding it" — is the bounded, shippable piece of Phase B this pass built.
+
+**Built:**
+- `src/lib/udforsk/session.ts` — deliberately NOT a new mode, generation path, or instance table. An
+  Udforsk activity IS a normal demonstrate-mode exercise instance on a normal lesson.
+  `getUdforskTopics()` reads the real, current set of approved families straight from
+  `exercise_family_approvals` (never a hardcoded list — losing approval silently stops a topic being
+  offered). `getActiveUdforskInstance` finds the student's own most recent incomplete demonstrate-
+  mode instance among those topics. `getUdforskStats` returns real, derived completion counts.
+- `/udforsk` (new sidebar destination, distinct from a lesson's own per-lesson explore step per
+  directive §5's explicit instruction) — real resume state, real stats, the real topic list, an
+  honest empty state if nothing is approved.
+- `/udforsk/next` — picks a fresh topic (excluding the one just left) and redirects straight into
+  the EXISTING `/lessons/[lessonId]/demonstrate` page, reusing its real generation/grading/hint/
+  remediation/independent-mastery-evidence logic as-is. This is "one shared mathematical learning
+  architecture" (directive §1) in the actual code, not a second implementation of the same concern.
+- `UdforskSessionBanner` — a small, static "næste udfordring / afslut session" control, shown only
+  when a Demonstrate page is reached via Udforsk (`?udforsk=1`), with zero effect on the normal Mine
+  kurser Demonstrate flow otherwise.
+
+**Verified:** `getUdforskTopics`/`getActiveUdforskInstance`/`getUdforskStats` run cleanly end-to-end
+against production (8 real approved topics returned, by real titleDa, with real stats for a real
+test user) before any UI was written. `npx tsc --noEmit`, lint, and the full 578-test unit suite are
+clean. `npm run build` compiles both new routes. The full isolated-branch e2e suite (51 specs) passes.
+
+**A real gap in this session's own verification discipline, found and fixed along the way**: running
+that full e2e suite (for an unrelated reason — checking the Udforsk banner change) surfaced that the
+earlier Danish decimal-comma fix (logged in the Autonomous QA section above) had NEVER been checked
+against the e2e suite — only unit tests and a targeted AI-review re-check. Two specs
+(`generated-practice-in-lesson-flow.spec.ts`, `generated-triangle.spec.ts`) asserted on a raw
+JS dot-decimal string computed independently in the test itself ("4.5 cm."), which no longer matched
+the now-correctly-comma-formatted real output ("4,5 cm."). Fixed both; full suite now passes clean.
+
+**Honestly not built this pass**: the rest of directive §19's personalized Udforsk homepage
+("anbefalet til dig," daily challenges, onboarding for students with no history), multi-family-per-
+concept dispatch (§13), and continuous-learning orchestration beyond "pick one of the approved
+topics" (§12's richer activity-type mixing). This is the vertical slice the directive's own phase
+ordering asked for first — not the finished feature.
+
 ## Exact next development action
 
 **Masterplan Consolidation Phase A is done** (see the section above), and the **Autonomous
@@ -2246,14 +2292,14 @@ ordering):**
 2. **Multiple exercise families per concept** — today's registry is one-family-per-lesson by
    construction; evolving this needs real dispatch-by-family-and-interaction-contract design work,
    not a mechanical change.
-3. **The Udforsk learning-session orchestration engine** — does not exist yet in any form. Needs
-   its own design pass: a reusable session engine drawing from reviewed building blocks (not an
-   infinite numeric-answer stream), personalized next-activity selection from the SAME shared
-   mastery profile Mine kurser already writes to, natural stopping points. A completely new
-   surface, not an extension of an existing page.
-4. A verified Udforsk vertical slice using only already-existing, already-approved-eligible
-   mathematics (the directive's own explicit scoping — prove the architecture on real content
-   before expanding it).
+3. ~~The Udforsk learning-session orchestration engine~~ — **first vertical slice done** (see the
+   Masterplan Consolidation Phase B section below): real topic selection from the live approval
+   gate, real resume, real stats, reusing Mine kurser's own Demonstrate pathway rather than a
+   second implementation. The RICHER version (multiple activity types per session, weak-area
+   targeting, daily challenges) is still outstanding — this is the proven architecture, not yet
+   the expanded feature.
+4. ~~A verified Udforsk vertical slice using only already-existing, already-approved-eligible
+   mathematics~~ — **done**, see below.
 
 **Phase C — curriculum expansion (after Phase B's foundation exists):**
 5. Continue Batch D chapter 10: 15 of 18 lessons remain (10-01 conceptual opener → teaching
@@ -2275,7 +2321,11 @@ ordering):**
    3 times, needed before any of their families can support real (approved) Demonstrate mode.
 10. Extend the feedback engine (misconception detection, prerequisite redirects) to more families
     — 55+ of 79 still have no prerequisite-redirect rule.
-11. Expand Udforsk subject coverage once the engine itself exists (Phase B).
+11. Expand Udforsk subject coverage — the engine itself is done (Phase B); coverage now grows
+    automatically as more families earn approval through the autonomous QA pipeline (no code
+    change needed per new topic), currently 8 of 79 registered families (18 more are flagged
+    with real, specific findings; 52 await an Anthropic credit top-up — see the Autonomous QA
+    section above).
 
 **Phase E — production readiness, and smaller items carried forward:**
 12. ~~Production migration for `exercise_instances_one_active_per_lesson_mode` (0028)~~ — **done**,
