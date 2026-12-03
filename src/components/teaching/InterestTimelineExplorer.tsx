@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { Minus, Plus, ChevronLeft, ChevronRight, Play, Pause, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { useReducedMotion } from "@/lib/hooks/useReducedMotion";
+import { formatNumberDa } from "@/lib/math/format-da";
 import {
   interestTimelineActivity,
   START_CAPITAL_PRESETS,
@@ -63,6 +64,19 @@ export function InterestTimelineExplorer() {
     setIsPlaying(false);
   }
 
+  // Same pattern, for the OS/browser-level reduced-motion preference:
+  // confirmed real bug — hiding the Play button alone did not stop an
+  // in-progress auto-advance if the preference changed mid-playback, nor
+  // did it stop the Spacebar shortcut from starting one. Both are closed
+  // by gating `handlePlay` itself below (a single source of truth), and
+  // this guarded reset additionally stops any playback already running
+  // the instant the preference flips on.
+  const [prevPrefersReducedMotion, setPrevPrefersReducedMotion] = useState(prefersReducedMotion);
+  if (prefersReducedMotion !== prevPrefersReducedMotion) {
+    setPrevPrefersReducedMotion(prefersReducedMotion);
+    if (prefersReducedMotion) setIsPlaying(false);
+  }
+
   useEffect(() => {
     if (!isPlaying) return;
     if (revealedYear >= model.years) {
@@ -77,6 +91,11 @@ export function InterestTimelineExplorer() {
   }, [isPlaying, revealedYear, model.years, speedIndex]);
 
   function handlePlay() {
+    // The single source of truth for "is auto-play allowed right now" —
+    // every entry point (the Play button, which is itself hidden for
+    // these users, AND the Spacebar shortcut, which is NOT hidden by
+    // markup alone) must refuse here, not just visually hide a button.
+    if (prefersReducedMotion) return;
     if (revealedYear >= model.years) setRevealedYear(0);
     setIsPlaying(true);
   }
@@ -106,6 +125,13 @@ export function InterestTimelineExplorer() {
       role="group"
       aria-label="Rentes rente-animation, styret med piletaster eller knapperne nedenfor"
       onKeyDown={(e) => {
+        // Only act when the GROUP WRAPPER itself has focus — not when a
+        // descendant button does. Without this guard, pressing Space to
+        // activate a focused button (e.g. Reset) also bubbled up here,
+        // where `preventDefault()` on Space suppressed the button's own
+        // native space-triggered click entirely — a confirmed, real
+        // interference, not a hypothetical one.
+        if (e.target !== e.currentTarget) return;
         if (e.key === "ArrowRight") {
           e.preventDefault();
           handleStep(1);
@@ -209,8 +235,8 @@ export function InterestTimelineExplorer() {
           return (
             <div key={year} className="flex flex-col items-center gap-1">
               <div className="flex items-end gap-1" style={{ height: maxBarHeight }}>
-                <div className="w-4 bg-neutral-300 dark:bg-neutral-700" style={{ height: Math.max(2, (simpleValue / maxValue) * maxBarHeight) }} title={`Simpel: ${simpleValue} kr.`} />
-                <div className="w-4 bg-brand-400/80 dark:bg-brand-500/70" style={{ height: Math.max(2, (compoundValue / maxValue) * maxBarHeight) }} title={`Sammensat: ${compoundValue} kr.`} />
+                <div className="w-4 bg-neutral-300 dark:bg-neutral-700" style={{ height: Math.max(2, (simpleValue / maxValue) * maxBarHeight) }} title={`Simpel: ${formatNumberDa(simpleValue)} kr.`} />
+                <div className="w-4 bg-brand-400/80 dark:bg-brand-500/70" style={{ height: Math.max(2, (compoundValue / maxValue) * maxBarHeight) }} title={`Sammensat: ${formatNumberDa(compoundValue)} kr.`} />
               </div>
               <span className="text-[10px] text-neutral-500 dark:text-neutral-400">år {year}</span>
             </div>

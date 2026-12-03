@@ -2800,44 +2800,138 @@ scratch-file lint warnings remain, untouched by this work).
 coverage gaps found along the way, each a legitimate sub-skill correctly taught rather than a
 wrong or misleading exercise, tracked so they're not silently mistaken for complete coverage.
 
+## "VISUALIZATION STUDIO AND STUDENT LEARNING EXPANSION" directive — Visualization Studio
+## clarified as a real, separate requirement; three named animation bugs fixed and verified in a
+## real isolated-database browser run; a second Danish-formatting float-leak found and fixed
+
+New directive explicitly corrected this ledger's own prior framing (see "Priority 2 started"
+above): Visualization Studio is a real requirement introduced through a separate directive after
+the original master prompt, not retracted by its absence from that document's literal text. "The
+existing teaching activity registry is valuable infrastructure, but it does not replace
+Visualization Studio." The admin workbench itself (preferred route
+`/admin/exercise-studio/visualizations`) is NOT yet built — that remains the next real increment,
+not something this pass silently closed. This pass instead worked the directive's other,
+immediately actionable sections: fixing three specific named defects in the animation work just
+landed, and proving the fix with a real browser run rather than typecheck/lint/unit tests alone
+(the directive's own explicit instruction: "Do not claim browser verification solely from
+typecheck, lint or unit tests").
+
+**Three real correctness bugs fixed in `InterestTimelineExplorer.tsx`**, each named directly in
+the directive:
+- Reduced-motion preference changing mid-session (e.g. the user toggles their OS setting while
+  playback is already running) did not stop an in-progress animation — only the initial mount
+  check was honored. Fixed with a guarded "adjusting state during render" comparison (matching the
+  pattern already used for `prevState`) that stops playback the instant the live preference flips
+  to reduced.
+- The Spacebar shortcut could start playback even when reduced-motion was active, bypassing the
+  (correctly) hidden Play button. Fixed by moving the reduced-motion guard into `handlePlay()`
+  itself — the single function every entry point (button click or Spacebar) now goes through.
+- The playback group's own `onKeyDown` handler intercepted Space/Arrow keypresses meant for a
+  focused DESCENDANT button (e.g. pressing Space while "Nulstil opbygningen" has focus should
+  activate Reset natively, not be swallowed by the group). Fixed with an
+  `if (e.target !== e.currentTarget) return;` guard at the top of the handler.
+
+**A second confirmed-reachable Danish-formatting defect, found the same way as the earlier
+chapter-07/08 floating-point-leak class**: `percentage-bar.ts`'s `amount: (percent/100) *
+baseAmount` leaks IEEE754 garbage for specific, real, reachable inputs — confirmed numerically
+(`percent=55` with `baseAmount=100` → `55.00000000000001`; with `baseAmount=200` →
+`110.00000000000001`). Fixed with the same `roundToOere` pattern already applied to
+`growth-factor-explore.ts`, plus `formatNumberDa` in both `explainDa` and
+`PercentageBarExplorer.tsx`'s display. (The earlier, already-fixed instances from this same
+investigation — `interest-timeline.ts`, `growth-factor-explore.ts`, `graph-equation-explore.ts`,
+the shared `drawLabeledPoint` default label in `graph-helpers.ts` — are unchanged by this pass;
+`percentage-bar.ts` was the one confirmed-but-not-yet-fixed item left over from that sweep.)
+
+**Real browser verification — the directive's actual bar, not a substitute.** Added 4 new
+Playwright specs to the existing `e2e/teaching-activities.spec.ts` (which already had 5 specs for
+the other teaching activities), covering exactly the checklist the directive named: playback
+building up bars in sync with the real model, pause/step/reset/speed all working; keyboard
+shortcuts active on the group while never swallowing a focused descendant button's own Space/Enter
+activation; reduced-motion hiding auto-play entirely with the Spacebar unable to start it either;
+and phone-width responsive layout with no horizontal overflow. Ran the full file for real against
+the isolated Neon test branch via `npm run test:e2e:isolated -- e2e/teaching-activities.spec.ts`
+(confirmed, from the run's own banner, against `ep-royal-pond-aeg9buf9`, distinct from production's
+`ep-wandering-cherry-aes8ah88`) — **9 of 9 tests passed**, including all 5 pre-existing specs (no
+regression from the Danish-formatting/reduced-motion/keyboard fixes) and all 4 new ones. One of the
+new specs initially failed on its first real run — a bug in the TEST itself, not the component: it
+clicked the step-BACKWARD button directly after a fast Play-then-Pause sequence, at a point where
+`revealedYear` is still `0` (Play resets to 0 before the first 700 ms auto-advance timer can fire,
+and Playwright's two `Space` presses land well inside that window), leaving step-backward correctly
+disabled. Fixed by stepping FORWARD instead (always enabled from 0) before the
+focused-button-Space assertion; re-run confirmed green. Documented here rather than silently
+smoothed over, per CLAUDE.md's "do not hide problems."
+
+**Full verification, this batch**: `npx tsc --noEmit` clean; `npm run lint` clean (only the
+pre-existing, unrelated `.tmp/` gitignored scratch-file warnings remain, untouched by this work);
+`npm test` 586/586; `npm run build` clean; the isolated real-browser Playwright run above, 9/9.
+
+**Not done in this pass** — all still open, per the directive's own numbered sections: the
+Visualization Studio admin workbench itself (sections 1–2, including its full gallery/preview/
+parameter/seed/misconception-simulation/coverage-gap functionality); extracting the playback state
+machine out of `InterestTimelineExplorer.tsx` into a shared hook (section 3's "extract reusable
+playback behavior where it reduces duplication" — deferred until a second activity actually gets
+animated, so the extraction is proven against two real call sites, not guessed at from one);
+expanding genuine temporal animation to the other 8 teaching activities (section 3); dynamic
+remediation and fresh-exercise generation (section 5); continuous subject-specific Udforsk sessions
+replacing random cross-topic navigation (section 6); continued curriculum expansion beyond this
+work (section 7).
+
 ## Exact next development action
 
-Priority 1 is done. Priority 2 has a first real increment (see immediately above) but is NOT
-done — the remaining 8 of 9 teaching activities still have no genuine animation, and the new
-`InterestTimelineExplorer` playback controls have not yet been interactively browser-verified
-(no browser-automation tool was available this pass). Per the directive's own explicit ordering,
-next:
-0. **Browser-verify the just-added animation first**, before building more on top of an unverified
-   pattern: open `/lessons/c5357c31-fda3-4139-b440-8f68a27d0a6a/explore` (HF-MAT-C-08-02), click
-   Play/Pause/Step/Reset, try the speed buttons, confirm bars build up one year at a time against
-   a fixed scale, confirm ArrowLeft/ArrowRight/Space work while the control group has focus, and
-   confirm the OS-level reduced-motion preference actually hides the Play/speed controls (e.g. via
-   the browser devtools' "Emulate CSS prefers-reduced-motion" override).
-1. **Priority 2, continued — apply the same real-animation pattern to the other 8 teaching
+Priority 1 is done. Priority 2's first increment (`InterestTimelineExplorer`'s playback controls)
+is now real-browser-verified — see the Playwright section immediately above, 9/9 against the
+isolated Neon test branch, not just typecheck/lint/unit tests. Per the latest directive's own
+explicit reaffirmation that Visualization Studio is a separate, still-outstanding requirement
+(not satisfied by the teaching registry alone), next:
+1. **Build the Visualization Studio admin workbench** at `/admin/exercise-studio/visualizations`
+   (the directive's preferred route), reusing the existing teaching registry, exercise-family
+   registry, JSXGraph components and remediation illustrations — explicitly NOT a competing
+   mathematical engine. Required functionality per the directive: browse all registered
+   illustrations; preview actual interactive teaching activities (render real production
+   components, not screenshots/mockups); change mathematical parameters and generate new valid
+   parameter combinations; preview reproducible seeds; play the real animations; inspect
+   misconception-specific illustrations and simulate incorrect student answers; inspect hints and
+   worked solutions; identify which lessons use each visualization; show mathematical/educational
+   verification status; identify missing curriculum visualization coverage. Preview interactions
+   must never modify real student progress/XP/mastery — route previews through read-only/sandboxed
+   state, never the live mutation path.
+2. **Priority 2, continued — apply the same real-animation pattern to the other 8 teaching
    activities**, each at its own natural pace (not all at once): `power-explore.ts`,
    `fraction-equivalence.ts`, `equation-balance.ts`, `percentage-bar.ts`, `growth-factor-explore.ts`,
    `cas-workflow.ts`, `graph-equation-explore.ts`, `function-machine.ts` — each still has the same
    "uden overgangsanimation i denne version" disclaimer in its own `animationBehaviorDa`. Reuse
-   `useReducedMotion` (now shared infrastructure, not single-use) for every one of them. Beyond
-   that: expand reusable, parameter-driven illustrations into the exercise-generation side too
+   `useReducedMotion` (now shared infrastructure, not single-use) for every one of them, and only
+   where animation gives genuine educational value — not forced onto every component. Once a
+   second activity is animated, extract the shared playback state machine out of
+   `InterestTimelineExplorer.tsx` into a reusable hook (directive section 3). Beyond that: expand
+   reusable, parameter-driven illustrations into the exercise-generation side too
    (`SingleFunctionGraphBoard`, `GraphicalEquationBoard`, `FractionBarDiagram`,
    `GeneratedPointPlacementExercise`'s draggable point, etc.), using the ACTUAL production
    components inside Exercise Studio, not a parallel mock. The Known Limitations Backlog's
    categorical/classification-answer-kind gaps (items 1, 2 below) are natural beneficiaries once a
    richer interaction type exists.
-2. **Priority 3 — continuous adaptive Udforsk learning** (fresh exercises after an unsuccessful
-   attempt, subject-specific continuation) — the vertical slice already exists (see Masterplan
-   Consolidation Phase B above); this is the richer, ongoing version.
-3. **Priority 4 — multiple exercise families per concept**, where pedagogically justified (today's
+3. **Dynamic remediation and fresh-exercise generation** (directive section 5) — mathematical
+   evidence of repeated failure, contextual feedback with exact-param illustration + method
+   explanation, a simpler activity when needed, a fresh exercise targeting the same competency,
+   independent re-verification, preserved attempt history across the switch — no paid AI API calls
+   for ordinary generation/illustrations/deterministic remediation.
+4. **Priority 3 — continuous, coherent subject-specific Udforsk learning** replacing random
+   cross-topic navigation (directive section 6) — the vertical slice already exists (see
+   Masterplan Consolidation Phase B above) and should reuse Mine kurser's own architecture; this is
+   the richer, ongoing version (meaningful variety, guided learning, independent assessments,
+   persistent session state, personalized recommendations).
+5. **Priority 4 — multiple exercise families per concept**, where pedagogically justified (today's
    registry is one-family-per-lesson by construction).
-4. **Priority 5 — continue the remaining 287-lesson HF Matematik C curriculum.**
-5. Apply the same v2 review path to any newly-registered family going forward — it's the standing
+6. **Priority 5 — continue the remaining 287-lesson HF Matematik C curriculum**, addressing the
+   Known Limitations Backlog along the way, using the established verification/review workflow for
+   any new family (directive section 7).
+7. Apply the same v2 review path to any newly-registered family going forward — it's the standing
    gate now, not a one-time migration, and needs no Anthropic API key to keep working.
-6. Keep the Anthropic-API path (`ai-review.ts`) available as the optional second provider the
+8. Keep the Anthropic-API path (`ai-review.ts`) available as the optional second provider the
    directive asked to preserve. It is NOT yet updated to require a `mathVerificationSnapshot`
    (with `mathVerificationStatus`) the way the Claude Code path now does; worth aligning if it's
    ever used again.
-7. Work through the Known Limitations Backlog itself as real follow-up implementation work, not
+9. Work through the Known Limitations Backlog itself as real follow-up implementation work, not
    just a tracking list — several entries are natural companions to Priority 2's interaction-type
    expansion.
 

@@ -1,6 +1,14 @@
 import type { TeachingActivityDefinition } from "../types";
 import { intersectLines, type LineIntersection } from "@/components/math-board/graph-math";
 
+/** Danish decimal comma for a fixed-2-decimal display — `.toFixed(2)`
+ * always returns a raw JS dot, matching the same `.toFixed(n).replace(".",
+ * ",")` convention already used elsewhere in this codebase (e.g.
+ * interest-formula.ts's displayed factors). */
+function formatFixed2Da(value: number): string {
+  return value.toFixed(2).replace(".", ",");
+}
+
 /**
  * Serves HF-MAT-C-05-11 ("Grafisk ligningsløsning") — specifically the
  * part of its own `expectedAbilities` the assessment family
@@ -36,7 +44,7 @@ export const graphEquationExploreActivity: TeachingActivityDefinition<GraphEquat
     const fLabel = `f(x) = ${state.a1}x + ${state.b1}`;
     const gLabel = `g(x) = ${state.a2}x + ${state.b2}`;
     if (model.intersection.kind === "unique") {
-      return `${fLabel} og ${gLabel} har forskellig hældning, så de skærer i præcis ét punkt: (${model.intersection.x.toFixed(2)}, ${model.intersection.y.toFixed(2)}). Ligningens løsning er skæringspunktets x-koordinat.`;
+      return `${fLabel} og ${gLabel} har forskellig hældning, så de skærer i præcis ét punkt: (${formatFixed2Da(model.intersection.x)}, ${formatFixed2Da(model.intersection.y)}). Ligningens løsning er skæringspunktets x-koordinat.`;
     }
     if (model.intersection.kind === "none") {
       return `${fLabel} og ${gLabel} har SAMME hældning (a1 = a2), men forskellig konstant — de to linjer er parallelle og skærer aldrig. Ligningen f(x) = g(x) har derfor ingen løsning.`;

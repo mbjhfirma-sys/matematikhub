@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Minus, Plus, ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { percentageBarActivity, BASE_AMOUNT_PRESETS, PERCENT_STEP, MIN_PERCENT, MAX_PERCENT } from "@/lib/teaching/activities/percentage-bar";
+import { formatNumberDa } from "@/lib/math/format-da";
 
 /**
  * Renders `percentageBarActivity` — a 10x10 grid (always exactly 100
@@ -69,7 +70,7 @@ export function PercentageBarExplorer() {
       <PercentGrid shaded={model.percent} />
 
       <p className="text-center text-sm text-neutral-600 dark:text-neutral-400">
-        {model.percent} felter markeret af 100 — {model.percent} % af {model.baseAmount} kr. = <span className="font-semibold text-neutral-900 dark:text-white">{model.amount} kr.</span>
+        {model.percent} felter markeret af 100 — {model.percent} % af {model.baseAmount} kr. = <span className="font-semibold text-neutral-900 dark:text-white">{formatNumberDa(model.amount)} kr.</span>
       </p>
 
       <p className="leading-relaxed text-neutral-700 dark:text-neutral-300">{percentageBarActivity.explainDa(state, model)}</p>

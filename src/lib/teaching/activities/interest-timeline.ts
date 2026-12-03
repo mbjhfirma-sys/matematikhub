@@ -1,4 +1,5 @@
 import type { TeachingActivityDefinition } from "../types";
+import { formatNumberDa } from "@/lib/math/format-da";
 
 /**
  * Serves HF-MAT-C-08-02 ("Rentes rente" — renter beregnes af den aktuelle
@@ -59,9 +60,12 @@ export const interestTimelineActivity: TeachingActivityDefinition<InterestTimeli
     const compoundFinal = model.compoundSeries[model.years];
     const simpleFinal = model.simpleSeries[model.years];
     const difference = roundToOere(compoundFinal - simpleFinal);
+    // Danish notation uses a comma, never a raw JS dot — compoundFinal/
+    // simpleFinal/difference can be non-integer øre amounts (e.g. 902,5),
+    // confirmed reachable, not just a theoretical risk.
     return (
-      `Efter ${model.years} år er den sammensatte kapital (med rentes rente) ${compoundFinal} kr., mod kun ${simpleFinal} kr. hvis renten i stedet blev betalt ud hvert år uden at blive lagt til kapitalen (en simpel, lineær udvikling). ` +
-      `Forskellen, ${difference} kr., er selve rentes-rente-effekten — den opstår fordi hvert års rente i den sammensatte model beregnes af en kapital, der allerede indeholder tidligere års renter.`
+      `Efter ${model.years} år er den sammensatte kapital (med rentes rente) ${formatNumberDa(compoundFinal)} kr., mod kun ${formatNumberDa(simpleFinal)} kr. hvis renten i stedet blev betalt ud hvert år uden at blive lagt til kapitalen (en simpel, lineær udvikling). ` +
+      `Forskellen, ${formatNumberDa(difference)} kr., er selve rentes-rente-effekten — den opstår fordi hvert års rente i den sammensatte model beregnes af en kapital, der allerede indeholder tidligere års renter.`
     );
   },
 

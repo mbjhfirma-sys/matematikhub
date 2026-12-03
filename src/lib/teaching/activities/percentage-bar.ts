@@ -1,4 +1,12 @@
 import type { TeachingActivityDefinition } from "../types";
+import { formatNumberDa } from "@/lib/math/format-da";
+
+/** Rounds to whole øre — `(percent/100) * baseAmount` is IEEE754
+ * arithmetic and leaks digits like 55.00000000000001 for reachable
+ * inputs (e.g. percent=55, baseAmount=100/200), confirmed numerically. */
+function roundToOere(value: number): number {
+  return Math.round(value * 100) / 100;
+}
 
 /**
  * Serves BOTH HF-MAT-C-07-01 ("Hvad betyder procent?" — the 100-felts
@@ -29,7 +37,7 @@ export const percentageBarActivity: TeachingActivityDefinition<PercentageBarStat
 
   computeModel(state): PercentageBarModel {
     const baseAmount = BASE_AMOUNT_PRESETS[state.presetIndex];
-    return { percent: state.percent, baseAmount, amount: (state.percent / 100) * baseAmount };
+    return { percent: state.percent, baseAmount, amount: roundToOere((state.percent / 100) * baseAmount) };
   },
 
   initialState: { percent: 25, presetIndex: 0 },
@@ -39,7 +47,7 @@ export const percentageBarActivity: TeachingActivityDefinition<PercentageBarStat
   explainDa(state, model) {
     return (
       `Gitteret har 100 lige store felter — hvert felt svarer til 1 %. Du har markeret ${model.percent} felter, altså ${model.percent} %. ` +
-      `Når helheden er ${model.baseAmount} kr., svarer ${model.percent} % til (${model.percent}/100) · ${model.baseAmount} = ${model.amount} kr.`
+      `Når helheden er ${model.baseAmount} kr., svarer ${model.percent} % til (${model.percent}/100) · ${model.baseAmount} = ${formatNumberDa(model.amount)} kr.`
     );
   },
 

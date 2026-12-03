@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Minus, Plus, ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { growthFactorExploreActivity, GROWTH_PRESETS, PERCENT_STEP, MIN_PERCENT_SIGNED, MAX_PERCENT_SIGNED } from "@/lib/teaching/activities/growth-factor-explore";
+import { formatNumberDa } from "@/lib/math/format-da";
 
 /**
  * Renders `growthFactorExploreActivity` — two bars (before/after), with
@@ -83,7 +84,7 @@ export function GrowthFactorExplorer() {
             <div className="w-16 bg-brand-400/80 dark:bg-brand-500/70" style={{ height: Math.max(2, afterHeight) }} />
           </div>
           <span className="text-xs text-neutral-500 dark:text-neutral-400">
-            Nu: {model.newAmount} kr. ({trendWord})
+            Nu: {formatNumberDa(model.newAmount)} kr. ({trendWord})
           </span>
         </div>
       </div>

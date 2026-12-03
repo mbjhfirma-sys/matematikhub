@@ -128,3 +128,169 @@ test("HF-MAT-C-05-12: the CAS-workflow explorer shows both solutions of x²=16 a
   await page.getByRole("button", { name: /hvor x er sidelængden/ }).click();
   await expect(page.getByText("x = -4: går op i den oprindelige ligning — men giver ikke fysisk mening her")).toBeVisible();
 });
+
+// Real-browser coverage for InterestTimelineExplorer's playback animation
+// (added for the "VISUALIZATION STUDIO AND STUDENT LEARNING EXPANSION"
+// directive's own explicit checklist: playback, pause, stepping, reset,
+// speed adjustment, reduced motion, mathematical synchronization, keyboard
+// interaction, responsive layout). `initialState` is `{ startPresetIndex:
+// 1, percent: 8, years: 6 }`, so the model always starts fully revealed
+// ("År 6 af 6") until a playback control is used — the original,
+// pre-animation behavior, confirmed unchanged here too.
+test("HF-MAT-C-08-02: the interest-timeline explorer's playback controls build up the bars year by year, in sync with the real model, and pause/step/reset/speed all work", async ({
+  page,
+}) => {
+  await signUpTestUser(page, "interest-timeline-e2e");
+  const [lesson] = await db.select().from(lessons).where(eq(lessons.catalogueCode, "HF-MAT-C-08-02")).limit(1);
+  if (!lesson) throw new Error("HF-MAT-C-08-02 not found");
+  await page.goto(`/lessons/${lesson.id}/explore`);
+
+  const found = await findStepByText(page, /Prøv selv: skift renten/);
+  if (!found) throw new Error("teaching_explore step for HF-MAT-C-08-02 not found");
+
+  // A generic "År X af Y" pattern — not anchored to "af 6" — since this
+  // test later changes the total number of years via the stepper.
+  const counter = page.getByText(/^År \d+ af \d+$/);
+  await expect(counter).toHaveText("År 6 af 6");
+
+  // Mathematical synchronization: with 6 years fully revealed, exactly 7
+  // year-bars (0..6) are rendered, and year 0's bars both equal the exact
+  // starting capital (1000 kr. — compound and simple are identical at
+  // year 0 by construction, before any interest has accrued).
+  const yearBars = page.locator("div.justify-center.gap-3 > div.flex.flex-col.items-center.gap-1");
+  await expect(yearBars).toHaveCount(7);
+  await expect(yearBars.first().locator("div.bg-neutral-300")).toHaveAttribute("title", "Simpel: 1000 kr.");
+  await expect(yearBars.first().locator("div.bg-brand-400\\/80")).toHaveAttribute("title", "Sammensat: 1000 kr.");
+
+  // Playback: clicking Afspil restarts from year 0 and advances.
+  await page.getByRole("button", { name: "Afspil opbygningen år for år" }).click();
+  await expect(counter).toHaveText("År 0 af 6");
+  await expect(yearBars).toHaveCount(1);
+  await expect(counter).toHaveText("År 1 af 6", { timeout: 5000 });
+  await expect(yearBars).toHaveCount(2);
+
+  // Pause: stops advancing — captured text must stay put for a bit.
+  await page.getByRole("button", { name: "Pause opbygningen" }).click();
+  const pausedAt = await counter.textContent();
+  await page.waitForTimeout(1500);
+  await expect(counter).toHaveText(pausedAt!);
+
+  // Stepping forward/backward.
+  await page.getByRole("button", { name: "Et år frem" }).click();
+  await expect(counter).toHaveText("År 2 af 6");
+  await page.getByRole("button", { name: "Et år tilbage" }).click();
+  await expect(counter).toHaveText("År 1 af 6");
+
+  // Reset returns to year 0.
+  await page.getByRole("button", { name: "Nulstil opbygningen" }).click();
+  await expect(counter).toHaveText("År 0 af 6");
+
+  // Speed adjustment: clicking a speed button changes which one is
+  // pressed (aria-pressed is the accessible source of truth, not color).
+  const normalSpeed = page.getByRole("button", { name: "Normal", exact: true });
+  const fastSpeed = page.getByRole("button", { name: "Hurtig", exact: true });
+  await expect(normalSpeed).toHaveAttribute("aria-pressed", "true");
+  await expect(fastSpeed).toHaveAttribute("aria-pressed", "false");
+  await fastSpeed.click();
+  await expect(fastSpeed).toHaveAttribute("aria-pressed", "true");
+  await expect(normalSpeed).toHaveAttribute("aria-pressed", "false");
+
+  // Changing an existing stepper still snaps immediately back to the
+  // full, non-animated result — zero regression for the original UX.
+  await page.getByRole("button", { name: "Forøg antal år" }).click();
+  await expect(counter).toHaveText("År 7 af 7");
+});
+
+test("HF-MAT-C-08-02: keyboard shortcuts work on the playback group but never swallow a focused button's own Space/Enter activation", async ({
+  page,
+}) => {
+  await signUpTestUser(page, "interest-timeline-kbd-e2e");
+  const [lesson] = await db.select().from(lessons).where(eq(lessons.catalogueCode, "HF-MAT-C-08-02")).limit(1);
+  if (!lesson) throw new Error("HF-MAT-C-08-02 not found");
+  await page.goto(`/lessons/${lesson.id}/explore`);
+
+  const found = await findStepByText(page, /Prøv selv: skift renten/);
+  if (!found) throw new Error("teaching_explore step for HF-MAT-C-08-02 not found");
+
+  const counter = page.getByText(/^År \d+ af 6$/);
+  const group = page.getByRole("group", { name: /Rentes rente-animation/ });
+
+  // Arrow keys scrub year-by-year ONLY when the group wrapper itself has
+  // focus (not a descendant button).
+  await group.focus();
+  await page.keyboard.press("ArrowLeft");
+  await expect(counter).toHaveText("År 5 af 6");
+  await page.keyboard.press("ArrowRight");
+  await expect(counter).toHaveText("År 6 af 6");
+
+  // Space on the group toggles play.
+  await page.keyboard.press("Space");
+  await expect(page.getByRole("button", { name: "Pause opbygningen" })).toBeVisible();
+  await page.keyboard.press("Space");
+  await expect(page.getByRole("button", { name: "Afspil opbygningen år for år" })).toBeVisible();
+
+  // Confirmed real bug, fixed: pressing Space while a DESCENDANT button
+  // has focus must activate THAT button natively, not be intercepted by
+  // the group's own keydown handler. Reset is a clean way to observe
+  // this — the play/pause above left the reveal at year 0 (Play resets
+  // to 0 before advancing; Pause can land before the first step fires),
+  // so step FORWARD first (never disabled here) to move away from 0,
+  // then focus Reset directly and activate it with Space (not a click).
+  await page.getByRole("button", { name: "Et år frem" }).click();
+  await expect(counter).toHaveText("År 1 af 6");
+  const resetButton = page.getByRole("button", { name: "Nulstil opbygningen" });
+  await resetButton.focus();
+  await page.keyboard.press("Space");
+  await expect(counter).toHaveText("År 0 af 6");
+});
+
+test("HF-MAT-C-08-02: reduced-motion preference hides auto-play entirely and the Spacebar cannot start playback either", async ({
+  page,
+}) => {
+  // Set BEFORE navigating, matching how a real OS-level preference would
+  // already be active when the page first renders.
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await signUpTestUser(page, "interest-timeline-reduced-e2e");
+  const [lesson] = await db.select().from(lessons).where(eq(lessons.catalogueCode, "HF-MAT-C-08-02")).limit(1);
+  if (!lesson) throw new Error("HF-MAT-C-08-02 not found");
+  await page.goto(`/lessons/${lesson.id}/explore`);
+
+  const found = await findStepByText(page, /Prøv selv: skift renten/);
+  if (!found) throw new Error("teaching_explore step for HF-MAT-C-08-02 not found");
+
+  // The Play button and speed selector are not merely hidden by CSS —
+  // they are not rendered at all — and the explanatory note is shown.
+  await expect(page.getByRole("button", { name: "Afspil opbygningen år for år" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Normal", exact: true })).toHaveCount(0);
+  await expect(page.getByText(/reduceret bevægelse/)).toBeVisible();
+
+  // Confirmed real bug, fixed: the Spacebar shortcut must not be able to
+  // start auto-play just because the button happens to be hidden.
+  const counter = page.getByText(/^År \d+ af 6$/);
+  await expect(counter).toHaveText("År 6 af 6");
+  await page.getByRole("group", { name: /Rentes rente-animation/ }).focus();
+  await page.keyboard.press("Space");
+  await page.waitForTimeout(1000);
+  await expect(counter).toHaveText("År 6 af 6");
+
+  // Manual stepping remains fully available regardless of the preference.
+  await page.getByRole("button", { name: "Et år tilbage" }).click();
+  await expect(counter).toHaveText("År 5 af 6");
+});
+
+test("HF-MAT-C-08-02: the interest-timeline explorer stays usable at phone width with no horizontal overflow", async ({ page }) => {
+  await signUpTestUser(page, "interest-timeline-mobile-e2e");
+  const [lesson] = await db.select().from(lessons).where(eq(lessons.catalogueCode, "HF-MAT-C-08-02")).limit(1);
+  if (!lesson) throw new Error("HF-MAT-C-08-02 not found");
+  await page.goto(`/lessons/${lesson.id}/explore`);
+
+  const found = await findStepByText(page, /Prøv selv: skift renten/);
+  if (!found) throw new Error("teaching_explore step for HF-MAT-C-08-02 not found");
+
+  await page.setViewportSize({ width: 375, height: 667 });
+  await expect(page.getByRole("button", { name: "Afspil opbygningen år for år" })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1)).toBe(false);
+
+  await page.getByRole("button", { name: "Afspil opbygningen år for år" }).click();
+  await expect(page.getByText(/^År \d+ af 6$/)).toBeVisible();
+});

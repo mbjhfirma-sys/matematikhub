@@ -1,4 +1,5 @@
 import type { JsxBoard } from "./MathBoard";
+import { formatNumberDa } from "@/lib/math/format-da";
 
 /**
  * Reusable JSXGraph element factories on top of `MathBoard` — the shared
@@ -77,7 +78,11 @@ export function drawMarkerPoint(board: JsxBoard, x: number, y: number, style: Po
  * would hand the student the answer). */
 export function drawLabeledPoint(board: JsxBoard, x: number, y: number, style: PointStyle = {}): JsxBoard {
   return board.create("point", [x, y], {
-    name: style.name ?? `(${x}, ${y})`,
+    // Danish decimal comma, never a raw JS dot — the default label is
+    // reachable with a genuinely non-integer x/y (e.g. a line
+    // intersection), confirmed via graph-equation-explore.ts's own
+    // caller, which passes no explicit `name` and relies on this default.
+    name: style.name ?? `(${formatNumberDa(x)}, ${formatNumberDa(y)})`,
     withLabel: true,
     fixed: true,
     size: style.size ?? 3,

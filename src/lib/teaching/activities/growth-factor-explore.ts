@@ -1,4 +1,13 @@
 import type { TeachingActivityDefinition } from "../types";
+import { formatNumberDa } from "@/lib/math/format-da";
+
+/** Rounds to the nearest øre — `1 + percentSigned/100` is not always
+ * exactly representable in binary floating point (e.g. percentSigned=15
+ * produced "1.1499999999999999" before this), confirmed reachable across
+ * this activity's own full parameter range, not a theoretical risk. */
+function roundToOere(value: number): number {
+  return Math.round(value * 100) / 100;
+}
 
 /**
  * Serves HF-MAT-C-07-06 (fremskrivningsfaktoren F = 1+r) and HF-MAT-C-07-07
@@ -25,8 +34,8 @@ export const growthFactorExploreActivity: TeachingActivityDefinition<GrowthFacto
 
   computeModel(state): GrowthFactorModel {
     const baseAmount = GROWTH_PRESETS[state.presetIndex];
-    const factor = 1 + state.percentSigned / 100;
-    return { percentSigned: state.percentSigned, factor, baseAmount, newAmount: baseAmount * factor };
+    const factor = roundToOere(1 + state.percentSigned / 100);
+    return { percentSigned: state.percentSigned, factor, baseAmount, newAmount: roundToOere(baseAmount * factor) };
   },
 
   initialState: { percentSigned: 20, presetIndex: 0 },
@@ -39,7 +48,7 @@ export const growthFactorExploreActivity: TeachingActivityDefinition<GrowthFacto
   explainDa(state, model) {
     const trend = model.factor > 1 ? "Da F er større end 1, er bjælken blevet højere — en vækst." : model.factor < 1 ? "Da F er mindre end 1, er bjælken blevet lavere — et fald." : "Da F er lig 1, er bjælken uændret.";
     const rText = state.percentSigned >= 0 ? `+${state.percentSigned}` : `${state.percentSigned}`;
-    return `Fremskrivningsfaktoren er F = 1 + r = 1 + ${rText}/100 = ${model.factor}. Den nye værdi er S = B · F = ${model.baseAmount} · ${model.factor} = ${model.newAmount} kr. ${trend}`;
+    return `Fremskrivningsfaktoren er F = 1 + r = 1 + ${rText}/100 = ${formatNumberDa(model.factor)}. Den nye værdi er S = B · F = ${model.baseAmount} · ${formatNumberDa(model.factor)} = ${formatNumberDa(model.newAmount)} kr. ${trend}`;
   },
 
   discoveryQuestionsDa() {
