@@ -3340,6 +3340,46 @@ overnight directive's own 10-item list (3 of 10 done); extending this pattern to
 package-imported lessons; sections 11–13 (dynamic remediation generalized, continuous Udforsk, the
 shared presentation component system) remain the same open items.
 
+## Fourth representative lesson (HF-MAT-C-04-03, algebra) — the first honest, documented gap
+## (no teaching activity exists for this domain yet) left visible rather than cosmetically patched
+
+Continued the same autonomous queue (overnight directive). Algebra (Priority B item 4) needed a
+narrower fix than the first three: no `TeachingActivityDefinition` exists yet for any algebra
+lesson, so HF-MAT-C-04-03's own "Udforsk" block — investigated directly — turned out to be just
+ANOTHER plain graded exact-answer task (identical shape to "Løst eksempel"/"Guidet øvelse"/every
+"Selvstændig opgave"), mislabeled "Udforsk" with no actual exploration happening. This is a real,
+confirmed instance of the directive's own named anti-pattern. Renaming it to something honest
+(e.g. a 7th "Selvstændig opgave") would satisfy nothing — "do not merely rename generic answer
+forms" is explicit — and building a real exploration activity is its own, separate scope. Left
+untouched and explicitly asserted to still exist in the e2e spec (not hidden), with the real gap
+recorded here rather than silently patched over.
+
+**What WAS fixed**: "Løst eksempel" → real `worked_example` (the manuscript's own "2x+3y kan ikke
+samles til 5x" unlike-terms counter-example and its "check by substituting x=2" verification
+method — neither ever covered by any structured_task block); a new reasoning `knowledge_check`
+("kan 3x+5 reduceres til 8x?"); the 6 "Selvstændig opgave N" blocks deleted (duplicating the
+already-approved `algebra-basics.combine-like-terms.v1`'s own dynamic step). "Guidet øvelse"
+checked directly and found genuinely fine (a correctly-scoped two-part reduction task) — left
+unchanged, same discipline as the prior two lessons. No family code changed; the migration
+script's own `getFamilyApprovalStatus` gate confirmed no staleness risk before proceeding.
+
+**Verification**: a new Playwright spec, `e2e/algebra-reduce-representative-lesson.spec.ts`,
+confirms the worked example, reasoning check, the still-present (not fixed) "Udforsk" block, and
+the real independent-practice step. One real test-authoring mistake found and fixed immediately
+via the actual run (not guessed): a regex typo in the spec itself ("2x + 3y" instead of the real
+stored text "2x og 3y") — caught by the test actually failing against real content, exactly the
+point of running it for real rather than assuming the assertion matches. All four representative-
+lesson specs re-run together (4/4 pass). Full suite: `npx tsc --noEmit` clean, `npm run lint`
+clean (pre-existing unrelated `.tmp/` warnings only), `npm test` 594/594, `npm run build` clean.
+
+**Not done in this pass** — honestly still open: a real teaching activity for algebra (the
+confirmed gap above); a misconception hook for `algebra-basics.combine-like-terms.v1` itself
+(deliberately deferred, same reasoning as the other two families); the "equations, percentages,
+financial mathematics, functions and graphs, geometry and trigonometry, statistics and
+probability" remaining representative-lesson domains (4 of 10 done); extending this pattern to
+the other 49 package-imported lessons; sections 11–13 (dynamic remediation generalized,
+continuous Udforsk, the shared presentation component system) remain the same open items.
+
 ## Exact next development action
 
 Priority 1 is done. Priority 2's first increment (`InterestTimelineExplorer`'s playback controls)
