@@ -2695,6 +2695,67 @@ narrower than the lesson's full stated ability set):
 `graphical-solve.v1` were each independently re-run through `verifyFamilyMathematics` before being
 folded into the batch.
 
+## Priority 2 started — the first genuine temporal animation, closing a gap all 9 teaching activities self-documented
+
+Before building anything, checked what already exists against the master prompt's real text (its
+§24 "DYNAMIC ILLUSTRATIONS AND ANIMATIONS", not the shorthand "Visualization Studio" this ledger
+had been using, which does not actually appear in the master prompt — the real, already-built-out
+infrastructure is `src/lib/teaching/` (a full `TeachingActivityDefinition` registry, mirroring
+`ExerciseFamilyDefinition`'s own split exactly) with **9 registered activities**
+(`src/lib/teaching/activities/*.ts`), each wired into real lesson pages via
+`TEACHING_MODE_WIDGETS`/`LessonStepPath.tsx`/the `/explore` route, with real tests
+(`tests/teaching-activities.test.ts`). The "registry" and "reusable, parameter-driven
+illustration" halves of §24 are therefore substantially DONE already — reusing/extending this,
+not building a parallel system, per CLAUDE.md's "reuse before creating."
+
+What is genuinely missing: every one of the 9 activities' own `animationBehaviorDa` field
+honestly stated the same thing — "uden overgangsanimation i denne version" (no transition
+animation in this version) — i.e. none of them implement §24's explicit requirement for genuine
+temporal animation (Play/Pause/Reset/Step forward/Step backward/Adjustable speed/Keyboard
+controls/Reduced-motion preferences). Confirmed by grepping the whole `teaching/` tree for
+`setInterval`/`requestAnimationFrame`/`prefers-reduced-motion`: zero hits before this pass.
+
+**First real increment**: added genuine playback animation to `InterestTimelineExplorer.tsx`
+(serving HF-MAT-C-08-02/08-03, the chapter just finished reviewing) — years are now revealed one
+at a time against a FIXED y-axis scale (computed from the full series so bars never rescale
+mid-playback), with:
+- Play/Pause, Reset, Step forward/Step backward (buttons + ArrowLeft/ArrowRight keys + Spacebar
+  toggles play/pause on the focusable control group).
+- Three fixed speeds (Langsom/Normal/Hurtig), using `aria-pressed` rather than color alone to
+  show the active one.
+- A new shared `useReducedMotion` hook (`src/lib/hooks/useReducedMotion.ts` — nothing in this
+  codebase read this OS/browser preference before) that hides the Play/speed controls entirely
+  for users who have asked their system not to animate things, leaving manual step/reset always
+  available regardless.
+- Changing any existing stepper (start capital/rate/years) still snaps immediately to the full,
+  non-animated result — zero behavior change for anyone who never touches the new controls.
+- `animationBehaviorDa`/`accessibilityNotesDa` on `interestTimelineActivity` rewritten to
+  honestly describe the new real behavior, replacing the "no animation yet" disclaimer.
+
+**A real correctness issue found and fixed while building this**: the project's ESLint config
+enforces `react-hooks/set-state-in-effect` (flags a bare, synchronous `setState` call inside a
+`useEffect` body). The first draft violated it twice — once reactively resetting the reveal via an
+effect keyed on the model's derived values, once synchronously stopping playback mid-effect.
+Fixed by (1) replacing the reactive effect with React's own documented "adjusting state during
+render" pattern (a guarded `setState` call made directly in the render body when `state`'s
+identity changes, never inside `useEffect`) and (2) deferring the playback-stop `setState` into a
+zero-delay `setTimeout`, matching the advancing branch's own already-correct shape. `useReducedMotion`
+had the same issue (synchronous initial `setPrefersReduced` call in its effect) — fixed with a
+lazy `useState` initializer that reads the live preference at mount, so the effect only ever
+subscribes to future changes.
+
+**Verification — and an honest limitation.** `npx tsc --noEmit` clean, `npx eslint` clean (zero
+errors/warnings on both new/changed files, including the hooks-correctness rule above), `npm test`
+586/586 (including `teaching-activities.test.ts`'s own `interestTimelineActivity.computeModel`
+correctness test, confirming the untouched mathematical model still checks out). The dev server's
+own log showed no new compile/runtime errors after the edit. **No browser-automation tool was
+available in this session** to interactively click Play/Pause/Step and visually confirm the
+animation renders and behaves as designed — this is a real, stated gap, not claimed as done. The
+change is additive and low-risk (a UI-only enhancement to one teaching-mode component, touching no
+graded/scored logic and no mathematical model), but a future session with browser access should
+open `/lessons/c5357c31-fda3-4139-b440-8f68a27d0a6a/explore` (HF-MAT-C-08-02, "Rentes rente") and
+verify the controls directly before treating this as fully proven.
+
 ## Priority 1 complete — all 79 of 79 registered families are now educationally reviewed and approved
 
 "COMPLETE EDUCATIONAL REVIEWS AND RESUME PRODUCT DEVELOPMENT" directive's Priority 1 finished this
@@ -2741,14 +2802,29 @@ wrong or misleading exercise, tracked so they're not silently mistaken for compl
 
 ## Exact next development action
 
-Priority 1 is done. Per the directive's own explicit ordering, next:
-1. **Priority 2 — shared visualization registry and Visualization Studio.** Expand reusable,
-   parameter-driven illustrations/interactive graphs/animations beyond today's per-family
-   components (`SingleFunctionGraphBoard`, `GraphicalEquationBoard`, `FractionBarDiagram`,
-   `GeneratedPointPlacementExercise`'s draggable point, etc.) into the registry the masterplan
-   named — using the ACTUAL production components inside Exercise Studio, not a parallel mock.
-   The Known Limitations Backlog's categorical/classification-answer-kind gaps (items 1, 2 below)
-   are natural first beneficiaries once a richer interaction type exists.
+Priority 1 is done. Priority 2 has a first real increment (see immediately above) but is NOT
+done — the remaining 8 of 9 teaching activities still have no genuine animation, and the new
+`InterestTimelineExplorer` playback controls have not yet been interactively browser-verified
+(no browser-automation tool was available this pass). Per the directive's own explicit ordering,
+next:
+0. **Browser-verify the just-added animation first**, before building more on top of an unverified
+   pattern: open `/lessons/c5357c31-fda3-4139-b440-8f68a27d0a6a/explore` (HF-MAT-C-08-02), click
+   Play/Pause/Step/Reset, try the speed buttons, confirm bars build up one year at a time against
+   a fixed scale, confirm ArrowLeft/ArrowRight/Space work while the control group has focus, and
+   confirm the OS-level reduced-motion preference actually hides the Play/speed controls (e.g. via
+   the browser devtools' "Emulate CSS prefers-reduced-motion" override).
+1. **Priority 2, continued — apply the same real-animation pattern to the other 8 teaching
+   activities**, each at its own natural pace (not all at once): `power-explore.ts`,
+   `fraction-equivalence.ts`, `equation-balance.ts`, `percentage-bar.ts`, `growth-factor-explore.ts`,
+   `cas-workflow.ts`, `graph-equation-explore.ts`, `function-machine.ts` — each still has the same
+   "uden overgangsanimation i denne version" disclaimer in its own `animationBehaviorDa`. Reuse
+   `useReducedMotion` (now shared infrastructure, not single-use) for every one of them. Beyond
+   that: expand reusable, parameter-driven illustrations into the exercise-generation side too
+   (`SingleFunctionGraphBoard`, `GraphicalEquationBoard`, `FractionBarDiagram`,
+   `GeneratedPointPlacementExercise`'s draggable point, etc.), using the ACTUAL production
+   components inside Exercise Studio, not a parallel mock. The Known Limitations Backlog's
+   categorical/classification-answer-kind gaps (items 1, 2 below) are natural beneficiaries once a
+   richer interaction type exists.
 2. **Priority 3 — continuous adaptive Udforsk learning** (fresh exercises after an unsuccessful
    attempt, subject-specific continuation) — the vertical slice already exists (see Masterplan
    Consolidation Phase B above); this is the richer, ongoing version.

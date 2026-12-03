@@ -74,7 +74,8 @@ export const interestTimelineActivity: TeachingActivityDefinition<InterestTimeli
   },
 
   educationalCompletionConditionDa: "Har prøvet mindst 2 forskellige rentesatser og set udviklingen over mindst 5 år.",
-  animationBehaviorDa: "Søjlerne for hvert år genoptegnes øjeblikkeligt ved hver ændring af startkapital, rente eller antal år, uden overgangsanimation i denne version.",
+  animationBehaviorDa:
+    "Søjlerne for hvert år kan nu afspilles som en reel animation, ét år i taget, mod en fast y-akse-skala (så søjler aldrig skifter skala midt i afspilningen — kun nye søjler kommer til). Understøtter Afspil/Pause, Nulstil, et-år-tilbage/-frem (knapper eller piletaster), og tre faste hastigheder (langsom/normal/hurtig). Respekterer brugerens 'foretræk reduceret bevægelse'-indstilling: automatisk afspilning og hastighedsvalg skjules helt for disse brugere, der i stedet bruger de samme et-år-frem/-tilbage-knapper manuelt. Ved enhver ændring af startkapital, rente eller antal år nulstilles visningen øjeblikkeligt til det fulde resultat (uændret fra den oprindelige, ikke-animerede opførsel), så en igangværende afspilning aldrig efterlader forældede søjler.",
   accessibilityNotesDa:
-    "Startkapital, rente og antal år vælges via almindelige, Tab/Enter-tilgængelige knapper med beskrivende aria-label. Den sammensatte og den lineære slutkapital vises altid som tal ved siden af søjlerne, ikke kun gennem søjlehøjden.",
+    "Startkapital, rente og antal år vælges via almindelige, Tab/Enter-tilgængelige knapper med beskrivende aria-label. Den sammensatte og den lineære slutkapital vises altid som tal ved siden af søjlerne, ikke kun gennem søjlehøjden. Afspilningskontrollerne er et fokuserbart tastatur-styret område (piletaster for et år frem/tilbage, mellemrum for afspil/pause), alle knapper har beskrivende aria-label, og hastighedsvalget bruger aria-pressed i stedet for kun farve til at vise det aktive valg.",
 };
