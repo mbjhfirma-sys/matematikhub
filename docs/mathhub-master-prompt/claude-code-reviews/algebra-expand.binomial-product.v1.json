@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "familyId": "algebra-expand.binomial-product.v1",
+  "generatorVersion": "algebra-expand-v1",
+  "contentHash": "44ae7903c91c9103c9e5b53edef18deffe465d295fc93287f604748d63aefdb5",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": ["HF-MAT-C-04-06"],
+  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
+  "reviewer": {
+    "kind": "claude_code_session",
+    "model": "claude-sonnet-5"
+  },
+  "findings": [
+    {
+      "criterion": "notation",
+      "severity": "blocking",
+      "status": "fixed_during_review",
+      "note": "RETTET under denne gennemgang (contentHash ovenfor er af den RETTEDE kode), to separate fund: (1) buildExplanationDa viste 'x·x=x²' (superscript) tidligt i sætningen, men den afsluttende 'Saml ens led: x^2+...' brugte bogstaveligt caret-notation ('x^2') — en synlig inkonsistens inden for samme, rå-tekst-renderede sætning (formatPolynomial's 'x^2' er bevidst til den maskinlæsbare svarnøgle, ikke til visning i prosa). (2) formatLeadingTerm (lavet til en ren konstant) blev brugt til at vise en VARIABEL-koefficient, så et led med q eller s lig med ±1 blev vist som '1x'/'−1x' i stedet for 'x'/'−x' — nået i praksis, da q og s begge trækkes fra [-6..-1,1..6]. Begge rettet: visningen bruger nu 'x²' konsekvent, og formatVariableCoefficient (den faktisk korrekte hjælpefunktion til dette) i stedet for formatLeadingTerm."
+    },
+    {
+      "criterion": "manuskript-sammenhæng",
+      "severity": "ok",
+      "note": "Matcher manuskriptets (x+2)(x+3)- og (x−2)(x+4)-eksempler nøjagtigt, inklusive den fire-produkter-metode og kontrol-ved-indsættelse."
+    },
+    {
+      "criterion": "dansk sprogkvalitet",
+      "severity": "ok",
+      "note": "Klar forklaring af alle fire produkter, matcher manuskriptets rækkefølge."
+    },
+    {
+      "criterion": "hint-kvalitet",
+      "severity": "ok",
+      "note": "Peger på metoden (fire produkter, saml ens led) uden at afsløre facit."
+    }
+  ],
+  "mathVerificationSnapshot": {
+    "passed": true,
+    "samplesChecked": 81,
+    "hasIndependentReferenceCheck": true,
+    "boundaryCasesChecked": 0,
+    "mathVerificationStatus": "verified"
+  },
+  "verdict": "approve",
+  "summary": "To reelle, reproducerbare notationsfund er rettet under denne gennemgang (inkonsistent x²/x^2-visning, og '1x' i stedet for 'x' ved koefficient ±1). Selve matematikken var allerede korrekt.",
+  "knownLimitations": [],
+  "reviewedAt": "2026-12-03T06:38:06.052Z"
+}

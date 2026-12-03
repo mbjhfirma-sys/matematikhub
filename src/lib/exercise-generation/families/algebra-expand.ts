@@ -195,8 +195,20 @@ export const algebraBinomialProductFamily: ExerciseFamilyDefinition<BinomialProd
   },
 
   buildExplanationDa(params) {
-    const expanded = formatPolynomial(1, params.q + params.s, params.q * params.s);
-    return `Gang hvert led i den første parentes med hvert led i den anden: x·x=x², x·(${params.s})=${formatLeadingTerm(params.s)}x, (${params.q})·x=${formatLeadingTerm(params.q)}x, (${params.q})·(${params.s})=${params.q * params.s}. Saml ens led: ${expanded}.`;
+    // formatPolynomial's "x^2" is the deliberate machine-parseable form
+    // used for grading (see its own doc comment) — but shown verbatim in
+    // this prose explanation it visibly clashed with the "x²" superscript
+    // used earlier in the SAME sentence (buildExplanationDa's output is
+    // rendered as plain text, never as LaTeX, so both forms appear
+    // literally). Displayed here as "x²" for internal consistency; the
+    // answer key itself (buildAnswerKey, above) is untouched.
+    const expanded = formatPolynomial(1, params.q + params.s, params.q * params.s).replace("x^2", "x²");
+    // formatLeadingTerm is for a bare constant and never drops a
+    // magnitude-1 digit — using it for a variable's coefficient produced
+    // "1x"/"−1x" instead of "x"/"−x" whenever q or s was ±1 (a real,
+    // reachable case: both are drawn from [-6..-1, 1..6]).
+    // formatVariableCoefficient is the helper actually meant for this.
+    return `Gang hvert led i den første parentes med hvert led i den anden: x·x=x², x·(${params.s})=${formatVariableCoefficient(params.s, true)}x, (${params.q})·x=${formatVariableCoefficient(params.q, true)}x, (${params.q})·(${params.s})=${params.q * params.s}. Saml ens led: ${expanded}.`;
   },
 
   buildHintsDa() {

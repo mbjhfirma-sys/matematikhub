@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "familyId": "algebra-expand.distribute.v1",
+  "generatorVersion": "algebra-expand-v1",
+  "contentHash": "19cfc5a1a5c00e4c7f2b11a95732e8bbb138afbfed076da346e4f3adf0701403",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": ["HF-MAT-C-04-04"],
+  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
+  "reviewer": {
+    "kind": "claude_code_session",
+    "model": "claude-sonnet-5"
+  },
+  "findings": [
+    {
+      "criterion": "manuskript-sammenhæng",
+      "severity": "ok",
+      "note": "Matcher manuskriptets 3(x+2)/4(2x−3)/−2(x+5)-eksempler nøjagtigt, inklusive negativ faktor. buildPromptDa/buildExplanationDa håndterer korrekt b=1 (viser 'x', ikke '1x') — bekræftet ved læsning af koden."
+    },
+    {
+      "criterion": "dansk sprogkvalitet",
+      "severity": "ok",
+      "note": "Klar forklaring, matcher manuskriptets pil-til-hvert-led-metafor."
+    },
+    {
+      "criterion": "notation",
+      "severity": "ok",
+      "note": "Verificeret: formatLeadingTerm bruges kun på den FAKTISKE KONSTANT (factor·c), aldrig på en variabel-koefficient her — factor·b kan desuden aldrig blive ±1 givet parameterintervallerne (|factor|≥2, b≥1), så den '1x'-fejl der blev fundet og rettet i algebra-expand.binomial-product.v1 er ikke nået i denne familie."
+    },
+    {
+      "criterion": "hint-kvalitet",
+      "severity": "ok",
+      "note": "Peger på at gange ind på hvert led og passe på fortegn, uden at afsløre facit."
+    }
+  ],
+  "mathVerificationSnapshot": {
+    "passed": true,
+    "samplesChecked": 81,
+    "hasIndependentReferenceCheck": true,
+    "boundaryCasesChecked": 0,
+    "mathVerificationStatus": "verified"
+  },
+  "verdict": "approve",
+  "summary": "Matcher manuskriptets distributive-lov-eksempler nøjagtigt. Specifikt tjekket for den samme notationsfejlklasse som blev fundet i binomial-product.v1 — ikke nået her, da parameterintervallerne gør '1x'-tilfældet uopnåeligt.",
+  "knownLimitations": [],
+  "reviewedAt": "2026-12-03T06:38:06.052Z"
+}

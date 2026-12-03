@@ -2766,8 +2766,31 @@ lesson's full learning objective is covered," either.
    a given time" and "find when the quantity is exhausted, and assess the validity domain"). Needs
    a second exercise stage/family covering the formula's application, not just its construction.
 
+9. **`algebra-basics.variable-meaning.v1`** (HF-MAT-C-04-01) — tests only "substitute and
+   compute" (A=k·l / k·x+gebyr); never tests "explain variable vs. constant vs. unknown" or
+   "construct a simple expression for a situation" — the lesson's other two named abilities.
+
 New entries get appended here as later review batches find more of the same kind of gap — this
 list is the actual backlog, not the individual JSON reports.
+
+### Real defects found and fixed during the chapter 04 ("Algebra og bogstavregning") batch
+
+Two confirmed, reproducible notation bugs — not coverage gaps — found and corrected, not merely
+flagged, consistent with this directive's "correct genuine findings" instruction:
+- `algebra-basics.substitute-value.v1`: the substituted-expression display joined terms with a
+  hardcoded `+`, so a negative linear coefficient or constant rendered literally as `"+-6"`
+  instead of `"− 6"` — visible to every student on every instance with a negative second/third
+  term. Fixed to reuse `formatSigned`, matching the rest of the same string.
+- `algebra-expand.binomial-product.v1`: two separate bugs in the same `buildExplanationDa` —
+  (1) `"x·x=x²"` (superscript) next to a later `"Saml ens led: x^2+..."` (caret) in the SAME
+  plain-text-rendered sentence, a visible inconsistency; (2) `formatLeadingTerm` (meant for a bare
+  constant) was used to display a variable's coefficient, so `q` or `s` equal to `±1` rendered as
+  `"1x"`/`"−1x"` instead of `"x"`/`"−x"` — reachable, since both are drawn from `[-6..-1, 1..6]`.
+  Fixed: consistent `"x²"` display, and `formatVariableCoefficient` (the helper actually built for
+  this) in place of `formatLeadingTerm`. The sibling families in the same file
+  (`algebra-expand.distribute.v1`, `.negative-sign.v1`) were individually checked and confirmed
+  NOT to have either bug — one by parameter-range analysis (their equivalent product can never be
+  ±1), the other because it already used the correct helper throughout.
 
 Phases B–E of the Masterplan Consolidation directive (the directive's own explicit ordering) have
 NOT been started — that is the honest, current state, not an oversight:

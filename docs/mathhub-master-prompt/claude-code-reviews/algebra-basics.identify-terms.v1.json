@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "familyId": "algebra-basics.identify-terms.v1",
+  "generatorVersion": "algebra-basics-identify-terms-v1",
+  "contentHash": "ddddae614b2c0b1d32bdfc745e2babc1715a32cd6745a018243c0c29659baef8",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": ["HF-MAT-C-04-02"],
+  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
+  "reviewer": {
+    "kind": "claude_code_session",
+    "model": "claude-sonnet-5"
+  },
+  "findings": [
+    {
+      "criterion": "manuskript-sammenhæng",
+      "severity": "ok",
+      "note": "Dækker alle tre begreber manuskriptet navngiver (led, koefficient, konstant led), inklusive x²-led, matcher manuskriptets eget 4x²−2x+7-eksempel."
+    },
+    {
+      "criterion": "dansk sprogkvalitet",
+      "severity": "ok",
+      "note": "Klar, korrekt dansk; spørgsmålene er uambiguøse."
+    },
+    {
+      "criterion": "notation",
+      "severity": "ok",
+      "note": "Korrekt brug af x², fortegn og led-adskillelse."
+    },
+    {
+      "criterion": "hint-kvalitet",
+      "severity": "ok",
+      "note": "Peger på definitionen af det efterspurgte begreb uden at afsløre facit."
+    }
+  ],
+  "mathVerificationSnapshot": {
+    "passed": true,
+    "samplesChecked": 81,
+    "hasIndependentReferenceCheck": true,
+    "boundaryCasesChecked": 0,
+    "mathVerificationStatus": "verified"
+  },
+  "verdict": "approve",
+  "summary": "Matcher manuskriptets terminologi (led, faktor, koefficient, konstant) nøjagtigt. Ingen fund.",
+  "knownLimitations": [],
+  "reviewedAt": "2026-12-03T06:38:06.052Z"
+}

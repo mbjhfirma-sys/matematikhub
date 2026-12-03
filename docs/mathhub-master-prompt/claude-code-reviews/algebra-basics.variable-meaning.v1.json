@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "familyId": "algebra-basics.variable-meaning.v1",
+  "generatorVersion": "algebra-basics-variable-meaning-v1",
+  "contentHash": "3fb9f7697254437972b31684a5e06a0f19cca02e2ebce47a6a74aa10995e4ea0",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": ["HF-MAT-C-04-01"],
+  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
+  "reviewer": {
+    "kind": "claude_code_session",
+    "model": "claude-sonnet-5"
+  },
+  "findings": [
+    {
+      "criterion": "manuskript-sammenhæng",
+      "severity": "minor",
+      "note": "De to skabeloner (areal A=k·l, buskort k·x+gebyr) matcher manuskriptets egne eksempler og tester korrekt 'indsæt og beregn'. Lektionens to andre navngivne mål — forklare forskellen mellem variabel/konstant/ubekendt, og selv opstille et udtryk for en situation — testes ikke. Se knownLimitations."
+    },
+    {
+      "criterion": "dansk sprogkvalitet",
+      "severity": "ok",
+      "note": "Klar, naturlig opgavetekst."
+    },
+    {
+      "criterion": "notation",
+      "severity": "ok",
+      "note": "Ingen notationsproblemer."
+    },
+    {
+      "criterion": "hint-kvalitet",
+      "severity": "ok",
+      "note": "Peger på metoden uden at afsløre facit."
+    }
+  ],
+  "mathVerificationSnapshot": {
+    "passed": true,
+    "samplesChecked": 81,
+    "hasIndependentReferenceCheck": true,
+    "boundaryCasesChecked": 0,
+    "mathVerificationStatus": "verified"
+  },
+  "verdict": "approve",
+  "summary": "Den dækkede delfærdighed (indsæt og beregn) er korrekt. En reel, dokumenteret bredde-begrænsning noteret nedenfor.",
+  "knownLimitations": [
+    "Tester kun 'indsæt en værdi og beregn' — lektionens to andre navngivne mål ('forklare forskellen mellem variabel, konstant og ubekendt' og 'selv opstille et simpelt udtryk for en praktisk situation') testes ikke. Den første ville kræve en begrebsmæssig (categorical/fritekst) spørgsmålstype; den anden overlapper med linear-equation.word-problem.v1's opstillingsmønster men på udtryks- snarere end ligningsniveau."
+  ],
+  "reviewedAt": "2026-12-03T06:38:06.052Z"
+}

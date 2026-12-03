@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "familyId": "algebra-expand.negative-sign.v1",
+  "generatorVersion": "algebra-expand-v1",
+  "contentHash": "1436bbda0dbddc36695b10cfc58514aa4094416829e641bdf6b3b4ef290c9457",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": ["HF-MAT-C-04-05"],
+  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
+  "reviewer": {
+    "kind": "claude_code_session",
+    "model": "claude-sonnet-5"
+  },
+  "findings": [
+    {
+      "criterion": "manuskript-sammenhæng",
+      "severity": "ok",
+      "note": "Matcher manuskriptets 5x−(2x−3)-eksempel nøjagtigt, inklusive den eksplicit fremhævede 'et led der allerede har minus skifter også fortegn'-pointe (innerConstant kan være negativ, dækker begge varianter)."
+    },
+    {
+      "criterion": "dansk sprogkvalitet",
+      "severity": "ok",
+      "note": "Klar forklaring, matcher manuskriptets 'minus foran parentes = gang med minus 1'-ramme."
+    },
+    {
+      "criterion": "notation",
+      "severity": "ok",
+      "note": "Verificeret: bruger allerede korrekt formatVariableCoefficient konsekvent for innerCoefficient — ingen '1x'-fejl her, selv når innerCoefficient=1 (randInt(1,6) inkluderer 1)."
+    },
+    {
+      "criterion": "hint-kvalitet",
+      "severity": "ok",
+      "note": "Peger på at ALLE led skifter fortegn, uden at afsløre facit."
+    }
+  ],
+  "mathVerificationSnapshot": {
+    "passed": true,
+    "samplesChecked": 81,
+    "hasIndependentReferenceCheck": true,
+    "boundaryCasesChecked": 0,
+    "mathVerificationStatus": "verified"
+  },
+  "verdict": "approve",
+  "summary": "Matcher manuskriptets fortegnsskift-eksempler nøjagtigt. Allerede korrekt mod den '1x'-fejlklasse der blev fundet i binomial-product.v1 — bekræftet ved kodelæsning, ikke kun ved stikprøve.",
+  "knownLimitations": [],
+  "reviewedAt": "2026-12-03T06:38:06.052Z"
+}

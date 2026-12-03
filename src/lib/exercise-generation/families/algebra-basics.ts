@@ -275,7 +275,12 @@ export const algebraSubstituteValueFamily: ExerciseFamilyDefinition<SubstituteVa
     const xDisplay = params.x < 0 ? `(${params.x})` : `${params.x}`;
     const quadraticTerm = params.quadraticCoefficient * params.x * params.x;
     const linearTerm = params.linearCoefficient * params.x;
-    return `Sæt x=${xDisplay} ind: ${params.quadraticCoefficient}·${xDisplay}²+${params.linearCoefficient}·${xDisplay}+${params.constant} = ${quadraticTerm}${formatSigned(linearTerm)}${formatSigned(params.constant)} = ${value}.`;
+    // The substituted-expression display previously joined the second and
+    // third terms with a hardcoded "+", so a negative linearCoefficient or
+    // constant rendered as a literal "+-6" instead of "− 6" — a confirmed
+    // notation bug, fixed by reusing formatSigned exactly like the
+    // already-correct second half of this same string (and buildPromptDa).
+    return `Sæt x=${xDisplay} ind: ${params.quadraticCoefficient}·${xDisplay}²${formatSigned(params.linearCoefficient)}·${xDisplay}${formatSigned(params.constant)} = ${quadraticTerm}${formatSigned(linearTerm)}${formatSigned(params.constant)} = ${value}.`;
   },
 
   buildHintsDa() {

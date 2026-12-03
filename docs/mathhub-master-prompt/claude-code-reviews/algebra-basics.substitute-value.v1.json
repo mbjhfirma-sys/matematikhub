@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "familyId": "algebra-basics.substitute-value.v1",
+  "generatorVersion": "algebra-basics-substitute-value-v1",
+  "contentHash": "4b011a2b42092946cd8003156200c88e282dd8f12bf45432cf73c6ec5457e06d",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": ["HF-MAT-C-04-07"],
+  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
+  "reviewer": {
+    "kind": "claude_code_session",
+    "model": "claude-sonnet-5"
+  },
+  "findings": [
+    {
+      "criterion": "notation",
+      "severity": "blocking",
+      "status": "fixed_during_review",
+      "note": "RETTET under denne gennemgang (contentHash ovenfor er af den RETTEDE kode): buildExplanationDa samlede den substituerede udtryks-visning med et HARDCODET '+' mellem alle tre led, så en negativ linearCoefficient eller constant blev vist som fx '+-6' i stedet for '− 6' — synligt forkert notation, vist direkte til eleven (explanationDa renderes som rå tekst, ikke LaTeX). Fjernede alle 5 eksempler viste problemet konsekvent (fx '-2·(-4)²+3·(-4)+-6'). Rettet til at bruge samme formatSigned-hjælpefunktion som allerede brugtes korrekt i resten af samme sætning."
+    },
+    {
+      "criterion": "manuskript-sammenhæng",
+      "severity": "ok",
+      "note": "Matcher manuskriptets 2x²+3x−4-eksempel nøjagtigt, inklusive parentes-om-negativt-tal-pointen og (−x)² vs. −x² sammenligningen i hints."
+    },
+    {
+      "criterion": "dansk sprogkvalitet",
+      "severity": "ok",
+      "note": "Klar forklaring, matcher manuskriptets rækkefølge (potens, så multiplikation, så addition/subtraktion)."
+    },
+    {
+      "criterion": "hint-kvalitet",
+      "severity": "ok",
+      "note": "Peger på metoden (parentes om negativ værdi, regnerækkefølge) uden at afsløre facit."
+    }
+  ],
+  "mathVerificationSnapshot": {
+    "passed": true,
+    "samplesChecked": 81,
+    "hasIndependentReferenceCheck": true,
+    "boundaryCasesChecked": 0,
+    "mathVerificationStatus": "verified"
+  },
+  "verdict": "approve",
+  "summary": "Et reelt notationsfund (vist facit-forklaring viste bogstaveligt '+-6') er rettet under denne gennemgang. Matematikken var allerede korrekt — kun den tekstlige visning var fejlbehæftet.",
+  "knownLimitations": [],
+  "reviewedAt": "2026-12-03T06:38:06.052Z"
+}
