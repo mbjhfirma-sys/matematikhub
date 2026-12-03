@@ -3422,6 +3422,45 @@ remaining representative-lesson domains (5 of 10 done); extending this pattern t
 package-imported lessons; sections 11–13 (dynamic remediation generalized, continuous Udforsk, the
 shared presentation component system) remain the same open items.
 
+## Sixth representative lesson (HF-MAT-C-07-02, percentages) — a new reasoning check deliberately
+## distinct from an already-existing misconception hook, and a real generatorVersion typo caught
+## by the migration script's own safety gate before it could touch anything
+
+Continued the same autonomous queue. Percentages (Priority B item 6): HF-MAT-C-07-02 ("Beregning
+af en procentdel") mirrors the fractions/powers pattern most closely of all six so far — both
+`percentage-bar.part-whole.v1` (teaching activity) and `percentage-calculate.of-quantity.v1`
+(dynamic family) were already registered and approved, and the family ALREADY had its own
+`buildMisconceptionFeedbackDa` hook (forgot ÷100 / used ÷10 instead).
+
+**A real mistake caught by the migration script's own safety gate, not by luck**: the first
+version of this batch's migration script hardcoded the wrong `generatorVersion` string
+(`"percentage-calculate-v1"` instead of the real `"percentage-calculate-of-quantity-v1"`) — the
+script's own `getFamilyApprovalStatus(...) === "approved"` check correctly refused to proceed
+("unreviewed" for the wrong, nonexistent generatorVersion) rather than silently deleting blocks
+against an unverified assumption. Fixed by reading the real value directly from
+`percentage-calculate.ts` instead of guessing it from the family's other id-like strings.
+
+**What was added**: the new reasoning `knowledge_check` deliberately targets a DIFFERENT
+misconception from the family's own existing hook — confusing the discount/rabat amount itself
+with the resulting NEW total (helhed minus rabat), a distinction the manuscript names explicitly
+("forskellen mellem selve rabatbeløbet... og den nye pris"). The worked example covers the
+manuscript's three real methods (bjælkemodel, 10%+5% decomposition, 1%-method) plus that same
+rabat-vs-ny-pris point. "Guidet øvelse" was checked directly and found to ALREADY ask for both the
+discount amount and the new price as two separate fields — a genuinely correct distinction, not
+the confusion the reasoning check targets — so left unchanged. No family code changed.
+
+**Real browser verification**: a new Playwright spec,
+`e2e/percentage-calculate-representative-lesson.spec.ts`, passed on its first real run. Re-ran all
+six representative-lesson specs together (6/6 pass). Full suite: `npx tsc --noEmit` clean, `npm
+run lint` clean (pre-existing unrelated `.tmp/` warnings only), `npm test` 594/594, `npm run build`
+clean.
+
+**Not done in this pass** — honestly still open: the "financial mathematics, functions and graphs,
+geometry and trigonometry, statistics and probability" remaining representative-lesson domains (6
+of 10 done); extending this pattern to the other 47 package-imported lessons; sections 11–13
+(dynamic remediation generalized, continuous Udforsk, the shared presentation component system)
+remain the same open items.
+
 ## Exact next development action
 
 Priority 1 is done. Priority 2's first increment (`InterestTimelineExplorer`'s playback controls)
