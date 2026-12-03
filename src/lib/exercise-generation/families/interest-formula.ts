@@ -81,16 +81,20 @@ export const interestCapitalGrowthFamily: ExerciseFamilyDefinition<InterestCapit
   },
 
   buildExplanationDa(params) {
-    const factor = 1 + params.percent / 100;
-    const final = roundToOere(params.K0 * Math.pow(factor, params.n));
+    // Displayed rounded — `1 + params.percent/100` is not always exactly
+    // representable in binary floating point (e.g. percent=14 produced
+    // "1,1400000000000001" before this fix); the UNROUNDED factor is
+    // still used for the actual Math.pow computation just below.
+    const displayFactor = Math.round((1 + params.percent / 100) * 100) / 100;
+    const final = roundToOere(params.K0 * Math.pow(1 + params.percent / 100, params.n));
     const gained = roundToOere(final - params.K0);
-    const base = `K = K₀ · (1+r)ⁿ = ${params.K0} · ${formatNumberDa(factor)}^${params.n} = ${formatKr(final)}`;
+    const base = `K = K₀ · (1+r)ⁿ = ${params.K0} · ${formatNumberDa(displayFactor)}^${params.n} = ${formatKr(final)}`;
     if (params.target === "final_capital") return base;
     return `${base} Rentegevinsten er slutkapitalen minus startkapitalen: ${formatKr(final)} − ${formatKr(params.K0)} = ${formatKr(gained)}`;
   },
 
   buildHintsDa(params) {
-    return [`Brug kapitalfremskrivningsformlen K = K₀ · (1+r)ⁿ med K₀ = ${params.K0}, r = ${formatNumberDa(params.percent / 100)} og n = ${params.n}.`];
+    return [`Brug kapitalfremskrivningsformlen K = K₀ · (1+r)ⁿ med K₀ = ${params.K0}, r = ${formatNumberDa(Math.round(params.percent) / 100)} og n = ${params.n}.`];
   },
 
   // Independent of buildAnswerKey's own Math.pow-based computation:
@@ -179,13 +183,16 @@ export const interestRollforwardFamily: ExerciseFamilyDefinition<InterestRollfor
   },
 
   buildExplanationDa(params) {
-    const factor = 1 + params.percent / 100;
+    // Rounded before display — see interest-formula.capital-growth.v1's
+    // identical fix above for why (1 + params.percent/100) isn't always
+    // exactly representable in binary floating point.
+    const factor = Math.round((1 + params.percent / 100) * 100) / 100;
     const expected = (params.currentCapital * (100 + params.percent)) / 100;
     return `Hver rentetilskrivning ganger kapitalen med den samme faktor (1+r) = ${formatNumberDa(factor)}, uanset hvilken termin vi er ved: ${formatKr(params.currentCapital)} · ${formatNumberDa(factor)} = ${formatKr(expected)} Det er netop fordi hvert trin ganger med den SAMME faktor, at man efter n terminer kan skrive det samlede resultat som K₀·(1+r)ⁿ i stedet for at gange trin for trin.`;
   },
 
   buildHintsDa(params) {
-    return [`Gang den nuværende kapital med fremskrivningsfaktoren (1+r) = ${formatNumberDa(1 + params.percent / 100)} én gang mere.`];
+    return [`Gang den nuværende kapital med fremskrivningsfaktoren (1+r) = ${formatNumberDa(Math.round((1 + params.percent / 100) * 100) / 100)} én gang mere.`];
   },
 };
 

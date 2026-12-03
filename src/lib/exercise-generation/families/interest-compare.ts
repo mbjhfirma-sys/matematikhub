@@ -99,7 +99,13 @@ export const interestCompareTwoAccountsFamily: ExerciseFamilyDefinition<Interest
     const nowA = amountAfter(params.A0, params.rA, params.targetN);
     const nowB = amountAfter(params.B0, params.rB, params.targetN);
     const continuousN = Math.log(params.A0 / params.B0) / Math.log((1 + params.rB / 100) / (1 + params.rA / 100));
-    return `Opstil A(n) = ${params.A0}·${formatNumberDa(1 + params.rA / 100)}ⁿ og B(n) = ${params.B0}·${formatNumberDa(1 + params.rB / 100)}ⁿ. Den matematiske (kontinuerlige) skæring ligger ved n ≈ ${continuousN.toFixed(2).replace(".", ",")}. Efter ${params.targetN - 1} år har A stadig flest penge: A=${formatKr(prevA)} mod B=${formatKr(prevB)} Efter ${params.targetN} år er B størst: A=${formatKr(nowA)} mod B=${formatKr(nowB)} Da renten kun tilskrives ved hele år, er ${params.targetN} det første faktiske tidspunkt, hvor konto B har overhalet konto A.`;
+    // Displayed factors rounded — same floating-point artifact class as
+    // interest-formula.capital-growth.v1 (e.g. rB=14 would otherwise
+    // show "1,1400000000000001"); the unrounded values above still drive
+    // continuousN and the actual amount computations.
+    const factorA = Math.round((1 + params.rA / 100) * 100) / 100;
+    const factorB = Math.round((1 + params.rB / 100) * 100) / 100;
+    return `Opstil A(n) = ${params.A0}·${formatNumberDa(factorA)}ⁿ og B(n) = ${params.B0}·${formatNumberDa(factorB)}ⁿ. Den matematiske (kontinuerlige) skæring ligger ved n ≈ ${continuousN.toFixed(2).replace(".", ",")}. Efter ${params.targetN - 1} år har A stadig flest penge: A=${formatKr(prevA)} mod B=${formatKr(prevB)} Efter ${params.targetN} år er B størst: A=${formatKr(nowA)} mod B=${formatKr(nowB)} Da renten kun tilskrives ved hele år, er ${params.targetN} det første faktiske tidspunkt, hvor konto B har overhalet konto A.`;
   },
 
   buildHintsDa() {

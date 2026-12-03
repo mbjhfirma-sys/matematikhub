@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "familyId": "scientific-notation.convert.v1",
+  "generatorVersion": "scientific-notation-v1",
+  "contentHash": "4f91103d0b9c87a725916210aac1f873c016a2ed4363a75cc116b6129f71f329",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": ["HF-MAT-C-03-07"],
+  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
+  "reviewer": {
+    "kind": "claude_code_session",
+    "model": "claude-sonnet-5"
+  },
+  "findings": [
+    {
+      "criterion": "dansk sprogkvalitet",
+      "severity": "blocking",
+      "status": "fixed_during_review",
+      "note": "RETTET under denne gennemgang (contentHash ovenfor er af den RETTEDE kode): 'kommaet skal flyttes 1 pladser' — forkert dansk bøjning ('1 pladser' i stedet for '1 plads'), bekræftet reproducerbart hver gang |eksponent|=1. Rettet med korrekt singular/pluralis-valg."
+    },
+    {
+      "criterion": "manuskript-sammenhæng",
+      "severity": "ok",
+      "note": "Matcher manuskriptets 3,6·10⁶/4,25·10⁴-eksempler nøjagtigt."
+    },
+    {
+      "criterion": "notation",
+      "severity": "ok",
+      "note": "Verificeret: forklaringens meget lille/store decimaltalsvisning (fx '0,0000090' for 9·10⁻⁶) er en legitim, bevidst visning af små tals størrelsesorden, IKKE en flydende-komma-lækage — dette blev specifikt undersøgt og udskilt fra de reelle fund i søsterfamilierne (percentage-change/interest-*) under samme gennemgang, hvor en ny automatisk check for lækager blev tilføjet og tunet netop for at undgå denne falske positiv."
+    },
+    {
+      "criterion": "hint-kvalitet",
+      "severity": "ok",
+      "note": "Peger på retningen (venstre/højre) uden at afsløre facit."
+    }
+  ],
+  "mathVerificationSnapshot": {
+    "passed": true,
+    "samplesChecked": 81,
+    "hasIndependentReferenceCheck": true,
+    "boundaryCasesChecked": 0,
+    "mathVerificationStatus": "verified"
+  },
+  "verdict": "approve",
+  "summary": "Et reelt, mindre sprogfund (forkert pluralis) er rettet under denne gennemgang. Specifikt verificeret at familiens lange decimaltalsvisninger er legitime, ikke en flydende-komma-fejl.",
+  "knownLimitations": [],
+  "reviewedAt": "2026-12-03T06:38:06.052Z"
+}

@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "familyId": "power-equations.isolate-root.v1",
+  "generatorVersion": "power-equations-v1",
+  "contentHash": "e97bc60765971de9ed93e4c46cb017a2c8bdc76b233297e265080cdb4adc7b04",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": ["HF-MAT-C-03-06"],
+  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
+  "reviewer": {
+    "kind": "claude_code_session",
+    "model": "claude-sonnet-5"
+  },
+  "findings": [
+    {
+      "criterion": "manuskript-sammenhæng",
+      "severity": "ok",
+      "note": "Matcher manuskriptets x²=k (to løsninger) og x³=k (én løsning) nøjagtigt. Verificeret ved kodelæsning: order=2 bruger bevidst en UnorderedSetField af to DecimalFields (ikke blot én accepteret værdi) med et dedikeret to-felts UI, netop fordi manuskriptets egen pointe er, at BÅDE +5 og -5 er gyldige løsninger — ingen skjult dækningsbrist her."
+    },
+    {
+      "criterion": "dansk sprogkvalitet",
+      "severity": "ok",
+      "note": "Klar forklaring af antal reelle løsninger afhængigt af rodens orden (lige/ulige)."
+    },
+    {
+      "criterion": "notation",
+      "severity": "ok",
+      "note": "±-notation og rodtegn er korrekt."
+    },
+    {
+      "criterion": "hint-kvalitet",
+      "severity": "ok",
+      "note": "Advarer eksplicit mod at glemme den negative løsning, uden at afsløre facit."
+    }
+  ],
+  "mathVerificationSnapshot": {
+    "passed": true,
+    "samplesChecked": 81,
+    "hasIndependentReferenceCheck": true,
+    "boundaryCasesChecked": 0,
+    "mathVerificationStatus": "verified"
+  },
+  "verdict": "approve",
+  "summary": "Matcher manuskriptets potensligning-eksempler nøjagtigt, inklusive den korrekte to-løsnings-dækning for lige orden. Ingen fund.",
+  "knownLimitations": [],
+  "reviewedAt": "2026-12-03T06:38:06.052Z"
+}

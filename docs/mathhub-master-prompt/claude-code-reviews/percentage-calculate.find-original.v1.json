@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "familyId": "percentage-calculate.find-original.v1",
+  "generatorVersion": "percentage-calculate-find-original-v1",
+  "contentHash": "d491bb3d950470db41a70b2e538a98fb51d5b692a7f4f7d86044c5016d9ba413",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": ["HF-MAT-C-07-04"],
+  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
+  "reviewer": {
+    "kind": "claude_code_session",
+    "model": "claude-sonnet-5"
+  },
+  "findings": [
+    {
+      "criterion": "manuskript-sammenhæng",
+      "severity": "ok",
+      "note": "Dækker begge retninger (rabat og stigning) nøjagtigt som manuskriptet, og hintet/forklaringen gengiver eksplicit manuskriptets eget centrale varsel mod at trække en procentdel af den NYE pris fra."
+    },
+    {
+      "criterion": "dansk sprogkvalitet",
+      "severity": "ok",
+      "note": "Klar, konsekvent formulering gennem alle eksempler."
+    },
+    {
+      "criterion": "notation",
+      "severity": "ok",
+      "note": "Procent- og kronebeløb er korrekt og konsistent noteret."
+    },
+    {
+      "criterion": "hint-kvalitet",
+      "severity": "ok",
+      "note": "To-trins hint peger på metoden (find andelen, divider) uden at afsløre facit, men nævner eksplicit den rigtige faktor — en bevidst, stærk hjælp til netop den fejlklasse lektionen advarer mod."
+    }
+  ],
+  "mathVerificationSnapshot": {
+    "passed": true,
+    "samplesChecked": 81,
+    "hasIndependentReferenceCheck": true,
+    "boundaryCasesChecked": 0,
+    "mathVerificationStatus": "verified"
+  },
+  "verdict": "approve",
+  "summary": "Matcher manuskriptets reverse-procentregning nøjagtigt, inklusive den eksplicit fremhævede klassiske fejl. Ingen fund.",
+  "knownLimitations": [],
+  "reviewedAt": "2026-12-03T06:38:06.052Z"
+}

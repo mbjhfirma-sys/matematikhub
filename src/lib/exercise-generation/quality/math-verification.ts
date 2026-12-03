@@ -123,11 +123,36 @@ const LEAKED_TOKEN_PATTERN = /\b(undefined|NaN|Infinity)\b/;
  */
 const RAW_DECIMAL_POINT_PATTERN = /\d\.(\d{1,2}|\d{4,})\b/;
 
+/**
+ * "COMPLETE EDUCATIONAL REVIEWS AND RESUME PRODUCT DEVELOPMENT" directive
+ * review finding: `percentage-change.apply-factor.v1` leaked
+ * "0,42000000000000004" (a floating-point rounding artifact from
+ * `1 + percentSigned/100`) straight into a hint and an explanation.
+ * `formatNumberDa` only swaps "." for "," — it never rounds (its own doc
+ * comment says so) — so a caller that forgot to round first produces a
+ * COMMA-separated raw float, which `RAW_DECIMAL_POINT_PATTERN` above
+ * cannot catch (it only looks for a literal dot). Danish notation never
+ * uses a comma for anything except the decimal separator (thousands use
+ * a dot), so there is no legitimate-grouping ambiguity here the way
+ * there is for the dot case above. The threshold is deliberately 8+, not
+ * lower: `scientific-notation.convert.v1` legitimately shows up to ~7
+ * decimal digits for a very small magnitude (e.g. "0,0000090" for
+ * 9·10⁻⁶), and `interest-formula.find-rate.v1` legitimately shows a
+ * deliberately-rounded 6-decimal intermediate (e.g. "0,912674") when
+ * finding a rate via an n'th root — both real, caught by running this
+ * check against all 79 families after adding it. A genuine IEEE754
+ * double-precision artifact from `1 + p/100` always prints 15-17 total
+ * significant digits (e.g. "1,1400000000000001"), comfortably past 8.
+ */
+const EXCESS_COMMA_DIGITS_PATTERN = /\d,\d{8,}\b/;
+
 function textLeaksCheck(texts: Record<string, string>): string | null {
   for (const [field, value] of Object.entries(texts)) {
     if (LEAKED_TOKEN_PATTERN.test(value)) return `${field} leaks a raw "${value.match(LEAKED_TOKEN_PATTERN)![0]}" token: ${JSON.stringify(value)}`;
     if (RAW_DECIMAL_POINT_PATTERN.test(value))
       return `${field} contains a raw JS decimal point instead of a Danish decimal comma: ${JSON.stringify(value)}`;
+    if (EXCESS_COMMA_DIGITS_PATTERN.test(value))
+      return `${field} leaks an unrounded floating-point artifact (too many digits after the decimal comma): ${JSON.stringify(value)}`;
     if (value.trim().length === 0) return `${field} is empty`;
   }
   return null;

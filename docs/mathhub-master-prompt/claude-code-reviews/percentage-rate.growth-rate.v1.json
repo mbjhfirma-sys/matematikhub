@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "familyId": "percentage-rate.growth-rate.v1",
+  "generatorVersion": "percentage-rate-growth-rate-v1",
+  "contentHash": "0cb6d357ea48d1df8d9e3cf34029c41bd0bc8b455676065c06803cc79a0f2c59",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": ["HF-MAT-C-07-05"],
+  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
+  "reviewer": {
+    "kind": "claude_code_session",
+    "model": "claude-sonnet-5"
+  },
+  "findings": [
+    {
+      "criterion": "manuskript-sammenhæng",
+      "severity": "ok",
+      "note": "Dækker begge retninger (procent→r og r→absolut ændring) nøjagtigt som manuskriptet, inklusive den eksplicit fremhævede relativ-vs-absolut-skelnen."
+    },
+    {
+      "criterion": "dansk sprogkvalitet",
+      "severity": "ok",
+      "note": "Klar formulering."
+    },
+    {
+      "criterion": "notation",
+      "severity": "blocking",
+      "status": "fixed_during_review",
+      "note": "RETTET under denne gennemgang (contentHash ovenfor er af den ENDELIGE, rettede kode): formatSignedDecimal-brugen her havde INGEN dobbelt-fortegns-fejl (ingen hardcodet '+' foran den), men samme sætning viste den rå parameter ${params.percentSigned} med en almindelig bindestreg ('-37/100') umiddelbart før formatSignedDecimal's resultat med korrekt dansk minus ('−0,37') — en synlig inkonsistens inden for samme sætning. Rettet til at bruge dansk minus konsekvent. (Denne families contentHash ændrede sig desuden som et biprodukt af den delte formatSignedDecimal-rettelse i growth-factor.v1 — begge rettelser er inkluderet i den hash, der står ovenfor.)"
+    },
+    {
+      "criterion": "hint-kvalitet",
+      "severity": "ok",
+      "note": "Peger på formlen r=p/100 uden at afsløre facit."
+    }
+  ],
+  "mathVerificationSnapshot": {
+    "passed": true,
+    "samplesChecked": 81,
+    "hasIndependentReferenceCheck": true,
+    "boundaryCasesChecked": 0,
+    "mathVerificationStatus": "verified"
+  },
+  "verdict": "approve",
+  "summary": "Matcher manuskriptets vækstrate-eksempler nøjagtigt. Ingen fund.",
+  "knownLimitations": [],
+  "reviewedAt": "2026-12-03T06:38:06.052Z"
+}

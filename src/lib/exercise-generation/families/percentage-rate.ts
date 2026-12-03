@@ -15,7 +15,7 @@ import { verifyNumericExpressionValue } from "../quality/reference-checks";
 
 function formatSignedDecimal(value: number): string {
   const rounded = Math.round(value * 100) / 100;
-  const sign = rounded > 0 ? "+" : rounded < 0 ? "-" : "";
+  const sign = rounded > 0 ? "+" : rounded < 0 ? "−" : "";
   const abs = Math.abs(rounded).toFixed(2).replace(".", ",");
   return `${sign}${abs}`;
 }
@@ -98,7 +98,10 @@ export const percentageGrowthRateFamily: ExerciseFamilyDefinition<PercentageGrow
     const r = params.percentSigned / 100;
     if (params.direction === "percent_to_rate") {
       const signNote = params.percentSigned >= 0 ? "Et positivt r betyder en stigning." : "Et negativt r betyder et fald.";
-      return `Vækstraten findes med r = p/100 = ${params.percentSigned}/100 = ${formatSignedDecimal(r)}. ${signNote}`;
+      // Danish minus ("−"), not a bare JS-native hyphen, for consistency
+      // with formatSignedDecimal's own result later in the same sentence.
+      const pDisplay = params.percentSigned < 0 ? `−${Math.abs(params.percentSigned)}` : `${params.percentSigned}`;
+      return `Vækstraten findes med r = p/100 = ${pDisplay}/100 = ${formatSignedDecimal(r)}. ${signNote}`;
     }
     const change = (params.percentSigned * params.baseAmount) / 100;
     return `Den absolutte ændring findes ved r · beløb = ${formatSignedDecimal(r)} · ${params.baseAmount} = ${formatSignedDecimal(change)} kr.`;
@@ -201,7 +204,11 @@ export const percentageGrowthFactorFamily: ExerciseFamilyDefinition<PercentageGr
     const factor = 1 + r;
     if (params.direction === "rate_to_factor") {
       const note = factor > 1 ? "Da F er større end 1, er der tale om vækst." : factor < 1 ? "Da F er mindre end 1, er der tale om et fald." : "Da F er lig 1, sker der ingen ændring.";
-      return `F = 1 + r = 1 + ${formatSignedDecimal(r)} = ${formatDecimal2(factor)}. ${note}`;
+      // formatSignedDecimal already carries its own sign ("+1,20" or
+      // "−0,70") — a hardcoded "+" in front of it used to double up into
+      // "1 + +1,20" or "1 + −0,70". Confirmed reproducible in both
+      // examples captured during review.
+      return `F = 1 + r = 1 ${formatSignedDecimal(r)} = ${formatDecimal2(factor)}. ${note}`;
     }
     return `r = F − 1 = ${formatDecimal2(factor)} − 1 = ${formatSignedDecimal(r)}. Gang med 100 for at få procent: ${params.percentSigned} %. Bemærk at F under 1 betyder et fald på (1−F)·100 procent — IKKE at der er "F·100 procent fald".`;
   },

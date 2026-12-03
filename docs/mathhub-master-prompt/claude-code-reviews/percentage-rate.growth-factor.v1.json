@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "familyId": "percentage-rate.growth-factor.v1",
+  "generatorVersion": "percentage-rate-growth-factor-v1",
+  "contentHash": "9aa04dd666c13f75d6a88954b5ba74e4c4d2927fca1b2b7849d83a9d61461082",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": ["HF-MAT-C-07-06"],
+  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
+  "reviewer": {
+    "kind": "claude_code_session",
+    "model": "claude-sonnet-5"
+  },
+  "findings": [
+    {
+      "criterion": "notation",
+      "severity": "blocking",
+      "status": "fixed_during_review",
+      "note": "RETTET under denne gennemgang (contentHash ovenfor er af den RETTEDE kode): buildExplanationDa viste fx 'F = 1 + r = 1 + +1,20' og '1 + -0,70' — formatSignedDecimal bærer allerede sit eget fortegn, så den hardcodede '+' foran den dublerede sig med r's eget fortegn. Rettet ved at fjerne den overflødige '+' i skabelonen. Samtidig rettet den lokale formatSignedDecimal til at bruge dansk '−' i stedet for en bindestreg for negative tal, konsistent med resten af kodebasen."
+    },
+    {
+      "criterion": "manuskript-sammenhæng",
+      "severity": "ok",
+      "note": "Dækker begge retninger (rate→faktor og faktor→rate) nøjagtigt som manuskriptet, inklusive den eksplicit fremhævede 'F=0,96 er IKKE 96 % fald'-fejl."
+    },
+    {
+      "criterion": "dansk sprogkvalitet",
+      "severity": "ok",
+      "note": "Klar formulering."
+    },
+    {
+      "criterion": "hint-kvalitet",
+      "severity": "ok",
+      "note": "Peger på formlen F=1+r / r=F-1 uden at afsløre facit."
+    }
+  ],
+  "mathVerificationSnapshot": {
+    "passed": true,
+    "samplesChecked": 81,
+    "hasIndependentReferenceCheck": true,
+    "boundaryCasesChecked": 0,
+    "mathVerificationStatus": "verified"
+  },
+  "verdict": "approve",
+  "summary": "Et reelt, dobbelt-fortegns notationsfund er rettet under denne gennemgang. Matematikken var allerede korrekt.",
+  "knownLimitations": [],
+  "reviewedAt": "2026-12-03T06:38:06.052Z"
+}

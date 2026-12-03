@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "familyId": "percentage-calculate.of-quantity.v1",
+  "generatorVersion": "percentage-calculate-of-quantity-v1",
+  "contentHash": "8929a7d136d2c1fa644b0f33d22cf9f3a49d7bdbdad2076d75687764e6207a1a",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": ["HF-MAT-C-07-02"],
+  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
+  "reviewer": {
+    "kind": "claude_code_session",
+    "model": "claude-sonnet-5"
+  },
+  "findings": [
+    {
+      "criterion": "notation",
+      "severity": "blocking",
+      "status": "fixed_during_review",
+      "note": "RETTET under denne gennemgang (contentHash ovenfor er af den RETTEDE kode): buildExplanationDa's 'unit'-variabel indeholdt allerede et afsluttende punktum for kr.-scenarier ('kr.'), og skabelonen tilføjede selv endnu et punktum bagefter — synligt dobbelt punktum ('229,6 kr..') i alle fire kr.-baserede eksempler. Rettet ved at fjerne punktummet fra selve 'unit'."
+    },
+    {
+      "criterion": "manuskript-sammenhæng",
+      "severity": "ok",
+      "note": "Dækker manuskriptets fire skabeloner (rabat, lønstigning, elevtal, befolkningsandel), inklusive både bjælkemodellen og den generelle metode."
+    },
+    {
+      "criterion": "dansk sprogkvalitet",
+      "severity": "ok",
+      "note": "Klar formulering."
+    },
+    {
+      "criterion": "hint-kvalitet",
+      "severity": "ok",
+      "note": "Peger på metoden uden at afsløre facit."
+    }
+  ],
+  "mathVerificationSnapshot": {
+    "passed": true,
+    "samplesChecked": 81,
+    "hasIndependentReferenceCheck": true,
+    "boundaryCasesChecked": 0,
+    "mathVerificationStatus": "verified"
+  },
+  "verdict": "approve",
+  "summary": "Et reelt, synligt punktueringsfund (dobbelt punktum) er rettet under denne gennemgang. Matematikken var allerede korrekt.",
+  "knownLimitations": [],
+  "reviewedAt": "2026-12-03T06:38:06.052Z"
+}

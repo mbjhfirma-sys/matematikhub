@@ -2818,6 +2818,50 @@ its shared `lineLabel` fix (same file as `function-notation.evaluate.v1`) — it
 already correct before and after; recorded honestly in its own review report rather than implying
 a fix that didn't happen there.
 
+### A genuine floating-point-leak bug, found in one family, led to a strengthened automated gate
+### that then found the SAME bug independently in 5 more families — chapter 03/07/08 batch
+
+While reviewing `percentage-change.apply-factor.v1`, a hint and an explanation were found to
+literally show `"F = 1 + r = 0,42000000000000004"` to the student — an IEEE754 double-precision
+rounding artifact from `1 + percentSigned/100` (confirmed: `1 + (-58/100)` does not round back to
+exactly `1.14`/`0.42` in binary floating point for roughly a third of all integer percents,
+verified empirically). `formatNumberDa`'s own doc comment is explicit that it only swaps the
+decimal separator and never rounds — the caller had simply never rounded first.
+
+Because this is a correctness-adjacent, student-visible defect (not just a style nitpick) and
+the EXISTING automated leak-detection (`RAW_DECIMAL_POINT_PATTERN` in `math-verification.ts`)
+could not catch it — the artifact gets comma-converted before the dot-only regex ever sees it —
+`textLeaksCheck` was extended with a new `EXCESS_COMMA_DIGITS_PATTERN` (8+ digits after a Danish
+decimal comma). The threshold was tuned EMPIRICALLY by running it against all 79 families: a
+naive 5+ threshold produced real false positives (`scientific-notation.convert.v1`'s legitimate
+"0,0000090" for a very small magnitude; `interest-formula.find-rate.v1`'s deliberate 6-decimal
+intermediate `.toFixed(6)` display) which an 8+ threshold avoids while still catching every
+genuine ~15-17-significant-digit artifact.
+
+Running the strengthened gate against all 79 families immediately found the SAME bug,
+independently, in 5 more families that were going to be reviewed this pass anyway:
+`percentage-change.repeated.v1`, `interest-formula.capital-growth.v1`,
+`interest-formula.one-step-rollforward.v1`, `interest-rate.negative-rate.v1`,
+`interest-compare.two-accounts.v1` — each computing a growth/decline factor the same
+unrounded way. All 6 (including `apply-factor.v1`) were fixed the same way: round the
+DISPLAYED factor to 2 decimals (always exact for an integer percent), while leaving the
+unrounded value driving the actual graded computation untouched. `npm test` was run after each
+fix and after the final threshold tuning — 586/586 passing, confirming no other family is
+affected and the narrowed regex produces zero false positives across the full registry.
+
+A second, unrelated but also real defect was found and fixed in the same batch:
+`percentage-rate.growth-factor.v1`'s `buildExplanationDa` showed `"1 + +1,20"` and `"1 + -0,70"`
+— a hardcoded `" + "` directly in front of an already-signed value from its own local
+`formatSignedDecimal` helper, which was also switched from a bare hyphen to the Danish `"−"` for
+consistency. `percentage-rate.growth-rate.v1` (sharing the same file) needed its own small
+follow-up fix for a related inconsistency (a raw hyphen next to the now-correctly-signed
+`formatSignedDecimal` result in the same sentence) — its own content hash moved as a result.
+
+`scientific-notation.convert.v1` had one real, separate, reproducible Danish grammar defect:
+"kommaet skal flyttes 1 pladser" (should be the singular "1 plads") — fixed with a singular/plural
+branch; confirmed NOT a floating-point leak (checked specifically, since this family legitimately
+displays long decimal expansions for very small magnitudes).
+
 One deliberate, already-justified design choice was specifically re-examined and confirmed sound,
 not a gap: `function-intersection.find-point.v1` hands the student the x-coordinate as a given
 fact and tests only the y-substitution step — the file's own doc comment explains this avoids

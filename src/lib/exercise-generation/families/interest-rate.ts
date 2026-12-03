@@ -208,7 +208,10 @@ export const interestNegativeRateFamily: ExerciseFamilyDefinition<InterestNegati
   },
 
   buildExplanationDa(params) {
-    const factor = 1 - params.percentMagnitude / 100;
+    // Rounded before display — same floating-point artifact class as
+    // interest-formula.capital-growth.v1 (e.g. percentMagnitude=18 would
+    // otherwise show "0,8200000000000001").
+    const factor = Math.round((1 - params.percentMagnitude / 100) * 100) / 100;
     if (params.mode === "capital_after_n") {
       const expected = roundToOere(amountAfterSigned(params.K0, -params.percentMagnitude, params.n));
       return `Fremskrivningsfaktoren er F = 1 + r = 1 − ${formatNumberDa(params.percentMagnitude / 100)} = ${formatNumberDa(factor)}. K = K₀ · Fⁿ = ${params.K0} · ${formatNumberDa(factor)}^${params.n} = ${formatKr(expected)}`;
@@ -219,7 +222,7 @@ export const interestNegativeRateFamily: ExerciseFamilyDefinition<InterestNegati
   },
 
   buildHintsDa(params) {
-    const factor = 1 - params.percentMagnitude / 100;
+    const factor = Math.round((1 - params.percentMagnitude / 100) * 100) / 100;
     if (params.mode === "capital_after_n") {
       return [`Fremskrivningsfaktoren er F = 1 + r = ${formatNumberDa(factor)}, hvor r er negativ. Brug K = K₀ · Fⁿ.`];
     }

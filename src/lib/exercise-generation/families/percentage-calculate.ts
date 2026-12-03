@@ -101,7 +101,12 @@ export const percentageCalculateOfQuantityFamily: ExerciseFamilyDefinition<Perce
   buildExplanationDa(params) {
     const expected = (params.percent * params.baseAmount) / 100;
     const decimal = params.percent / 100;
-    const unit = COUNT_SCENARIOS.includes(params.scenario) ? "" : " kr.";
+    // Confirmed reproducible bug: "unit" already ended in "." for the kr.
+    // scenarios, and the template appended its OWN closing "." right
+    // after it, producing a visible double period ("229,6 kr.."). Dropped
+    // the period from "unit" itself so the template's single trailing
+    // "." is the only one.
+    const unit = COUNT_SCENARIOS.includes(params.scenario) ? "" : " kr";
     return `Omregn ${params.percent} % til decimaltal: ${params.percent}/100 = ${formatNumberDa(decimal)}. Multiplicer med den samlede størrelse: ${formatNumberDa(decimal)} · ${params.baseAmount} = ${formatNumberDa(expected)}${unit}.`;
   },
 

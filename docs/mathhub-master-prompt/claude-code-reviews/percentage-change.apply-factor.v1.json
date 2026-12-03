@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "familyId": "percentage-change.apply-factor.v1",
+  "generatorVersion": "percentage-change-apply-factor-v1",
+  "contentHash": "26e5f29817a5869e628bd3e2d9ca0ffe6eb43250c08a8bd86a046713a5801157",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": ["HF-MAT-C-07-07"],
+  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
+  "reviewer": {
+    "kind": "claude_code_session",
+    "model": "claude-sonnet-5"
+  },
+  "findings": [
+    {
+      "criterion": "notation",
+      "severity": "blocking",
+      "status": "fixed_during_review",
+      "note": "RETTET under denne gennemgang (contentHash ovenfor er af den RETTEDE kode), to separate fund: (1) et DOBBELT punktum ('kr..') i alle kr.-baserede eksempler, samme mønster som percentage-calculate.of-quantity.v1; (2) et reelt, alvorligt fund: factor = 1 + percentSigned/100 var UNROUNDED, så et hint/forklaring for percentSigned=-58 viste bogstaveligt 'F = 1 + r = 0,42000000000000004' til eleven — en IEEE754-afrundingsartefakt. Dette fik mig til at udvide math-verification.ts's automatiske lækage-detektion med en ny EXCESS_COMMA_DIGITS_PATTERN-check, som efter udvidelse fandt PRÆCIS DEN SAMME fejlklasse uafhængigt i 4 andre familier (percentage-change.repeated.v1, interest-formula.capital-growth.v1, interest-formula.one-step-rollforward.v1, interest-rate.negative-rate.v1, interest-compare.two-accounts.v1), som alle er rettet i samme gennemgang."
+    },
+    {
+      "criterion": "manuskript-sammenhæng",
+      "severity": "ok",
+      "note": "Matcher manuskriptets S=B·F-eksempler (stigning, fald, befolkning, rabat med krydskontrol) nøjagtigt."
+    },
+    {
+      "criterion": "dansk sprogkvalitet",
+      "severity": "ok",
+      "note": "Klar formulering."
+    },
+    {
+      "criterion": "hint-kvalitet",
+      "severity": "ok",
+      "note": "Peger på formlen S=B·F uden at afsløre facit."
+    }
+  ],
+  "mathVerificationSnapshot": {
+    "passed": true,
+    "samplesChecked": 81,
+    "hasIndependentReferenceCheck": true,
+    "boundaryCasesChecked": 0,
+    "mathVerificationStatus": "verified"
+  },
+  "verdict": "approve",
+  "summary": "To reelle fund rettet, hvoraf det ene (en flydende-komma-lækage direkte til eleven) var alvorligt nok til at føre til en udvidelse af den automatiske detekteringsgate, som fandt 4 flere ramte familier. Selve matematikken (det graderede svar) var hele tiden korrekt — kun visningen i hint/forklaring var fejlbehæftet.",
+  "knownLimitations": [],
+  "reviewedAt": "2026-12-03T06:38:06.052Z"
+}

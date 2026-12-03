@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "familyId": "percentage-change.repeated.v1",
+  "generatorVersion": "percentage-change-repeated-v1",
+  "contentHash": "0659d90956082464ac586eb509c1837e09b4610f9909cd9abf05014b14c844f7",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": ["HF-MAT-C-07-09"],
+  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
+  "reviewer": {
+    "kind": "claude_code_session",
+    "model": "claude-sonnet-5"
+  },
+  "findings": [
+    {
+      "criterion": "notation",
+      "severity": "blocking",
+      "status": "fixed_during_review",
+      "note": "RETTET under denne gennemgang (contentHash ovenfor er af den RETTEDE kode): opdaget via den udvidede flydende-komma-lækage-check tilføjet mens percentage-change.apply-factor.v1 blev undersøgt. F₁/F₂ (1+percent/100) var unrounded, så percent2=14 fik forklaringen til at vise 'F₁ · F₂ = 1,2 · 1,1400000000000001' direkte til eleven. Rettet ved at runde begge faktorer før visning."
+    },
+    {
+      "criterion": "manuskript-sammenhæng",
+      "severity": "ok",
+      "note": "Matcher manuskriptets 'gang faktorerne sammen, læg ikke procenterne sammen'-pointe nøjagtigt, inklusive den eksplicitte advarsel mod at lægge procenterne sammen direkte."
+    },
+    {
+      "criterion": "dansk sprogkvalitet",
+      "severity": "ok",
+      "note": "Klar formulering, matcher manuskriptets 'IKKE blot lægges sammen'-advarsel."
+    },
+    {
+      "criterion": "hint-kvalitet",
+      "severity": "ok",
+      "note": "Peger på at gange faktorerne sammen, uden at afsløre facit. Misconception-feedback dækker netop den fremhævede naive-sum-fejl."
+    }
+  ],
+  "mathVerificationSnapshot": {
+    "passed": true,
+    "samplesChecked": 81,
+    "hasIndependentReferenceCheck": true,
+    "boundaryCasesChecked": 0,
+    "mathVerificationStatus": "verified"
+  },
+  "verdict": "approve",
+  "summary": "Samme flydende-komma-lækagefejl som fundet og rettet i percentage-change.apply-factor.v1, fundet her via den netop udvidede automatiske check. Selve det graderede svar var hele tiden korrekt.",
+  "knownLimitations": [],
+  "reviewedAt": "2026-12-03T06:38:06.052Z"
+}

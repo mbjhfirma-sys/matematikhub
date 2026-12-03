@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "familyId": "percentage-points.vs-relative.v1",
+  "generatorVersion": "percentage-points-vs-relative-v1",
+  "contentHash": "ef3bb81cb7012ed51cb3b7d4089321a81ac9616ff41b7705652c988047e30a32",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": ["HF-MAT-C-07-10"],
+  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
+  "reviewer": {
+    "kind": "claude_code_session",
+    "model": "claude-sonnet-5"
+  },
+  "findings": [
+    {
+      "criterion": "manuskript-sammenhæng",
+      "severity": "ok",
+      "note": "Dækker begge begreber (procentpoint OG relativ ændring) på samme instans, matcher manuskriptets eksplicitte skelnen mellem de to. Hvert eksempel viser begge beregninger plus en konkret antalsillustration, matchende manuskriptets egen 100-elever-pointe."
+    },
+    {
+      "criterion": "dansk sprogkvalitet",
+      "severity": "ok",
+      "note": "Klar formulering, bruger konsekvent STORE bogstaver for at fremhæve 'OPRINDELIGE' som manuskriptet selv gør."
+    },
+    {
+      "criterion": "notation",
+      "severity": "ok",
+      "note": "Procentpoint og procent er tydeligt adskilt i teksten."
+    },
+    {
+      "criterion": "hint-kvalitet",
+      "severity": "ok",
+      "note": "Peger specifikt på hvilken metode der skal bruges (direkte subtraktion vs. division med den oprindelige), uden at afsløre facit."
+    }
+  ],
+  "mathVerificationSnapshot": {
+    "passed": true,
+    "samplesChecked": 81,
+    "hasIndependentReferenceCheck": true,
+    "boundaryCasesChecked": 0,
+    "mathVerificationStatus": "verified"
+  },
+  "verdict": "approve",
+  "summary": "Matcher manuskriptets procentpoint-vs-relativ-ændring-skelnen nøjagtigt. Ingen fund.",
+  "knownLimitations": [],
+  "reviewedAt": "2026-12-03T06:38:06.052Z"
+}

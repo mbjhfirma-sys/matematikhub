@@ -124,14 +124,24 @@ export const percentageApplyFactorFamily: ExerciseFamilyDefinition<PercentageApp
   },
 
   buildExplanationDa(params) {
-    const factor = 1 + params.percentSigned / 100;
+    // Confirmed reproducible bug: 1 + percentSigned/100 is not exactly
+    // representable in binary floating point for most integer percents
+    // (e.g. percentSigned=-58 produced 0.42000000000000004) —
+    // formatNumberDa's own contract explicitly requires the caller to
+    // round first; it only fixes the decimal separator, never rounds.
+    // Rounding to 2 decimals (percentSigned is always an integer, so the
+    // true factor always has at most 2 decimal digits) fixes it.
+    const factor = Math.round((1 + params.percentSigned / 100) * 100) / 100;
     const expected = (params.baseAmount * (100 + params.percentSigned)) / 100;
-    const unit = params.scenario.unitless ? "" : " kr.";
+    // Also fixes the same double-period bug found in
+    // percentage-calculate.of-quantity.v1: "unit" must not carry its own
+    // trailing "." when the template appends one right after it.
+    const unit = params.scenario.unitless ? "" : " kr";
     return `S = B · (1+r) = ${params.baseAmount} · ${formatNumberDa(factor)} = ${formatNumberDa(expected)}${unit}.`;
   },
 
   buildHintsDa(params) {
-    const factor = 1 + params.percentSigned / 100;
+    const factor = Math.round((1 + params.percentSigned / 100) * 100) / 100;
     return [`Brug S = B · F, hvor F = 1 + r = ${formatNumberDa(factor)}. Multiplicer den oprindelige størrelse med F.`];
   },
 
@@ -311,8 +321,11 @@ export const percentageRepeatedFamily: ExerciseFamilyDefinition<PercentageRepeat
   },
 
   buildExplanationDa(params) {
-    const f1 = 1 + params.percent1 / 100;
-    const f2 = 1 + params.percent2 / 100;
+    // Rounded before display — same floating-point artifact class fixed
+    // in percentage-change.apply-factor.v1 above (e.g. percent1=14 would
+    // otherwise show as "1,1400000000000001").
+    const f1 = Math.round((1 + params.percent1 / 100) * 100) / 100;
+    const f2 = Math.round((1 + params.percent2 / 100) * 100) / 100;
     const combined = ((100 + params.percent1) * (100 + params.percent2)) / 10000;
     const netPercent = ((100 + params.percent1) * (100 + params.percent2) - 10000) / 100;
     const naiveSum = params.percent1 + params.percent2;

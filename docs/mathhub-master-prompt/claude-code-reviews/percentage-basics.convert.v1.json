@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "familyId": "percentage-basics.convert.v1",
+  "generatorVersion": "percentage-basics-convert-v1",
+  "contentHash": "34129e89eb21f88ea79d189b71885149e2e4adcd112dd6e36016dcfe5314251b",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": ["HF-MAT-C-07-01"],
+  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
+  "reviewer": {
+    "kind": "claude_code_session",
+    "model": "claude-sonnet-5"
+  },
+  "findings": [
+    {
+      "criterion": "manuskript-sammenhæng",
+      "severity": "ok",
+      "note": "Matcher manuskriptets decimal-til-procent-eksempler, inklusive dækning af procenter over 100 %."
+    },
+    {
+      "criterion": "dansk sprogkvalitet",
+      "severity": "ok",
+      "note": "Klar forklaring."
+    },
+    {
+      "criterion": "notation",
+      "severity": "ok",
+      "note": "Korrekt procenttegn og decimalkomma gennem alle eksempler."
+    },
+    {
+      "criterion": "hint-kvalitet",
+      "severity": "ok",
+      "note": "Peger på metoden (gang med 100) uden at afsløre facit."
+    }
+  ],
+  "mathVerificationSnapshot": {
+    "passed": true,
+    "samplesChecked": 81,
+    "hasIndependentReferenceCheck": true,
+    "boundaryCasesChecked": 0,
+    "mathVerificationStatus": "verified"
+  },
+  "verdict": "approve",
+  "summary": "Matcher manuskriptets decimal/procent-omregning nøjagtigt. Ingen fund.",
+  "knownLimitations": [
+    "Tester kun decimal→procent-retningen. Manuskriptets egne andre pointer (aflæse en procentdel fra et 100-felt-diagram, skalere en delmængde-brøk til hundrededele for grupper uden 100 elementer, forklare 0,08 vs. 0,8-forvekslingen) testes ikke af denne familie."
+  ],
+  "reviewedAt": "2026-12-03T06:38:06.052Z"
+}

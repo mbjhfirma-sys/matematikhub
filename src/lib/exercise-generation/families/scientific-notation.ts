@@ -91,7 +91,11 @@ export const scientificNotationConvertFamily: ExerciseFamilyDefinition<Scientifi
     // would be an even worse leak than a dot instead of a comma.
     const value = computeValue(params).toFixed(decimalPlacesFor(params)).replace(".", ",");
     const direction = params.exponent > 0 ? "til højre" : "til venstre";
-    return `Eksponenten ${params.exponent} fortæller, at kommaet skal flyttes ${Math.abs(params.exponent)} pladser ${direction}: ${formatCoefficient(params.coefficient)} · 10^${params.exponent} = ${value}.`;
+    // Danish singular/plural agreement: "1 plads", never "1 pladser" —
+    // confirmed reproducible whenever |exponent| = 1 (a real, reachable
+    // case, not just |exponent| >= 2).
+    const placesWord = Math.abs(params.exponent) === 1 ? "plads" : "pladser";
+    return `Eksponenten ${params.exponent} fortæller, at kommaet skal flyttes ${Math.abs(params.exponent)} ${placesWord} ${direction}: ${formatCoefficient(params.coefficient)} · 10^${params.exponent} = ${value}.`;
   },
 
   buildHintsDa(params) {

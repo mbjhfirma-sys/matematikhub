@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "familyId": "percentage-calculate.share.v1",
+  "generatorVersion": "percentage-calculate-share-v1",
+  "contentHash": "e648626c7fc32b6fc3d338ebae19eb0b8b458b6cc3147b5bb1275701699164eb",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": ["HF-MAT-C-07-03"],
+  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
+  "reviewer": {
+    "kind": "claude_code_session",
+    "model": "claude-sonnet-5"
+  },
+  "findings": [
+    {
+      "criterion": "manuskript-sammenhæng",
+      "severity": "ok",
+      "note": "Matcher manuskriptets del/helhed-eksempel (9 ud af 30 cyklende elever) nøjagtigt."
+    },
+    {
+      "criterion": "dansk sprogkvalitet",
+      "severity": "ok",
+      "note": "Klar formulering."
+    },
+    {
+      "criterion": "notation",
+      "severity": "ok",
+      "note": "Korrekt brøk-til-procent-visning."
+    },
+    {
+      "criterion": "hint-kvalitet",
+      "severity": "ok",
+      "note": "Advarer eksplicit mod at bytte om på del og helhed, uden at afsløre facit. Misconception-feedback dækker netop denne fejl."
+    }
+  ],
+  "mathVerificationSnapshot": {
+    "passed": true,
+    "samplesChecked": 81,
+    "hasIndependentReferenceCheck": true,
+    "boundaryCasesChecked": 0,
+    "mathVerificationStatus": "verified"
+  },
+  "verdict": "approve",
+  "summary": "Matcher manuskriptets del/helhed-procentandel-eksempel nøjagtigt. Ingen fund.",
+  "knownLimitations": [],
+  "reviewedAt": "2026-12-03T06:38:06.052Z"
+}
