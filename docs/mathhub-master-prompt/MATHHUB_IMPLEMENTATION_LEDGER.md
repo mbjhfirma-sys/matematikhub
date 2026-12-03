@@ -3380,6 +3380,48 @@ probability" remaining representative-lesson domains (4 of 10 done); extending t
 the other 49 package-imported lessons; sections 11–13 (dynamic remediation generalized,
 continuous Udforsk, the shared presentation component system) remain the same open items.
 
+## Fifth representative lesson (HF-MAT-C-05-03, equations) — an asymmetric fix: exploration
+## replaced for real, independent practice honestly left alone (no family registered yet)
+
+Continued the same autonomous queue. Equations (Priority B item 5): HF-MAT-C-05-03 ("Ligningsregler
+og balanceprincippet") has a registered, wired teaching activity
+(`equation-balance.preserve-equality.v1`) but its OWN lesson context names a family,
+`linear-equation.balance-principle.v1`, that is NOT REGISTERED in code at all. Confirmed directly
+before writing anything — this is a genuinely asymmetric lesson, not a copy-paste of the earlier
+pattern:
+
+- "Udforsk" deleted and replaced by the real `teaching_explore` synthesis — SAFE regardless of any
+  family's approval state (`content-blocks.ts`'s own comment: teaching_explore synthesis is never
+  gated on approval, "no answer key to protect, nothing persisted").
+- "Guidet øvelse" and all 6 "Selvstændig opgave" blocks LEFT UNCHANGED — there is no dynamic family
+  to replace them with, so deleting them would be a pure loss, not a fix. Both were also checked
+  directly and found genuinely well-designed (a real forward-then-backward walk through the
+  balance principle) — not a defect masked by the missing family anyway.
+- Worked example rewritten to cover the manuscript's own "forgot the other side" counter-example
+  (2x+6=14, only subtracting from the left, wrongly landing on x=7) and the "why never times/divide
+  by zero" point — the SAME counter-example `EquationBalanceExplorer`'s own existing "what if we
+  forget the other side" interactive demonstration already shows, now also explained in prose.
+- A new reasoning `knowledge_check` targets that exact counter-example directly.
+
+**Real browser verification**: a new Playwright spec, `e2e/equation-balance-representative-
+lesson.spec.ts`, confirms the worked example, the reasoning check, the real interactive
+exploration (including driving the actual broken-balance demo — reusing the exact assertions
+`teaching-activities.spec.ts`'s own pre-existing test already proved), AND explicitly asserts
+"Guidet øvelse" and all 6 "Selvstændig opgave" blocks are STILL PRESENT (the honest gap, confirmed
+rather than assumed). Passed on the first real run. Re-ran all five representative-lesson specs
+plus the full `teaching-activities.spec.ts` suite together (14/14 pass — confirms zero regression
+against the pre-existing equation-balance exploration test this lesson's own fix depends on).
+Full suite: `npx tsc --noEmit` clean, `npm run lint` clean (pre-existing unrelated `.tmp/` warnings
+only), `npm test` 594/594, `npm run build` clean.
+
+**Not done in this pass** — honestly still open: `linear-equation.balance-principle.v1` itself
+doesn't exist — building it (or determining a different, already-registered family actually
+covers this lesson's independent practice) is real, separate scope; the "percentages, financial
+mathematics, functions and graphs, geometry and trigonometry, statistics and probability"
+remaining representative-lesson domains (5 of 10 done); extending this pattern to the other 48
+package-imported lessons; sections 11–13 (dynamic remediation generalized, continuous Udforsk, the
+shared presentation component system) remain the same open items.
+
 ## Exact next development action
 
 Priority 1 is done. Priority 2's first increment (`InterestTimelineExplorer`'s playback controls)
