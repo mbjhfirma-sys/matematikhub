@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Minus, Plus, ChevronLeft, ChevronRight, Play, Pause, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/Button";
-import { useReducedMotion } from "@/lib/hooks/useReducedMotion";
+import { useStepPlayback, PLAYBACK_SPEEDS } from "@/lib/hooks/useStepPlayback";
 import { formatNumberDa } from "@/lib/math/format-da";
 import {
   interestTimelineActivity,
@@ -13,15 +13,6 @@ import {
   MIN_YEARS,
   MAX_YEARS,
 } from "@/lib/teaching/activities/interest-timeline";
-
-/** Three fixed speeds rather than a continuous slider — matches this
- * component's existing stepper-button convention (discrete steps, never
- * a free-form input) and keeps the control set small. */
-const PLAYBACK_SPEEDS = [
-  { label: "Langsom", ms: 1400 },
-  { label: "Normal", ms: 700 },
-  { label: "Hurtig", ms: 300 },
-] as const;
 
 /**
  * Renders `interestTimelineActivity` — a grouped bar per year, compound
@@ -46,74 +37,16 @@ export function InterestTimelineExplorer() {
   const [exploredRate, setExploredRate] = useState(false);
   const model = interestTimelineActivity.computeModel(state);
 
-  const prefersReducedMotion = useReducedMotion();
-  const [revealedYear, setRevealedYear] = useState(model.years);
-  const [isPlaying, setIsPlaying] = useState(false);
-  const [speedIndex, setSpeedIndex] = useState(1);
-
-  // "Adjusting state when a prop changes", the React-docs-endorsed
-  // pattern of a guarded setState call made directly during render — NOT
-  // inside a useEffect — whenever `state` itself changes identity (which
-  // only happens via the steppers below). Deliberately not a useEffect:
-  // resetting the reveal is a direct consequence of THIS render's props,
-  // not a separate synchronization with an external system.
-  const [prevState, setPrevState] = useState(state);
-  if (state !== prevState) {
-    setPrevState(state);
-    setRevealedYear(model.years);
-    setIsPlaying(false);
-  }
-
-  // Same pattern, for the OS/browser-level reduced-motion preference:
-  // confirmed real bug — hiding the Play button alone did not stop an
-  // in-progress auto-advance if the preference changed mid-playback, nor
-  // did it stop the Spacebar shortcut from starting one. Both are closed
-  // by gating `handlePlay` itself below (a single source of truth), and
-  // this guarded reset additionally stops any playback already running
-  // the instant the preference flips on.
-  const [prevPrefersReducedMotion, setPrevPrefersReducedMotion] = useState(prefersReducedMotion);
-  if (prefersReducedMotion !== prevPrefersReducedMotion) {
-    setPrevPrefersReducedMotion(prefersReducedMotion);
-    if (prefersReducedMotion) setIsPlaying(false);
-  }
-
-  useEffect(() => {
-    if (!isPlaying) return;
-    if (revealedYear >= model.years) {
-      // Deferred into a timeout (never a bare synchronous setState call
-      // in the effect body) so this stays a subscription-style effect —
-      // the same shape as the advancing branch just below.
-      const timer = setTimeout(() => setIsPlaying(false), 0);
-      return () => clearTimeout(timer);
-    }
-    const timer = setTimeout(() => setRevealedYear((y) => Math.min(model.years, y + 1)), PLAYBACK_SPEEDS[speedIndex].ms);
-    return () => clearTimeout(timer);
-  }, [isPlaying, revealedYear, model.years, speedIndex]);
-
-  function handlePlay() {
-    // The single source of truth for "is auto-play allowed right now" —
-    // every entry point (the Play button, which is itself hidden for
-    // these users, AND the Spacebar shortcut, which is NOT hidden by
-    // markup alone) must refuse here, not just visually hide a button.
-    if (prefersReducedMotion) return;
-    if (revealedYear >= model.years) setRevealedYear(0);
-    setIsPlaying(true);
-  }
-  function handleTogglePlay() {
-    if (isPlaying) {
-      setIsPlaying(false);
-    } else {
-      handlePlay();
-    }
-  }
-  function handleStep(delta: number) {
-    setIsPlaying(false);
-    setRevealedYear((y) => Math.max(0, Math.min(model.years, y + delta)));
-  }
-  function handleReset() {
-    setIsPlaying(false);
-    setRevealedYear(0);
-  }
+  const {
+    prefersReducedMotion,
+    revealedStep: revealedYear,
+    isPlaying,
+    speedIndex,
+    setSpeedIndex,
+    handleTogglePlay,
+    handleStep,
+    handleReset,
+  } = useStepPlayback(model.years, state);
 
   const maxValue = Math.max(...model.compoundSeries, ...model.simpleSeries);
   const maxBarHeight = 130;

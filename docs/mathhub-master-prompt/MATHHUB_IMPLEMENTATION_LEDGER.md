@@ -2945,6 +2945,53 @@ concept to preview); a write-capable "mark this visualization reviewed" action b
 existing family-approval buttons already cover; and everything in directive sections 5–7
 (dynamic remediation, continuous Udforsk, continued curriculum expansion) remains untouched.
 
+## Shared `useStepPlayback` hook extracted; a second teaching activity (`PowerExplorer`) gets
+## genuine step-by-step animation
+
+Directive section 3's own explicit instruction — "extract reusable playback behavior where it
+reduces duplication... expand temporal animation to other teaching activities wherever it
+provides genuine educational value... do not force unnecessary animation onto every component" —
+acted on for real, now that a second real call site exists to prove the extraction against.
+
+**Extraction**: `InterestTimelineExplorer.tsx`'s entire playback state machine (reveal/isPlaying/
+speedIndex, the two guarded "adjusting state during render" resets for parameter changes and
+reduced-motion, the advancing `useEffect`, and play/toggle/step/reset) moved into
+`src/lib/hooks/useStepPlayback.ts` — generalized from "year" to `revealedStep` over any
+`0..totalSteps` range, taking `(totalSteps, resetKey)`. `InterestTimelineExplorer.tsx` itself
+shrank by ~45 lines to a thin consumer; re-ran its full e2e suite afterward (all 9 tests, same
+file as before) to confirm the extraction is a true behavior no-op, not just "looks equivalent."
+
+**Second consumer, chosen for genuine educational fit, not forced**: `power-explore.ts`'s own
+learning objective is literally "en potens er gentagen multiplikation" (a power IS repeated
+multiplication) — of the 8 remaining un-animated activities, this is the one where watching the
+product build up one factor at a time directly demonstrates the concept, unlike e.g.
+`graph-equation-explore.ts` (redrawing a line has no temporal story) or `cas-workflow.ts`
+(choosing between 3 fixed equations). `computeModel` gained `runningProducts: number[]`
+(`runningProducts[k] = base^k`, additive, non-breaking); `PowerExplorer.tsx` now renders
+`stepExpansion = runningProducts` built up to `revealedStep` factors via `useStepPlayback`, with
+the same Play/Pause/Reset/step-buttons/speed/keyboard-group/reduced-motion UI pattern as
+`InterestTimelineExplorer`, labels adapted ("Afspil den gentagne multiplikation", "Et faktor
+tilbage/frem", "Trin N af M"). `power-explore.ts`'s own `animationBehaviorDa` rewritten to
+honestly describe the new behavior.
+
+**Verification**: new unit test (`runningProducts` is exactly `base^k` for each step, chained
+from the previous step, for every in-range base/exponent) — `npm test` 588/588. New real-browser
+Playwright test appended to the existing `e2e/power-explorer.spec.ts` (build-up/pause/step/reset,
+reduced-motion hiding auto-play with Spacebar blocked, focused-Reset-button Space activation not
+swallowed by the group) — ran for real against the isolated Neon branch, both the pre-existing
+static-interactivity test and the new playback test pass. Re-ran `e2e/teaching-activities.spec.ts`
+(InterestTimelineExplorer's own suite) afterward: still 9/9, confirming the hook extraction broke
+nothing there. `npx tsc --noEmit`, `npm run lint` (only pre-existing unrelated `.tmp/` warnings),
+and `npm run build` all clean.
+
+**Not done in this pass** — the other 7 teaching activities (`fraction-equivalence.ts`,
+`equation-balance.ts`, `percentage-bar.ts`, `growth-factor-explore.ts`, `cas-workflow.ts`,
+`graph-equation-explore.ts`, `function-machine.ts`) remain without animation; each needs its own
+honest judgment call on whether a temporal build-up genuinely serves its learning objective
+(`growth-factor-explore.ts`'s before/after bars and `fraction-equivalence.ts`'s scaling are the
+next most plausible candidates, but neither has `power-explore`'s clean discrete-step structure,
+so this is deliberately not assumed and left for a dedicated look next).
+
 ## Exact next development action
 
 Priority 1 is done. Priority 2's first increment (`InterestTimelineExplorer`'s playback controls)
@@ -2960,15 +3007,17 @@ Next:
    combinations" has a concrete meaning on that side too, not just for exercise families — a real
    design question, not a given, since teaching-activity state is student-controlled by design,
    not seeded.
-2. **Priority 2, continued — apply the same real-animation pattern to the other 8 teaching
-   activities**, each at its own natural pace (not all at once): `power-explore.ts`,
+2. **Priority 2, continued — apply the same real-animation pattern to the remaining 7 teaching
+   activities where it genuinely fits**, each at its own natural pace (not all at once):
    `fraction-equivalence.ts`, `equation-balance.ts`, `percentage-bar.ts`, `growth-factor-explore.ts`,
    `cas-workflow.ts`, `graph-equation-explore.ts`, `function-machine.ts` — each still has the same
-   "uden overgangsanimation i denne version" disclaimer in its own `animationBehaviorDa`. Reuse
-   `useReducedMotion` (now shared infrastructure, not single-use) for every one of them, and only
-   where animation gives genuine educational value — not forced onto every component. Once a
-   second activity is animated, extract the shared playback state machine out of
-   `InterestTimelineExplorer.tsx` into a reusable hook (directive section 3). Beyond that: expand
+   "uden overgangsanimation i denne version" disclaimer in its own `animationBehaviorDa`.
+   `power-explore.ts` is now done (see immediately above), using the extracted
+   `useStepPlayback` hook — reuse that hook directly for every one of these where a genuine
+   discrete-step structure exists, and only where animation gives genuine educational value, not
+   forced onto every component (several of these — `cas-workflow.ts` choosing between fixed
+   equations, `graph-equation-explore.ts` redrawing a line — may have no real temporal story at
+   all, and that is a legitimate conclusion, not a gap). Beyond that: expand
    reusable, parameter-driven illustrations into the exercise-generation side too
    (`SingleFunctionGraphBoard`, `GraphicalEquationBoard`, `FractionBarDiagram`,
    `GeneratedPointPlacementExercise`'s draggable point, etc.), using the ACTUAL production

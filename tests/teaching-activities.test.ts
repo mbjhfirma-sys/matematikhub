@@ -64,6 +64,21 @@ void test("power-explore.repeated-multiplication.v1: the model's value always ma
   }
 });
 
+void test("power-explore.repeated-multiplication.v1: runningProducts is the exact step-by-step build-up the playback animation reveals", () => {
+  const activity = getTeachingActivity<PowerExploreState, PowerExploreModel>("power-explore.repeated-multiplication.v1");
+  for (let base = 2; base <= 9; base++) {
+    for (let exponent = 1; exponent <= 5; exponent++) {
+      const model = activity.computeModel({ base, exponent });
+      assert.equal(model.runningProducts.length, exponent + 1);
+      assert.equal(model.runningProducts[0], 1);
+      assert.equal(model.runningProducts[exponent], model.value);
+      for (let k = 1; k <= exponent; k++) {
+        assert.equal(model.runningProducts[k], model.runningProducts[k - 1] * base, `step ${k} must be the previous step times base, not recomputed independently`);
+      }
+    }
+  }
+});
+
 void test("power-explore.repeated-multiplication.v1: explainDa and discoveryQuestionsDa are non-empty and reflect the current state", () => {
   const activity = getTeachingActivity<PowerExploreState, PowerExploreModel>("power-explore.repeated-multiplication.v1");
   const state = { base: 5, exponent: 4 };

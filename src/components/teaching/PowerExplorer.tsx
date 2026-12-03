@@ -1,8 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { Minus, Plus } from "lucide-react";
+import { Minus, Plus, ChevronLeft, ChevronRight, Play, Pause, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/Button";
+import { useStepPlayback, PLAYBACK_SPEEDS } from "@/lib/hooks/useStepPlayback";
 import { powerExploreActivity, MIN_BASE, MAX_BASE, MIN_EXPONENT, MAX_EXPONENT } from "@/lib/teaching/activities/power-explore";
 
 /**
@@ -20,12 +21,32 @@ import { powerExploreActivity, MIN_BASE, MAX_BASE, MIN_EXPONENT, MAX_EXPONENT } 
  * no shared state to leak, the same way Exercise Studio's preview mode is
  * safe by never touching real student data rather than by a check that
  * could be wrong.
+ *
+ * Genuine temporal animation (master prompt §24), the second activity to
+ * get it after `InterestTimelineExplorer` and the first real consumer of
+ * the extracted `useStepPlayback` hook: the repeated multiplication is
+ * revealed one factor at a time, directly illustrating the activity's own
+ * learning objective ("en potens er gentagen multiplikation") rather than
+ * only showing the final product.
  */
 export function PowerExplorer() {
   const [state, setState] = useState(powerExploreActivity.initialState);
   const [exploredBase, setExploredBase] = useState(false);
   const [exploredExponent, setExploredExponent] = useState(false);
   const model = powerExploreActivity.computeModel(state);
+
+  const {
+    prefersReducedMotion,
+    revealedStep,
+    isPlaying,
+    speedIndex,
+    setSpeedIndex,
+    handleTogglePlay,
+    handleStep,
+    handleReset,
+  } = useStepPlayback(state.exponent, state);
+
+  const stepExpansion = revealedStep === 0 ? "1" : Array.from({ length: revealedStep }, () => state.base).join(" · ");
 
   return (
     <div className="flex flex-col gap-4">
@@ -56,11 +77,75 @@ export function PowerExplorer() {
         />
       </div>
 
-      <div className="rounded-xl border border-neutral-200 p-4 text-center dark:border-neutral-800">
-        <p className="font-mono text-2xl text-neutral-900 dark:text-white">
-          {state.base}
-          <sup>{state.exponent}</sup> = {model.expansion} = {model.value}
+      <div
+        className="flex flex-col gap-3 rounded-xl border border-neutral-200 p-4 dark:border-neutral-800"
+        tabIndex={0}
+        role="group"
+        aria-label="Potens-animation, styret med piletaster eller knapperne nedenfor"
+        onKeyDown={(e) => {
+          // Only act when the GROUP WRAPPER itself has focus, never when
+          // a descendant button does — otherwise Space to activate a
+          // focused button (e.g. Reset) would also be swallowed here.
+          if (e.target !== e.currentTarget) return;
+          if (e.key === "ArrowRight") {
+            e.preventDefault();
+            handleStep(1);
+          } else if (e.key === "ArrowLeft") {
+            e.preventDefault();
+            handleStep(-1);
+          } else if (e.key === " ") {
+            e.preventDefault();
+            handleTogglePlay();
+          }
+        }}
+      >
+        <p className="text-center font-mono text-2xl text-neutral-900 dark:text-white">
+          {stepExpansion} = {model.runningProducts[revealedStep]}
         </p>
+
+        <div className="flex flex-wrap items-center justify-center gap-3">
+          {prefersReducedMotion ? (
+            <p className="text-xs text-neutral-500 dark:text-neutral-400">
+              Automatisk afspilning er slået fra, fordi dit system har bedt om reduceret bevægelse. Brug pilene for at gå trin for trin.
+            </p>
+          ) : (
+            <>
+              <Button variant="secondary" aria-label={isPlaying ? "Pause opbygningen" : "Afspil den gentagne multiplikation"} onClick={handleTogglePlay}>
+                {isPlaying ? <Pause size={15} /> : <Play size={15} />}
+                {isPlaying ? "Pause" : "Afspil"}
+              </Button>
+              <div className="flex items-center gap-1" role="group" aria-label="Afspilningshastighed">
+                {PLAYBACK_SPEEDS.map((speed, i) => (
+                  <button
+                    key={speed.label}
+                    type="button"
+                    aria-pressed={speedIndex === i}
+                    onClick={() => setSpeedIndex(i)}
+                    className={`rounded-lg px-2 py-1 text-xs transition-colors ${
+                      speedIndex === i
+                        ? "bg-brand-400 text-white dark:bg-brand-500"
+                        : "bg-neutral-100 text-neutral-600 hover:bg-neutral-200 dark:bg-neutral-800 dark:text-neutral-400 dark:hover:bg-neutral-700"
+                    }`}
+                  >
+                    {speed.label}
+                  </button>
+                ))}
+              </div>
+            </>
+          )}
+          <Button variant="secondary" aria-label="Et faktor tilbage" disabled={revealedStep <= 0} onClick={() => handleStep(-1)}>
+            <ChevronLeft size={15} />
+          </Button>
+          <Button variant="secondary" aria-label="Et faktor frem" disabled={revealedStep >= state.exponent} onClick={() => handleStep(1)}>
+            <ChevronRight size={15} />
+          </Button>
+          <Button variant="secondary" aria-label="Nulstil opbygningen" onClick={handleReset}>
+            <RotateCcw size={15} />
+          </Button>
+          <span className="text-sm text-neutral-500 dark:text-neutral-400">
+            Trin {revealedStep} af {state.exponent}
+          </span>
+        </div>
       </div>
 
       <p className="leading-relaxed text-neutral-700 dark:text-neutral-300">{powerExploreActivity.explainDa(state, model)}</p>

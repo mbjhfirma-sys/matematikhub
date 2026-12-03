@@ -10,7 +10,15 @@ import type { TeachingActivityDefinition } from "../types";
  */
 
 export type PowerExploreState = { base: number; exponent: number };
-export type PowerExploreModel = { expansion: string; value: number };
+export type PowerExploreModel = {
+  expansion: string;
+  value: number;
+  /** `runningProducts[k]` is `base^k` for `k` from 0 to `exponent` —
+   * the step-by-step playback reveals one more of these at a time, so
+   * the student sees the running product grow by one factor per step
+   * rather than only the final value. */
+  runningProducts: number[];
+};
 
 export const MIN_BASE = 2;
 export const MAX_BASE = 9;
@@ -25,7 +33,8 @@ export const powerExploreActivity: TeachingActivityDefinition<PowerExploreState,
 
   computeModel(state): PowerExploreModel {
     const params: PowerMeaningParams = { magnitude: state.base, exponent: state.exponent, sign: "positive" };
-    return { expansion: formatExpandedForm(params), value: Math.pow(state.base, state.exponent) };
+    const runningProducts = Array.from({ length: state.exponent + 1 }, (_, k) => Math.pow(state.base, k));
+    return { expansion: formatExpandedForm(params), value: Math.pow(state.base, state.exponent), runningProducts };
   },
 
   initialState: { base: 3, exponent: 3 },
@@ -51,7 +60,8 @@ export const powerExploreActivity: TeachingActivityDefinition<PowerExploreState,
   },
 
   educationalCompletionConditionDa: "Har ændret både grundtallet og eksponenten mindst én gang hver.",
-  animationBehaviorDa: "Ingen bevægelsesanimation i denne version — udtrykket og resultatet opdateres øjeblikkeligt ved hver ændring (direkte, ikke forsinket feedback).",
+  animationBehaviorDa:
+    "Den gentagne multiplikation kan afspilles trin for trin: hvert tryk på 'frem' ganger det løbende resultat med grundtallet én gang mere, så eleven ser produktet vokse ét faktor i taget i stedet for kun at se facit. Understøtter Afspil/Pause, Nulstil, et-trin-tilbage/-frem (knapper eller piletaster), tre faste hastigheder, og respekterer 'foretræk reduceret bevægelse' (automatisk afspilning skjules helt, manuelle trin-knapper virker stadig). Ændring af grundtal eller eksponent nulstiller øjeblikkeligt til det fulde resultat.",
   accessibilityNotesDa:
     "Alle kontroller er almindelige, Tab/Enter-tilgængelige knapper med beskrivende aria-label (\"Formindsk grundtal\" osv.), ikke en farve- eller musebaseret slider. Værdier og udtryk vises som almindelig tekst, aldrig kun gennem farve eller ikon.",
 };
