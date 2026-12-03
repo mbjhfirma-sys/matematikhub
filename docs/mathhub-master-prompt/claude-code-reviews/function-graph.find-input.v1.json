@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "familyId": "function-graph.find-input.v1",
+  "generatorVersion": "function-graph-find-input-v1",
+  "contentHash": "ff9ba716e81cff1fa0a258c7ef9956c97b58901a45c0922b93e1b139e67634d7",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": ["HF-MAT-C-09-09"],
+  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
+  "reviewer": {
+    "kind": "claude_code_session",
+    "model": "claude-sonnet-5"
+  },
+  "findings": [
+    {
+      "criterion": "notation",
+      "severity": "blocking",
+      "status": "fixed_during_review",
+      "note": "RETTET under denne gennemgang (contentHash ovenfor er af den RETTEDE kode, delt med den lokale lineLabel i samme fil): a=±1 (reelt nået, a trækkes fra -3..3 uden 0) viste sig som '1x'/'−1x' i stedet for 'x'/'−x' i både hint og forklaring, bekræftet i et faktisk genereret eksempel ('1x − 4 = -2 giver 1x = 2'). Rettet til at bruge korrekt koefficientformatering."
+    },
+    {
+      "criterion": "manuskript-sammenhæng",
+      "severity": "ok",
+      "note": "Matcher manuskriptets f(x)=2x+3-eksempel, inklusive den grafiske OG algebraiske løsningsvej og den eksplicitte kontrast til 'bestemme f(x)'. Misconception-feedback dækker netop den fremhævede forveksling (beregne f(k) i stedet for at løse f(x)=k)."
+    },
+    {
+      "criterion": "dansk sprogkvalitet",
+      "severity": "ok",
+      "note": "Klar formulering af begge løsningsmetoder."
+    },
+    {
+      "criterion": "hint-kvalitet",
+      "severity": "minor",
+      "note": "Andet hint afslører den konkrete algebraiske ligning (a og b), selvom forskriften er skjult i selve figuren/prompten — en rimelig, bevidst balance, da lektionens eget mål netop er at tilbyde BÅDE den grafiske og den algebraiske vej som ligeværdige metoder."
+    }
+  ],
+  "mathVerificationSnapshot": {
+    "passed": true,
+    "samplesChecked": 81,
+    "hasIndependentReferenceCheck": true,
+    "boundaryCasesChecked": 0,
+    "mathVerificationStatus": "verified"
+  },
+  "verdict": "approve",
+  "summary": "Et reelt, nået notationsfund ('1x' i stedet for 'x') er rettet under denne gennemgang. Hintets formel-afsløring er en bevidst, forsvarlig pædagogisk balance givet lektionens eget dobbelte mål.",
+  "knownLimitations": [],
+  "reviewedAt": "2026-12-03T06:38:06.052Z"
+}

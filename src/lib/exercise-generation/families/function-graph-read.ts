@@ -16,9 +16,20 @@ import { verifyNumericExpressionValue, verifyEquationBySubstitution } from "../q
 
 const MAX_GENERATION_ATTEMPTS = 20;
 
+/** "x"/"−x" for |a|=1, never the literal "1x"/"−1x" a bare `${a}x` would
+ * produce — confirmed reachable (a is drawn from -3..3 excluding 0, so
+ * ±1 is a real case), and the convention every other coefficient
+ * display in this codebase already follows. */
+function coeffTerm(a: number): string {
+  const magnitude = Math.abs(a);
+  const digits = magnitude === 1 ? "" : `${magnitude}`;
+  return `${a < 0 ? "−" : ""}${digits}x`;
+}
+
 function lineLabel(a: number, b: number): string {
-  if (b === 0) return `${a}x`;
-  return b > 0 ? `${a}x + ${b}` : `${a}x − ${Math.abs(b)}`;
+  const term = coeffTerm(a);
+  if (b === 0) return term;
+  return b > 0 ? `${term} + ${b}` : `${term} − ${Math.abs(b)}`;
 }
 
 // ---------------------------------------------------------------------------
@@ -139,7 +150,7 @@ export const functionGraphFindInputFamily: ExerciseFamilyDefinition<FunctionGrap
   },
 
   buildExplanationDa(params) {
-    return `Grafisk: find ${params.targetY} på y-aksen, gå vandret til grafen, og derfra lodret ned til x-aksen — du rammer x = ${params.solutionX}. Algebraisk: ${lineLabel(params.a, params.b)} = ${params.targetY} giver ${params.a}x = ${params.targetY - params.b}, så x = ${params.solutionX}.`;
+    return `Grafisk: find ${params.targetY} på y-aksen, gå vandret til grafen, og derfra lodret ned til x-aksen — du rammer x = ${params.solutionX}. Algebraisk: ${lineLabel(params.a, params.b)} = ${params.targetY} giver ${coeffTerm(params.a)} = ${params.targetY - params.b}, så x = ${params.solutionX}.`;
   },
 
   buildHintsDa(params) {

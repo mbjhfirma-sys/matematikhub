@@ -2792,6 +2792,38 @@ flagged, consistent with this directive's "correct genuine findings" instruction
   NOT to have either bug — one by parameter-range analysis (their equivalent product can never be
   ±1), the other because it already used the correct helper throughout.
 
+### Real defects found and fixed during the chapter 09/10 ("Funktionsforståelse"/"Lineære
+### funktioner") batch — one systemic bug class, found 6 separate times
+
+The SAME bug class as chapter 04's `"1x"` fix recurred independently in **5 different files**,
+each with its own local `lineLabel`/`coeffTerm` copy (this codebase's established per-file-helper
+convention, not a shared module) — confirmed reachable in every case by an actual generated
+example, not just parameter-range analysis:
+- `function-graph.find-input.v1`, `function-graph.intercepts.v1`, `function-intersection.
+  find-point.v1` — each file's own local `lineLabel` showed `"1x"`/`"−1x"` for `a=±1`.
+- `function-notation.evaluate.v1`/`function-values.evaluate.v1` (sharing one file, hence one
+  shared `lineLabel`) — same bug, one fix.
+
+A SECOND, related bug class — adjacent sign characters with no parentheses, e.g. `"f(-4) =
+-3·-4-4 = 8"` or `"-14 − -8"` — was found and fixed independently in 4 places:
+`function-graph.construct.v1`, `function-notation.evaluate.v1` (substitution display, separate
+from its `lineLabel` fix above), `linear-function.intercept-from-point.v1`, and
+`linear-function.slope-from-points.v1`. Each fix parenthesizes the specific negative operand that
+was touching an adjacent `"−"` or `"-"`, matching the convention already used correctly elsewhere
+(e.g. `algebra-basics.substitute-value.v1`, `function-values.evaluate.v1`, which never had this
+bug in the first place — checked and confirmed clean).
+
+`function-values.evaluate.v1`'s `contentHash` changed in this batch purely as a side effect of
+its shared `lineLabel` fix (same file as `function-notation.evaluate.v1`) — its own output was
+already correct before and after; recorded honestly in its own review report rather than implying
+a fix that didn't happen there.
+
+One deliberate, already-justified design choice was specifically re-examined and confirmed sound,
+not a gap: `function-intersection.find-point.v1` hands the student the x-coordinate as a given
+fact and tests only the y-substitution step — the file's own doc comment explains this avoids
+duplicating `linear-equation.both-sides.v1` (HF-MAT-C-05-07), which already tests the "solve
+f(x)=g(x) for x" step elsewhere in the curriculum.
+
 Phases B–E of the Masterplan Consolidation directive (the directive's own explicit ordering) have
 NOT been started — that is the honest, current state, not an oversight:
 

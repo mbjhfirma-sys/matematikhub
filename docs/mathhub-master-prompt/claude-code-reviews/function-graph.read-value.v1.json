@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "familyId": "function-graph.read-value.v1",
+  "generatorVersion": "function-graph-read-value-v1",
+  "contentHash": "2e857f7ea2110f805ae8718eb186e3a6d97986b7751907e66eacd83414e6dbcc",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": ["HF-MAT-C-09-08"],
+  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
+  "reviewer": {
+    "kind": "claude_code_session",
+    "model": "claude-sonnet-5"
+  },
+  "findings": [
+    {
+      "criterion": "manuskript-sammenhæng",
+      "severity": "ok",
+      "note": "Matcher manuskriptets f(4)/f(2)-aflæsningseksempel nøjagtigt. Forskriften er korrekt skjult (hverken prompt eller forklaring nævner en formel) — grafen er den eneste kilde, som manuskriptets egen pointe kræver."
+    },
+    {
+      "criterion": "dansk sprogkvalitet",
+      "severity": "ok",
+      "note": "Klar formulering af aflæsningsmetoden (lodret til grafen, derefter vandret til y-aksen)."
+    },
+    {
+      "criterion": "notation",
+      "severity": "ok",
+      "note": "Ingen formel vises nogen steder — ingen af de '1x'/dobbelt-fortegns-fejl, der blev fundet i søsterfamilierne denne gennemgang, er relevante her, da intet tal vises som en koefficient."
+    },
+    {
+      "criterion": "hint-kvalitet",
+      "severity": "ok",
+      "note": "Peger på selve aflæsningsmetoden uden at afsløre facit."
+    }
+  ],
+  "mathVerificationSnapshot": {
+    "passed": true,
+    "samplesChecked": 81,
+    "hasIndependentReferenceCheck": true,
+    "boundaryCasesChecked": 0,
+    "mathVerificationStatus": "verified"
+  },
+  "verdict": "approve",
+  "summary": "Matcher manuskriptets grafaflæsningsmetode nøjagtigt. Ingen fund.",
+  "knownLimitations": [
+    "Genererer kun forskrifter der kan aflæses EKSAKT på gitteret, aldrig manuskriptets eget ≈-tilnærmelsestilfælde (fx 'cirka 7,4') — kræver en visuel estimeringsopgave, der ikke er bygget endnu. Allerede dokumenteret i familiens egen fil-kommentar."
+  ],
+  "reviewedAt": "2026-12-03T06:38:06.052Z"
+}

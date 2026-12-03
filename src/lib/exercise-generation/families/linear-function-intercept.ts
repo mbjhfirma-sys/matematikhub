@@ -69,7 +69,12 @@ export const linearFunctionInterceptFromPointFamily: ExerciseFamilyDefinition<In
 
   buildExplanationDa(params) {
     const ax = params.a * params.x;
-    return `Indsæt punktet i forskriften f(x) = ax + b: ${params.y} = ${params.a} · ${params.x} + b, altså ${params.y} = ${ax} + b. Så er b = ${params.y} − ${ax} = ${params.b}.`;
+    // Confirmed readability defect: "b = y − ax" showed as e.g.
+    // "b = -8 − -5" when ax is negative — the "−" subtraction operator
+    // directly touching ax's own bare "-5" reads as two sign characters
+    // in a row. Parenthesizing a negative ax avoids the clash.
+    const axDisplay = ax < 0 ? `(${ax})` : `${ax}`;
+    return `Indsæt punktet i forskriften f(x) = ax + b: ${params.y} = ${params.a} · ${params.x} + b, altså ${params.y} = ${ax} + b. Så er b = ${params.y} − ${axDisplay} = ${params.b}.`;
   },
 
   buildHintsDa(params) {

@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "familyId": "function-table.complete.v1",
+  "generatorVersion": "function-table-complete-v1",
+  "contentHash": "70bb60dfc0376b5d2ed2ff71e6ab27924758e86b90f2e280b25aa7d240d0cdb4",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": ["HF-MAT-C-09-06"],
+  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
+  "reviewer": {
+    "kind": "claude_code_session",
+    "model": "claude-sonnet-5"
+  },
+  "findings": [
+    {
+      "criterion": "manuskript-sammenhæng",
+      "severity": "ok",
+      "note": "Matcher manuskriptets værditabel-eksempel nøjagtigt, inklusive den eksplicit fremhævede 'brug ikke mønstret, beregn fra forskriften'-advarsel — hintet gentager netop denne advarsel."
+    },
+    {
+      "criterion": "dansk sprogkvalitet",
+      "severity": "ok",
+      "note": "Klar tabel-visning og forklaring."
+    },
+    {
+      "criterion": "notation",
+      "severity": "ok",
+      "note": "Tabellen og facitparenteserne ('(1)', '(4)') er konsistente og letlæselige."
+    },
+    {
+      "criterion": "hint-kvalitet",
+      "severity": "ok",
+      "note": "Peger på at bruge forskriften i stedet for mønstret, uden at afsløre facit."
+    }
+  ],
+  "mathVerificationSnapshot": {
+    "passed": true,
+    "samplesChecked": 81,
+    "hasIndependentReferenceCheck": true,
+    "boundaryCasesChecked": 0,
+    "mathVerificationStatus": "verified"
+  },
+  "verdict": "approve",
+  "summary": "Matcher manuskriptets værditabel-anti-mønster-pointe nøjagtigt. Ingen fund.",
+  "knownLimitations": [],
+  "reviewedAt": "2026-12-03T06:38:06.052Z"
+}

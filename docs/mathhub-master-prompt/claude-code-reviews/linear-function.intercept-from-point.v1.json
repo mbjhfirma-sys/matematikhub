@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "familyId": "linear-function.intercept-from-point.v1",
+  "generatorVersion": "linear-function-intercept-from-point-v1",
+  "contentHash": "fb80ca33d3680c9e97ca4996fc0f3bdcfb02dc93ce14f8bee25446536d39b0a6",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": ["HF-MAT-C-10-03"],
+  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
+  "reviewer": {
+    "kind": "claude_code_session",
+    "model": "claude-sonnet-5"
+  },
+  "findings": [
+    {
+      "criterion": "notation",
+      "severity": "blocking",
+      "status": "fixed_during_review",
+      "note": "RETTET under denne gennemgang (contentHash ovenfor er af den RETTEDE kode): buildExplanationDa viste fx 'b = -8 − -5 = -3' — subtraktionstegnet '−' direkte mod ax's eget bare fortegn, to fortegnstegn i rap, nået når a·x er negativt (bekræftet i et faktisk eksempel). Rettet til at sætte parentes om et negativt ax."
+    },
+    {
+      "criterion": "manuskript-sammenhæng",
+      "severity": "ok",
+      "note": "Matcher manuskriptets 'f(0)=b for enhver lineær funktion'-pointe, men tester den via den omvendte vej (givet a og et punkt der IKKE er skæringspunktet, find b) — matcher lektionens eget navngivne mål nøjagtigt ('bestem b, når a og et punkt (der ikke er skæringspunktet) er givet')."
+    },
+    {
+      "criterion": "dansk sprogkvalitet",
+      "severity": "ok",
+      "note": "Klar forklaring af indsættelse og isolering af b."
+    },
+    {
+      "criterion": "hint-kvalitet",
+      "severity": "ok",
+      "note": "Peger på metoden (indsæt, isolér b) uden at afsløre facit."
+    }
+  ],
+  "mathVerificationSnapshot": {
+    "passed": true,
+    "samplesChecked": 81,
+    "hasIndependentReferenceCheck": true,
+    "boundaryCasesChecked": 0,
+    "mathVerificationStatus": "verified"
+  },
+  "verdict": "approve",
+  "summary": "Et reelt notationsfund (to sammenhængende fortegnstegn) er rettet under denne gennemgang. Matematikken var allerede korrekt og matcher lektionens specifikke 'omvendte' målformulering.",
+  "knownLimitations": [],
+  "reviewedAt": "2026-12-03T06:38:06.052Z"
+}

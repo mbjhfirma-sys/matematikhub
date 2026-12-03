@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "familyId": "function-graph.construct.v1",
+  "generatorVersion": "function-graph-construct-v1",
+  "contentHash": "0eb3619ade8f9cf7dc8a2f77fa3befa3af0d7ab72446d6cb2c78dc352e81fbf6",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": ["HF-MAT-C-09-07"],
+  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
+  "reviewer": {
+    "kind": "claude_code_session",
+    "model": "claude-sonnet-5"
+  },
+  "findings": [
+    {
+      "criterion": "notation",
+      "severity": "blocking",
+      "status": "fixed_during_review",
+      "note": "RETTET under denne gennemgang (contentHash ovenfor er af den RETTEDE kode): buildExplanationDa viste fx 'f(-4) = -3·-4-4 = 8' — tre fortegnstegn i rap uden parenteser, når både a og targetX var negative (et reelt, nået tilfælde). Rettet til at sætte parentes om et negativt a/targetX og bruge en eksplicit '+'/'−'-separator for b, konsistent med andre familiers substitutionsvisning."
+    },
+    {
+      "criterion": "manuskript-sammenhæng",
+      "severity": "ok",
+      "note": "Matcher manuskriptets f(x)=x+2-eksempel (beregn, placér punkt) nøjagtigt; den lineære afgrænsning (ingen g(x)=x²-sag her) er korrekt og bevidst, per familiens egen dokumentation."
+    },
+    {
+      "criterion": "dansk sprogkvalitet",
+      "severity": "ok",
+      "note": "Klar formulering."
+    },
+    {
+      "criterion": "hint-kvalitet",
+      "severity": "ok",
+      "note": "To hints peger på substitutionsmetoden og hvilken koordinat der er hvilken, uden at afsløre facit."
+    }
+  ],
+  "mathVerificationSnapshot": {
+    "passed": true,
+    "samplesChecked": 81,
+    "hasIndependentReferenceCheck": true,
+    "boundaryCasesChecked": 0,
+    "mathVerificationStatus": "verified"
+  },
+  "verdict": "approve",
+  "summary": "Et reelt notationsfund (tre sammenhængende fortegnstegn i en substitutionsvisning) er rettet under denne gennemgang. Matematikken var allerede korrekt.",
+  "knownLimitations": [],
+  "reviewedAt": "2026-12-03T06:38:06.052Z"
+}

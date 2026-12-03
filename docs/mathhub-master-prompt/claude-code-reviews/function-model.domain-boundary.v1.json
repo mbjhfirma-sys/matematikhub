@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "familyId": "function-model.domain-boundary.v1",
+  "generatorVersion": "function-model-domain-boundary-v1",
+  "contentHash": "1e32009a6b7fbe9efd6108c3f2da7a82863b8b30aedea76f580fdb1c6c3985c1",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": ["HF-MAT-C-09-11"],
+  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
+  "reviewer": {
+    "kind": "claude_code_session",
+    "model": "claude-sonnet-5"
+  },
+  "findings": [
+    {
+      "criterion": "manuskript-sammenhæng",
+      "severity": "ok",
+      "note": "Matcher manuskriptets vandtank-eksempel (V(t)=120-5t) nøjagtigt, inklusive interval-notationen [a;b] og pointen om, at forskriften kan beregnes uden for det relevante interval uden at give mening."
+    },
+    {
+      "criterion": "dansk sprogkvalitet",
+      "severity": "ok",
+      "note": "Klar forklaring af hvorfor t>grænsen ikke giver mening i denne sammenhæng."
+    },
+    {
+      "criterion": "notation",
+      "severity": "ok",
+      "note": "Interval-notation [0; N] er korrekt og konsistent."
+    },
+    {
+      "criterion": "hint-kvalitet",
+      "severity": "ok",
+      "note": "Peger på at sætte udtrykket lig med 0, uden at afsløre facit."
+    }
+  ],
+  "mathVerificationSnapshot": {
+    "passed": true,
+    "samplesChecked": 81,
+    "hasIndependentReferenceCheck": true,
+    "boundaryCasesChecked": 0,
+    "mathVerificationStatus": "verified"
+  },
+  "verdict": "approve",
+  "summary": "Matcher manuskriptets model-gyldighedsinterval-eksempel nøjagtigt. Ingen fund.",
+  "knownLimitations": [],
+  "reviewedAt": "2026-12-03T06:38:06.052Z"
+}

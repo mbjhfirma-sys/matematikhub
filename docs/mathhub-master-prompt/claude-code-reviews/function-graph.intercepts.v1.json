@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "familyId": "function-graph.intercepts.v1",
+  "generatorVersion": "function-graph-intercepts-v1",
+  "contentHash": "3b7128972a84d788cf09397aff310a1595cab4276b0edb59cc1c8271ac65cbdc",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": ["HF-MAT-C-09-12"],
+  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
+  "reviewer": {
+    "kind": "claude_code_session",
+    "model": "claude-sonnet-5"
+  },
+  "findings": [
+    {
+      "criterion": "notation",
+      "severity": "blocking",
+      "status": "fixed_during_review",
+      "note": "RETTET under denne gennemgang (contentHash ovenfor er af den RETTEDE kode): denne fils egen lokale lineLabel havde samme '1x'-fejl som function-graph.find-input.v1 og function-intersection.find-point.v1 — bekræftet i et faktisk genereret eksempel ('f(x) = 1x − 1'). Rettet til at bruge korrekt koefficientformatering."
+    },
+    {
+      "criterion": "manuskript-sammenhæng",
+      "severity": "ok",
+      "note": "Matcher manuskriptets f(x)=2x−6-eksempel nøjagtigt, inklusive den eksplicit fremhævede forskel mellem nulpunkt (kun x) og skæringspunkt med y-aksen (hele punktet (0, f(0)))."
+    },
+    {
+      "criterion": "dansk sprogkvalitet",
+      "severity": "ok",
+      "note": "Klar forklaring, der eksplicit understreger 'Det er KUN x-værdien' for nulpunktet."
+    },
+    {
+      "criterion": "hint-kvalitet",
+      "severity": "ok",
+      "note": "Peger på metoden (sæt f(x)=0 / sæt x=0) uden at afsløre facit."
+    }
+  ],
+  "mathVerificationSnapshot": {
+    "passed": true,
+    "samplesChecked": 81,
+    "hasIndependentReferenceCheck": true,
+    "boundaryCasesChecked": 0,
+    "mathVerificationStatus": "verified"
+  },
+  "verdict": "approve",
+  "summary": "Samme '1x'-fejlklasse som fundet i to søsterfamilier denne gennemgang, rettet her uafhængigt (hver fil har sin egen lokale lineLabel-kopi).",
+  "knownLimitations": [],
+  "reviewedAt": "2026-12-03T06:38:06.052Z"
+}

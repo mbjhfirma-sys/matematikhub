@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "familyId": "function-intersection.find-point.v1",
+  "generatorVersion": "function-intersection-find-point-v1",
+  "contentHash": "90624a016db77b016795e16416202162713ce19683cff26318b2ee8936f647e7",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": ["HF-MAT-C-09-13"],
+  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
+  "reviewer": {
+    "kind": "claude_code_session",
+    "model": "claude-sonnet-5"
+  },
+  "findings": [
+    {
+      "criterion": "notation",
+      "severity": "blocking",
+      "status": "fixed_during_review",
+      "note": "RETTET under denne gennemgang (contentHash ovenfor er af den RETTEDE kode): denne fils egen lokale lineLabel havde samme '1x'-fejl som de to søsterfamilier — bekræftet i et faktisk genereret eksempel ('f(x) = 1x − 2'). Rettet til at bruge korrekt koefficientformatering."
+    },
+    {
+      "criterion": "manuskript-sammenhæng",
+      "severity": "ok",
+      "note": "Familien giver bevidst x-værdien ('Du har allerede fundet, at f(x)=g(x) netop når x=...') og tester kun y-substitutionen — eksplicit dokumenteret i filens egen kommentar som en bevidst, ikke-duplikerende afgrænsning mod linear-equation.both-sides.v1 (HF-MAT-C-05-07), som allerede tester selve 'saml x-led og løs'-trinnet. En velovervejet, forsvarlig designbeslutning, ikke en dækningsbrist."
+    },
+    {
+      "criterion": "dansk sprogkvalitet",
+      "severity": "ok",
+      "note": "Klar formulering, matcher manuskriptets abonnements-eksempel (begge forskrifter, fælles pris)."
+    },
+    {
+      "criterion": "hint-kvalitet",
+      "severity": "ok",
+      "note": "Peger på substitutionsmetoden uden at afsløre facit. Misconception-feedback dækker netop den fremhævede 'svarer med x igen'-fejl."
+    }
+  ],
+  "mathVerificationSnapshot": {
+    "passed": true,
+    "samplesChecked": 81,
+    "hasIndependentReferenceCheck": true,
+    "boundaryCasesChecked": 0,
+    "mathVerificationStatus": "verified"
+  },
+  "verdict": "approve",
+  "summary": "Samme '1x'-fejlklasse som fundet i to søsterfamilier denne gennemgang, rettet her uafhængigt. Familiens bevidste 'kun y, ikke x'-afgrænsning er allerede begrundet og forsvarlig.",
+  "knownLimitations": [],
+  "reviewedAt": "2026-12-03T06:38:06.052Z"
+}

@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "familyId": "function-values.evaluate.v1",
+  "generatorVersion": "function-values-evaluate-v1",
+  "contentHash": "ff4f88b3eb7d1257d840a9aa22ea8ccd9ebc2a647f5f1d5f7fd4a1b53cb76695",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": ["HF-MAT-C-09-05", "HF-MAT-C-09-10"],
+  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
+  "reviewer": {
+    "kind": "claude_code_session",
+    "model": "claude-sonnet-5"
+  },
+  "findings": [
+    {
+      "criterion": "notation",
+      "severity": "ok",
+      "note": "contentHash ovenfor ændrede sig under denne gennemgang, men IKKE pga. en fejl i denne familie — den deler sin lokale lineLabel-hjælpefunktion med function-notation.evaluate.v1 i samme fil, og den funktion blev rettet for en '1x'-fejl, der var reel og nået i den ANDEN familie. Denne families egne substitutionsvisninger (fx 'f(4) = -2·(4)-4 = -12', 'f(-1) = -3·(-1)-3 = 0') var allerede korrekt parenthesiserede inden gennemgangen og er uændret i substans."
+    },
+    {
+      "criterion": "manuskript-sammenhæng",
+      "severity": "ok",
+      "note": "Dækker manuskriptets fulde scope: lineær substitution, negativt input med parentes, kvadratisk forskrift, OG en praktisk cykeludlejnings-sammenhæng med en anden variabel (t). Multi-lesson-code-dækningen (09-05 og 09-10) bekræftet aktiv: samplesChecked=162, dobbelt det normale, viser at begge lektionskontekster faktisk afprøves."
+    },
+    {
+      "criterion": "dansk sprogkvalitet",
+      "severity": "ok",
+      "note": "Klar formulering, inklusive korrekt enhed (kr.) i den praktiske sammenhæng."
+    },
+    {
+      "criterion": "hint-kvalitet",
+      "severity": "ok",
+      "note": "Peger på substitutionsmetoden uden at afsløre facit."
+    }
+  ],
+  "mathVerificationSnapshot": {
+    "passed": true,
+    "samplesChecked": 162,
+    "hasIndependentReferenceCheck": true,
+    "boundaryCasesChecked": 0,
+    "mathVerificationStatus": "verified"
+  },
+  "verdict": "approve",
+  "summary": "Allerede korrekt formateret og fuldt matchende manuskriptets scope (lineær, kvadratisk, praktisk). contentHash-ændringen er et biprodukt af en delt hjælpefunktions-rettelse i søsterfamilien, ikke en indholdsændring her.",
+  "knownLimitations": [],
+  "reviewedAt": "2026-12-03T06:38:06.052Z"
+}

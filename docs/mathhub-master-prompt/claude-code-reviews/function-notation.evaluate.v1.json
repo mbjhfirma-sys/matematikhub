@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "familyId": "function-notation.evaluate.v1",
+  "generatorVersion": "function-notation-evaluate-v1",
+  "contentHash": "746f0d4bb5ba62948821982bd46aae0139cf85f7b2485d1577a2fcb614f86443",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": ["HF-MAT-C-09-03"],
+  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
+  "reviewer": {
+    "kind": "claude_code_session",
+    "model": "claude-sonnet-5"
+  },
+  "findings": [
+    {
+      "criterion": "notation",
+      "severity": "blocking",
+      "status": "fixed_during_review",
+      "note": "RETTET under denne gennemgang (contentHash ovenfor er af den RETTEDE kode), to fund: (1) den delte lineLabel i denne fil (bruges også af function-values.evaluate.v1) havde '1x'-fejlen; (2) buildExplanationDa viste fx 'f(-3) = -4·-3-1 = 11' — tre fortegnstegn i rap uden parenteser, nået når a og inputX begge er negative. Begge rettet, med samme konvention som de øvrige familier fundet denne gennemgang."
+    },
+    {
+      "criterion": "manuskript-sammenhæng",
+      "severity": "ok",
+      "note": "Matcher manuskriptets f(x)=2x+3-eksempel nøjagtigt, inklusive den eksplicit fremhævede 'f(x) betyder ikke f gange x'-pointe."
+    },
+    {
+      "criterion": "dansk sprogkvalitet",
+      "severity": "ok",
+      "note": "Hver forklaring gentager eksplicit 'ikke f ganget med N' — matcher manuskriptets egen advarsel mod denne specifikke misforståelse."
+    },
+    {
+      "criterion": "hint-kvalitet",
+      "severity": "ok",
+      "note": "Peger på substitutionsmetoden uden at afsløre facit."
+    }
+  ],
+  "mathVerificationSnapshot": {
+    "passed": true,
+    "samplesChecked": 81,
+    "hasIndependentReferenceCheck": true,
+    "boundaryCasesChecked": 0,
+    "mathVerificationStatus": "verified"
+  },
+  "verdict": "approve",
+  "summary": "To reelle, reproducerbare notationsfund (en delt '1x'-fejl, og tre sammenhængende fortegnstegn i en substitution) er rettet under denne gennemgang. Matematikken og den pædagogiske pointe om f(x) vs. f·x var allerede korrekt.",
+  "knownLimitations": [],
+  "reviewedAt": "2026-12-03T06:38:06.052Z"
+}

@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "familyId": "linear-function.slope-from-points.v1",
+  "generatorVersion": "linear-function-slope-from-points-v1",
+  "contentHash": "4ee56565218dc052ccf30d18f7f7da2952bbc847b2c1a099448965aa764d786f",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": ["HF-MAT-C-10-02"],
+  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
+  "reviewer": {
+    "kind": "claude_code_session",
+    "model": "claude-sonnet-5"
+  },
+  "findings": [
+    {
+      "criterion": "notation",
+      "severity": "blocking",
+      "status": "fixed_during_review",
+      "note": "RETTET under denne gennemgang (contentHash ovenfor er af den RETTEDE kode): buildExplanationDa viste fx '(-14 − -8)/(0 − -2)' — samme 'to fortegnstegn i rap'-mønster som linear-function.intercept-from-point.v1, nået når y1/x1 er negative. Rettet til at sætte parentes om et negativt y1/x1."
+    },
+    {
+      "criterion": "manuskript-sammenhæng",
+      "severity": "ok",
+      "note": "Matcher manuskriptets hældningstrekant-eksempel (fra (0,2) til (1,5), a=3) og dækker negativ hældning korrekt, matcher lektionens eget 'a kan beregnes mellem ethvert punktpar'-pointe."
+    },
+    {
+      "criterion": "dansk sprogkvalitet",
+      "severity": "ok",
+      "note": "Klar formulering, bruger konsekvent y₂/y₁/x₂/x₁-notation."
+    },
+    {
+      "criterion": "hint-kvalitet",
+      "severity": "ok",
+      "note": "Peger på formlen uden at afsløre facit. Misconception-feedback dækker den fremhævede run-over-rise-forveksling."
+    }
+  ],
+  "mathVerificationSnapshot": {
+    "passed": true,
+    "samplesChecked": 81,
+    "hasIndependentReferenceCheck": true,
+    "boundaryCasesChecked": 0,
+    "mathVerificationStatus": "verified"
+  },
+  "verdict": "approve",
+  "summary": "Samme fortegns-notationsfejlklasse som fundet i søsterfamilien intercept-from-point.v1, rettet her uafhængigt. Matematikken var allerede korrekt.",
+  "knownLimitations": [],
+  "reviewedAt": "2026-12-03T06:38:06.052Z"
+}

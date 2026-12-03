@@ -37,9 +37,16 @@ function validateParams(params: FunctionGraphInterceptsParams): string[] {
   return issues;
 }
 
+/** "x"/"−x" for |a|=1, never the literal "1x"/"−1x" a bare `${a}x` would
+ * produce — confirmed reachable (a is drawn from -4..4 excluding 0, so
+ * ±1 is a real case: an example generated during review showed
+ * "f(x) = 1x − 1"). */
 function lineLabel(a: number, b: number): string {
-  if (b === 0) return `${a}x`;
-  return b > 0 ? `${a}x + ${b}` : `${a}x − ${Math.abs(b)}`;
+  const magnitude = Math.abs(a);
+  const digits = magnitude === 1 ? "" : `${magnitude}`;
+  const term = `${a < 0 ? "−" : ""}${digits}x`;
+  if (b === 0) return term;
+  return b > 0 ? `${term} + ${b}` : `${term} − ${Math.abs(b)}`;
 }
 
 const MAX_GENERATION_ATTEMPTS = 20;

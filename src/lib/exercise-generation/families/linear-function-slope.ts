@@ -70,7 +70,13 @@ export const linearFunctionSlopeFromPointsFamily: ExerciseFamilyDefinition<Slope
   buildExplanationDa(params) {
     const dy = params.y2 - params.y1;
     const dx = params.x2 - params.x1;
-    return `Hældningskoefficienten er a = (y₂ − y₁)/(x₂ − x₁) = (${params.y2} − ${params.y1})/(${params.x2} − ${params.x1}) = ${dy}/${dx} = ${params.a}.`;
+    // Confirmed readability defect: a negative y1/x1 showed as e.g.
+    // "(-14 − -8)/(0 − -2)" — the "−" subtraction operator directly
+    // touching the subtrahend's own bare "-8" reads as two sign
+    // characters in a row. Parenthesizing a negative subtrahend avoids it.
+    const y1Display = params.y1 < 0 ? `(${params.y1})` : `${params.y1}`;
+    const x1Display = params.x1 < 0 ? `(${params.x1})` : `${params.x1}`;
+    return `Hældningskoefficienten er a = (y₂ − y₁)/(x₂ − x₁) = (${params.y2} − ${y1Display})/(${params.x2} − ${x1Display}) = ${dy}/${dx} = ${params.a}.`;
   },
 
   buildHintsDa() {

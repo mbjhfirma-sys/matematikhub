@@ -72,7 +72,17 @@ export const functionGraphConstructFamily: ExerciseFamilyDefinition<FunctionGrap
   },
 
   buildExplanationDa(params) {
-    return `f(${params.targetX}) = ${params.a}·${params.targetX}${params.b >= 0 ? "+" : ""}${params.b} = ${params.targetY}. Punktet (${params.targetX}, ${params.targetY}) ligger derfor på grafen for f.`;
+    // Confirmed readability defect: with a and targetX both negative (a
+    // real, reachable case) this used to concatenate bare numbers with no
+    // separator or parentheses — "f(-4) = -3·-4-4 = 8" — three sign
+    // characters in a row. Parenthesizing the substituted value and using
+    // an explicit "+"/"−" separator for b (never just its own bare sign)
+    // matches the convention already used elsewhere in this codebase for
+    // displaying a substitution.
+    const aDisplay = params.a < 0 ? `(${params.a})` : `${params.a}`;
+    const xDisplay = params.targetX < 0 ? `(${params.targetX})` : `${params.targetX}`;
+    const bSuffix = params.b === 0 ? "" : params.b > 0 ? ` + ${params.b}` : ` − ${Math.abs(params.b)}`;
+    return `f(${params.targetX}) = ${aDisplay}·${xDisplay}${bSuffix} = ${params.targetY}. Punktet (${params.targetX}, ${params.targetY}) ligger derfor på grafen for f.`;
   },
 
   buildHintsDa(params) {
