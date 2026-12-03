@@ -2718,6 +2718,57 @@ steps, in order:
    priorities (not yet started this pass): the shared visualization registry, Visualization Studio,
    continuous adaptive Udforsk learning, and the remaining HF Matematik C curriculum.
 
+## Known Limitations Backlog
+
+"COMPLETE EDUCATIONAL REVIEWS AND RESUME PRODUCT DEVELOPMENT" directive: "keep documented
+educational coverage limitations in the implementation queue so they are eventually addressed
+rather than permanently accepted as complete lessons." A `knownLimitations` entry inside a review
+report is discoverable only by opening that one file — this section is the actual queue. Each item
+below names the family, the real gap, and what closing it would require. None of these block
+publication (each family correctly teaches a genuine sub-skill; the gap is narrower-than-full
+breadth, not a wrong answer or a misleading exercise) — but none should be mistaken for "this
+lesson's full learning objective is covered," either.
+
+1. **`linear-equation.both-sides.v1`** (HF-MAT-C-05-07) — never generates the degenerate
+   "no solution" (e.g. `0=3`) or "infinitely many solutions" (`0=0`) cases the manuscript
+   explicitly teaches. Needs a `categorical` (or similar classification) answer kind to represent a
+   non-numeric outcome — `DecimalField` structurally cannot. Candidate for the same
+   interaction-type expansion Priority 2 (Visualization Studio) is meant to deliver.
+2. **`linear-equation.recognize-form.v1`** (HF-MAT-C-05-02) — only ever presents an equation
+   already in clean standard form; never tests the lesson's own named "recognize whether this IS a
+   first-degree equation" (vs. a power equation) or "reduce x-on-both-sides into standard form"
+   abilities. Needs either a classification answer kind or a second family covering the
+   reduction step.
+3. **`linear-equation.word-problem.v1`** (HF-MAT-C-05-13) — grades only the final number; the
+   manuscript's explicit "answer with words and the correct unit" step is never asked for or
+   checked. Needs a free-text/structured answer kind with unit-matching, not just a bare number.
+4. **`linear-function.read-graph.v1`** (HF-MAT-C-10-05) — generates only integer slopes; the
+   manuscript's own non-integer examples (a=1.5, a=−4/3) are out of scope. Already pre-documented
+   in the lesson context's own `excludedConcepts` as needing "en visuel estimeringsopgave, der ikke
+   er bygget endnu" (a visual estimation exercise not yet built) — restated here so it surfaces in
+   the queue, not just in that one file.
+
+5. **`formula-basics.identify-components.v1`** (HF-MAT-C-06-01) — tests only "substitute and
+   compute" (one of 06-01's three named abilities), never "identify variables/constants" or
+   "explain each letter's meaning and unit" — the other two. Heavily overlaps in task-type with
+   `formula-basics.substitute.v1` (06-02). Needs a free-text/categorical answer kind to test
+   naming/explaining a letter's role.
+6. **`formula-basics.substitute.v1`** (HF-MAT-C-06-02) — never exercises the manuscript's own
+   unit-conversion step (e.g. minutes → hours before substituting); both substituted quantities are
+   always given in the same unit already. Needs mixed-unit params plus a unit-aware answer check.
+7. **`formula-rearrange.isolate-fraction.v1`** (HF-MAT-C-06-04) and
+   **`formula-rearrange.isolate-power-root.v1`** (HF-MAT-C-06-05) — each draws from exactly 2
+   completely fixed templates with zero numeric/letter variation — every instance of a given
+   template is byte-for-byte identical. Low repeated-practice value. Needs varied letters or an
+   added constant term per template.
+8. **`formula-model.from-text.v1`** (HF-MAT-C-06-06) — tests only "construct the formula from
+   text," never the manuscript's other two named abilities ("use the formula to compute a value at
+   a given time" and "find when the quantity is exhausted, and assess the validity domain"). Needs
+   a second exercise stage/family covering the formula's application, not just its construction.
+
+New entries get appended here as later review batches find more of the same kind of gap — this
+list is the actual backlog, not the individual JSON reports.
+
 Phases B–E of the Masterplan Consolidation directive (the directive's own explicit ordering) have
 NOT been started — that is the honest, current state, not an oversight:
 

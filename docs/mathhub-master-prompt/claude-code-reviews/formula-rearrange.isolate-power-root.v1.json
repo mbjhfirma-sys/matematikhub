@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "familyId": "formula-rearrange.isolate-power-root.v1",
+  "generatorVersion": "formula-rearrange-v1",
+  "contentHash": "4f792a8fc4a38a3dd8bcfc841a54f819e73948ce99e4e2455f94e45f42c250bc",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": ["HF-MAT-C-06-05"],
+  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
+  "reviewer": {
+    "kind": "claude_code_session",
+    "model": "claude-sonnet-5"
+  },
+  "findings": [
+    {
+      "criterion": "manuskript-sammenhæng",
+      "severity": "ok",
+      "note": "De to templates (A=πr²→r=√(A/π), V=l³→l=∛V) matcher manuskriptets to eksempler nøjagtigt. Opgaveteksten eksplicit kræver r>0 for cirkel-templaten, matchende manuskriptets pointe om kun at vælge den positive, fysisk meningsfulde løsning."
+    },
+    {
+      "criterion": "dansk sprogkvalitet",
+      "severity": "ok",
+      "note": "Klar forklaring, nævner eksplicit valget af kun den positive rod for en geometrisk størrelse."
+    },
+    {
+      "criterion": "notation",
+      "severity": "ok",
+      "note": "Rodtegn (√, ∛) og potensnotation er korrekt."
+    },
+    {
+      "criterion": "hint-kvalitet",
+      "severity": "ok",
+      "note": "Peger på at kigge på eksponenten og vælge den rigtige rod, uden at afsløre svaret."
+    }
+  ],
+  "mathVerificationSnapshot": {
+    "passed": true,
+    "samplesChecked": 81,
+    "hasIndependentReferenceCheck": true,
+    "boundaryCasesChecked": 0,
+    "mathVerificationStatus": "verified"
+  },
+  "verdict": "approve",
+  "summary": "Korrekt matematik og notation, inklusive den fysisk-meningsfulde-løsning-pointe. Samme variationsbegrænsning som isolate-fraction.v1 noteret nedenfor.",
+  "knownLimitations": [
+    "Begge templates (circle-area, cube-volume) er HELT fikserede — ingen tal eller bogstaver varierer, så hver opgaveinstans er ordret identisk hver gang den trækkes. Se samme fund for formula-rearrange.isolate-fraction.v1."
+  ],
+  "reviewedAt": "2026-12-03T06:38:06.052Z"
+}

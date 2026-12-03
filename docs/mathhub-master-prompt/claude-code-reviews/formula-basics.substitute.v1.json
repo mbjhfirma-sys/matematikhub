@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "familyId": "formula-basics.substitute.v1",
+  "generatorVersion": "formula-basics-v1",
+  "contentHash": "48dc7017eaee971b7437a08a643031f9f2d0ab1bc8f53ba48bd0cafbcadfd481",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": ["HF-MAT-C-06-02"],
+  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
+  "reviewer": {
+    "kind": "claude_code_session",
+    "model": "claude-sonnet-5"
+  },
+  "findings": [
+    {
+      "criterion": "manuskript-sammenhæng",
+      "severity": "ok",
+      "note": "Matcher manuskriptets trekantareal-eksempel (T=½hg) nøjagtigt, inklusive 'gang med en halv = dividér med 2'-pointen."
+    },
+    {
+      "criterion": "dansk sprogkvalitet",
+      "severity": "ok",
+      "note": "Klar forklaring med samme to-trins struktur som manuskriptet (gang sammen, tag halvdelen)."
+    },
+    {
+      "criterion": "notation",
+      "severity": "ok",
+      "note": "T = ½·h·g er korrekt noteret og konsistent gennem alle eksempler."
+    },
+    {
+      "criterion": "hint-kvalitet",
+      "severity": "ok",
+      "note": "Peger på metoden (gang, så halvér) uden at afsløre facit."
+    }
+  ],
+  "mathVerificationSnapshot": {
+    "passed": true,
+    "samplesChecked": 81,
+    "hasIndependentReferenceCheck": true,
+    "boundaryCasesChecked": 0,
+    "mathVerificationStatus": "verified"
+  },
+  "verdict": "approve",
+  "summary": "Matcher manuskriptets trekantareal-eksempel præcist. Dækker kerne-substitutionsfærdigheden korrekt.",
+  "knownLimitations": [
+    "Lektionens egne to andre navngivne mål (enhedsomregning før indsættelse, fx minutter til timer; angive resultatet med korrekt enhed) testes ikke — generatoren bruger altid samme enhed for begge indsatte størrelser og svarnøglen er en ren DecimalField uden enhedskrav. En reel enheds-omregningsopgave (som manuskriptets v=s/t-eksempel) ville kræve enten blandede enheder i params eller en svartype der tjekker den angivne enhed."
+  ],
+  "reviewedAt": "2026-12-03T06:38:06.052Z"
+}

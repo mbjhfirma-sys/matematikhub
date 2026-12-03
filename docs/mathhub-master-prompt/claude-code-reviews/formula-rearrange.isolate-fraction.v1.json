@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "familyId": "formula-rearrange.isolate-fraction.v1",
+  "generatorVersion": "formula-rearrange-v1",
+  "contentHash": "5738306ffe37d592da152305357f3e260e3fd0fa69c9819527be020808921ead",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": ["HF-MAT-C-06-04"],
+  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
+  "reviewer": {
+    "kind": "claude_code_session",
+    "model": "claude-sonnet-5"
+  },
+  "findings": [
+    {
+      "criterion": "manuskript-sammenhæng",
+      "severity": "minor",
+      "note": "De to templates (A=½hg→h=2A/g, v=s/t→t=s/v) matcher manuskriptets to eksempler nøjagtigt, inklusive den eksplicit fremhævede 'gang med 2, dividér ikke'-fejl. Se knownLimitations for en reel variations-begrænsning."
+    },
+    {
+      "criterion": "dansk sprogkvalitet",
+      "severity": "ok",
+      "note": "Klar forklaring, matcher manuskriptets to-trins fremgangsmåde."
+    },
+    {
+      "criterion": "notation",
+      "severity": "ok",
+      "note": "Korrekt EquationField-svartype for en omskrevet formel som svar."
+    },
+    {
+      "criterion": "hint-kvalitet",
+      "severity": "ok",
+      "note": "Peger specifikt på den typiske fejl (gange, ikke dividere, med brøkfaktoren) uden at afsløre svaret."
+    }
+  ],
+  "mathVerificationSnapshot": {
+    "passed": true,
+    "samplesChecked": 81,
+    "hasIndependentReferenceCheck": true,
+    "boundaryCasesChecked": 0,
+    "mathVerificationStatus": "verified"
+  },
+  "verdict": "approve",
+  "summary": "Korrekt matematik, notation og en pædagogisk velvalgt fejl-fremhævning. En reel, mindre variationsbegrænsning noteret nedenfor.",
+  "knownLimitations": [
+    "Begge templates (half-product, quotient) er HELT fikserede — ingen tal eller bogstaver varierer inden for en template, så hver af de to mulige opgaveinstanser er ordret identisk hver gang den trækkes. Samme begrænsning gælder formula-rearrange.isolate-power-root.v1. Lav øvelsesvariation for gentagen praksis; en fremtidig udvidelse kunne variere bogstavnavne eller tilføje et konstant led."
+  ],
+  "reviewedAt": "2026-12-03T06:38:06.052Z"
+}

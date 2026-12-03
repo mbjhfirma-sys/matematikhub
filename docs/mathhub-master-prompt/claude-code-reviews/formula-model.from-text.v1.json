@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "familyId": "formula-model.from-text.v1",
+  "generatorVersion": "formula-model-v1",
+  "contentHash": "91e17b8fc05f2c12508f5f508590d6f2c2150b27e82682dc33492c5ceb982a7a",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": ["HF-MAT-C-06-06"],
+  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
+  "reviewer": {
+    "kind": "claude_code_session",
+    "model": "claude-sonnet-5"
+  },
+  "findings": [
+    {
+      "criterion": "manuskript-sammenhæng",
+      "severity": "ok",
+      "note": "Begge skabeloner (vandtank, have) matcher manuskriptets egne to eksempler struktur for struktur (startværdi minus fast ændring gange x), med reel numerisk variation (startværdi og rate varierer uafhængigt)."
+    },
+    {
+      "criterion": "dansk sprogkvalitet",
+      "severity": "ok",
+      "note": "Klar, naturlig opgavetekst; eksplicit instruktion om hvilket bogstav der skal bruges for den ukendte."
+    },
+    {
+      "criterion": "notation",
+      "severity": "ok",
+      "note": "Formelsvaret (fx '200 − 7x') er korrekt noteret."
+    },
+    {
+      "criterion": "hint-kvalitet",
+      "severity": "ok",
+      "note": "Peger på metoden (find startværdi, beskriv ændring pr. enhed) uden at afsløre formlen."
+    }
+  ],
+  "mathVerificationSnapshot": {
+    "passed": true,
+    "samplesChecked": 81,
+    "hasIndependentReferenceCheck": true,
+    "boundaryCasesChecked": 0,
+    "mathVerificationStatus": "verified"
+  },
+  "verdict": "approve",
+  "summary": "Matcher manuskriptets to opstillings-eksempler nøjagtigt med reel numerisk variation. Dækker kun den første af lektionens tre navngivne mål — se knownLimitations.",
+  "knownLimitations": [
+    "Lektionens egne to andre mål — 'brug formlen til at beregne en størrelse på et givet tidspunkt' og 'find hvornår størrelsen er opbrugt, og vurdér gyldighedsområdet' — testes ikke. Familien tester kun selve opstillingen af formlen (skriv '200 − 7x'), ikke de efterfølgende anvendelsestrin manuskriptet også demonstrerer."
+  ],
+  "reviewedAt": "2026-12-03T06:38:06.052Z"
+}

@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "familyId": "formula-rearrange.isolate-linear.v1",
+  "generatorVersion": "formula-rearrange-v1",
+  "contentHash": "0a34dd55b4026e8eda9f259740242dc8c872dafbd540e680fc970b9d20a876b4",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": ["HF-MAT-C-06-03"],
+  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
+  "reviewer": {
+    "kind": "claude_code_session",
+    "model": "claude-sonnet-5"
+  },
+  "findings": [
+    {
+      "criterion": "manuskript-sammenhæng",
+      "severity": "ok",
+      "note": "De to templates (A=b·h→h=A/b, og P=a+cx→x=(P-a)/c) matcher manuskriptets egne to eksempler nøjagtigt, inklusive den fler-trins udgave med et konstant led."
+    },
+    {
+      "criterion": "dansk sprogkvalitet",
+      "severity": "ok",
+      "note": "Klar forklaring af hvert omskrivningstrin, matcher manuskriptets rækkefølge (fjern konstant først, dividér derefter)."
+    },
+    {
+      "criterion": "notation",
+      "severity": "ok",
+      "note": "EquationField-svartypen (lhs/rhs, allowSideSwap) er korrekt for en opgave hvor svaret ER en omskrevet formel, ikke et tal — bekræftet ved læsning af grader-koden."
+    },
+    {
+      "criterion": "hint-kvalitet",
+      "severity": "ok",
+      "note": "Peger på den modsatte regneart uden at afsløre den omskrevne formel."
+    }
+  ],
+  "mathVerificationSnapshot": {
+    "passed": true,
+    "samplesChecked": 81,
+    "hasIndependentReferenceCheck": true,
+    "boundaryCasesChecked": 0,
+    "mathVerificationStatus": "verified"
+  },
+  "verdict": "approve",
+  "summary": "Korrekt matematik og notation; 'sum-then-product'-templaten har reel numerisk variation via koefficienten (2-9). Ingen fund.",
+  "knownLimitations": [],
+  "reviewedAt": "2026-12-03T06:38:06.052Z"
+}

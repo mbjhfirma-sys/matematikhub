@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "familyId": "formula-basics.identify-components.v1",
+  "generatorVersion": "formula-basics-v1",
+  "contentHash": "5c3e37bb41111a5a39ff86af5664c3a58017af43ff303ac2a1249a03110f7e5c",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": ["HF-MAT-C-06-01"],
+  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
+  "reviewer": {
+    "kind": "claude_code_session",
+    "model": "claude-sonnet-5"
+  },
+  "findings": [
+    {
+      "criterion": "manuskript-sammenhæng",
+      "severity": "minor",
+      "note": "06-01's expectedAbilities har tre dele: (1) identificere variable/konstanter i en formel, (2) forklare betydning og enhed af hvert bogstav, (3) indsætte værdier og beregne. Familien tester kun (3) — nøjagtig samme opgavetype som formula-basics.substitute.v1 (06-02), bare uden den efterfølgende lektions regnerækkefølge/enhedsomregning. Ikke en forward-reference-fejl (substitution ER en af 06-01's egne tre mål), men (1) og (2) testes slet ikke. Se knownLimitations."
+    },
+    {
+      "criterion": "dansk sprogkvalitet",
+      "severity": "ok",
+      "note": "Klar, naturlig opgavetekst (taxatur, rektangelareal), matcher manuskriptets egne eksempler."
+    },
+    {
+      "criterion": "notation",
+      "severity": "ok",
+      "note": "Formelnotation (P = a + b·d, A = b·h) er korrekt og konsistent."
+    },
+    {
+      "criterion": "hint-kvalitet",
+      "severity": "ok",
+      "note": "Peger på fremgangsmåden (gang og læg sammen) uden at afsløre facit."
+    }
+  ],
+  "mathVerificationSnapshot": {
+    "passed": true,
+    "samplesChecked": 81,
+    "hasIndependentReferenceCheck": true,
+    "boundaryCasesChecked": 0,
+    "mathVerificationStatus": "verified"
+  },
+  "verdict": "approve",
+  "summary": "Den dækkede delfærdighed (indsætte og beregne) er korrekt. Dækker ikke lektionens egne to andre navngivne mål (identificere/forklare variable og konstanter) — lagt i Known Limitations Backlog, ikke en fejl i det den faktisk gør.",
+  "knownLimitations": [
+    "Tester kun 'indsæt og beregn' (06-01's tredje mål), ikke 'identificer variable/konstanter' eller 'forklar betydning og enhed af hvert bogstav' (06-01's første to mål). Overlapper indholdsmæssigt stærkt med formula-basics.substitute.v1 (06-02), som tester den samme opgavetype med ekstra regnerækkefølge/enhedsomregning. En reel opgave om at navngive/forklare et bogstavs rolle i en formel ville kræve en fritekst- eller categorical-svartype."
+  ],
+  "reviewedAt": "2026-12-03T06:38:06.052Z"
+}
