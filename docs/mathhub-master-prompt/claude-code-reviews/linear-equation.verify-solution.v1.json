@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "familyId": "linear-equation.verify-solution.v1",
+  "generatorVersion": "linear-equation-verify-v1",
+  "contentHash": "ce765bba4c335f71a10a6529c0b4ec09a4c98094a6a3089767bf09b3b6da34d6",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": ["HF-MAT-C-05-10"],
+  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
+  "reviewer": {
+    "kind": "claude_code_session",
+    "model": "claude-sonnet-5"
+  },
+  "findings": [
+    {
+      "criterion": "manuskript-sammenhæng",
+      "severity": "ok",
+      "note": "Matcher manuskriptets 'indsæt i venstresiden og beregn separat' præcis — eleven beregner venstresidens værdi ved den givne x-værdi, ligesom manuskriptets egne eksempler."
+    },
+    {
+      "criterion": "dansk sprogkvalitet",
+      "severity": "ok",
+      "note": "Klar, konsekvent formulering ('Sæt x = ... ind i venstre side. Hvad bliver værdien?')."
+    },
+    {
+      "criterion": "notation",
+      "severity": "ok",
+      "note": "Korrekt fortegnsnotation ved negative x-værdier og koefficienter."
+    },
+    {
+      "criterion": "hint-kvalitet",
+      "severity": "ok",
+      "note": "Peger på selve substitutionsmetoden uden at afsløre den numeriske værdi."
+    }
+  ],
+  "mathVerificationSnapshot": {
+    "passed": true,
+    "samplesChecked": 81,
+    "hasIndependentReferenceCheck": true,
+    "boundaryCasesChecked": 0,
+    "mathVerificationStatus": "verified"
+  },
+  "verdict": "approve",
+  "summary": "Tester substitutions-delen af lektionens færdighed nøjagtigt (indsæt og beregn venstresiden). En mindre, dokumenteret begrænsning noteret nedenfor.",
+  "knownLimitations": [
+    "Opgaven beder kun om venstresidens værdi, ikke en dom om hvorvidt den givne x-værdi ER en løsning (det sidste sammenligningstrin — er resultatet lig med højresiden? — er kun udfoldet i buildExplanationDa, ikke en del af selve den graderede opgave). Dette er en rimelig forenkling givet DecimalField-svartypen, men dækker ikke lektionens fulde 'afgøre om en kandidatværdi er en korrekt løsning'-færdighed i selve besvarelsen."
+  ],
+  "reviewedAt": "2026-12-03T06:38:06.052Z"
+}

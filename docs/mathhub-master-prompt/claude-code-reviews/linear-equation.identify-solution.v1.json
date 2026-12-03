@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "familyId": "linear-equation.identify-solution.v1",
+  "generatorVersion": "linear-equation-basics-v2",
+  "contentHash": "9585f5c72ebcc2a7b6650986b0222f63876b189862a4498297654afb5271300f",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": ["HF-MAT-C-05-01"],
+  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
+  "reviewer": {
+    "kind": "claude_code_session",
+    "model": "claude-sonnet-5"
+  },
+  "findings": [
+    {
+      "criterion": "manuskript-sammenhæng",
+      "severity": "blocking",
+      "status": "fixed_during_review",
+      "note": "RETTET under denne gennemgang (generatorVersion -v1 → -v2, contentHash ovenfor er af den RETTEDE kode): den forrige version bad eleven løse ligningen algebraisk med den 'modsatte regningsart'-metode — strukturelt identisk med linear-equation.one-step-additive.v1 (HF-MAT-C-05-04), og forward-reference til en metode 05-01 slet ikke har introduceret endnu. 05-01's eget læringsmål og workedExamples ('x=2 giver 5≠7, ikke løsning; x=4 giver 7=7, løsning') er specifikt om at AFPRØVE foreslåede tal ved indsættelse. Familien viser nu tre kandidatværdier og beder eleven finde den, der rent faktisk opfylder ligningen — den faktiske færdighed denne lektion lærer, stadig besvaret med ét tal (ingen ny UI-widget nødvendig)."
+    },
+    {
+      "criterion": "dansk sprogkvalitet",
+      "severity": "ok",
+      "note": "Klar formulering af opgaven og forklaringen, som nu eksplicit afprøver hver kandidat efter tur, ligesom manuskriptet."
+    },
+    {
+      "criterion": "notation",
+      "severity": "ok",
+      "note": "Konsistent fortegnsnotation i både opgave og forklaring."
+    },
+    {
+      "criterion": "hint-kvalitet",
+      "severity": "ok",
+      "note": "Peger på metoden (indsæt hver kandidat, sammenlign med højresiden) uden at afsløre hvilken af de tre der er rigtig."
+    }
+  ],
+  "mathVerificationSnapshot": {
+    "passed": true,
+    "samplesChecked": 81,
+    "hasIndependentReferenceCheck": true,
+    "boundaryCasesChecked": 0,
+    "mathVerificationStatus": "verified"
+  },
+  "verdict": "approve",
+  "summary": "Familien er omdesignet under denne gennemgang for at rette en reel pædagogisk fejlplacering (se manuskript-sammenhæng-fundet). Den nye version matcher lektionens egen læringsmål nøjagtigt. Den uafhængige referencekontrol er samtidig styrket til også at bekræfte, at de to forkerte kandidater faktisk IKKE opfylder ligningen.",
+  "knownLimitations": [],
+  "reviewedAt": "2026-12-03T06:38:06.052Z"
+}

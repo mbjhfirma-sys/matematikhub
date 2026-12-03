@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "familyId": "linear-equation.graphical-solve.v1",
+  "generatorVersion": "linear-equation-graphical-v1",
+  "contentHash": "deede8f56485aa67733340dbc8a5356396f83e3d05bb45d4486c4749e0e90990",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": ["HF-MAT-C-05-11"],
+  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
+  "reviewer": {
+    "kind": "claude_code_session",
+    "model": "claude-sonnet-5"
+  },
+  "findings": [
+    {
+      "criterion": "manuskript-sammenhæng",
+      "severity": "ok",
+      "note": "f(x)/g(x)-opstilling, skæringspunkt, og den eksplicitte 'hvorfor ikke y-værdien'-misconception matcher manuskriptet nøjagtigt. Figur-komponenten (GraphicalEquationBoard) tegner korrekt begge linjer og markerer skæringspunktet UDEN koordinat-label, så eleven selv skal aflæse — verificeret ved læsning af komponenten."
+    },
+    {
+      "criterion": "dansk sprogkvalitet",
+      "severity": "ok",
+      "note": "Klar forklaring med korrekt f(x)/g(x)-notation og kontroltrin."
+    },
+    {
+      "criterion": "notation",
+      "severity": "ok",
+      "note": "f(x), g(x) og linjeformlerne er korrekt og konsistent noteret."
+    },
+    {
+      "criterion": "hint-kvalitet",
+      "severity": "blocking",
+      "status": "fixed_during_review",
+      "note": "RETTET under denne gennemgang: det andet hint skrev tidligere skæringspunktets koordinater ud direkte ('Skæringspunktet er (${solutionX}, ${solutionY})') — det afslørede facit ordret i stedet for at pege på metoden, i modstrid med komponentens eget dokumenterede designprincip ('expected answers must not be exposed through graphical hints'). Hintet er nu omskrevet til at pege på HVILKEN koordinat der skal bruges, uden at angive tallet. contentHash ovenfor er af den RETTEDE kode."
+    }
+  ],
+  "mathVerificationSnapshot": {
+    "passed": true,
+    "samplesChecked": 81,
+    "hasIndependentReferenceCheck": true,
+    "boundaryCasesChecked": 0,
+    "mathVerificationStatus": "verified"
+  },
+  "verdict": "approve",
+  "summary": "Et reelt hint-kvalitetsfund (facit afsløret ordret i hint #2) er rettet under denne gennemgang. Alt andet — matematik, figur, notation, sprogkvalitet — var allerede korrekt.",
+  "knownLimitations": [
+    "Genererer udelukkende det entydige-skæringspunkt-tilfælde (a1≠a2), per familiens eget dokumenterede scope — parallelle/sammenfaldende linjer (ingen/uendeligt mange løsninger) er bevidst overladt til graph-equation-explore.v1's interaktive udforskning i stedet."
+  ],
+  "reviewedAt": "2026-12-03T06:38:06.052Z"
+}

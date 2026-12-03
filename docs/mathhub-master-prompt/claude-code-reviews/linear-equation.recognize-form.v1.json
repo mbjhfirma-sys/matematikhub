@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "familyId": "linear-equation.recognize-form.v1",
+  "generatorVersion": "linear-equation-basics-v1",
+  "contentHash": "90390f492f4e840bd9b4c8076d0078bafe53d7cbd6d455d46b49d4988fd63ce8",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": ["HF-MAT-C-05-02"],
+  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
+  "reviewer": {
+    "kind": "claude_code_session",
+    "model": "claude-sonnet-5"
+  },
+  "findings": [
+    {
+      "criterion": "manuskript-sammenhæng",
+      "severity": "minor",
+      "note": "Lektionens eget navn og læringsmål ('Hvad er en førstegradsligning?') handler primært om at GENKENDE om en given ligning er en førstegradsligning (adskille fra en potensligning, afgøre det EFTER en gyldig omskrivning når x står på begge sider) og at omskrive til standardform. Familien tester ingen af disse to ting — den præsenterer altid en ligning, der ER i standardform allerede, og beder kun om at aflæse a/b/c. Det er en reel, brugbar delfærdighed (ikke forkert), men dækker ikke lektionens centrale genkendelses-/omskrivningsfærdighed. Se knownLimitations."
+    },
+    {
+      "criterion": "dansk sprogkvalitet",
+      "severity": "ok",
+      "note": "Klar, korrekt dansk; spørgsmålet er uambiguøst for alle tre varianter (a/b/c)."
+    },
+    {
+      "criterion": "notation",
+      "severity": "ok",
+      "note": "Standardform ax+b=c er konsekvent og korrekt noteret, inklusive negative b/c."
+    },
+    {
+      "criterion": "hint-kvalitet",
+      "severity": "ok",
+      "note": "Peger på at sammenligne led-for-led med den generelle form, uden at afsløre facit."
+    }
+  ],
+  "mathVerificationSnapshot": {
+    "passed": true,
+    "samplesChecked": 81,
+    "hasIndependentReferenceCheck": false,
+    "boundaryCasesChecked": 0,
+    "mathVerificationStatus": "exempt"
+  },
+  "verdict": "approve",
+  "summary": "Den dækkede delfærdighed (aflæse a/b/c fra en ligning der allerede er i standardform) er korrekt og uden fejl. Den manglende bredde (genkendelse/omskrivning) er en reel, dokumenteret begrænsning, ikke en fejl i det, familien faktisk gør — godkendt som en gyldig, men delvis, dækning af lektionens mål.",
+  "knownLimitations": [
+    "Tester ikke lektionens centrale 'genkend om dette ER en førstegradsligning' færdighed (fx adskille fra en potensligning som x²=16, eller afgøre formen EFTER at have samlet x-led fra begge sider/en ligning der reducerer til 0=0 eller 5=9). Familien forudsætter altid, at ligningen allerede er i ren ax+b=c-form. En klassifikations-/omskrivningsopgave (sandsynligvis categorical- eller equation-svartype) ville være nødvendig for at dække denne del af 05-02's læringsmål."
+  ],
+  "reviewedAt": "2026-12-03T06:38:06.052Z"
+}

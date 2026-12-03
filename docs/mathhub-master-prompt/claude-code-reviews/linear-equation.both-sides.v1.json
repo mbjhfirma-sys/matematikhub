@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "familyId": "linear-equation.both-sides.v1",
+  "generatorVersion": "linear-equation-advanced-v1",
+  "contentHash": "17506751c85d939caf24feff204e31ad3d752debac50a5b43f7481ee1c37820d",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": ["HF-MAT-C-05-07"],
+  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
+  "reviewer": {
+    "kind": "claude_code_session",
+    "model": "claude-sonnet-5"
+  },
+  "findings": [
+    {
+      "criterion": "manuskript-sammenhæng",
+      "severity": "ok",
+      "note": "Samler x-led korrekt uanset hvilken side der har størst koefficient — matcher manuskriptets kerneidé ('saml x-leddene på én side')."
+    },
+    {
+      "criterion": "dansk sprogkvalitet",
+      "severity": "ok",
+      "note": "Klar, korrekt forklaring af hvert trin (saml x-led, saml konstanter, dividér)."
+    },
+    {
+      "criterion": "notation",
+      "severity": "ok",
+      "note": "Korrekt fortegnsnotation og kontroltrin i forklaringen."
+    },
+    {
+      "criterion": "hint-kvalitet",
+      "severity": "ok",
+      "note": "Peger på den konkrete første handling (hvilket x-led der trækkes fra) uden at afsløre løsningen."
+    }
+  ],
+  "mathVerificationSnapshot": {
+    "passed": true,
+    "samplesChecked": 81,
+    "hasIndependentReferenceCheck": true,
+    "boundaryCasesChecked": 0,
+    "mathVerificationStatus": "verified"
+  },
+  "verdict": "approve",
+  "summary": "Dækker manuskriptets kerneeksempler (5x−1=3x+17 og 2x+10=4x−2-mønstret) korrekt og entydigt. En reel, dokumenteret begrænsning noteret nedenfor — ikke en fejl.",
+  "knownLimitations": [
+    "Manuskriptet introducerer også de to særtilfælde 'ingen løsning' (fx 0=3) og 'uendeligt mange løsninger' (fx 0=0) når alle x-led går ud med hinanden. validateParams udelukker eksplicit a=c ('x-terms cancel entirely'), fordi svarnøglen er DecimalField (ét bestemt tal) og ikke kan repræsentere disse to kvalitative udfald. Familien tester derfor kun selve x-samlingsmetoden, ikke klassifikationen af de to særtilfælde — en separat opgavetype (categorical-svar) ville være nødvendig for at dække dem."
+  ],
+  "reviewedAt": "2026-12-03T06:38:06.052Z"
+}

@@ -2598,21 +2598,116 @@ families are educationally reviewed and approved** (the same 22 as before, plus
 passing `referenceCheck` or a documented exemption ready for a reviewer to cite, which is the
 concrete thing this pass changed about how fast §4 can now go, not a claim that §4 itself advanced.
 
+## "COMPLETE EDUCATIONAL REVIEWS AND RESUME PRODUCT DEVELOPMENT" directive — provider parity, exact DB
+## confirmation, exempt-family rendering verification, and a real 12-family review batch
+
+Four targeted safeguards, then Priority 1's first real batch of the remaining-review queue.
+
+**Safeguard 1 — identical verification requirements across both review providers.**
+`auto-approve-families.ts` (the Anthropic-API path) previously gated only on `mathResult.passed`
+before running the (paid) AI review — a family whose `mathVerificationStatus` was `"incomplete"`
+but which never actively contradicted itself (`passed: true`) could in principle still reach an AI
+review call and automatic approval, unlike the Claude Code path's schema-level `superRefine`. Fixed
+to gate on `isMathVerificationPublicationEligible(mathResult)` instead — the exact same shared
+helper the schema uses — so both providers now enforce one bar, not two that happen to currently
+agree. (No live family was actually affected today, since all 79 are "verified" or "exempt" — this
+closes a structural gap, not a live bug.)
+
+**Safeguard 2 — exact database confirmation, not a fragment match.** `db-target-guard.ts`'s
+`requireExplicitDatabaseConfirmation` previously accepted `actual.includes(expected)` — so
+`--confirm-db=a` would have "confirmed" almost any real hostname. Tightened to a full,
+case-insensitive equality check; a fragment is explicitly rejected with a clear error now. Verified
+directly: a fragment (`"cherry"`) is rejected, the exact hostname is accepted.
+
+**Safeguard 3 — rendering/interaction behavior of the 4 exempt families, verified by reading the
+real code (not just re-running the math gate):**
+- `coordinate-system.plot-point.v1`: `GeneratedPointPlacementExercise.tsx` + `drawDraggablePoint`
+  snap to a whole-unit grid (`snapSizeX/Y=1`) matching the answer key's `tolerance: 0.5`; the four
+  nudge buttons clamp to the board's own `±6` bounds, comfortably covering the generator's `±5`
+  target range; the submitted `"x,y"` string matches the exact regex the misconception-feedback
+  check parses. No issues.
+- `fraction-meaning.visualize.v1`: `FractionBarDiagram.tsx`'s two-rectangle math (`wholes =
+  ceil(shaded/denominator)`) exactly matches the generator's own `shadedParts` ≤ `2*denominator-1`
+  invariant; `GeneratedFractionExercise.tsx` wires `denominator`/`shadedParts` straight through. No
+  issues.
+- `linear-equation.recognize-form.v1`: no illustration at all by design (plain text + a decimal
+  answer field) — nothing graphics-specific to verify beyond the shared input widget already
+  covered elsewhere.
+- `linear-function.read-graph.v1`: reuses `SingleFunctionGraphBoard` (same component chapter 9's
+  families already use); confirmed it never labels the formula on the figure, and the prompt text
+  itself never contains "f(x) =" — the graph is genuinely the only source of the answer.
+
+**Safeguard 4 — honest limitations around numeric/symbolic equivalence.** Confirmed unchanged and
+intact: `answer-kinds.ts`'s and `reference-checks.ts`'s existing comments explicitly stating that
+numeric sampling is not a proof of general symbolic equivalence were not touched by this pass.
+
+**Priority 1, first batch: 12 of the 56 remaining families reviewed** (chapter 05 "Lineære
+ligninger" in full, plus 2 families already deeply inspected for Safeguard 3): `linear-equation.
+one-step-additive.v1`, `.one-step-multiplicative.v1`, `.both-sides.v1`, `.parentheses.v1`,
+`.fractions.v1`, `.identify-solution.v1`, `.verify-solution.v1`, `.word-problem.v1`,
+`.recognize-form.v1`, `.graphical-solve.v1`, `coordinate-system.plot-point.v1`,
+`linear-function.read-graph.v1`. All 12 reports written under the v2 schema, dry-run validated,
+then applied for real (`apply-claude-code-reviews.ts --confirm-db=<hostname>`) — all 12 show
+`APPROVED`, confirmed idempotent on a second dry-run (`UNCHANGED`).
+
+**Two genuine defects found and corrected during review, not just flagged** (per the directive's
+own "correct genuine... findings", and CLAUDE.md §67 "never make a failing system appear
+successful"):
+1. `linear-equation.identify-solution.v1` (HF-MAT-C-05-01, "Hvad er en ligning?") asked the student
+   to algebraically SOLVE an equation via the "opposite operation" method — a task structurally
+   identical to `linear-equation.one-step-additive.v1` (HF-MAT-C-05-04), and one that forward-
+   referenced a method this specific lesson hasn't taught yet. The lesson's own learning objective
+   and worked examples ("x=2 gives 5≠7, not a solution; x=4 gives 7=7, a solution") are explicitly
+   about testing a PROPOSED value by substitution. Redesigned: the family now shows three candidate
+   values and asks which one actually satisfies the equation — the real skill — still answered with
+   a single typed number (no new UI widget needed; that's Priority 2's territory). `generatorVersion`
+   bumped `-v1` → `-v2` since the params shape changed. The `referenceCheck` was strengthened at the
+   same time to also confirm neither wrong candidate accidentally satisfies the equation.
+2. `linear-equation.graphical-solve.v1`'s second hint literally stated the intersection point's
+   exact coordinates (`"Skæringspunktet er (${solutionX}, ${solutionY})"`) — handing over the exact
+   answer in the hint text, directly contradicting the sibling rendering component's own documented
+   design principle ("expected answers must not be exposed through graphical hints"). Fixed to
+   point at which coordinate to use without stating its value.
+
+Both corrections are recorded honestly in their review reports as `severity: "blocking"` findings
+with `status: "fixed_during_review"` (the schema's own mechanism for "found and fixed before
+finishing," never a way to approve past a known, still-present problem) — not softened to "ok" or
+omitted.
+
+**Four real, non-blocking coverage gaps found and recorded as `knownLimitations`** (judged
+consistently: nothing is wrong or misleading, each is a legitimate sub-skill correctly taught, just
+narrower than the lesson's full stated ability set):
+- `linear-equation.both-sides.v1` never generates the manuscript's degenerate "no solution" /
+  "infinitely many solutions" cases — `validateParams` deliberately excludes `a===c` because
+  `DecimalField` can't represent a non-numeric outcome.
+- `linear-equation.recognize-form.v1` only ever presents an equation already in clean standard
+  form — it never tests the lesson's own named "recognize whether this IS a first-degree equation"
+  or "reduce to standard form" abilities, only coefficient-reading from a form already given.
+- `linear-equation.word-problem.v1` grades only the final number, not the manuscript's explicit
+  "answer with words and the correct unit" step.
+- `linear-function.read-graph.v1` only generates integer slopes — already pre-documented as a
+  deliberate scope limit in the lesson context's own `excludedConcepts`, restated here for
+  visibility, not a new discovery.
+
+**Verification performed:** `npx tsc --noEmit` clean, `npm run lint` clean (same pre-existing
+`.tmp/` scratch-file warnings as before, untouched by this pass), `npm test` 586/586 passing,
+`npm run build` clean production build. The redesigned `identify-solution.v1` and the hint-fixed
+`graphical-solve.v1` were each independently re-run through `verifyFamilyMathematics` before being
+folded into the batch.
+
 ## Exact next development action
 
-**All 79 registered families now have genuine independent mathematical verification (75 with a real
-`referenceCheck`, 4 with a documented, justified exemption) or an explicit "incomplete" flag that
-structurally blocks automatic approval. 23 of 79 are educationally reviewed and approved.** Immediate
-next steps, in order:
-1. Review the remaining 56 families via the Claude Code path under the v2 schema
-   (`dump-review-input.ts` → assess, including the mandatory `mathVerificationSnapshot` (now with
-   `mathVerificationStatus`) and the 4 required criteria → write a report → `apply-claude-code-
-   reviews.ts --confirm-db=<hostname> --dry-run` then for real). Every one of these 56 now has either
-   a real `referenceCheck` already passing, or a documented exemption — the reviewer's own job is
-   the educational/pedagogical assessment (manuscript alignment, Danish language quality, notation,
-   hint quality), not building math verification from scratch per family. If the `Agent` subagent-
-   dispatch hook issue (see above) gets fixed, this is the point to parallelize via reviewer
-   subagents.
+**34 of 79 registered families are now educationally reviewed and approved** (22 from the prior
+session + 12 from this pass) — **45 remain.** All 79 continue to have genuine independent
+mathematical verification or a documented exemption; zero are in a silent "incomplete" gap. Next
+steps, in order:
+1. Continue the remaining-45-family review queue in further manageable batches, following the exact
+   same process: `dump-review-input.ts` → assess against the 4 required criteria plus honest
+   coverage-gap notes → write a v2-schema report → `apply-claude-code-reviews.ts
+   --confirm-db=<hostname> --dry-run` then for real. If a genuine defect is found, fix it (don't just
+   flag it) and mark the finding `"blocking"`/`"fixed_during_review"`, matching this pass's own
+   precedent. If the `Agent` subagent-dispatch hook issue (see above) gets fixed, this is the point
+   to parallelize via reviewer subagents.
 2. Apply the same v2 review path to any newly-registered families going forward — it's the standing
    gate now, not a one-time migration, and needs no Anthropic API key to keep working.
 3. Keep the Anthropic-API path (`ai-review.ts`) available as the optional second provider the
@@ -2620,8 +2715,8 @@ next steps, in order:
    (with `mathVerificationStatus`) the way the Claude Code path now does; worth aligning if it's
    ever used again.
 4. Once the review queue is meaningfully underway, continue with the masterplan's named next
-   priorities (not yet started): the shared visualization registry, Visualization Studio, continuous
-   adaptive Udforsk learning, and the remaining HF Matematik C curriculum.
+   priorities (not yet started this pass): the shared visualization registry, Visualization Studio,
+   continuous adaptive Udforsk learning, and the remaining HF Matematik C curriculum.
 
 Phases B–E of the Masterplan Consolidation directive (the directive's own explicit ordering) have
 NOT been started — that is the honest, current state, not an oversight:

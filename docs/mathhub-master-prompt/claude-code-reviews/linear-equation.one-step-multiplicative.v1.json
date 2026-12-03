@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "familyId": "linear-equation.one-step-multiplicative.v1",
+  "generatorVersion": "linear-equation-onestep-v1",
+  "contentHash": "7a9b3d08da677466d6dec6364487298b63cc8eadb25835f2c2d6aa04f43f5309",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": ["HF-MAT-C-05-05"],
+  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
+  "reviewer": {
+    "kind": "claude_code_session",
+    "model": "claude-sonnet-5"
+  },
+  "findings": [
+    {
+      "criterion": "manuskript-sammenhæng",
+      "severity": "ok",
+      "note": "Dækker ax=b og x/a=b, inklusive negativ koefficient og division med negativt tal — manuskriptets egne eksplicitte eksempler (−2x=10, x/−4=3) matches family's form/a-valg."
+    },
+    {
+      "criterion": "dansk sprogkvalitet",
+      "severity": "ok",
+      "note": "Klart dansk; hints forklarer korrekt den modsatte regneart for begge former ('times'/'divided')."
+    },
+    {
+      "criterion": "notation",
+      "severity": "ok",
+      "note": "Konsistent brug af · og ÷; fortegn på negative koefficienter er tydeligt."
+    },
+    {
+      "criterion": "hint-kvalitet",
+      "severity": "ok",
+      "note": "To hints peger på metode og fortegns-opmærksomhed uden at afsløre facit."
+    }
+  ],
+  "mathVerificationSnapshot": {
+    "passed": true,
+    "samplesChecked": 81,
+    "hasIndependentReferenceCheck": true,
+    "boundaryCasesChecked": 0,
+    "mathVerificationStatus": "verified"
+  },
+  "verdict": "approve",
+  "summary": "Matcher manuskriptets 'Ligninger med multiplikation og division' fuldt ud, inklusive begge former og negative koefficienter/nævnere. Ingen fund.",
+  "knownLimitations": [],
+  "reviewedAt": "2026-12-03T06:38:06.052Z"
+}

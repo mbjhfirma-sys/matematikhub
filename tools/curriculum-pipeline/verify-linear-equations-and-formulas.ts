@@ -23,7 +23,7 @@ import { registerAllFamilies } from "../../src/lib/exercise-generation/families/
 registerAllFamilies();
 
 const FAMILIES: { familyId: string; generatorVersion: string; catalogueCode: string }[] = [
-  { familyId: "linear-equation.identify-solution.v1", generatorVersion: "linear-equation-basics-v1", catalogueCode: "HF-MAT-C-05-01" },
+  { familyId: "linear-equation.identify-solution.v1", generatorVersion: "linear-equation-basics-v2", catalogueCode: "HF-MAT-C-05-01" },
   { familyId: "linear-equation.recognize-form.v1", generatorVersion: "linear-equation-basics-v1", catalogueCode: "HF-MAT-C-05-02" },
   { familyId: "linear-equation.one-step-additive.v1", generatorVersion: "linear-equation-onestep-v1", catalogueCode: "HF-MAT-C-05-04" },
   { familyId: "linear-equation.one-step-multiplicative.v1", generatorVersion: "linear-equation-onestep-v1", catalogueCode: "HF-MAT-C-05-05" },

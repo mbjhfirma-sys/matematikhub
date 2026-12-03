@@ -27,7 +27,7 @@
 import { registerAllFamilies } from "../../src/lib/exercise-generation/families/index";
 import { listFamilies, getFamily } from "../../src/lib/exercise-generation/registry";
 import { getFamilyApprovalStatus, recordAutomatedQaDecision, isBlockedByHumanReview } from "../../src/lib/exercise-generation/family-approval";
-import { verifyFamilyMathematics } from "../../src/lib/exercise-generation/quality/math-verification";
+import { verifyFamilyMathematics, isMathVerificationPublicationEligible } from "../../src/lib/exercise-generation/quality/math-verification";
 import { reviewFamilyEducationalQuality } from "../../src/lib/exercise-generation/quality/ai-review";
 import { maskedDatabaseTarget, requireExplicitDatabaseConfirmation } from "./db-target-guard";
 
@@ -35,15 +35,31 @@ async function processFamily(familyId: string, generatorVersion: string) {
   const family = getFamily(familyId);
 
   const mathResult = verifyFamilyMathematics(family);
-  if (!mathResult.passed) {
+  // "COMPLETE EDUCATIONAL REVIEWS AND RESUME PRODUCT DEVELOPMENT" directive:
+  // this provider must require exactly the same independent-verification
+  // bar the Claude Code review path enforces at its schema level — a
+  // family whose mathVerificationStatus is "incomplete" must never reach
+  // automatic approval, even if nothing actively contradicted itself
+  // (mathResult.passed === true). Checking the shared helper, not the bare
+  // `passed` flag, is what keeps the two providers from silently drifting
+  // apart on this.
+  if (!isMathVerificationPublicationEligible(mathResult)) {
+    const notes = !mathResult.passed
+      ? `Deterministic math verification found ${mathResult.issues.length} issue(s) across ${mathResult.samplesChecked} sampled seeds — AI review was not run. See mathVerification for detail.`
+      : `Math verification status is "${mathResult.mathVerificationStatus}" — no independent mathematical evidence exists for this family, so it is not eligible for automatic publication regardless of AI review. AI review was not run.`;
     await recordAutomatedQaDecision(familyId, generatorVersion, {
       decision: "needs_changes",
       mathVerification: mathResult,
       aiReviewFindings: null,
       aiModel: null,
-      notes: `Deterministic math verification found ${mathResult.issues.length} issue(s) across ${mathResult.samplesChecked} sampled seeds — AI review was not run. See mathVerification for detail.`,
+      notes,
     });
-    return { familyId, outcome: "needs_changes" as const, reason: "math_verification_failed", issueCount: mathResult.issues.length };
+    return {
+      familyId,
+      outcome: "needs_changes" as const,
+      reason: !mathResult.passed ? "math_verification_failed" : "math_verification_incomplete",
+      issueCount: mathResult.issues.length,
+    };
   }
 
   const aiResult = await reviewFamilyEducationalQuality(family);

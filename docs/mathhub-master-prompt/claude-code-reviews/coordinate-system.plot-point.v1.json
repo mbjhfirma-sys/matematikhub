@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "familyId": "coordinate-system.plot-point.v1",
+  "generatorVersion": "coordinate-system-plot-point-v1",
+  "contentHash": "d980358c6a1fc8b048f0f14e1352eaa4d3fdd544d7ffdf39ed25b01aa99baa76",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": ["HF-MAT-C-09-04"],
+  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
+  "reviewer": {
+    "kind": "claude_code_session",
+    "model": "claude-sonnet-5"
+  },
+  "findings": [
+    {
+      "criterion": "manuskript-sammenhæng",
+      "severity": "ok",
+      "note": "Matcher manuskriptets A(3,5)-stil placering nøjagtigt, inklusive origo-eksklusion og negative koordinater (B(-2,4), C(2,-3) i manuskriptet). Misconception-feedback'en dækker specifikt den fremhævede byttet-om-på-koordinaterne-fejl."
+    },
+    {
+      "criterion": "dansk sprogkvalitet",
+      "severity": "ok",
+      "note": "Klar, korrekt dansk ('Placér punktet A med koordinaterne...')."
+    },
+    {
+      "criterion": "notation",
+      "severity": "ok",
+      "note": "Koordinatnotation (x, y) er korrekt og konsistent."
+    },
+    {
+      "criterion": "hint-kvalitet",
+      "severity": "ok",
+      "note": "Peger på metoden (start i origo, vandret først) uden at afsløre den nøjagtige placering."
+    },
+    {
+      "criterion": "visuel gengivelse og interaktion",
+      "severity": "ok",
+      "note": "Verificeret ved læsning af GeneratedPointPlacementExercise.tsx og drawDraggablePoint (graph-helpers.ts): punktet snapper til heltalsgitter (snapSizeX/Y=1), matcher tolerance 0.5 i svarnøglen; de fire piletast-knapper clamper korrekt til board-grænsen (±6), som er større end det maksimale target-interval (±5), så målet altid kan nås; den indsendte streng '${x},${y}' matcher præcis det regex-mønster buildMisconceptionFeedbackDa bruger til at genkende en byttet-om-fejl."
+    }
+  ],
+  "mathVerificationSnapshot": {
+    "passed": true,
+    "samplesChecked": 81,
+    "hasIndependentReferenceCheck": false,
+    "boundaryCasesChecked": 0,
+    "mathVerificationStatus": "exempt"
+  },
+  "verdict": "approve",
+  "summary": "Både den matematiske/pædagogiske dækning og selve widget'ens rendering/interaktion er verificeret som korrekte og konsistente med manuskriptet. Ingen fund.",
+  "knownLimitations": [],
+  "reviewedAt": "2026-12-03T06:38:06.052Z"
+}

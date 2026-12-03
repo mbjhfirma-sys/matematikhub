@@ -101,10 +101,15 @@ export const linearEquationGraphicalSolveFamily: ExerciseFamilyDefinition<Graphi
     return `f(x) = ${lineLabel(params.a1, params.b1)} og g(x) = ${lineLabel(params.a2, params.b2)} skærer hinanden i punktet (${params.solutionX}, ${params.solutionY}). Løsningen på ligningen er skæringspunktets x-koordinat: x = ${params.solutionX}. Kontrol: f(${params.solutionX}) = ${params.solutionY} og g(${params.solutionX}) = ${params.solutionY} — samme værdi, så løsningen stemmer.`;
   },
 
-  buildHintsDa(params) {
+  // "COMPLETE EDUCATIONAL REVIEWS AND RESUME PRODUCT DEVELOPMENT" directive,
+  // Priority 1 review finding (corrected, not just flagged): the second
+  // hint used to state `(${solutionX}, ${solutionY})` outright — the exact
+  // numeric answer, not a pointer toward the method. A hint must point
+  // toward HOW to read the figure, never hand over the facit itself.
+  buildHintsDa() {
     return [
       "Find det punkt, hvor de to grafer skærer hinanden — det er der, de to funktioner har samme værdi.",
-      `Løsningen er skæringspunktets x-koordinat, ikke y-koordinaten. Skæringspunktet er (${params.solutionX}, ${params.solutionY}).`,
+      "Aflæs skæringspunktets koordinater på figuren, men brug KUN x-koordinaten som løsning — y-koordinaten er bare funktionernes fælles værdi dér, ikke selve løsningen.",
     ];
   },
 

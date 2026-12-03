@@ -18,9 +18,11 @@
  *
  * "COMPLETE MATHEMATICAL VERIFICATION COVERAGE" directive §3 addition: a
  * non-dry-run invocation now REFUSES to write at all unless
- * `--confirm-db=<hostname-or-fragment>` explicitly matches the live
- * `DATABASE_URL` — printing the hostname alone (the prior safeguard) did
- * nothing to stop an unattended run against the wrong database.
+ * `--confirm-db=<exact hostname>` exactly matches the live `DATABASE_URL`
+ * — printing the hostname alone (the prior safeguard) did nothing to stop
+ * an unattended run against the wrong database, and a fragment match
+ * ("COMPLETE EDUCATIONAL REVIEWS..." directive) was too easy to satisfy
+ * by accident.
  *
  * Usage:
  *   node --env-file=.env --import tsx tools/curriculum-pipeline/apply-claude-code-reviews.ts --confirm-db=<hostname> [--dry-run] [--override-human-review] [familyId ...]

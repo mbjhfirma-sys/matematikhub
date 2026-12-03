@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "familyId": "linear-equation.one-step-additive.v1",
+  "generatorVersion": "linear-equation-onestep-v1",
+  "contentHash": "862a7cb97f9ef5c3a60b0c8846d5a819eb9077636b4ee819e5a40d515a372cf2",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": ["HF-MAT-C-05-04"],
+  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
+  "reviewer": {
+    "kind": "claude_code_session",
+    "model": "claude-sonnet-5"
+  },
+  "findings": [
+    {
+      "criterion": "manuskript-sammenhæng",
+      "severity": "ok",
+      "note": "Dækker manuskriptets eksakte scope: x+a=b og x−a=b, inklusive negativ løsning ('en løsning må godt være negativ' — bekræftet i koden via sign: 1|-1, ikke kun stikprøvetilfældigt)."
+    },
+    {
+      "criterion": "dansk sprogkvalitet",
+      "severity": "ok",
+      "note": "Klart, korrekt dansk; hint-teksten grenér korrekt efter fortegn ('lægge til' vs. 'trække fra')."
+    },
+    {
+      "criterion": "notation",
+      "severity": "ok",
+      "note": "Korrekt brug af − for minus, konsistent med manuskriptets egen notation."
+    },
+    {
+      "criterion": "hint-kvalitet",
+      "severity": "ok",
+      "note": "Peger på metoden (modsat regneart) uden at afsløre facit."
+    }
+  ],
+  "mathVerificationSnapshot": {
+    "passed": true,
+    "samplesChecked": 81,
+    "hasIndependentReferenceCheck": true,
+    "boundaryCasesChecked": 0,
+    "mathVerificationStatus": "verified"
+  },
+  "verdict": "approve",
+  "summary": "Matcher manuskriptets 'Ligninger med addition og subtraktion' præcist, inklusive det eksplicit fremhævede tilfælde med negativ løsning. Ingen fund.",
+  "knownLimitations": [],
+  "reviewedAt": "2026-12-03T06:38:06.052Z"
+}

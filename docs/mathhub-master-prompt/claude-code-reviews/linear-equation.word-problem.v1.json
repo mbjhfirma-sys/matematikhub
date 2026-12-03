@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "familyId": "linear-equation.word-problem.v1",
+  "generatorVersion": "linear-equation-word-problem-v1",
+  "contentHash": "6bac45d4611b810573e5b45f61205b16d847651e326ac2e840f5b42185731b20",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": ["HF-MAT-C-05-13"],
+  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
+  "reviewer": {
+    "kind": "claude_code_session",
+    "model": "claude-sonnet-5"
+  },
+  "findings": [
+    {
+      "criterion": "manuskript-sammenhæng",
+      "severity": "ok",
+      "note": "Begge skabeloner (leje med fast gebyr + takst, billetgruppe med stk.-pris + samlet gebyr) matcher manuskriptets egne to eksempler (cykeludlejning, billetter) struktur for struktur, inklusive forskellen mellem gebyr-for-hele-købet vs. gebyr-pr.-enhed."
+    },
+    {
+      "criterion": "dansk sprogkvalitet",
+      "severity": "ok",
+      "note": "Klar, naturlig opgavetekst med realistisk kontekst."
+    },
+    {
+      "criterion": "notation",
+      "severity": "ok",
+      "note": "Ingen notationsproblemer; alle beløb og antal er heltal og letlæselige."
+    },
+    {
+      "criterion": "hint-kvalitet",
+      "severity": "ok",
+      "note": "Peger på at vælge en ubekendt og opstille ligningen, uden at afsløre facit."
+    }
+  ],
+  "mathVerificationSnapshot": {
+    "passed": true,
+    "samplesChecked": 81,
+    "hasIndependentReferenceCheck": true,
+    "boundaryCasesChecked": 0,
+    "mathVerificationStatus": "verified"
+  },
+  "verdict": "approve",
+  "summary": "Matcher manuskriptets to tekstopgave-mønstre nøjagtigt. Parametrene garanterer altid et positivt heltalssvar (ingen meningsløs/negativ løsning kan forekomme), konsistent med manuskriptets egen pointe om at fortolke løsningen i konteksten.",
+  "knownLimitations": [
+    "Svaret er 'kun tallet' (decimal-svartype) — opgaven beder ikke eleven om selv at formulere svaret med ord og enhed, selvom manuskriptet eksplicit fremhæver dette ('skriv svaret med ord og enhed'). En fri-tekst-svartype ville være nødvendig for at dække den del af færdigheden."
+  ],
+  "reviewedAt": "2026-12-03T06:38:06.052Z"
+}

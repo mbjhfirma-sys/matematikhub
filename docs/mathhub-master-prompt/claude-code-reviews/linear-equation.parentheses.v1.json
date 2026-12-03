@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "familyId": "linear-equation.parentheses.v1",
+  "generatorVersion": "linear-equation-advanced-v1",
+  "contentHash": "74b021699e54eb0833e6b5e0af9863a6a4832a375d1c64d917086e2c66f76023",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": ["HF-MAT-C-05-08"],
+  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
+  "reviewer": {
+    "kind": "claude_code_session",
+    "model": "claude-sonnet-5"
+  },
+  "findings": [
+    {
+      "criterion": "manuskript-sammenhæng",
+      "severity": "ok",
+      "note": "Bruger konsekvent negativ faktor uden for parentesen (manuskriptets egen pointe: 'særlig vigtigt, når et negativt tal står uden for parentesen') kombineret med x på begge sider, matcher manuskriptets 3(x+2)=4x−11-mønster."
+    },
+    {
+      "criterion": "dansk sprogkvalitet",
+      "severity": "ok",
+      "note": "Klar to-faset forklaring (gang parentesen ud, derefter brug ligningsregler), matcher manuskriptets egen rækkefølge."
+    },
+    {
+      "criterion": "notation",
+      "severity": "ok",
+      "note": "Parentesnotation og fortegn er korrekt og konsistent gennem alle eksempler."
+    },
+    {
+      "criterion": "hint-kvalitet",
+      "severity": "ok",
+      "note": "Peger specifikt på at gange faktoren ind FØRST, uden at afsløre resultatet."
+    }
+  ],
+  "mathVerificationSnapshot": {
+    "passed": true,
+    "samplesChecked": 81,
+    "hasIndependentReferenceCheck": true,
+    "boundaryCasesChecked": 0,
+    "mathVerificationStatus": "verified"
+  },
+  "verdict": "approve",
+  "summary": "Matcher manuskriptets 'Ligninger med parenteser' nøjagtigt, inklusive den eksplicit fremhævede negative-faktor-case. Ingen fund.",
+  "knownLimitations": [],
+  "reviewedAt": "2026-12-03T06:38:06.052Z"
+}

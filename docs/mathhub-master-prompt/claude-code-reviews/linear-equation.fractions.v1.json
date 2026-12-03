@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "familyId": "linear-equation.fractions.v1",
+  "generatorVersion": "linear-equation-advanced-v1",
+  "contentHash": "4000c4ed3ae9e800c90b319a4a48808a6bc90ef66604f3e6a2e3d1a832fb838e",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": ["HF-MAT-C-05-09"],
+  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
+  "reviewer": {
+    "kind": "claude_code_session",
+    "model": "claude-sonnet-5"
+  },
+  "findings": [
+    {
+      "criterion": "manuskript-sammenhæng",
+      "severity": "ok",
+      "note": "Matcher manuskriptets x/2+x/3=10-mønster præcis (to brøker med x i tælleren, fast nævner, ganget med fællesnævner)."
+    },
+    {
+      "criterion": "dansk sprogkvalitet",
+      "severity": "ok",
+      "note": "Klar forklaring af fællesnævner-metoden, konsistent med manuskriptets egen fremgangsmåde."
+    },
+    {
+      "criterion": "notation",
+      "severity": "ok",
+      "note": "Brøknotation (x/3) er tydelig og konsistent."
+    },
+    {
+      "criterion": "hint-kvalitet",
+      "severity": "ok",
+      "note": "Peger på at finde fællesnævneren og gange hele ligningen med den, uden at afsløre facit."
+    }
+  ],
+  "mathVerificationSnapshot": {
+    "passed": true,
+    "samplesChecked": 81,
+    "hasIndependentReferenceCheck": true,
+    "boundaryCasesChecked": 0,
+    "mathVerificationStatus": "verified"
+  },
+  "verdict": "approve",
+  "summary": "Matcher manuskriptets 'Ligninger med brøker' korrekt for formen x/a+x/b=c. Ingen fund.",
+  "knownLimitations": [
+    "Manuskriptets andet eksempel (x/4+2=x/6+3) har brøker PLUS et konstant led uden brøk på hver side — familien genererer kun formen x/a+x/b=c (begge led er brøker). En reel, men mindre dækningsbegrænsning; kerne-metoden (gange hele ligningen med fællesnævneren, inklusive konstante led) er stadig den samme og forklares korrekt for den dækkede form."
+  ],
+  "reviewedAt": "2026-12-03T06:38:06.052Z"
+}

@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "familyId": "linear-function.read-graph.v1",
+  "generatorVersion": "linear-function-read-graph-v1",
+  "contentHash": "59af5e74789c27d330ff4ac8d01b8c7c6529a2af2a3b62d98f83e83ff68b673e",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": ["HF-MAT-C-10-05"],
+  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
+  "reviewer": {
+    "kind": "claude_code_session",
+    "model": "claude-sonnet-5"
+  },
+  "findings": [
+    {
+      "criterion": "manuskript-sammenhæng",
+      "severity": "ok",
+      "note": "Dækker begge aflæste størrelser (b ved y-aksen, a via hældningstrekant), matcher manuskriptets egen todeling. Se knownLimitations for en allerede dokumenteret scope-begrænsning."
+    },
+    {
+      "criterion": "dansk sprogkvalitet",
+      "severity": "ok",
+      "note": "Klar formulering; 'begyndelsesværdien'/'hældningskoefficienten' matcher manuskriptets terminologi."
+    },
+    {
+      "criterion": "notation",
+      "severity": "ok",
+      "note": "f(x)=ax+b-notation er korrekt; formlen afsløres aldrig i selve opgaveteksten (verificeret: buildPromptDa indeholder intet 'f(x) ='), og SingleFunctionGraphBoard labler heller ikke forskriften på figuren."
+    },
+    {
+      "criterion": "hint-kvalitet",
+      "severity": "ok",
+      "note": "Peger på hvor på grafen man skal kigge, uden at afsløre værdien af a eller b."
+    },
+    {
+      "criterion": "visuel gengivelse og interaktion",
+      "severity": "ok",
+      "note": "Verificeret: GeneratedNumericExercise.tsx leder params.a/params.b korrekt videre til SingleFunctionGraphBoard (samme genbrugte komponent som kapitel 9's funktionsfamilier); komponenten bekræftet at den aldrig labler forskriften."
+    }
+  ],
+  "mathVerificationSnapshot": {
+    "passed": true,
+    "samplesChecked": 81,
+    "hasIndependentReferenceCheck": false,
+    "boundaryCasesChecked": 0,
+    "mathVerificationStatus": "exempt"
+  },
+  "verdict": "approve",
+  "summary": "Matematik, notation, figur-gengivelse og hints er alle verificeret korrekte. En allerede eksisterende, dokumenteret scope-begrænsning er gengivet i knownLimitations for synlighed, ikke som et nyt fund.",
+  "knownLimitations": [
+    "Genererer kun heltals-hældninger (a∈[-3,3]\\{0}) — manuskriptets egne eksempler inkluderer ikke-heltallige hældninger (a=1,5 og a=-4/3). Dette er allerede eksplicit dokumenteret som en bevidst scope-afgrænsning i lektionens egen excludedConcepts ('ikke-heltallige/tilnærmede aflæsninger... kræver en visuel estimeringsopgave, der ikke er bygget endnu'), ikke en uopdaget fejl."
+  ],
+  "reviewedAt": "2026-12-03T06:38:06.052Z"
+}

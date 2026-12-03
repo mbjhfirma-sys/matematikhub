@@ -7,6 +7,14 @@
  * careless invocation from writing to whatever `DATABASE_URL` happens to
  * be loaded. Shared by every write-capable curriculum-pipeline tool so
  * the same bar applies consistently, not reimplemented per tool.
+ *
+ * "COMPLETE EDUCATIONAL REVIEWS AND RESUME PRODUCT DEVELOPMENT" directive:
+ * "require an exact, valid database target confirmation" — the original
+ * version of this guard accepted any substring fragment of the real
+ * hostname (`actual.includes(expected)`), so a careless or copy-pasted
+ * `--confirm-db=a` would have passed. Confirmation now requires the FULL
+ * hostname, exactly, case-insensitively — a real, deliberate acknowledgment
+ * of the specific target, not a string that happens to appear in it.
  */
 
 export function maskedDatabaseTarget(): string {
@@ -21,10 +29,11 @@ export function maskedDatabaseTarget(): string {
 
 /**
  * Throws (never silently returns false) unless the caller has explicitly
- * confirmed the live target database by passing `--confirm-db=<hostname
- * or fragment>` that actually matches the current `DATABASE_URL`'s
- * hostname. `--dry-run` tools never need this — they write nothing — so
- * callers pass `dryRun` through and this is a no-op in that case.
+ * confirmed the live target database by passing `--confirm-db=<exact
+ * hostname>` that exactly matches the current `DATABASE_URL`'s hostname
+ * (case-insensitively; a fragment or substring is NOT accepted — see the
+ * file header). `--dry-run` tools never need this — they write nothing —
+ * so callers pass `dryRun` through and this is a no-op in that case.
  */
 export function requireExplicitDatabaseConfirmation(args: readonly string[], dryRun: boolean): void {
   if (dryRun) return;
@@ -36,7 +45,9 @@ export function requireExplicitDatabaseConfirmation(args: readonly string[], dry
       `Refusing to write without an explicit database confirmation. The current target database is "${actual}". Pass --confirm-db=${actual} to confirm you intend to write to THIS database, or pass --dry-run to preview without writing.`,
     );
   }
-  if (!actual.includes(expected)) {
-    throw new Error(`--confirm-db="${expected}" does not match the actual target database "${actual}" — refusing to write to an unconfirmed database.`);
+  if (expected.trim().toLowerCase() !== actual.trim().toLowerCase()) {
+    throw new Error(
+      `--confirm-db="${expected}" does not EXACTLY match the actual target database "${actual}" — refusing to write to an unconfirmed database. Pass the full hostname exactly, not a fragment.`,
+    );
   }
 }

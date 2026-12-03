@@ -23,7 +23,25 @@ import { verifyEquationBySubstitution } from "../quality/reference-checks";
 // linear-equation.identify-solution.v1 — HF-MAT-C-05-01: x + a = b (or x - a = b)
 // ---------------------------------------------------------------------------
 
-export type IdentifySolutionParams = { a: number; sign: 1 | -1; b: number };
+/**
+ * "COMPLETE EDUCATIONAL REVIEWS AND RESUME PRODUCT DEVELOPMENT" directive,
+ * Priority 1 review finding (corrected, not just flagged): this lesson's
+ * own learning objective is explicitly "afprøve om et foreslået tal er en
+ * løsning ved indsættelse" (test whether a PROPOSED number is a solution,
+ * by substitution) — the manuscript's own worked examples are literally
+ * "x=2 gives 5≠7 (not a solution), x=4 gives 7=7 (a solution)". The
+ * PREVIOUS version of this family instead asked the student to solve for
+ * x algebraically using the "opposite operation" method — a task
+ * structurally identical to linear-equation.one-step-additive.v1
+ * (HF-MAT-C-05-04), and one that forward-references a method this
+ * specific lesson (05-01) has not taught yet. Now the student is shown
+ * three candidate values and must determine which one actually satisfies
+ * the equation by substitution — the real skill this lesson teaches —
+ * while still answering with a single typed number, so no new input
+ * widget is needed (categorical/multiple-choice UI is out of scope for
+ * this pass; see the Visualization Studio priority).
+ */
+export type IdentifySolutionParams = { a: number; sign: 1 | -1; b: number; candidates: [number, number, number] };
 
 function buildIdentifySolutionCandidate(rng: Rng): IdentifySolutionParams {
   const sign = pick(rng, [1, -1] as const);
@@ -32,11 +50,28 @@ function buildIdentifySolutionCandidate(rng: Rng): IdentifySolutionParams {
   // explicit "en løsning må godt være negativ" — b drawn freely, not
   // constrained to keep x positive.
   const b = randInt(rng, -10, 20);
-  return { a, sign, b };
+  const solution = b - sign * a;
+  const offsetChoices = [-3, -2, -1, 1, 2, 3] as const;
+  const offset1 = pick(rng, offsetChoices);
+  let offset2 = pick(rng, offsetChoices);
+  while (offset2 === offset1) offset2 = pick(rng, offsetChoices);
+  const wrongCandidates = [solution + offset1, solution + offset2];
+  // The true solution can land in any of the three listed slots —
+  // otherwise it would always appear in the same position and the
+  // exercise would reward "always pick slot N" instead of actually
+  // testing each candidate by substitution.
+  const solutionSlot = randInt(rng, 0, 2);
+  const candidates = [0, 1, 2].map((slot) => (slot === solutionSlot ? solution : wrongCandidates.shift()!)) as [number, number, number];
+  return { a, sign, b, candidates };
 }
 
 function validateIdentifySolutionParams(params: IdentifySolutionParams): string[] {
-  return params.a <= 0 ? ["a must be positive"] : [];
+  const issues: string[] = [];
+  if (params.a <= 0) issues.push("a must be positive");
+  const solution = identifySolutionValue(params);
+  if (params.candidates.filter((c) => c === solution).length !== 1) issues.push("exactly one listed candidate must equal the true solution");
+  if (new Set(params.candidates).size !== 3) issues.push("the three listed candidates must be distinct");
+  return issues;
 }
 
 function identifySolutionValue(params: IdentifySolutionParams): number {
@@ -47,7 +82,7 @@ const MAX_GENERATION_ATTEMPTS = 20;
 
 export const linearEquationIdentifySolutionFamily: ExerciseFamilyDefinition<IdentifySolutionParams, DecimalField> = {
   familyId: "linear-equation.identify-solution.v1",
-  generatorVersion: "linear-equation-basics-v1",
+  generatorVersion: "linear-equation-basics-v2",
   supportedLessonCodes: ["HF-MAT-C-05-01"],
   requiredConcepts: ["ligning-vs-udtryk", "venstre-og-hoejre-side", "loesning-ved-balance"],
   initialStage: "answer",
@@ -64,13 +99,29 @@ export const linearEquationIdentifySolutionFamily: ExerciseFamilyDefinition<Iden
 
   validateParams: validateIdentifySolutionParams,
 
+  // Stronger than a single-value substitution check (the task itself is
+  // now ABOUT substitution): confirm the declared solution really
+  // satisfies the equation, AND confirm neither listed wrong candidate
+  // accidentally also satisfies it — a real second oracle for the
+  // family's actual pedagogical claim ("exactly one of these works").
   referenceCheck(params, answerKey) {
-    return verifyEquationBySubstitution(`x+(${params.sign * params.a})=${params.b}`, "x", answerKey.expected);
+    const equation = `x+(${params.sign * params.a})=${params.b}`;
+    const solutionCheck = verifyEquationBySubstitution(equation, "x", answerKey.expected);
+    if (!solutionCheck.ok) return solutionCheck;
+    for (const candidate of params.candidates) {
+      if (candidate === answerKey.expected) continue;
+      const wrongCheck = verifyEquationBySubstitution(equation, "x", candidate);
+      if (wrongCheck.ok) {
+        return { ok: false, detail: `listed wrong candidate ${candidate} unexpectedly also satisfies the equation — it is not actually wrong` };
+      }
+    }
+    return { ok: true };
   },
 
   buildPromptDa(params) {
     const op = params.sign === 1 ? "+" : "−";
-    return `Løs ligningen: x ${op} ${params.a} = ${params.b}`;
+    const [c1, c2, c3] = params.candidates;
+    return `Ligningen x ${op} ${params.a} = ${params.b} har tre forslag til løsning: x = ${c1}, x = ${c2} og x = ${c3}. Hvilken af de tre værdier er den rigtige løsning?`;
   },
 
   buildAnswerKey(params): DecimalField {
@@ -79,13 +130,15 @@ export const linearEquationIdentifySolutionFamily: ExerciseFamilyDefinition<Iden
 
   buildExplanationDa(params) {
     const op = params.sign === 1 ? "+" : "−";
-    const inverseOp = params.sign === 1 ? "trækker" : "lægger";
     const x = identifySolutionValue(params);
-    return `For at få x alene skal vi ophæve "${op} ${params.a}". Vi ${inverseOp} ${params.a} ${params.sign === 1 ? "fra" : "til"} begge sider: x ${op} ${params.a} ${params.sign === 1 ? "−" : "+"} ${params.a} = ${params.b} ${params.sign === 1 ? "−" : "+"} ${params.a}, så x = ${x}. Kontrol: ${x} ${op} ${params.a} = ${params.b}.`;
+    const checks = params.candidates
+      .map((c) => `x = ${c}: ${c} ${op} ${params.a} = ${c + (params.sign === 1 ? params.a : -params.a)}${c === x ? " ✓ (passer med højresiden)" : " (passer ikke med højresiden)"}`)
+      .join(". ");
+    return `Vi afprøver hvert forslag ved at indsætte det i ligningen og se, om venstresiden bliver lig med ${params.b}. ${checks}. Derfor er x = ${x} den rigtige løsning.`;
   },
 
-  buildHintsDa(params) {
-    return [`Find den modsatte regneoperation til "${params.sign === 1 ? "+" : "−"} ${params.a}", og brug den på begge sider af ligningen.`];
+  buildHintsDa() {
+    return ["Indsæt hvert af de tre forslag i ligningen, og beregn venstresiden. Den rigtige løsning er den, der giver samme resultat som højresiden."];
   },
 };
 
