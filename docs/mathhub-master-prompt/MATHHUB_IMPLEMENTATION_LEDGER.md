@@ -3461,6 +3461,45 @@ of 10 done); extending this pattern to the other 47 package-imported lessons; se
 (dynamic remediation generalized, continuous Udforsk, the shared presentation component system)
 remain the same open items.
 
+## Seventh representative lesson (HF-MAT-C-08-02, financial mathematics) — a purely additive
+## fix, the first representative lesson with nothing generic to migrate at all
+
+Continued the same autonomous queue. Financial mathematics (Priority B item 7): HF-MAT-C-08-02
+("Rentes rente") turned out to be a genuinely different starting point from all six earlier
+representative lessons — confirmed directly before writing anything, it had exactly ONE stored
+content block (the video); everything else was ALREADY the real, modern pattern this whole effort
+is building toward: `interest-timeline.compound-growth.v1` (the teaching activity THIS session
+already gave genuine step-by-step playback animation to, in an earlier batch) and
+`interest-compound.year-by-year.v1` (an approved dynamic family that ALREADY had its own
+misconception hook). There was nothing generic left to delete or convert — this lesson simply had
+zero worked-example and zero reasoning steps, so the fix here is purely ADDITIVE.
+
+**What was added**: a `worked_example` walking through the manuscript's own year-by-year table
+(1000 kr @ 10%, 3 years) and its compound-vs-withdrawn comparison (200 kr, ending 266,20 kr vs.
+260 kr); a `knowledge_check` reasoning block. The reasoning check deliberately targets the
+manuscript's SECOND example (why compounding beats withdrawing, by exactly the "rentes-rente"
+difference), not the first — the first ("the interest amount differs each year even at a fixed
+rate") is already covered by both the family's own existing misconception hook AND the teaching
+activity's own simple-vs-compound comparison bars, so a new check on it would have been redundant,
+not a genuine addition. No family code changed.
+
+**Real browser verification**: a new Playwright spec,
+`e2e/interest-compound-representative-lesson.spec.ts`, passed on its first real run, confirming
+the new worked example and reasoning check alongside the already-animated exploration (driving
+its real Play button) and the already-approved independent practice. Re-ran all seven
+representative-lesson specs plus the full `teaching-activities.spec.ts` suite together (16/16
+pass — confirms this lesson's earlier animation/keyboard/reduced-motion/responsive tests are
+completely unaffected by the new additive content). Full suite: `npx tsc --noEmit` clean, `npm run
+lint` clean (pre-existing unrelated `.tmp/` warnings only), `npm test` 594/594, `npm run build`
+clean.
+
+**Not done in this pass** — honestly still open: the "functions and graphs, geometry and
+trigonometry, statistics and probability" remaining representative-lesson domains (7 of 10 done);
+extending this pattern to the other 46 package-imported lessons (and now, to the other
+video-only-with-synthesized-steps lessons this discovery suggests may exist elsewhere in the
+curriculum — not yet surveyed); sections 11–13 (dynamic remediation generalized, continuous
+Udforsk, the shared presentation component system) remain the same open items.
+
 ## Exact next development action
 
 Priority 1 is done. Priority 2's first increment (`InterestTimelineExplorer`'s playback controls)
