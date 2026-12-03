@@ -29,6 +29,35 @@ declare module "react" {
 type Content = Extract<ClientInteractiveExerciseContent, { kind: "structured_task" }>;
 type Field = Content["fields"][number]["field"];
 
+/**
+ * `componentKey` ("algebra", "balance", "numberline", ...) is an internal
+ * routing value — it picks which visual treatment renders (see this
+ * file's own comment on `FieldInput`) and must never reach the student as
+ * literal text. "PLATFORM-WIDE EDUCATIONAL EXPERIENCE AND CONTENT QUALITY
+ * OVERHAUL" directive, section 5: "Examples such as NUMBERLINE ... must
+ * never appear as ordinary educational titles." This was previously
+ * rendered verbatim, uppercased, as this exercise's own label. Unknown
+ * keys fall back to a generic, still-natural Danish label rather than
+ * leaking the raw value — the grading/rendering pipeline already treats
+ * an unrecognized `componentKey` as a legitimate, supported case (plain
+ * fallback UI), so its label must be equally safe.
+ */
+const COMPONENT_KEY_LABELS_DA: Record<string, string> = {
+  algebra: "Algebraisk opgave",
+  balance: "Ligningsopgave",
+  fraction: "Brøkopgave",
+  arithmetic: "Regneopgave",
+  geometry: "Geometriopgave",
+  graph: "Grafopgave",
+  numberline: "Tallinje-opgave",
+  percent: "Procentopgave",
+  statistics: "Statistikopgave",
+  counting: "Kombinatorikopgave",
+  probability: "Sandsynlighedsopgave",
+  sort: "Sorteringsopgave",
+  cas: "CAS-opgave",
+};
+
 // A generic multi-field renderer, not yet a bespoke visual per
 // componentKey ("balance", "sort", "graph", "triangle"...) — 23 distinct
 // component_keys exist in the supplied curriculum package; this proves the
@@ -134,7 +163,7 @@ export function StructuredTaskExercise({
 
   return (
     <div className="flex flex-col gap-4">
-      <ExerciseLabel label={content.componentKey} />
+      <ExerciseLabel label={COMPONENT_KEY_LABELS_DA[content.componentKey] ?? "Opgave"} />
       <p className="font-medium text-neutral-900 dark:text-white">{content.promptDa}</p>
 
       {isComplete ? (

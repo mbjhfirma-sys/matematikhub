@@ -97,7 +97,7 @@ export function GeneratedNumberSetExercise({
 
   return (
     <div className="flex flex-col gap-4">
-      <ExerciseLabel label={`${instance.familyId} (dynamisk genereret)`} />
+      {preview && <ExerciseLabel label={`${instance.familyId} (dynamisk genereret)`} />}
       <ExercisePrompt>{instance.promptDa}</ExercisePrompt>
 
       {isComplete ? (

@@ -2992,6 +2992,122 @@ honest judgment call on whether a temporal build-up genuinely serves its learnin
 next most plausible candidates, but neither has `power-explore`'s clean discrete-step structure,
 so this is deliberately not assumed and left for a dedicated look next).
 
+## "PLATFORM-WIDE EDUCATIONAL EXPERIENCE AND CONTENT QUALITY OVERHAUL" directive — Phase A audit
+## (partial, evidence-based) and the first concrete Phase B fix: platform-wide identifier leaks
+## removed from the real student interface
+
+New directive, 20 sections, explicitly describing the current student experience as resembling
+"an imported collection of digital worksheets" and naming one concrete example (raw identifiers
+like `NUMBERLINE`, `STRUCTURED_TASK`, `HF-MAT-C-01-02-explore` appearing as student-facing
+titles). Its own implementation strategy (section 19) runs Phase A (audit) → B (shared
+language/metadata/rendering fixes) → C (reusable presentation patterns) → D (representative
+lessons) → E (full curriculum migration) → F (remediation + Udforsk) → G (remaining curriculum) →
+H (verification) — an undertaking spanning many future sessions, not something this one pass
+closes. This pass did real Phase A investigation (not a re-read of prior audits) focused on the
+directive's own named example, found it to be real and far more widespread than the one
+screenshot suggested, and fixed the most concrete, verified, lowest-risk instance of it for real.
+
+**Phase A finding 1 — the named example is real and systemic, confirmed by a direct database
+audit, not inference**: `tools/curriculum-pipeline/import-package-lesson.ts`'s `mapTask()` built
+every `structured_task` content block's `titleDa` as `` `${titlePrefix}: ${task.id}` `` (e.g.
+"Selvstændig opgave 2: HF-MAT-C-04-05-independent-04"). A query against the real database found
+**469 published `structured_task` blocks across 53 published lessons** (of the platform's
+published total) — **468 of 469 matched this exact leak pattern** (the 1 exception,
+`seed-graph-task-10-09.ts`'s hand-authored "Beregn forskriften selv", was already clean). This
+raw ID was the PRIMARY visible label in `ChapterPlayer.tsx`'s chapter-sidebar step list and the
+step-dot `title` tooltip in `LessonStepPath.tsx` — not a hidden dev artifact, the actual text a
+real student reads when choosing which step to open.
+
+**Phase A finding 2 — the same file's `StructuredTaskExercise.tsx` separately leaked
+`componentKey`** ("algebra", "balance", "numberline", "fraction", ... — 13 distinct values
+currently in use of 23 the source package defines) as an uppercase badge via `ExerciseLabel`,
+confirmed by the same audit.
+
+**Phase A finding 3 — a materially LARGER instance of the identical bug class, not named in the
+directive's own screenshot but found by following the same pattern**: all **9** `Generated*Exercise.tsx`
+widgets — `GeneratedTriangleExercise`, `GeneratedEquationStepsExercise`, `GeneratedPowerEquationExercise`,
+`GeneratedNumericExercise`, `GeneratedPointPlacementExercise`, `GeneratedNumberLineExercise`,
+`GeneratedFractionExercise`, `GeneratedNumberSetExercise`, `GeneratedExpressionExercise` — the
+shared rendering layer for EVERY dynamically-generated exercise family across the entire
+curriculum, not just the 53 package-imported lessons — rendered `` `${instance.familyId}
+(dynamisk genereret)` `` **unconditionally**, on every real student page, every time, for every
+approved family (e.g. "power-meaning.evaluate.v1", "linear-equation.two-step.v1",
+"interest-formula.capital-growth.v1"). This is almost certainly the single most widespread raw-
+identifier leak on the platform, by reach.
+
+**Phase A finding 4 — a smaller, lower-exposure instance, flagged but deliberately not fixed this
+pass**: `/lessons/[lessonId]/practice-dynamic`'s own page itself frames the experience as
+"Dynamisk genereret øvelse: {lesson title}" in a page `<h1>` and breadcrumb — developer/reviewer
+framing, not natural Danish. Lower real-world exposure than findings 1–3 because this route's own
+code comment says it is "not yet linked from the main lesson navigation" (reachable only by a
+signed-in user who knows or guesses the URL, not through ordinary navigation) — a real gap, left
+open for a future pass rather than rushed alongside the two confirmed, high-exposure fixes below.
+
+**Phase A finding 5 — confirms the directive's own section 6 concern is real, not fixed this
+pass**: `import-package-lesson.ts`'s own comment already admitted the SAME generic
+`structured_task`/`StructuredTaskExercise` multi-field-form renderer serves all 4 distinct
+pedagogical roles per lesson (worked example, exploration, guided practice, independent
+practice) — "not yet a bespoke visual per componentKey." Building genuinely differentiated
+interaction patterns per role/subject is real Phase C/D-scale work, honestly deferred, not
+attempted here.
+
+**Phase B fix — the two confirmed, verified, platform-wide identifier leaks removed for real**:
+- `import-package-lesson.ts`'s `mapTask` no longer appends `task.id` to `titleDa` (fixes all
+  future imports/resyncs). The 468 already-published rows were backfilled in the live database by
+  a new one-off tool, `tools/curriculum-pipeline/backfill-structured-task-titles.ts` — dry-run
+  verified against the exact expected before/after text for all 468 rows first, then run for
+  real, then re-run in dry-run mode to confirm 0 remaining matches (idempotent). Deliberately NOT
+  done by re-running the importer's resync path, which would also demote all 53 lessons back to
+  draft pending re-review — a disproportionate side effect for a title-only correction.
+- `StructuredTaskExercise.tsx`'s `ExerciseLabel` now maps `componentKey` through a new
+  `COMPONENT_KEY_LABELS_DA` lookup (13 natural Danish labels, e.g. "numberline" →
+  "Tallinje-opgave") with a safe generic "Opgave" fallback for any future/unmapped key — the
+  grading pipeline already treated an unrecognized key as a legitimate case, so its label must be
+  equally safe.
+- All 9 `Generated*Exercise.tsx` widgets: the raw-familyId `ExerciseLabel` is now gated behind
+  `` {preview && <ExerciseLabel ... />} `` — `preview` is truthy only when Exercise Studio or
+  Visualization Studio renders the widget in its own reviewer-only context (confirmed from the
+  existing `preview?: { familyId, seed }` prop already threaded through every one of these
+  widgets); an ordinary real student render passes no `preview` prop, so the badge no longer
+  renders at all. Reviewers keep the exact same technical visibility as before — directive section
+  5's own closing line: "Retain technical metadata inside the protected Exercise Studio and
+  Visualization Studio."
+- Added a shared doc comment on `ExerciseLabel` itself (`exercise-ui.tsx`) codifying this
+  convention for future widgets, so the next `Generated*Exercise` file doesn't reintroduce the
+  same leak.
+
+**Real browser verification, the directive's own section 17 bar ("do not claim... complete merely
+because typecheck, lint or mathematical unit tests pass")**: ran the full set of existing e2e
+specs that exercise these exact widgets against the isolated Neon branch. Two tests had been
+asserting the OLD leaking text was correctly visible on ordinary (non-preview) student pages
+(`generated-practice-in-lesson-flow.spec.ts`, `student-facing-integration.spec.ts`) — updated both
+to assert the label's ABSENCE instead, with a comment explaining why, rather than silently
+deleting the check; one more (`power-explorer.spec.ts`) used the now-removed text as its own
+detection signal for "did an assessment step appear" — switched to the widget's own answer-input
+placeholder instead, a more robust signal anyway. All 10 tests across the 5 affected spec files
+pass after the fix. Full suite: `npx tsc --noEmit` clean, `npm run lint` clean (only pre-existing,
+unrelated `.tmp/` warnings — my own scratch audit scripts, written only to verify this batch's
+findings, deleted once the backfill was confirmed run and idempotent), `npm test` 588/588, `npm
+run build` clean.
+
+**Honest scope given the full 20-section directive**: this pass is Phase A (partial — covers the
+imported `structured_task` content and the dynamic-family widget layer specifically; did NOT yet
+inspect Udforsk's full experience, Eksamenscenter, Formelsamling, Min udvikling, onboarding, or
+every sidebar destination section 1 lists) plus the first, most mechanical slice of Phase B
+(section 5's identifier-leak removal — the lowest-risk, highest-certainty item, chosen
+deliberately first). Not started: sections 2–4 (the Brilliant-inspired quality standard, the
+platform-wide Danish language overhaul), 6 (differentiated activity architecture beyond today's
+generic `structured_task` renderer), 7 (per-lesson learning-progression redesign), 8–10
+(platform-wide interaction/illustration/explanation expansion beyond what Visualization Studio
+and the teaching registry already cover), 11–12 (the dynamic remediation workflow and continuous
+Udforsk — both still the same open items from the prior directive), 13 (a shared educational
+presentation component system), 14 (treating the imported package as source material to
+transform, not finished content), 15–16 (QA-workflow extension, representative polished
+lessons), 18 (the full per-lesson coverage-tracking table section 18 describes — premature before
+more substantive fixes exist to track). This is genuinely a multi-session undertaking; the
+honest next step is a product-owner checkpoint on priority ordering before committing further
+batches to a specific section, given how large sections 2–14 are individually.
+
 ## Exact next development action
 
 Priority 1 is done. Priority 2's first increment (`InterestTimelineExplorer`'s playback controls)

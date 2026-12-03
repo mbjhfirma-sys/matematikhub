@@ -77,7 +77,12 @@ test.describe("approved dynamic families appear and work inside the real lesson 
     await lastStep.click();
 
     await expect(page.getByText("Øv dig — ny opgave hver gang")).toBeVisible();
-    await expect(page.getByText(/dynamisk genereret/i).first()).toBeVisible();
+    // Platform-wide quality directive, section 5: an ordinary student must
+    // never see the raw internal family ID — confirmed absent here, not
+    // just unchecked (it used to render unconditionally; now gated behind
+    // the reviewer-only `preview` prop, which is undefined on this real
+    // /explore student flow).
+    await expect(page.getByText(/dynamisk genereret/i)).toHaveCount(0);
     await expect(page.locator('[role="img"][aria-label*="retvinklet trekant" i]')).toBeVisible();
 
     // Work the exercise to completion using whichever answers are correct —

@@ -47,11 +47,15 @@ test("HF-MAT-C-03-01: the power explorer is interactive and precedes the indepen
   // exploring doesn't substitute for or spill into it.
   if (exploreIndex + 1 < stepCount) {
     await stepButtons.nth(exploreIndex + 1).click();
-    const laterStepIsAssessment = await page.getByText("power-meaning.evaluate.v1 (dynamisk genereret)").isVisible().catch(() => false);
-    // Not every run has the family approved on this branch — only assert
-    // ordering when the assessment step actually exists to check against.
+    // Detected via the generated-widget's own answer-input placeholder,
+    // not a text label — the platform-wide quality directive (section 5)
+    // removed the raw family-ID label from ordinary student views, so
+    // that text is no longer a valid detection signal here. Not every run
+    // has the family approved on this branch — only assert ordering when
+    // the assessment step actually exists to check against.
+    const laterStepIsAssessment = await page.getByPlaceholder("Dit svar").isVisible().catch(() => false);
     if (laterStepIsAssessment) {
-      await expect(page.getByText("power-meaning.evaluate.v1 (dynamisk genereret)")).toBeVisible();
+      await expect(page.getByPlaceholder("Dit svar")).toBeVisible();
     }
   }
 });

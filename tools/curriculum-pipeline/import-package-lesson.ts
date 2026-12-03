@@ -30,6 +30,16 @@
  * touched by this version bump, a deliberate, narrower scope; see
  * MATHHUB_GAP_ANALYSIS.md.
  *
+ * v3 (platform-wide quality directive): `titleDa` no longer appends the
+ * package's internal `task.id` — that leaked a raw developer identifier
+ * (e.g. "HF-MAT-C-04-05-independent-04") straight into the student-facing
+ * step sidebar and step-dot tooltip. The 468 already-imported blocks with
+ * the old pattern were backfilled in place by
+ * `tools/curriculum-pipeline/backfill-structured-task-titles.ts`, not by
+ * re-running this importer (which would also demote all 53 lessons back
+ * to draft pending re-review — a disproportionate side effect for a
+ * title-only fix).
+ *
  * Usage: node --env-file=.env --import tsx tools/curriculum-pipeline/import-package-lesson.ts HF-MAT-C-05-06 HF-MAT-C-02-01 ...
  */
 import { readFileSync } from "node:fs";
@@ -97,8 +107,16 @@ function mapField(f: PackageField): AnswerField {
 }
 
 function mapTask(task: PackageTask, componentKey: string, titlePrefix: string): { titleDa: string; content: InteractiveExerciseContent } {
+  // `titlePrefix` alone ("Løst eksempel", "Udforsk", "Guidet øvelse",
+  // "Selvstændig opgave N") is a natural Danish, student-meaningful title
+  // on its own. Appending the package's internal `task.id` (e.g.
+  // "HF-MAT-C-04-05-independent-04") used to leak a raw developer
+  // identifier straight into the step sidebar and step-dot tooltip —
+  // exactly the kind of exposed implementation detail the platform-wide
+  // quality directive calls out by name. `task.id` is not stored anywhere
+  // in `content` below either — nothing here keeps a reference to it.
   return {
-    titleDa: `${titlePrefix}: ${task.id}`,
+    titleDa: titlePrefix,
     content: {
       type: "interactive_exercise",
       kind: "structured_task",

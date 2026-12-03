@@ -10,6 +10,16 @@ import { Button } from "@/components/ui/Button";
 // option-based exercises) can reuse it too without the two files importing
 // each other.
 
+/**
+ * A plain text badge — never pass a raw internal identifier (family ID,
+ * generator version, component key, block type) as `label`. "PLATFORM-
+ * WIDE EDUCATIONAL EXPERIENCE AND CONTENT QUALITY OVERHAUL" directive,
+ * section 5: ordinary students must never see developer-facing metadata.
+ * Every `Generated*Exercise` widget now gates its own family-ID label
+ * behind `preview` (truthy only inside Exercise Studio/Visualization
+ * Studio's reviewer-only rendering), which is where that directive's own
+ * closing line says such metadata may stay.
+ */
 export function ExerciseLabel({ label }: { label: string }) {
   return (
     <div className="flex items-center gap-1.5 text-xs font-semibold tracking-wide text-neutral-400 uppercase">

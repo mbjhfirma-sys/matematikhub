@@ -91,7 +91,7 @@ export function GeneratedNumberLineExercise({
 
   return (
     <div className="flex flex-col gap-4">
-      <ExerciseLabel label={`${instance.familyId} (dynamisk genereret)`} />
+      {preview && <ExerciseLabel label={`${instance.familyId} (dynamisk genereret)`} />}
       <ExercisePrompt>{instance.promptDa}</ExercisePrompt>
       <div className="overflow-hidden rounded-xl border border-neutral-200 p-3 dark:border-neutral-800">
         <NumberLineDiagram params={params} />

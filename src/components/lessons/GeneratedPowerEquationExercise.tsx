@@ -99,7 +99,7 @@ export function GeneratedPowerEquationExercise({
 
   return (
     <div className="flex flex-col gap-4">
-      <ExerciseLabel label={`${instance.familyId} (dynamisk genereret)`} />
+      {preview && <ExerciseLabel label={`${instance.familyId} (dynamisk genereret)`} />}
       <ExercisePrompt>{instance.promptDa}</ExercisePrompt>
       {needsTwoSolutions && (
         <p className="text-sm text-neutral-500 dark:text-neutral-400">Der er to løsninger — angiv begge, i hvilken rækkefølge du vil.</p>

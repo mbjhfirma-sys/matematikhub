@@ -57,7 +57,11 @@ test("/practise integrates the dynamic family registry exactly like /demonstrate
     // confirming the real dynamic widget renders instead.
     await expect(page.getByText("Ingen flere opgaver lige nu")).not.toBeVisible();
     await expect(page.getByPlaceholder("Dit svar")).toBeVisible({ timeout: 15000 });
-    await expect(page.getByText(/dynamisk genereret/i).first()).toBeVisible();
+    // Platform-wide quality directive, section 5: an ordinary student must
+    // never see the raw internal family ID — confirmed absent (it used to
+    // render unconditionally; now gated behind the reviewer-only `preview`
+    // prop, which is undefined on this real /practise student flow).
+    await expect(page.getByText(/dynamisk genereret/i)).toHaveCount(0);
   } finally {
     await db.delete(exerciseFamilyApprovals).where(eq(exerciseFamilyApprovals.id, approval.id));
     const after = await getFamilyApprovalStatus(familyId, generatorVersion);
