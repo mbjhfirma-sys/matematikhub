@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "familyId": "interest-rate.convert-periods.v1",
+  "generatorVersion": "interest-rate-convert-periods-v1",
+  "contentHash": "ec1a818e8aa4da9756eacc78992b9243465f85e718f5eab96e41e49a970e88cc",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": ["HF-MAT-C-08-08"],
+  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
+  "reviewer": {
+    "kind": "claude_code_session",
+    "model": "claude-sonnet-5"
+  },
+  "findings": [
+    {
+      "criterion": "dansk sprogkvalitet",
+      "severity": "blocking",
+      "status": "fixed_during_review",
+      "note": "RETTET under denne gennemgang (contentHash ovenfor er af den RETTEDE kode): forklaringen brugte et HARDCODET, ubetinget 'lidt mere end X %'/'lidt MINDRE end X %', men den reelle forskel kan blive op til ca. 20 procentpoint for familiens egne gyldige parametre (fx knownPercent=5, n=12: naiv sum 60 %, faktisk 79,59 % — en forskel, der ikke med rimelighed kan kaldes 'lidt'). Verificeret numerisk under gennemgangen. Rettet ved at fjerne den potentielt vildledende størrelsesangivelse og i stedet eksplicit navngive hvad tallet sammenlignes med ('summen af de enkelte renter')."
+    },
+    {
+      "criterion": "manuskript-sammenhæng",
+      "severity": "ok",
+      "note": "Dækker begge retninger (periodisk→samlet og samlet→periodisk) nøjagtigt som manuskriptet, inklusive den eksplicitte forklaring på hvorfor en månedlig rente ikke bare kan ganges med 12."
+    },
+    {
+      "criterion": "notation",
+      "severity": "ok",
+      "note": "Ingen flydende-komma-lækage; alle decimaltal er korrekt afrundede."
+    },
+    {
+      "criterion": "hint-kvalitet",
+      "severity": "ok",
+      "note": "Peger på metoden (gang faktoren sammen n gange / tag n-te rod) uden at afsløre facit."
+    }
+  ],
+  "mathVerificationSnapshot": {
+    "passed": true,
+    "samplesChecked": 81,
+    "hasIndependentReferenceCheck": true,
+    "boundaryCasesChecked": 0,
+    "mathVerificationStatus": "verified"
+  },
+  "verdict": "approve",
+  "summary": "Et reelt, numerisk bekræftet fund — en forklaringssætning der kunne være direkte misvisende for en del af familiens eget gyldige parameterområde — er rettet under denne gennemgang. Selve matematikken var hele tiden korrekt.",
+  "knownLimitations": [],
+  "reviewedAt": "2026-12-03T06:38:06.052Z"
+}

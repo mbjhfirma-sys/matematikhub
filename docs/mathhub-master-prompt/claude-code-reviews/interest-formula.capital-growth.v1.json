@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "familyId": "interest-formula.capital-growth.v1",
+  "generatorVersion": "interest-formula-capital-growth-v1",
+  "contentHash": "0e45d8e47be420ca62d30e3eff812d04f18274a20cdc38c281068dbddff55831",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": ["HF-MAT-C-08-03"],
+  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
+  "reviewer": {
+    "kind": "claude_code_session",
+    "model": "claude-sonnet-5"
+  },
+  "findings": [
+    {
+      "criterion": "notation",
+      "severity": "blocking",
+      "status": "fixed_during_review",
+      "note": "RETTET i den foregående batch: en flydende-komma-lækage ('F = 1,1400000000000001') var det FØRSTE fund, der førte til den udvidede automatiske check denne gennemgang. Denne families contentHash ovenfor er af den RETTEDE kode."
+    },
+    {
+      "criterion": "manuskript-sammenhæng",
+      "severity": "ok",
+      "note": "Matcher manuskriptets K=K₀(1+r)ⁿ-eksempel nøjagtigt, inklusive skelnen mellem slutkapitalen og selve rentegevinsten (K-K₀)."
+    },
+    {
+      "criterion": "dansk sprogkvalitet",
+      "severity": "ok",
+      "note": "Klar formulering."
+    },
+    {
+      "criterion": "hint-kvalitet",
+      "severity": "ok",
+      "note": "Peger på formlen med alle parametre uden at afsløre facit."
+    }
+  ],
+  "mathVerificationSnapshot": {
+    "passed": true,
+    "samplesChecked": 81,
+    "hasIndependentReferenceCheck": true,
+    "boundaryCasesChecked": 0,
+    "mathVerificationStatus": "verified"
+  },
+  "verdict": "approve",
+  "summary": "Matcher manuskriptets kapitalfremskrivningsformel-eksempel nøjagtigt. Den tidligere rettede flydende-komma-lækage er bekræftet væk.",
+  "knownLimitations": [],
+  "reviewedAt": "2026-12-03T06:38:06.052Z"
+}

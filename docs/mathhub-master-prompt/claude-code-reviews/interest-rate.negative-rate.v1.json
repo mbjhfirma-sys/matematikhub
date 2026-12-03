@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "familyId": "interest-rate.negative-rate.v1",
+  "generatorVersion": "interest-rate-negative-rate-v1",
+  "contentHash": "c2ba9e509d085198fd43f3375be2b22cdaa3ea935e116c66e187375a32b2532a",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": ["HF-MAT-C-08-09"],
+  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
+  "reviewer": {
+    "kind": "claude_code_session",
+    "model": "claude-sonnet-5"
+  },
+  "findings": [
+    {
+      "criterion": "notation",
+      "severity": "blocking",
+      "status": "fixed_during_review",
+      "note": "RETTET i den foregående batch: en flydende-komma-lækage ('F = 0,8200000000000001') blev fundet og rettet via den udvidede automatiske check. Denne families contentHash ovenfor er af den RETTEDE kode."
+    },
+    {
+      "criterion": "manuskript-sammenhæng",
+      "severity": "ok",
+      "note": "Matcher manuskriptets negative-rente-eksempler nøjagtigt (begge modes: beregn kapital efter n år, og find det første hele år under en grænse), inklusive den eksplicitte pointe om at faldet i kroner bliver mindre over tid."
+    },
+    {
+      "criterion": "dansk sprogkvalitet",
+      "severity": "ok",
+      "note": "Klar formulering."
+    },
+    {
+      "criterion": "hint-kvalitet",
+      "severity": "ok",
+      "note": "Peger på fremskrivningsfaktoren/metoden uden at afsløre facit."
+    }
+  ],
+  "mathVerificationSnapshot": {
+    "passed": true,
+    "samplesChecked": 81,
+    "hasIndependentReferenceCheck": true,
+    "boundaryCasesChecked": 0,
+    "mathVerificationStatus": "verified"
+  },
+  "verdict": "approve",
+  "summary": "Matcher manuskriptets negative-rente-model nøjagtigt. Den tidligere rettede flydende-komma-lækage er bekræftet væk.",
+  "knownLimitations": [],
+  "reviewedAt": "2026-12-03T06:38:06.052Z"
+}

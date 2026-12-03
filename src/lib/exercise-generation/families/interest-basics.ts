@@ -29,9 +29,13 @@ const MAX_GENERATION_ATTEMPTS = 20;
 // ---------------------------------------------------------------------------
 
 const TERMIN_NOUNS = ["år", "kvartal", "måned"] as const;
+// "år" and "kvartal" are neuter ("ét år", "ét kvartal"); "måned" is
+// common gender ("én måned") — a hardcoded "én" in front of any of
+// these was grammatically wrong 2 of 3 times.
+const TERMIN_NUMERAL: Record<(typeof TERMIN_NOUNS)[number], string> = { år: "ét", kvartal: "ét", måned: "én" };
 type InterestTarget = "interest_amount" | "final_capital";
 
-export type InterestBasicsParams = { startCapital: number; percent: number; terminNoun: string; target: InterestTarget };
+export type InterestBasicsParams = { startCapital: number; percent: number; terminNoun: (typeof TERMIN_NOUNS)[number]; target: InterestTarget };
 
 function buildBasicsCandidate(rng: Rng): InterestBasicsParams {
   const startCapital = randInt(rng, 5, 500) * 10;
@@ -74,8 +78,12 @@ export const interestBasicsComputeInterestFamily: ExerciseFamilyDefinition<Inter
   },
 
   buildPromptDa(params) {
-    const question = params.target === "interest_amount" ? "rentetilskrivningen (i kr.)" : "saldoen (slutkapitalen) efter én termin";
-    return `Du sætter ${formatKr(params.startCapital)} ind på en opsparingskonto med en rente på ${params.percent} % pr. ${params.terminNoun}. Hvor stor er ${question} efter én ${params.terminNoun}?`;
+    // Confirmed reproducible duplication: "question" used to already
+    // say "efter én termin" for the final_balance branch, and the
+    // template appended "efter én ${terminNoun}" again right after it —
+    // "...saldoen (slutkapitalen) efter én termin efter én kvartal?".
+    const question = params.target === "interest_amount" ? "rentetilskrivningen (i kr.)" : "saldoen (slutkapitalen)";
+    return `Du sætter ${formatKr(params.startCapital)} ind på en opsparingskonto med en rente på ${params.percent} % pr. ${params.terminNoun}. Hvor stor er ${question} efter ${TERMIN_NUMERAL[params.terminNoun]} ${params.terminNoun}?`;
   },
 
   buildAnswerKey(params): DecimalField {

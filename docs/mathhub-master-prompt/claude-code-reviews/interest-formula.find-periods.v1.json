@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "familyId": "interest-formula.find-periods.v1",
+  "generatorVersion": "interest-formula-find-periods-v1",
+  "contentHash": "52861bfb25b0994c77820383da8b2e66a009c838e2a68251553e4ab0f6274a8d",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": ["HF-MAT-C-08-07"],
+  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
+  "reviewer": {
+    "kind": "claude_code_session",
+    "model": "claude-sonnet-5"
+  },
+  "findings": [
+    {
+      "criterion": "manuskript-sammenhæng",
+      "severity": "ok",
+      "note": "Matcher manuskriptets 'mindst X kr'-eksempel nøjagtigt, inklusive den centrale pointe om at finde det FØRSTE hele antal terminer der opfylder betingelsen, ikke almindelig afrunding af det kontinuerlige n."
+    },
+    {
+      "criterion": "dansk sprogkvalitet",
+      "severity": "ok",
+      "note": "Klar formulering, gentager eksplicit 'FØRSTE hele antal'-pointen."
+    },
+    {
+      "criterion": "notation",
+      "severity": "ok",
+      "note": "Ingen flydende-komma-lækage; alle viste decimaltal er bevidst afrundede (ca.-værdier eller eksakte kronebeløb)."
+    },
+    {
+      "criterion": "hint-kvalitet",
+      "severity": "ok",
+      "note": "Peger på metoden (løs digitalt/logaritmisk, undersøg hele terminer) uden at afsløre facit."
+    }
+  ],
+  "mathVerificationSnapshot": {
+    "passed": true,
+    "samplesChecked": 81,
+    "hasIndependentReferenceCheck": true,
+    "boundaryCasesChecked": 0,
+    "mathVerificationStatus": "verified"
+  },
+  "verdict": "approve",
+  "summary": "Matcher manuskriptets terminsøgnings-eksempel nøjagtigt. Ingen fund.",
+  "knownLimitations": [],
+  "reviewedAt": "2026-12-03T06:38:06.052Z"
+}

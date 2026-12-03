@@ -91,10 +91,15 @@ export const interestConvertPeriodsFamily: ExerciseFamilyDefinition<InterestConv
   buildExplanationDa(params) {
     if (params.direction === "periodic_to_total") {
       const total = roundToOere((Math.pow(1 + params.knownPercent / 100, params.n) - 1) * 100);
-      return `R = (1+r)ⁿ − 1 = (1+${formatNumberDa(params.knownPercent / 100)})^${params.n} − 1 ≈ ${formatNumberDa(total)} %. Bemærk at dette er lidt mere end ${formatNumberDa(params.knownPercent * params.n)} % — det skyldes rentes rente: hver termin beregnes af den allerede voksede kapital.`;
+      // "lidt" (a little) used to be a hardcoded, unconditional claim —
+      // confirmed wrong for part of the real parameter range (knownPercent
+      // up to 5, n up to 12 can produce a ~20-percentage-point gap, not a
+      // small one). Stating the comparison without a magnitude claim
+      // keeps the sentence true across the whole range.
+      return `R = (1+r)ⁿ − 1 = (1+${formatNumberDa(params.knownPercent / 100)})^${params.n} − 1 ≈ ${formatNumberDa(total)} %. Bemærk at dette er mere end ${formatNumberDa(params.knownPercent * params.n)} % (summen af de enkelte renter) — det skyldes rentes rente: hver termin beregnes af den allerede voksede kapital.`;
     }
     const periodic = roundToOere((Math.pow(1 + params.knownPercent / 100, 1 / params.n) - 1) * 100);
-    return `r = (1+R)^(1/n) − 1 = (1+${formatNumberDa(params.knownPercent / 100)})^(1/${params.n}) − 1 ≈ ${formatNumberDa(periodic)} %. Bemærk at dette er lidt MINDRE end ${(params.knownPercent / params.n).toFixed(2).replace(".", ",")} % (den effektive rente divideret jævnt med ${params.n}) — igen på grund af rentes rente.`;
+    return `r = (1+R)^(1/n) − 1 = (1+${formatNumberDa(params.knownPercent / 100)})^(1/${params.n}) − 1 ≈ ${formatNumberDa(periodic)} %. Bemærk at dette er MINDRE end ${(params.knownPercent / params.n).toFixed(2).replace(".", ",")} % (den effektive rente divideret jævnt med ${params.n}) — igen på grund af rentes rente.`;
   },
 
   buildHintsDa(params) {

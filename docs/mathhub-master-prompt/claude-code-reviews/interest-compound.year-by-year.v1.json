@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "familyId": "interest-compound.year-by-year.v1",
+  "generatorVersion": "interest-compound-year-by-year-v1",
+  "contentHash": "46b38f3f83d730b9ef8f984e37fd18dbc7bf180fffd14c2ebe298f577d0cbc08",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": ["HF-MAT-C-08-02"],
+  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
+  "reviewer": {
+    "kind": "claude_code_session",
+    "model": "claude-sonnet-5"
+  },
+  "findings": [
+    {
+      "criterion": "manuskript-sammenhæng",
+      "severity": "ok",
+      "note": "Matcher manuskriptets år-for-år-tabel nøjagtigt, og eksplicit tester den centrale pointe (rentebeløbet i kroner er forskelligt hvert år, selv ved konstant rente, fordi grundlaget vokser)."
+    },
+    {
+      "criterion": "dansk sprogkvalitet",
+      "severity": "ok",
+      "note": "Klar forklaring, gentager manuskriptets 'IKKE den samlede saldo, men beløbet der tilskrives'-pointe."
+    },
+    {
+      "criterion": "notation",
+      "severity": "ok",
+      "note": "Kronebeløb korrekt formateret."
+    },
+    {
+      "criterion": "hint-kvalitet",
+      "severity": "ok",
+      "note": "Advarer eksplicit mod at bruge den oprindelige startkapital i stedet for den aktuelle saldo, uden at afsløre facit."
+    }
+  ],
+  "mathVerificationSnapshot": {
+    "passed": true,
+    "samplesChecked": 81,
+    "hasIndependentReferenceCheck": true,
+    "boundaryCasesChecked": 0,
+    "mathVerificationStatus": "verified"
+  },
+  "verdict": "approve",
+  "summary": "Matcher manuskriptets rentes-rente-år-for-år-pointe nøjagtigt. Ingen fund.",
+  "knownLimitations": [],
+  "reviewedAt": "2026-12-03T06:38:06.052Z"
+}

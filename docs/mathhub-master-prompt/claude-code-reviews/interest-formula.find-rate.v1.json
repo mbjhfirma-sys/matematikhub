@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "familyId": "interest-formula.find-rate.v1",
+  "generatorVersion": "interest-formula-find-rate-v1",
+  "contentHash": "6753f62d4bef123097b042cdb46804f841590457921c08c2d9404613d647c71d",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": ["HF-MAT-C-08-06"],
+  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
+  "reviewer": {
+    "kind": "claude_code_session",
+    "model": "claude-sonnet-5"
+  },
+  "findings": [
+    {
+      "criterion": "manuskript-sammenhæng",
+      "severity": "ok",
+      "note": "Matcher manuskriptets n-te-rod-metode nøjagtigt, og dækker EKSPLICIT begge tilfælde manuskriptet fremhæver: vækst (positiv r) og fald (negativ r), med samme metode."
+    },
+    {
+      "criterion": "dansk sprogkvalitet",
+      "severity": "ok",
+      "note": "Klar formulering, gentager eksplicit manuskriptets advarsel mod at dividere den samlede ændring jævnt med antal terminer."
+    },
+    {
+      "criterion": "notation",
+      "severity": "ok",
+      "note": "De viste 6-decimal-mellemresultater (fx '1,040000') er en bevidst, deliberat valgt visningspræcision (verificeret under den foregående batch som en legitim brug af .toFixed(6), ikke en flydende-komma-lækage) — nødvendig for at vise den eksakte n-te-rod-faktor før afrunding til facit."
+    },
+    {
+      "criterion": "hint-kvalitet",
+      "severity": "ok",
+      "note": "Peger på metoden (n-te rod) uden at afsløre facit."
+    }
+  ],
+  "mathVerificationSnapshot": {
+    "passed": true,
+    "samplesChecked": 81,
+    "hasIndependentReferenceCheck": true,
+    "boundaryCasesChecked": 0,
+    "mathVerificationStatus": "verified"
+  },
+  "verdict": "approve",
+  "summary": "Matcher manuskriptets rentesøgning via n-te rod nøjagtigt, inklusive både vækst- og faldtilfældet. Ingen fund.",
+  "knownLimitations": [],
+  "reviewedAt": "2026-12-03T06:38:06.052Z"
+}

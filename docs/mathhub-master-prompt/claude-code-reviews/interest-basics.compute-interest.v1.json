@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "familyId": "interest-basics.compute-interest.v1",
+  "generatorVersion": "interest-basics-compute-interest-v1",
+  "contentHash": "7b7faa9ffa88af31d97b5143b1fd7ae441bd2ea231e7f6d3cbcf2c9270510af0",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": ["HF-MAT-C-08-01"],
+  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
+  "reviewer": {
+    "kind": "claude_code_session",
+    "model": "claude-sonnet-5"
+  },
+  "findings": [
+    {
+      "criterion": "dansk sprogkvalitet",
+      "severity": "blocking",
+      "status": "fixed_during_review",
+      "note": "RETTET under denne gennemgang (contentHash ovenfor er af den RETTEDE kode), to fund: (1) prompten for 'final_capital'-målet duplikerede 'efter én termin' — 'question' indeholdt allerede denne sætning, og skabelonen tilføjede 'efter én ${terminNoun}' igen, så det blev bogstaveligt 'saldoen (slutkapitalen) efter én termin efter én kvartal?'; (2) 'efter én kvartal'/'efter én år' er forkert køn — 'kvartal' og 'år' er intetkøn ('ét kvartal', 'ét år'), kun 'måned' er fælleskøn ('én måned'). Begge rettet."
+    },
+    {
+      "criterion": "manuskript-sammenhæng",
+      "severity": "ok",
+      "note": "Matcher manuskriptets 1.000-kr.-ved-5%-eksempel nøjagtigt, inklusive begge beregningsmetoder (direkte procent og fremskrivningsfaktor) og den eksplicitte kvartalsvis-rente-pointe (samme rentesats, forskelligt kronebeløb)."
+    },
+    {
+      "criterion": "notation",
+      "severity": "ok",
+      "note": "Kronebeløb korrekt formateret, ingen flydende-komma-lækage."
+    },
+    {
+      "criterion": "hint-kvalitet",
+      "severity": "ok",
+      "note": "Peger på formlen uden at afsløre facit."
+    }
+  ],
+  "mathVerificationSnapshot": {
+    "passed": true,
+    "samplesChecked": 81,
+    "hasIndependentReferenceCheck": true,
+    "boundaryCasesChecked": 0,
+    "mathVerificationStatus": "verified"
+  },
+  "verdict": "approve",
+  "summary": "To reelle sprogfund (en sætningsduplikering og en forkert kønsbøjning) er rettet under denne gennemgang. Matematikken var allerede korrekt.",
+  "knownLimitations": [],
+  "reviewedAt": "2026-12-03T06:38:06.052Z"
+}

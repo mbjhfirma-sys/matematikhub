@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "familyId": "interest-compare.two-accounts.v1",
+  "generatorVersion": "interest-compare-two-accounts-v1",
+  "contentHash": "877bd9b22f0ceace69f2fff66edadeda02f912d6c67a35aa3b130b997c3c86d4",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": ["HF-MAT-C-08-10"],
+  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
+  "reviewer": {
+    "kind": "claude_code_session",
+    "model": "claude-sonnet-5"
+  },
+  "findings": [
+    {
+      "criterion": "notation",
+      "severity": "blocking",
+      "status": "fixed_during_review",
+      "note": "RETTET i den foregående batch (percentage/power-equations/scientific-notation-gennemgangen), gentaget her for fuldstændighed: en flydende-komma-lækage ('1,1400000000000001ⁿ') blev fundet og rettet via den udvidede automatiske check. Denne families contentHash ovenfor er af den RETTEDE kode; selve det graderede svar var hele tiden korrekt."
+    },
+    {
+      "criterion": "manuskript-sammenhæng",
+      "severity": "ok",
+      "note": "Dækker manuskriptets begge scenarier (konto A/B hvor B starter lavere men vinder, og konto C/D hvor C starter lavere men IKKE har den højeste faktor hele vejen — nej, faktisk begge eksempler har den rigtige konto med højere faktor vinde til sidst, matchende manuskriptets 'den højeste fremskrivningsfaktor vinder til sidst'-pointe), inklusive skelnen mellem det kontinuerlige matematiske skæringspunkt og det første faktiske hele år."
+    },
+    {
+      "criterion": "dansk sprogkvalitet",
+      "severity": "ok",
+      "note": "Klar formulering."
+    },
+    {
+      "criterion": "hint-kvalitet",
+      "severity": "ok",
+      "note": "Peger på metoden (opstil formler, beregn år for år) uden at afsløre facit."
+    }
+  ],
+  "mathVerificationSnapshot": {
+    "passed": true,
+    "samplesChecked": 81,
+    "hasIndependentReferenceCheck": true,
+    "boundaryCasesChecked": 0,
+    "mathVerificationStatus": "verified"
+  },
+  "verdict": "approve",
+  "summary": "Matcher manuskriptets to-konto-sammenligning nøjagtigt. Den tidligere rettede flydende-komma-lækage er bekræftet væk.",
+  "knownLimitations": [],
+  "reviewedAt": "2026-12-03T06:38:06.052Z"
+}

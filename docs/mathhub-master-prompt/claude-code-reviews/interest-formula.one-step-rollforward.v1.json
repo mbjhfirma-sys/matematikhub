@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "familyId": "interest-formula.one-step-rollforward.v1",
+  "generatorVersion": "interest-formula-one-step-rollforward-v1",
+  "contentHash": "59b35669dcb761df8fd768ffa8fd19227dbb621cf3cf57e22b2e3ecd4a4f6df6",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": ["HF-MAT-C-08-04"],
+  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
+  "reviewer": {
+    "kind": "claude_code_session",
+    "model": "claude-sonnet-5"
+  },
+  "findings": [
+    {
+      "criterion": "notation",
+      "severity": "blocking",
+      "status": "fixed_during_review",
+      "note": "RETTET i den foregående batch: en flydende-komma-lækage blev fundet og rettet via den udvidede automatiske check. Denne families contentHash ovenfor er af den RETTEDE kode."
+    },
+    {
+      "criterion": "manuskript-sammenhæng",
+      "severity": "ok",
+      "note": "Matcher manuskriptets trinvise udledning af formlen nøjagtigt — ét termin-skridt ad gangen, matchende lektionens egen fokus på selve argumentationen bag K=K₀(1+r)ⁿ, ikke blot anvendelse af den færdige formel."
+    },
+    {
+      "criterion": "dansk sprogkvalitet",
+      "severity": "ok",
+      "note": "Klar formulering."
+    },
+    {
+      "criterion": "hint-kvalitet",
+      "severity": "ok",
+      "note": "Peger på den konkrete faktor for ÉT skridt mere, uden at afsløre facit."
+    }
+  ],
+  "mathVerificationSnapshot": {
+    "passed": true,
+    "samplesChecked": 81,
+    "hasIndependentReferenceCheck": true,
+    "boundaryCasesChecked": 0,
+    "mathVerificationStatus": "verified"
+  },
+  "verdict": "approve",
+  "summary": "Matcher manuskriptets ét-skridt-udledning nøjagtigt. Den tidligere rettede flydende-komma-lækage er bekræftet væk.",
+  "knownLimitations": [],
+  "reviewedAt": "2026-12-03T06:38:06.052Z"
+}

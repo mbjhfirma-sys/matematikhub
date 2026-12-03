@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "familyId": "interest-formula.find-starting-capital.v1",
+  "generatorVersion": "interest-formula-find-starting-capital-v1",
+  "contentHash": "8fa7424d8d5f9298d241facf676e5d4ad938350c1c3061857165adb165aaad67",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": ["HF-MAT-C-08-05"],
+  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
+  "reviewer": {
+    "kind": "claude_code_session",
+    "model": "claude-sonnet-5"
+  },
+  "findings": [
+    {
+      "criterion": "manuskript-sammenhæng",
+      "severity": "ok",
+      "note": "Matcher manuskriptets K₀=K/(1+r)ⁿ-eksempel nøjagtigt, inklusive den eksplicitte forklaring på hvorfor man dividerer med hele produktet og ikke trækker n gange renten fra."
+    },
+    {
+      "criterion": "dansk sprogkvalitet",
+      "severity": "ok",
+      "note": "Klar formulering, gentager manuskriptets 'HELE produktet'-pointe."
+    },
+    {
+      "criterion": "notation",
+      "severity": "ok",
+      "note": "De viste 6-decimal-faktorer (fx '1,188100') er en bevidst .toFixed(6)-visning, ikke en flydende-komma-lækage — allerede verificeret under den foregående batch som den specifikke, legitime undtagelse der motiverede threshold-justeringen af den automatiske check."
+    },
+    {
+      "criterion": "hint-kvalitet",
+      "severity": "ok",
+      "note": "Peger på den konkrete faktor (1+r)ⁿ uden at afsløre facit."
+    }
+  ],
+  "mathVerificationSnapshot": {
+    "passed": true,
+    "samplesChecked": 81,
+    "hasIndependentReferenceCheck": true,
+    "boundaryCasesChecked": 0,
+    "mathVerificationStatus": "verified"
+  },
+  "verdict": "approve",
+  "summary": "Matcher manuskriptets startkapital-isolering nøjagtigt. Ingen fund.",
+  "knownLimitations": [],
+  "reviewedAt": "2026-12-03T06:38:06.052Z"
+}

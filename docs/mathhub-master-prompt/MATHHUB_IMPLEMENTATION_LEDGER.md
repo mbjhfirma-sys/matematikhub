@@ -2695,28 +2695,75 @@ narrower than the lesson's full stated ability set):
 `graphical-solve.v1` were each independently re-run through `verifyFamilyMathematics` before being
 folded into the batch.
 
+## Priority 1 complete — all 79 of 79 registered families are now educationally reviewed and approved
+
+"COMPLETE EDUCATIONAL REVIEWS AND RESUME PRODUCT DEVELOPMENT" directive's Priority 1 finished this
+pass. Starting point was 34/79 (22 from the prior session + 12 from the first batch of this
+session); the remaining 45 were completed across 4 more batches (chapter 06 formulas, chapter 04
+algebra, chapter 09/10 functions, chapter 07/03 percentage/power/scientific-notation, chapter 08
+interest) in this same session. `apply-claude-code-reviews.ts --dry-run` with no family IDs (every
+reviewed family) confirms **79 `UNCHANGED`, 0 stale, 0 pending** — every report matches its
+family's current, post-fix code and is already applied for real against production.
+
+**Real, confirmed defects found and fixed across the full pass (not just flagged)** — roughly 20
+distinct issues across the whole registry, the large majority being genuinely reproducible,
+checked by regenerating the family and reading the actual output text, not assumed from code
+inspection alone:
+- One wrong-skill-tested family redesigned (`linear-equation.identify-solution.v1`).
+- A hint that handed over the exact numeric answer (`linear-equation.graphical-solve.v1`).
+- A systemic `"1x"`/`"−1x"` coefficient-display bug, independently reintroduced in 6 different
+  per-file `lineLabel`/`coeffTerm` helpers across chapters 04/09/10, each found via an actual
+  generated example and fixed the same way.
+- A systemic "adjacent sign characters, no parentheses" display bug (e.g. `"-3·-4-4"`,
+  `"-14 − -8"`), found and fixed in 6 places across chapters 04/09/10.
+- A genuine floating-point-leak bug (`"0,42000000000000004"` shown directly to a student), found
+  once, which led to a new automated detection pattern in `math-verification.ts`
+  (`EXCESS_COMMA_DIGITS_PATTERN`) that then found the identical bug independently in 5 more
+  families across chapters 07/08 — all 6 fixed, and the detection threshold empirically tuned
+  against all 79 families to avoid false positives on two legitimately-long-decimal families.
+- Two double-punctuation bugs (`"kr.."`), one Danish grammar defect (wrong noun-plural, "1
+  pladser" → "1 plads"), one Danish gender-agreement defect ("efter én kvartal" → "efter ét
+  kvartal"), one sentence-duplication bug, one double-sign-formatting bug
+  (`"1 + +1,20"`/`"1 + -0,70"`), and one hardcoded qualitative claim ("lidt" / "a little") that
+  was numerically false for part of its own family's valid parameter range (confirmed up to a
+  ~20-percentage-point gap).
+
+Every fix was verified the same way: `verifyFamilyMathematics` re-run on the specific family,
+full `npm test` (586/586) re-run after each fix, the family re-dumped via
+`dump-review-input.ts` to confirm the actual generated text is now clean, and a fresh
+`contentHash` captured before writing that family's review report. `npx tsc --noEmit`, `npm run
+lint`, and `npm run build` are all clean as of this commit (only pre-existing, unrelated `.tmp/`
+scratch-file lint warnings remain, untouched by this work).
+
+**Known Limitations Backlog** (below) now holds 9 entries — genuine, narrower-than-full-breadth
+coverage gaps found along the way, each a legitimate sub-skill correctly taught rather than a
+wrong or misleading exercise, tracked so they're not silently mistaken for complete coverage.
+
 ## Exact next development action
 
-**34 of 79 registered families are now educationally reviewed and approved** (22 from the prior
-session + 12 from this pass) — **45 remain.** All 79 continue to have genuine independent
-mathematical verification or a documented exemption; zero are in a silent "incomplete" gap. Next
-steps, in order:
-1. Continue the remaining-45-family review queue in further manageable batches, following the exact
-   same process: `dump-review-input.ts` → assess against the 4 required criteria plus honest
-   coverage-gap notes → write a v2-schema report → `apply-claude-code-reviews.ts
-   --confirm-db=<hostname> --dry-run` then for real. If a genuine defect is found, fix it (don't just
-   flag it) and mark the finding `"blocking"`/`"fixed_during_review"`, matching this pass's own
-   precedent. If the `Agent` subagent-dispatch hook issue (see above) gets fixed, this is the point
-   to parallelize via reviewer subagents.
-2. Apply the same v2 review path to any newly-registered families going forward — it's the standing
+Priority 1 is done. Per the directive's own explicit ordering, next:
+1. **Priority 2 — shared visualization registry and Visualization Studio.** Expand reusable,
+   parameter-driven illustrations/interactive graphs/animations beyond today's per-family
+   components (`SingleFunctionGraphBoard`, `GraphicalEquationBoard`, `FractionBarDiagram`,
+   `GeneratedPointPlacementExercise`'s draggable point, etc.) into the registry the masterplan
+   named — using the ACTUAL production components inside Exercise Studio, not a parallel mock.
+   The Known Limitations Backlog's categorical/classification-answer-kind gaps (items 1, 2 below)
+   are natural first beneficiaries once a richer interaction type exists.
+2. **Priority 3 — continuous adaptive Udforsk learning** (fresh exercises after an unsuccessful
+   attempt, subject-specific continuation) — the vertical slice already exists (see Masterplan
+   Consolidation Phase B above); this is the richer, ongoing version.
+3. **Priority 4 — multiple exercise families per concept**, where pedagogically justified (today's
+   registry is one-family-per-lesson by construction).
+4. **Priority 5 — continue the remaining 287-lesson HF Matematik C curriculum.**
+5. Apply the same v2 review path to any newly-registered family going forward — it's the standing
    gate now, not a one-time migration, and needs no Anthropic API key to keep working.
-3. Keep the Anthropic-API path (`ai-review.ts`) available as the optional second provider the
+6. Keep the Anthropic-API path (`ai-review.ts`) available as the optional second provider the
    directive asked to preserve. It is NOT yet updated to require a `mathVerificationSnapshot`
    (with `mathVerificationStatus`) the way the Claude Code path now does; worth aligning if it's
    ever used again.
-4. Once the review queue is meaningfully underway, continue with the masterplan's named next
-   priorities (not yet started this pass): the shared visualization registry, Visualization Studio,
-   continuous adaptive Udforsk learning, and the remaining HF Matematik C curriculum.
+7. Work through the Known Limitations Backlog itself as real follow-up implementation work, not
+   just a tracking list — several entries are natural companions to Priority 2's interaction-type
+   expansion.
 
 ## Known Limitations Backlog
 
