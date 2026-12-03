@@ -49,9 +49,13 @@ const GENERATOR_VERSION = "number-line-integer-v1";
 // step list share one direct parent (`AfsnitAccordion`'s own wrapping
 // <div>), so scoping to that parent via `xpath=..` reliably isolates
 // this lesson's own steps from every other lesson's.
+// Only click when not already expanded — a lesson that is its own
+// chapter's first one starts expanded by default (ChapterPlayer's
+// "resume on the first Afsnit"), and an unconditional click would
+// toggle it CLOSED instead (confirmed directly for a different lesson).
 async function openLessonAccordion(page: Page, lessonTitle: string) {
   const header = page.getByRole("button", { name: new RegExp(lessonTitle) });
-  await header.click();
+  if ((await header.getAttribute("aria-expanded")) !== "true") await header.click();
   return header.locator("xpath=..");
 }
 

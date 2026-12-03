@@ -3291,6 +3291,55 @@ restore-bridge dance in the same batch — a legitimate future increment, not fo
 package-imported lessons; sections 11–13 (dynamic remediation generalized, continuous Udforsk, the
 shared presentation component system) remain the same open items.
 
+## Third representative lesson (HF-MAT-C-03-01, powers and roots) — a second accordion-state e2e
+## bug found and fixed across all three specs
+
+User follow-up ("AUTONOMOUS OVERNIGHT DEVELOPMENT DIRECTIVE") explicitly authorized continuing
+without interim check-ins. Continued directly to the third representative lesson (powers and
+roots, Priority B's own list item 3) using the by-now-established, fast playbook: check the
+family's approval/misconception-hook state before touching anything, verify which structured_task
+blocks are genuinely confusing vs. legitimately fine, convert the worked example, add a reasoning
+check, delete the redundant blocks only when the family's approval is confirmed stable.
+
+**HF-MAT-C-03-01 ("Hvad er en potens?")** needed the least new infrastructure of the three so
+far: `power-explore.repeated-multiplication.v1` (the activity THIS session already gave genuine
+step-by-step playback animation to, in an earlier batch) and `power-meaning.evaluate.v1` were
+both already registered/approved, and the family ALREADY had a `buildMisconceptionFeedbackDa`
+hook (the "multiplied grundtal·eksponent instead of exponentiating" mistake). Investigation found
+"Løst eksempel"/"Guidet øvelse"/"Udforsk"'s stored content was NOT confusingly worded this time
+either (a genuine "compute a^n and also n^a" task, matching the manuscript's own "grundtal og
+eksponent kan ikke ombyttes" point) — "Guidet øvelse" left unchanged again, for the same reason.
+
+**What was added**: the worked example now covers the manuscript's own sign-rule distinction,
+`(−3)^2 = 9` vs `−3^2 = −9`, which NONE of the structured_task blocks had ever covered — a
+genuinely different misconception from the family's existing hook, targeted by a new reasoning
+`knowledge_check` rather than a new family-code hook (same deliberate choice as HF-MAT-C-02-02, to
+avoid the content-hash staleness consequence). No family code changed in this batch.
+
+**A second real e2e test-authoring bug found and fixed, across ALL THREE representative-lesson
+specs**: `ChapterPlayer` opens the FIRST lesson in each chapter by default ("resume on the first
+Afsnit"). HF-MAT-C-03-01 is chapter 3's own first lesson — unconditionally clicking its accordion
+header (as the two earlier specs' helper did, harmlessly, since THEIR lessons are each chapter's
+*second* one and start closed) instead TOGGLED IT CLOSED, since it started open. Fixed by checking
+`aria-expanded` before clicking, applied to all three specs' shared helper, not just the one that
+exposed it.
+
+**Real browser verification**: a new Playwright spec, `e2e/power-meaning-representative-lesson.spec.ts`,
+confirms the worked example (including the new sign-rule content), the reasoning check, and the
+pre-existing teaching/dynamic-family steps all render correctly as the lesson's ONLY instances of
+each role. All three representative-lesson specs re-run together (3/3 pass), plus the pre-existing
+`power-explorer.spec.ts` (2/2, confirming the earlier animation work is unaffected). Full suite:
+`npx tsc --noEmit` clean, `npm run lint` clean (pre-existing unrelated `.tmp/` warnings only),
+`npm test` 594/594, `npm run build` clean.
+
+**Not done in this pass** — honestly still open: a misconception hook for the sign-rule confusion
+in `power-meaning.evaluate.v1` itself (deliberately deferred, same reasoning as fractions); the
+"algebra, equations, percentages, financial mathematics, functions and graphs, geometry and
+trigonometry, statistics and probability" remaining representative-lesson domains from the
+overnight directive's own 10-item list (3 of 10 done); extending this pattern to the other 50
+package-imported lessons; sections 11–13 (dynamic remediation generalized, continuous Udforsk, the
+shared presentation component system) remain the same open items.
+
 ## Exact next development action
 
 Priority 1 is done. Priority 2's first increment (`InterestTimelineExplorer`'s playback controls)
