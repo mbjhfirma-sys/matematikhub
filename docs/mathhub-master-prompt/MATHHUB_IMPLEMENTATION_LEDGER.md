@@ -3500,6 +3500,40 @@ video-only-with-synthesized-steps lessons this discovery suggests may exist else
 curriculum — not yet surveyed); sections 11–13 (dynamic remediation generalized, continuous
 Udforsk, the shared presentation component system) remain the same open items.
 
+## Eighth representative lesson (HF-MAT-C-09-01, functions and graphs) — the same asymmetric
+## "exploration fixed, independent practice honestly left alone" pattern as equations
+
+Continued the same autonomous queue. Functions and graphs (Priority B item 8): HF-MAT-C-09-01
+("Hvad er en funktion?") is the same asymmetric shape as HF-MAT-C-05-03 — `function-machine.
+explore.v1` (the teaching activity) is registered and wired, but confirmed directly that NO
+exercise family exists for this specific lesson (the chapter's real families —
+`function-evaluate.ts`, `function-table.ts`, etc. — all support LATER lessons, HF-MAT-C-09-03/
+05/06/10, not this one; the lesson context's own `compatibleFamilyIds` entry actually names the
+teaching activity's own id, not a real exercise family — a pre-existing data-labeling mismatch,
+left as-is since it doesn't cause any functional problem).
+
+"Udforsk" deleted (safe regardless of any family's approval state — teaching_explore synthesis is
+never gated on it); "Guidet øvelse" and the 6 "Selvstændig opgave" blocks checked directly, found
+to be genuine, correct point-plotting tasks, and left unchanged (no family to replace them with
+anyway). The worked example and a new reasoning `knowledge_check` both target the lesson's own
+precisely-stated central distinction: a function may give the SAME output to DIFFERENT inputs
+(fine — the manuscript's own "gang med sig selv," x², where 2 and −2 both give 4), but may never
+give DIFFERENT outputs to the SAME input (not a function — the manuscript's own pil-diagram
+example).
+
+**Real browser verification**: a new Playwright spec,
+`e2e/function-machine-representative-lesson.spec.ts`, passed on its first real run. Re-ran all
+eight representative-lesson specs together (8/8 pass). Full suite: `npx tsc --noEmit` clean, `npm
+run lint` clean (pre-existing unrelated `.tmp/` warnings only), `npm test` 594/594, `npm run build`
+clean.
+
+**Not done in this pass** — honestly still open: the "geometry and trigonometry, statistics and
+probability" remaining representative-lesson domains (8 of 10 done — all but the last two of
+Priority B's own list); extending this pattern to the other 45 package-imported lessons; the
+lesson-context `compatibleFamilyIds`/teaching-activity-id mismatch noted above (cosmetic, not
+functionally broken, not fixed here); sections 11–13 (dynamic remediation generalized, continuous
+Udforsk, the shared presentation component system) remain the same open items.
+
 ## Exact next development action
 
 Priority 1 is done. Priority 2's first increment (`InterestTimelineExplorer`'s playback controls)
