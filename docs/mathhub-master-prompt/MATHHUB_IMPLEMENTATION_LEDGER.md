@@ -2876,25 +2876,90 @@ remediation and fresh-exercise generation (section 5); continuous subject-specif
 replacing random cross-topic navigation (section 6); continued curriculum expansion beyond this
 work (section 7).
 
+## Visualization Studio v1 built — a real admin workbench at
+## `/admin/exercise-studio/visualizations`, and a genuine RSC "use client" boundary bug found
+## and fixed via a real browser run
+
+Directive sections 1–2's actual deliverable: a new protected route,
+`/admin/exercise-studio/visualizations` (the directive's own preferred path), reachable from a
+new "Visualization Studio" link on the main Exercise Studio index page. Built entirely from
+existing registries and existing production components, per CLAUDE.md's "reuse before
+creating" and the directive's own "do not create a competing mathematical engine":
+
+- **`listTeachingActivities()`** (already existed in `src/lib/teaching/registry.ts`) feeds a
+  gallery of all 9 registered teaching activities — each card shows its real learning objective,
+  which lesson(s) use it (resolved against the real manuscript titles), its allowed interactions,
+  animation behavior and accessibility notes, and an "Åbn interaktiv forhåndsvisning" toggle that
+  renders the ACTUAL production widget from `TEACHING_MODE_WIDGETS` inline — not a screenshot, not
+  a duplicated mock. Opening `InterestTimelineExplorer` this way and clicking its real Play button
+  is the same component, same state, same playback logic the student sees on `/explore`.
+- **`previewInspectInstance`** (already existed in `src/lib/exercise-studio/actions.ts`, the same
+  reviewer-gated server action `ExercisePreviewPanel` already uses, which never writes to
+  `exercise_instances` or any mastery/XP table) feeds a misconception-illustration gallery over
+  the 8 families in `REMEDIATION_ILLUSTRATIONS`: a "Generér nyt eksempel" button produces a real,
+  valid, freshly-generated parameter set through the real generator, rendered through the real
+  illustration component, next to a free-text "simuleret elevsvar" input the reviewer can type
+  into to watch the illustration react live (`PercentageOfQuantityIllustration`'s own
+  `studentValue`-driven second grid, confirmed live in the browser run below) — directly
+  satisfying "simulate incorrect student answers," alongside the same hints/explanation/answer-key
+  panel `ExercisePreviewPanel` already shows, and the family's live approval status.
+- **A coverage-gap list**: lessons with an APPROVED, registered family that has neither a teaching
+  activity nor a misconception illustration — computed from the same registries, not fabricated;
+  currently empty (every approved family today has at least one), shown honestly as "none found"
+  rather than omitted.
+
+**A real, confirmed bug found and fixed while verifying this in an actual browser** (per the
+directive's own "do not claim browser verification solely from typecheck, lint or unit tests" —
+this is exactly the kind of defect that bar is meant to catch): the first version read
+`Object.keys(REMEDIATION_ILLUSTRATIONS)` directly inside the new Server Component page.
+`remediation-illustrations.tsx` carries its own `"use client"` directive, and React Server
+Components treat EVERY export of a `"use client"` module as an opaque client reference when
+imported from server code — not just its component exports. `Object.keys()` on that reference
+silently returned an empty object server-side; `npx tsc --noEmit`, `npm run lint`, and `npm run
+build` all stayed clean throughout, because nothing about this is a type or lint error, only a
+real browser run surfaced it (the misconception section rendered "(0)" instead of the real 8).
+Fixed by extracting the plain family-ID list into a new, genuinely server-readable module with no
+`"use client"` directive (`src/lib/exercise-generation/misconception-illustration-keys.ts`), and
+added `tests/misconception-illustration-keys.test.ts` as a standing drift guard between that list
+and `REMEDIATION_ILLUSTRATIONS`'s real keys (mirroring the project's existing
+`TEACHING_MODE_WIDGETS`-vs-`compatibleLessonCodes` cross-check convention).
+
+**Real browser verification**: a new Playwright spec, `e2e/visualization-studio.spec.ts`, signs up
+a reviewer-allowlisted account, opens the real page, opens the real `InterestTimelineExplorer`
+widget inside the gallery and drives its actual Play button, generates a real misconception-
+illustration instance for `percentage-calculate.of-quantity.v1`, types a simulated wrong answer
+and confirms the illustration's own "ca. X %" text updates live, and confirms the coverage-gap
+section renders. Ran for real against the isolated Neon test branch
+(`npm run test:e2e:isolated -- e2e/visualization-studio.spec.ts`, with
+`EXERCISE_STUDIO_REVIEWER_EMAILS` set) — failed first (the bug above), then passed after the fix.
+Re-ran the existing `e2e/exercise-studio.spec.ts` afterward to confirm zero regression (both of its
+tests still pass). Full suite: `npx tsc --noEmit` clean, `npm run lint` clean (only the
+pre-existing unrelated `.tmp/` warnings), `npm test` 587/587 (586 + the new drift guard), `npm run
+build` clean.
+
+**Not done in this pass** — honestly still open: "preview reproducible seeds" and "generate new
+valid parameter combinations" for teaching activities specifically (they're deterministic,
+student-controlled state, not seeded generation, so this requirement is met for the misconception/
+exercise-family side via `previewInspectInstance`'s seed, but a teaching activity has no seed
+concept to preview); a write-capable "mark this visualization reviewed" action beyond what the
+existing family-approval buttons already cover; and everything in directive sections 5–7
+(dynamic remediation, continuous Udforsk, continued curriculum expansion) remains untouched.
+
 ## Exact next development action
 
 Priority 1 is done. Priority 2's first increment (`InterestTimelineExplorer`'s playback controls)
-is now real-browser-verified — see the Playwright section immediately above, 9/9 against the
-isolated Neon test branch, not just typecheck/lint/unit tests. Per the latest directive's own
-explicit reaffirmation that Visualization Studio is a separate, still-outstanding requirement
-(not satisfied by the teaching registry alone), next:
-1. **Build the Visualization Studio admin workbench** at `/admin/exercise-studio/visualizations`
-   (the directive's preferred route), reusing the existing teaching registry, exercise-family
-   registry, JSXGraph components and remediation illustrations — explicitly NOT a competing
-   mathematical engine. Required functionality per the directive: browse all registered
-   illustrations; preview actual interactive teaching activities (render real production
-   components, not screenshots/mockups); change mathematical parameters and generate new valid
-   parameter combinations; preview reproducible seeds; play the real animations; inspect
-   misconception-specific illustrations and simulate incorrect student answers; inspect hints and
-   worked solutions; identify which lessons use each visualization; show mathematical/educational
-   verification status; identify missing curriculum visualization coverage. Preview interactions
-   must never modify real student progress/XP/mastery — route previews through read-only/sandboxed
-   state, never the live mutation path.
+is real-browser-verified (9/9 against the isolated Neon test branch). The Visualization Studio
+admin workbench itself is now built and real-browser-verified too (see immediately above) — its
+first-version checklist is covered; the remaining items are smaller/open, not the whole feature.
+Next:
+1. **Visualization Studio, continued** — once a second teaching activity gets real animation
+   (item 2 below), confirm the gallery's "Åbn interaktiv forhåndsvisning" toggle plays it
+   correctly too (today only `InterestTimelineExplorer` has anything to play). Consider whether a
+   teaching activity should get its own lightweight "seed"-like concept (e.g. a fixed set of
+   named example states) so "preview reproducible seeds"/"generate new valid parameter
+   combinations" has a concrete meaning on that side too, not just for exercise families — a real
+   design question, not a given, since teaching-activity state is student-controlled by design,
+   not seeded.
 2. **Priority 2, continued — apply the same real-animation pattern to the other 8 teaching
    activities**, each at its own natural pace (not all at once): `power-explore.ts`,
    `fraction-equivalence.ts`, `equation-balance.ts`, `percentage-bar.ts`, `growth-factor-explore.ts`,

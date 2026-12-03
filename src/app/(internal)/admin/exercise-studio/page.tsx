@@ -1,3 +1,5 @@
+import Link from "next/link";
+import { ImageIcon } from "lucide-react";
 import { inArray } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { lessons } from "@/lib/db/schema";
@@ -98,12 +100,20 @@ export default async function ExerciseStudioIndexPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div>
-        <h1 className="font-display text-2xl font-bold text-neutral-900 dark:text-white">Curriculum-oversigt</h1>
-        <p className="mt-1 text-sm text-neutral-500 dark:text-neutral-400">
-          {manifest.length} lektioner i HF Matematik C. Statisk udgivelse (ældre system) og dynamisk familie-status (nyere
-          system) vises adskilt — en udgivet statisk lektion er ikke det samme som en dynamisk familie.
-        </p>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h1 className="font-display text-2xl font-bold text-neutral-900 dark:text-white">Curriculum-oversigt</h1>
+          <p className="mt-1 text-sm text-neutral-500 dark:text-neutral-400">
+            {manifest.length} lektioner i HF Matematik C. Statisk udgivelse (ældre system) og dynamisk familie-status (nyere
+            system) vises adskilt — en udgivet statisk lektion er ikke det samme som en dynamisk familie.
+          </p>
+        </div>
+        <Link
+          href="/admin/exercise-studio/visualizations"
+          className="flex items-center gap-1.5 rounded-lg border border-neutral-200 px-3 py-2 text-sm font-medium text-neutral-700 hover:border-neutral-300 dark:border-neutral-800 dark:text-neutral-300 dark:hover:border-neutral-700"
+        >
+          <ImageIcon size={15} /> Visualization Studio
+        </Link>
       </div>
 
       <ExerciseStudioBrowser chapters={browserChapters} />
