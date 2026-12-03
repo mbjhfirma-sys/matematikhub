@@ -1,4 +1,4 @@
-import { test, expect, type Page } from "@playwright/test";
+import { test, expect, type Page, type Locator } from "@playwright/test";
 import { eq, and } from "drizzle-orm";
 import { db } from "../src/lib/db";
 import { lessons } from "../src/lib/db/schema";
@@ -40,16 +40,26 @@ const GENERATOR_VERSION = "number-line-integer-v1";
  * ledger, not worked around here.
  */
 
+// Accordions are not mutually exclusive — the chapter's first lesson
+// stays open by default (ChapterPlayer's own "resume on the first Afsnit"
+// behavior) even after opening a different one, and another, not-yet-
+// migrated lesson in the same chapter can have a step with the exact
+// same title (confirmed directly: this collided for the fractions
+// representative-lesson spec). The accordion's header button and its own
+// step list share one direct parent (`AfsnitAccordion`'s own wrapping
+// <div>), so scoping to that parent via `xpath=..` reliably isolates
+// this lesson's own steps from every other lesson's.
 async function openLessonAccordion(page: Page, lessonTitle: string) {
   const header = page.getByRole("button", { name: new RegExp(lessonTitle) });
   await header.click();
+  return header.locator("xpath=..");
 }
 
 // Step buttons in the chapter sidebar are real <button> elements; the top
 // navigation's "Udforsk" entry is a <Link> (role "link") — scoping to role
 // "button" is what actually disambiguates them, not the text itself.
-async function selectStep(page: Page, stepTitle: string | RegExp) {
-  await page.getByRole("button", { name: stepTitle }).first().click();
+async function selectStep(container: Locator, stepTitle: string | RegExp) {
+  await container.getByRole("button", { name: stepTitle }).first().click();
 }
 
 test("HF-MAT-C-01-02 via the real Mine kurser chapter journey: worked example, guided exercise, reasoning check, real exploration, and the answer-protected, remediation-wired independent practice", async ({ page }) => {
@@ -74,22 +84,27 @@ test("HF-MAT-C-01-02 via the real Mine kurser chapter journey: worked example, g
     if (!lesson || !lesson.chapterId) throw new Error("HF-MAT-C-01-02 or its chapterId not found");
 
     await page.goto(`/chapters/${lesson.chapterId}`);
-    await openLessonAccordion(page, "Tallinjen og negative tal");
+    const container = await openLessonAccordion(page, "Tallinjen og negative tal");
+
+    // --- No duplicated generic blocks, scoped to THIS lesson's own step
+    // list (other, not-yet-migrated lessons in the same chapter still
+    // have their own "Selvstændig opgave" blocks).
+    await expect(container.getByText(/^Selvstændig opgave \d+$/)).toHaveCount(0);
 
     // --- Worked example: a real, passive demonstration, never a graded form.
-    await selectStep(page, "Løst eksempel");
+    await selectStep(container, "Løst eksempel");
     await expect(page.getByText(/Start ved −2 på tallinjen, og flyt 5 skridt til højre/)).toBeVisible();
     await expect(page.getByText(/Sammenlign nu −6 og −2/)).toBeVisible();
     await expect(page.getByRole("button", { name: "Tjek svar" })).toHaveCount(0);
 
     // --- Guided exercise: the rewritten, coherent prompt — never the old
     // "indsæt tegn mellem -4 og -7" unmotivated comparison.
-    await selectStep(page, "Guidet øvelse");
+    await selectStep(container, "Guidet øvelse");
     await expect(page.getByText(/Sammenlign til sidst de to landingspunkter/)).toBeVisible();
     await expect(page.getByText(/mellem -4 og -7/)).toHaveCount(0);
 
     // --- Reasoning check: the lesson's own named misconception.
-    await selectStep(page, "Forstå hvorfor");
+    await selectStep(container, "Forstå hvorfor");
     await expect(page.getByText(/Hvorfor er −1 større end −4/)).toBeVisible();
     await page.getByText("Fordi −1 ligger længere til højre på tallinjen end −4", { exact: false }).click();
     await page.getByRole("button", { name: "Tjek svar" }).click();
@@ -98,7 +113,7 @@ test("HF-MAT-C-01-02 via the real Mine kurser chapter journey: worked example, g
     // --- Real interactive exploration (synthesized teaching_explore step) —
     // confirms it's the ACTUAL production widget, not static text: toggling
     // mode changes the displayed explanation.
-    await selectStep(page, "Udforsk");
+    await selectStep(container, "Udforsk");
     await expect(page.getByText(/Prøv selv: flyt dig på tallinjen/)).toBeVisible();
     await page.getByRole("button", { name: "Sammenligning" }).click();
     await expect(page.getByText(/ligger længst til højre på tallinjen, så .* er størst/)).toBeVisible();
@@ -106,8 +121,7 @@ test("HF-MAT-C-01-02 via the real Mine kurser chapter journey: worked example, g
     // --- Real, answer-protected independent practice (synthesized
     // generated_practice step) — the dynamic family's own widget, not a
     // duplicated "Selvstændig opgave" block (those 6 were deleted).
-    await expect(page.getByText(/^Selvstændig opgave \d+$/)).toHaveCount(0);
-    await selectStep(page, "Øv dig — ny opgave hver gang");
+    await selectStep(container, "Øv dig — ny opgave hver gang");
     const promptLocator = page.locator("main p.font-medium").first();
     await expect(promptLocator).toBeVisible({ timeout: 15000 });
     const promptText = (await promptLocator.textContent()) ?? "";

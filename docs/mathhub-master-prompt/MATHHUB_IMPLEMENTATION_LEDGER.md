@@ -3222,6 +3222,75 @@ activity pattern to the other 52 package-imported lessons; sections 11–13 (dyn
 generalized beyond this one family, continuous Udforsk, the shared presentation component system)
 remain the same open items from the prior directive.
 
+## Second representative lesson (HF-MAT-C-02-02, fractions) — a general content-hash tooling
+## rule established, a real e2e test-authoring bug found and fixed in both representative specs
+
+User follow-up directive ("AUTONOMOUS OVERNIGHT DEVELOPMENT DIRECTIVE") explicitly authorized
+continuing without interim check-ins for an extended autonomous session, reaffirming the same
+priority queue. Continued straight into the second representative lesson (fractions, per Priority
+B's own list) rather than stopping.
+
+**HF-MAT-C-02-02 ("Forkortelse og forlængelse af brøker")** already had both a registered teaching
+activity (`fraction-equivalence.explore.v1`) and an approved dynamic family
+(`fraction-simplify.reduce.v1`) BEFORE this pass — so the fix here was narrower than
+HF-MAT-C-01-02's: delete the 7 blocks that duplicated what those two already synthesize
+automatically (`getDynamicActivityStepBlocks`), convert "Løst eksempel" to a real `worked_example`
+(built from the manuscript's own counter-example — "kun at dividere tælleren i 2/4 giver 1/4" —
+reused verbatim, not paraphrased), and add a `knowledge_check` reasoning block targeting that same
+misconception. "Guidet øvelse" was deliberately left UNCHANGED this time: investigation found no
+real defect in its prompt (a genuine two-part "forkort one fraction, forlæng another" task — both
+operations are this lesson's own stated dual objective, not an unmotivated bolt-on the way
+HF-MAT-C-01-02's was) — not every structured_task prompt is broken, and this one wasn't rewritten
+just for the sake of it.
+
+**Deliberately no family-code change this time** (`fraction-simplify.reduce.v1`'s own files are
+untouched) — a direct, explicit lesson applied from the HF-MAT-C-01-02 batch's own content-hash
+discovery: adding a misconception hook to an ALREADY-approved family legitimately marks its prior
+approval stale, which is correct behavior but carries real production-regression risk if the
+blocks it replaces are deleted in the same batch. Skipping that change here means deleting the 7
+redundant blocks carries NO staleness risk — confirmed by the migration script's own safety check
+(`getFamilyApprovalStatus(...) === "approved"`, re-verified every run, not assumed) before it
+proceeds.
+
+**A general content-hash tooling rule, confirmed broader than first thought**: `content-hash.ts`
+hashes `gradeAnswerField`/`gradeExactFraction` by `.toString()` UNCONDITIONALLY — for every
+family, not only ones with a `buildMisconceptionFeedbackDa` hook. Confirmed directly: calling the
+real `approveFamily()` from a `tsx`-run script for `fraction-simplify.reduce.v1` (which has no
+misconception hook at all) still produced a hash the real, Turbopack-compiled isolated dev server
+read back as "stale," not "approved" — the exact same symptom as the HF-MAT-C-01-02 batch, for a
+completely different, unmodified family. **The rule going forward**: never call the real
+`approveFamily()` from a `tsx` script for any e2e setup/verification purpose, regardless of
+whether the family has a misconception hook — always insert the temporary approval row directly
+with `contentHash` omitted (null bypasses the comparison in `getFamilyApprovalStatus` entirely),
+matching `student-facing-integration.spec.ts`'s own established pattern. Both representative-
+lesson specs now follow this consistently.
+
+**A real e2e test-authoring bug found and fixed in BOTH representative-lesson specs**: `ChapterPlayer`
+accordions are not mutually exclusive — the chapter's first lesson stays open by default even
+after opening a different one, and a lesson still on the generic package template can have a step
+with the exact same title (e.g. "Løst eksempel") as the lesson under test. Selecting "the first
+button with this name anywhere on the page" silently clicked the WRONG lesson's step (confirmed
+directly: the fractions spec's first run showed the OTHER lesson's unrelated worked-example text).
+Fixed by scoping every step selection to the specific lesson's own accordion container (the header
+button's direct parent, found via `locator("xpath=..")`) — applied to both specs, not just the one
+that happened to fail, since the number-line spec had the identical latent bug and had simply not
+collided yet (its chapter's first lesson doesn't use the generic template).
+
+**Real browser verification**: a new Playwright spec, `e2e/fraction-simplify-representative-
+lesson.spec.ts`, confirms (via the real Mine kurser chapter journey) the worked example and
+reasoning check render correctly, no "Selvstændig opgave" duplicate remains, and the pre-existing
+teaching activity and dynamic family are reachable as the lesson's ONLY exploration/independent-
+practice steps. Re-ran both representative-lesson specs together (2/2 pass) plus the full suite:
+`npx tsc --noEmit` clean, `npm run lint` clean (pre-existing unrelated `.tmp/` warnings only),
+`npm test` 594/594, `npm run build` clean.
+
+**Not done in this pass** — honestly still open: a real misconception hook for
+`fraction-simplify.reduce.v1` (deliberately deferred to avoid re-triggering the staleness/
+restore-bridge dance in the same batch — a legitimate future increment, not forgotten); the
+"equations, functions" remaining representative lessons; extending this pattern to the other 51
+package-imported lessons; sections 11–13 (dynamic remediation generalized, continuous Udforsk, the
+shared presentation component system) remain the same open items.
+
 ## Exact next development action
 
 Priority 1 is done. Priority 2's first increment (`InterestTimelineExplorer`'s playback controls)
