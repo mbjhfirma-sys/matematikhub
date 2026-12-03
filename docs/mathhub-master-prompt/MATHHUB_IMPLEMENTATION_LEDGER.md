@@ -3568,62 +3568,123 @@ extending this pattern to the other 44 package-imported lessons; sections 11–1
 remediation generalized, continuous Udforsk, the shared presentation component system) remain the
 same open items.
 
+## Tenth representative lesson (HF-MAT-C-19-01, statistics and probability) — all 10 of Priority
+## B's own domains now have a representative lesson fixed and real-browser-verified
+
+Continued the same autonomous queue (the "AUTONOMOUS OVERNIGHT DEVELOPMENT DIRECTIVE"). Statistics
+and probability (Priority B item 10, the last): HF-MAT-C-19-01 ("Hvad er statistik?") is a FOURTH
+distinct starting shape, confirmed directly — no `ExerciseLessonContext` exists for it at all, so
+there is no teaching activity or exercise family to reuse or replace anything with. "Udforsk" here
+is the same "mislabeled, not actually exploratory" case as HF-MAT-C-04-03's algebra lesson (a
+plain graded exact-answer task, identical in shape to every other generic block) — deliberately
+left untouched for the same reason. "Guidet øvelse" and the 6 "Selvstændig opgave" blocks were
+checked directly and found genuinely fine (legitimate dataset variations of the same real task).
+
+Without a lesson-context file to draw from, the new worked example and reasoning check were built
+directly from the EXACT dataset already stored in the lesson's own "Løst eksempel" block (4, 2, 9,
+4, 12, 5, 3 minutes' wait time) — real content already present, not invented — targeting a genuine
+statistics misconception the structured_task never addressed explicitly: the mean, unlike the
+min/max, is a CALCULATED summary value that need not be a whole number or match any actual
+observation.
+
+**Real browser verification**: a new Playwright spec, `e2e/statistics-representative-lesson.spec.ts`,
+passed on its first real run. Re-ran all TEN representative-lesson specs together (10/10 pass).
+Full suite: `npx tsc --noEmit` clean, `npm run lint` clean (pre-existing unrelated `.tmp/`
+warnings only), `npm test` 594/594, `npm run build` clean.
+
+**Priority B is now complete — a real, honest summary of the ten lessons, not a uniform success
+claim**: every one of the 10 domains Priority B's own list named (number lines, fractions, powers
+and roots, algebra, equations, percentages, financial mathematics, functions and graphs, geometry
+and trigonometry, statistics and probability) now has one representative lesson with a real
+`worked_example` and a real reasoning `knowledge_check`, built from that lesson's own manuscript
+content, real-browser-verified against the isolated Neon branch. The ten lessons turned out to
+need genuinely different treatment, discovered by direct inspection each time, not assumed from a
+template:
+- **4 lessons** (number lines, fractions, powers, percentages) had a teaching activity AND an
+  approved exercise family already — the 7 generic blocks (Udforsk + 6 independent) were deleted
+  as true duplicates.
+- **2 lessons** (equations, functions) had a teaching activity but NO exercise family — only the
+  redundant "Udforsk" was deleted; independent practice was left on its original structured_task
+  blocks, honestly, with no replacement available.
+- **1 lesson** (algebra) had NEITHER a teaching activity NOR a family — its own "Udforsk" was
+  found to be a mislabeled, not-actually-exploratory duplicate of the other generic blocks, and
+  was deliberately left untouched rather than cosmetically renamed.
+- **1 lesson** (statistics) had no lesson context at all — same treatment as algebra, built the
+  new content directly from the lesson's own already-stored real data.
+- **2 lessons** (financial mathematics, geometry/trigonometry) had never been imported through the
+  generic pipeline at all — already on the modern pattern (one, a real teaching activity + real
+  approved family; the other, hand-authored bespoke `triangle_task` content) — the fix there was
+  purely additive (a worked example + reasoning check added where none existed).
+
+A real, reusable infrastructure lesson surfaced along the way and is now standing practice for
+this whole effort: `content-hash.ts` hashes `gradeAnswerField`/`gradeExactFraction`/a family's own
+`buildMisconceptionFeedbackDa` by `.toString()` — deliberately (its own header comment explains
+why probing is a worse, documented trade-off) but TOOLCHAIN-DEPENDENTLY, so a `tsx`-run script's
+own `approveFamily()` call never matches what the real, Turbopack-compiled app computes for the
+IDENTICAL family. Every representative-lesson e2e spec that needs a temporary approval now
+inserts the row directly with `contentHash` omitted (null bypasses the comparison), never through
+`approveFamily()`. Adding a REAL misconception hook to an already-approved family (done once, for
+number-line arithmetic) legitimately marks that approval stale and needs a human to re-approve
+through the real Exercise Studio UI — correctly caught and handled with a temporary content
+bridge rather than shipped as a regression; recorded as a standing action item below, not solved
+by scripting around it.
+
 ## Exact next development action
 
-Priority 1 is done. Priority 2's first increment (`InterestTimelineExplorer`'s playback controls)
-is real-browser-verified (9/9 against the isolated Neon test branch). The Visualization Studio
-admin workbench itself is now built and real-browser-verified too (see immediately above) — its
-first-version checklist is covered; the remaining items are smaller/open, not the whole feature.
-Next:
-1. **Visualization Studio, continued** — once a second teaching activity gets real animation
-   (item 2 below), confirm the gallery's "Åbn interaktiv forhåndsvisning" toggle plays it
-   correctly too (today only `InterestTimelineExplorer` has anything to play). Consider whether a
-   teaching activity should get its own lightweight "seed"-like concept (e.g. a fixed set of
-   named example states) so "preview reproducible seeds"/"generate new valid parameter
-   combinations" has a concrete meaning on that side too, not just for exercise families — a real
-   design question, not a given, since teaching-activity state is student-controlled by design,
-   not seeded.
-2. **Priority 2, continued — apply the same real-animation pattern to the remaining 7 teaching
-   activities where it genuinely fits**, each at its own natural pace (not all at once):
-   `fraction-equivalence.ts`, `equation-balance.ts`, `percentage-bar.ts`, `growth-factor-explore.ts`,
-   `cas-workflow.ts`, `graph-equation-explore.ts`, `function-machine.ts` — each still has the same
-   "uden overgangsanimation i denne version" disclaimer in its own `animationBehaviorDa`.
-   `power-explore.ts` is now done (see immediately above), using the extracted
-   `useStepPlayback` hook — reuse that hook directly for every one of these where a genuine
-   discrete-step structure exists, and only where animation gives genuine educational value, not
-   forced onto every component (several of these — `cas-workflow.ts` choosing between fixed
-   equations, `graph-equation-explore.ts` redrawing a line — may have no real temporal story at
-   all, and that is a legitimate conclusion, not a gap). Beyond that: expand
-   reusable, parameter-driven illustrations into the exercise-generation side too
-   (`SingleFunctionGraphBoard`, `GraphicalEquationBoard`, `FractionBarDiagram`,
-   `GeneratedPointPlacementExercise`'s draggable point, etc.), using the ACTUAL production
-   components inside Exercise Studio, not a parallel mock. The Known Limitations Backlog's
-   categorical/classification-answer-kind gaps (items 1, 2 below) are natural beneficiaries once a
-   richer interaction type exists.
-3. **Dynamic remediation and fresh-exercise generation** (directive section 5) — mathematical
-   evidence of repeated failure, contextual feedback with exact-param illustration + method
-   explanation, a simpler activity when needed, a fresh exercise targeting the same competency,
-   independent re-verification, preserved attempt history across the switch — no paid AI API calls
-   for ordinary generation/illustrations/deterministic remediation.
-4. **Priority 3 — continuous, coherent subject-specific Udforsk learning** replacing random
-   cross-topic navigation (directive section 6) — the vertical slice already exists (see
-   Masterplan Consolidation Phase B above) and should reuse Mine kurser's own architecture; this is
-   the richer, ongoing version (meaningful variety, guided learning, independent assessments,
-   persistent session state, personalized recommendations).
-5. **Priority 4 — multiple exercise families per concept**, where pedagogically justified (today's
-   registry is one-family-per-lesson by construction).
-6. **Priority 5 — continue the remaining 287-lesson HF Matematik C curriculum**, addressing the
-   Known Limitations Backlog along the way, using the established verification/review workflow for
-   any new family (directive section 7).
-7. Apply the same v2 review path to any newly-registered family going forward — it's the standing
+**Priority B (representative lessons across 10 mathematical domains) is done** — see immediately
+above for the full, honest breakdown. The remaining work is the rest of the "AUTONOMOUS OVERNIGHT
+DEVELOPMENT DIRECTIVE"'s own priority queue (C through I), each a substantially larger,
+genuinely different kind of effort than "fix one more representative lesson":
+
+1. **Priority C — platform-wide Danish language quality**: a systematic review of student-facing
+   text beyond the ten representative lessons already touched (exercise questions, instructions,
+   hints, feedback, navigation, buttons, empty/error states, dynamically generated text) — the
+   ten lessons' own worked examples/reasoning checks are a real, if small, head start; the
+   remaining ~277 lessons' structured_task prompts are still whatever the package importer
+   produced, unreviewed for language quality specifically (as opposed to the structural "generic
+   form" problem this batch targeted).
+2. **Priority D — mathematical illustrations and interactions, platform-wide**: expand the shared
+   visualization architecture (interactive number lines, fraction bars, equation balance,
+   dynamic graphs, geometric constructions, statistical distributions, probability experiments,
+   etc.) beyond what the ten representative lessons and the pre-existing teaching/visualization
+   infrastructure already cover. `NumberLineExplorer`/`NumberLineDiagram` (this directive's own
+   work) and the pre-existing `TriangleBoard`/`MathBoard`/`FractionBarDiagram` are the reusable
+   base; most of the 287-lesson curriculum has not had any illustration work applied yet.
+3. **Priority E — dynamic remediation and fresh exercises, generalized**: a real, working
+   misconception-hook + illustration + `RemediationPanel` pipeline already exists and was proven
+   again this batch (`number-line.integer-arithmetic.v1`'s new hook) — but an explicit,
+   concurrency-safe "abandon and regenerate" workflow (directive's own item 7) is still
+   deliberately deferred (would need an additive schema change — see the "exact next development
+   action" history further up this ledger for why). Most families still have no misconception hook
+   at all (55+ of 79, per the much earlier gap-tracking in this ledger).
+4. **Priority F — continuous adaptive Udforsk**: the vertical slice from the Masterplan
+   Consolidation Phase B above still needs the richer version (subject-scoped continuous sessions
+   covering conceptual/visual/equivalence/comparison/simplification/application/remediation/
+   assessment activity types within one subject, not random cross-topic navigation) — untouched
+   this batch.
+5. **Priority G — progressive curriculum migration**: extend the now-proven representative-lesson
+   pattern (worked example + reasoning check + delete-only-what-has-a-real-replacement) to the
+   other ~277 lessons, in manageable batches, each using the real verification/review workflow for
+   any new family touched — this is the direct, mechanical continuation of this whole batch of
+   work, now that the pattern itself is proven across 10 genuinely different starting shapes.
+6. **Priority H — Visualization Studio improvements**: the admin workbench exists (editable
+   seeds, animation playback, misconception simulation, coverage reporting already present per
+   its own earlier ledger entry) — editable difficulty/subject/visualization-type filters and
+   "preview different educational activity modes" are the directive's own named, still-open
+   additions.
+7. **Priority I — complete the remaining platform-wide audit**: Dashboard, onboarding, Udforsk,
+   Øvelser, Eksamenscenter, Formelsamling, Min udvikling, Noter, and navigation/account UI have not
+   been inspected this session beyond the earlier Phase A pass (which covered the identifier-leak
+   sweep, not a full UX/content audit of each).
+8. A standing, now-recurring action item: `number-line.integer-arithmetic.v1`@`number-line-
+   integer-v1` needs a real human to re-approve it through the actual Exercise Studio UI (not a
+   script) — its prior approval is legitimately stale after gaining a misconception hook, and the
+   6 temporarily-restored independent-practice blocks on HF-MAT-C-01-02 should be deleted again
+   once that happens.
+9. Apply the same v2 review path to any newly-registered family going forward — it's the standing
    gate now, not a one-time migration, and needs no Anthropic API key to keep working.
-8. Keep the Anthropic-API path (`ai-review.ts`) available as the optional second provider the
-   directive asked to preserve. It is NOT yet updated to require a `mathVerificationSnapshot`
-   (with `mathVerificationStatus`) the way the Claude Code path now does; worth aligning if it's
-   ever used again.
-9. Work through the Known Limitations Backlog itself as real follow-up implementation work, not
-   just a tracking list — several entries are natural companions to Priority 2's interaction-type
-   expansion.
+10. Work through the Known Limitations Backlog itself (below) as real follow-up implementation
+    work, not just a tracking list.
 
 ## Known Limitations Backlog
 
