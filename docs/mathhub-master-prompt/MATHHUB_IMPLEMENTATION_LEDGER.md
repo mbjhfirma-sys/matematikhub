@@ -3534,6 +3534,40 @@ lesson-context `compatibleFamilyIds`/teaching-activity-id mismatch noted above (
 functionally broken, not fixed here); sections 11–13 (dynamic remediation generalized, continuous
 Udforsk, the shared presentation component system) remain the same open items.
 
+## Ninth representative lesson (HF-MAT-C-17-07, geometry and trigonometry) — a third kind of
+## starting point: already hand-authored with a bespoke content type, purely additive fix
+
+Continued the same autonomous queue. Geometry and trigonometry (Priority B item 9):
+HF-MAT-C-17-07 ("Sinus i en retvinklet trekant") turned out to be a THIRD distinct starting
+shape, confirmed directly before writing anything — unlike every lesson so far, it was never
+imported through the generic package pipeline at all. It is hand-authored using the dedicated
+`triangle_task` content kind (its own real `TriangleBoard` diagram and its own validation/
+explanation logic in `src/lib/validation/triangle-task.ts`) — the generic `structured_task`
+architecture problem simply does not apply here. Two published `triangle_task` blocks already
+exist with real, specific titles ("Udforsk: find siden a med sinus", "Prøv selv: en større
+hypotenuse") plus 4 unrelated DRAFT "Genereret øvelse (seed: N)" rows (unpublished, invisible to
+students, left untouched — their origin and purpose are out of this fix's scope).
+
+Like HF-MAT-C-08-02, this lesson simply had zero worked-example and zero reasoning steps, so the
+fix is purely ADDITIVE. The new worked example and reasoning check both target the lesson's own
+central invariant — "ensvinklede trekanter bevarer samme forholdstal, uanset trekantens
+størrelse" — using the manuscript's own matching pair of examples (A=30°, c=10→a=5 vs. A=30°,
+c=16→a=8: same angle, different triangle size, same sin(A) = 0,5 ratio).
+
+**Real browser verification**: a new Playwright spec,
+`e2e/triangle-task-representative-lesson.spec.ts`, passed on its first real run, also confirming
+the pre-existing hand-authored steps remain reachable and undisturbed. Re-ran all nine
+representative-lesson specs plus the pre-existing `generated-triangle.spec.ts` (10/10 pass).
+Full suite: `npx tsc --noEmit` clean, `npm run lint` clean (pre-existing unrelated `.tmp/`
+warnings only), `npm test` 594/594, `npm run build` clean.
+
+**Not done in this pass** — honestly still open: the final remaining representative-lesson
+domain, statistics and probability (9 of 10 done — only item 10 of Priority B's own list left);
+the 4 unexplained draft `triangle_task` rows on this lesson (out of scope, flagged not fixed);
+extending this pattern to the other 44 package-imported lessons; sections 11–13 (dynamic
+remediation generalized, continuous Udforsk, the shared presentation component system) remain the
+same open items.
+
 ## Exact next development action
 
 Priority 1 is done. Priority 2's first increment (`InterestTimelineExplorer`'s playback controls)
