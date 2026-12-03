@@ -107,4 +107,37 @@ export const numberLineIntegerArithmeticFamily: ExerciseFamilyDefinition<NumberL
     if (params.template === "movement") return ["Positive tal flytter til højre, negative tal flytter til venstre."];
     return ["Jo længere til højre et tal ligger på tallinjen, desto større er det — uanset tallenes cifre."];
   },
+
+  /**
+   * Two real, detectable misconceptions, matching this lesson's own
+   * manuscript concepts almost verbatim: "compare" — judging size by
+   * digit magnitude instead of tallinje position (the manuscript's own
+   * named example: "−1 er større end −4, selvom 4 > 1"); "movement" —
+   * moving the wrong direction (treating the signed delta's sign as the
+   * opposite of what it means). Both detected by recomputing the exact
+   * alternative a student following that specific wrong rule would reach,
+   * never by guessing from the raw wrongness alone.
+   */
+  buildMisconceptionFeedbackDa(params, studentValue) {
+    const num = typeof studentValue === "number" ? studentValue : parseFloat(String(studentValue).replace(",", "."));
+    if (!Number.isFinite(num)) return undefined;
+
+    if (params.template === "movement") {
+      const correct = params.start + params.delta;
+      if (num === correct) return undefined;
+      const flippedDirection = params.start - params.delta;
+      if (num === flippedDirection) {
+        return `Det ligner, du er gået i den forkerte retning på tallinjen — ${params.delta < 0 ? "et minus betyder bevægelse til venstre" : "et plus betyder bevægelse til højre"}, ikke omvendt.`;
+      }
+      return undefined;
+    }
+
+    const correct = Math.max(params.a, params.b);
+    if (num === correct) return undefined;
+    const byDigitSize = Math.abs(params.a) > Math.abs(params.b) ? params.a : params.b;
+    if (num === byDigitSize && byDigitSize !== correct) {
+      return `Det ligner, du har valgt ${byDigitSize}, fordi cifferet ${Math.abs(byDigitSize)} er størst — men på tallinjen ligger ${correct} længere til højre, så ${correct} er det største tal.`;
+    }
+    return undefined;
+  },
 };

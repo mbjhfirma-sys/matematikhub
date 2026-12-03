@@ -3108,6 +3108,120 @@ more substantive fixes exist to track). This is genuinely a multi-session undert
 honest next step is a product-owner checkpoint on priority ordering before committing further
 batches to a specific section, given how large sections 2–14 are individually.
 
+## First representative lesson (HF-MAT-C-01-02, "number-line arithmetic") for the "fix the generic
+## structured_task architecture" priority — real differentiated activity types, a genuine content-
+## hash infrastructure discovery, and a production regression found and closed in the same pass
+
+User redirect: continue the platform-wide quality directive by fixing the generic
+`structured_task` architecture directly, integrating the Danish-language and visualization
+priorities into that same work rather than treating them as separate phases — starting with
+reusable presentation patterns for worked examples, interactive exploration, guided exercises,
+independent practice, reasoning, and misconception remediation, proven on representative lessons
+(number-line arithmetic, fractions, equations, functions) and verified through the real Mine
+kurser journey before scaling. Explicitly told not to stop and ask which section to do next.
+
+**Why HF-MAT-C-01-02**: its own imported "Løst eksempel" block's `promptDa` IS, nearly verbatim,
+the earlier directive's own quoted bad-instruction example — confirmed by direct inspection of
+the stored row, not assumed from a screenshot. Investigation found this was not an isolated typo:
+the package's own `numberline` task template bolts an unmotivated "compare the start point with
+the negative of the first movement's magnitude" sub-question onto every one of this lesson's 9
+imported instances, never explained — exactly the directive's own "avoid unnecessarily combining
+multiple unrelated instructions" complaint, systemically, not just in the one quoted example.
+
+**What was built, reusing existing infrastructure throughout, not a new engine**:
+- **Worked example**: the existing (already distinctly-rendered, already-unused-here)
+  `worked_example` content-block type now actually used — real manuscript-derived text (the
+  lesson context's own `workedExamples`, not the package's garbled template), demonstrating both
+  the movement and compare templates with the *why*, never just the answer.
+- **Interactive exploration**: a new teaching activity,
+  `number-line-explore.movement-and-compare.v1` (`src/lib/teaching/activities/number-line-
+  explore.ts` + `NumberLineExplorer.tsx`), the 10th in the registry, following the established
+  9-precedent pattern exactly — reuses `NumberLineDiagram` directly (the SAME component the real
+  assessment widget draws), so what a student explores and what they're later assessed on are
+  visually identical.
+- **Guided exercise**: kept as `structured_task` deliberately (a genuinely bespoke scaffolded-
+  step interaction is real, separate design work, not attempted here) but its prompt rewritten
+  from the confusing unmotivated comparison to a coherent, progressive one — verified to still
+  validate against the exact same stored answer field, no answer-key change needed.
+- **Reasoning**: a new `knowledge_check` block targeting the lesson's own named misconception
+  ("−1 er større end −4, selvom 4 > 1") — a reasoning activity this lesson had zero of before.
+- **Misconception remediation**: `number-line.integer-arithmetic.v1` gained a real
+  `buildMisconceptionFeedbackDa` (flipped-movement-direction; digit-size-instead-of-position —
+  the exact concept this lesson teaches), a real illustration (`NumberLineMisconceptionIllustration`,
+  reusing `NumberLineDiagram` again), registered in both the illustration allowlist and
+  `GeneratedNumberLineExercise.tsx`'s own remediation wiring (which had none before this pass —
+  copied from `GeneratedFractionExercise.tsx`'s own minimal, already-proven pattern).
+- **A real, confirmed answer-leak fix, found during this work**: `NumberLineDiagram`'s "movement"
+  template drew the exact movement arrow all the way to its landing tick — the answer itself —
+  unconditionally, before the student had even attempted the question; the viewport range was
+  ALSO sized around the hidden answer, a subtler second leak. Fixed with a `revealMovement` prop
+  (false pre-answer, true after a correct answer or in teaching mode) and an answer-independent
+  fixed viewport margin for the hidden case.
+- Content migration done via a safety-checked, idempotent script
+  (`migrate-hf-01-02-representative-lesson.ts`) that re-verified — every run, not just once by
+  hand — that no block it touches has any `lesson_content_block_completions` row before
+  acting, confirming real student history stays untouched (the lesson's only 3 real completions
+  all point at the separate, never-touched video block).
+
+**A real, important content-hash infrastructure discovery, NOT fixed (deliberately)**:
+`computeFamilyContentHash` (`content-hash.ts`) hashes a family's `buildMisconceptionFeedbackDa`
+by its own `.toString()` — confirmed, by a direct diagnostic, that this is TOOLCHAIN-DEPENDENT:
+approving via a `tsx`-run script computes a different hash than the real Next.js dev server
+(Turbopack-compiled) computes for the IDENTICAL function, so a script-based approval reads back
+as "stale" rather than "approved" the moment a family gains a misconception hook. Read the
+file's own header comment before touching this: a PRIOR session deliberately chose source-
+hashing over output-probing here after finding probing has a real, confirmed blind spot
+(a hook that fires only for a specific derived "likely mistake" value, not a generic fixed probe,
+can be silently removed without the hash ever moving) — this is a documented, intentional
+trade-off, not a bug, and reverting it would reintroduce that exact blind spot. The correct fix is
+procedural, not code: approvals for a family with a misconception hook must happen through the
+same runtime that will serve students (the real Exercise Studio UI, or at minimum a script that
+imports the built `.next` output, never raw TypeScript via `tsx`).
+
+**A real production regression, found and closed in the same pass, not left for later**: adding
+`buildMisconceptionFeedbackDa` to an ALREADY-APPROVED family legitimately marks its prior
+approval "stale" (confirmed on production: `getFamilyApprovalStatus` returns "stale" right now,
+independent of toolchain) — correct, intended behavior, forcing real human re-review before new
+logic reaches students. But this pass's own earlier migration had ALREADY deleted the lesson's 6
+generic "Selvstændig opgave" blocks on the assumption the real dynamic family would take over
+automatically — it can't, until re-approved, which would have shipped a real, live regression
+(zero independent practice on HF-MAT-C-01-02) the moment this code deployed. Closed by restoring
+the 6 original blocks (clean titles, unchanged content) as an explicit, documented temporary
+bridge (`restore-hf-01-02-independent-practice-temporarily.ts`) — production now has strictly
+MORE than before (clean titles, better guided-exercise wording, a new reasoning check, a new real
+exploration activity) and nothing missing, while the richer dynamic-family practice step waits
+for real re-approval.
+
+**Action item for the product owner / a reviewer** (not something I should script around):
+re-approve `number-line.integer-arithmetic.v1`@`number-line-integer-v1` through the real Exercise
+Studio UI. Once that's live, delete the 6 temporarily-restored blocks (they would otherwise
+duplicate the real dynamic step the way the original migration specifically fixed) — a two-line
+follow-up, not re-litigating any of the work above.
+
+**Real browser verification, the directive's own explicit bar**: a new Playwright spec,
+`e2e/number-line-representative-lesson.spec.ts`, navigates the REAL Mine kurser journey
+(`/chapters/[chapterId]` via `ChapterPlayer`, not the `/explore` shortcut, per the directive's
+own explicit instruction) and confirms, in a real browser against the isolated Neon branch: the
+worked example renders as a passive demonstration with no "Tjek svar" button; the guided
+exercise's old confusing text is gone; the reasoning check grades correctly; the real exploration
+widget is interactive (toggling mode changes the live explanation); the real independent-practice
+widget appears, its pre-answer diagram shows only the start point (not the leaked answer), and
+two wrong answers trigger the real misconception panel. One real test-authoring mistake found and
+fixed along the way: the step-selector initially collided with the global nav's own "Udforsk"
+link (same text, different element) — fixed by scoping to `role="button"` (step buttons are real
+`<button>`s; the nav entry is a `<Link>`). Full suite: `npx tsc --noEmit` clean, `npm run lint`
+clean (pre-existing unrelated `.tmp/` warnings only), `npm test` 594/594, `npm run build` clean,
+and a 16/16 regression sweep of every other e2e spec touching the same shared files
+(`generated-practice-in-lesson-flow`, `student-facing-integration`, `teaching-activities`,
+`power-explorer`) to confirm this batch broke nothing elsewhere.
+
+**Not done in this pass** — honestly still open: the "fractions, equations, functions" remaining
+representative lessons (only number-line arithmetic is done); a genuinely bespoke guided-exercise
+interaction (still `structured_task`, just with better text); extending this same differentiated-
+activity pattern to the other 52 package-imported lessons; sections 11–13 (dynamic remediation
+generalized beyond this one family, continuous Udforsk, the shared presentation component system)
+remain the same open items from the prior directive.
+
 ## Exact next development action
 
 Priority 1 is done. Priority 2's first increment (`InterestTimelineExplorer`'s playback controls)

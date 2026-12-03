@@ -1,11 +1,12 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Clock, CheckCircle2 } from "lucide-react";
+import { Clock, CheckCircle2, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { ExerciseLabel, ExercisePrompt, FeedbackLine, HintBlock } from "@/components/lessons/exercise-ui";
 import { NumberLineDiagram } from "@/components/lessons/NumberLineDiagram";
-import { getOrCreateActiveInstance, submitGeneratedSingleAnswer, markGeneratedHintUsed } from "@/lib/exercise-generation/actions";
+import { RemediationPanel } from "@/components/lessons/RemediationPanel";
+import { getOrCreateActiveInstance, submitGeneratedSingleAnswer, markGeneratedHintUsed, type RemediationPayload } from "@/lib/exercise-generation/actions";
 import type { NumberLineParams } from "@/lib/exercise-generation/families/number-line-integer";
 import type { ClientExerciseInstance } from "@/lib/exercise-generation/instance-store";
 
@@ -13,7 +14,11 @@ import type { ClientExerciseInstance } from "@/lib/exercise-generation/instance-
  * shared numeric-answer flow from GeneratedNumericExercise, plus the
  * family-specific NumberLineDiagram visualization (read directly from
  * `instance.params`, the same pattern GeneratedTriangleExercise uses for
- * its own geometry). */
+ * its own geometry), and the same remediation wiring
+ * (GeneratedFractionExercise's own minimal pattern: misconception panel +
+ * "try a new similar exercise" once remediation has occurred) — this
+ * family already has a real `buildMisconceptionFeedbackDa` and a
+ * registered illustration; the widget just needs to show them. */
 export function GeneratedNumberLineExercise({
   catalogueCode,
   onGraded,
@@ -31,30 +36,59 @@ export function GeneratedNumberLineExercise({
   const [explanationDa, setExplanationDa] = useState<string | null>(null);
   const [hintUsed, setHintUsed] = useState(false);
   const [isChecking, setIsChecking] = useState(false);
+  const [remediation, setRemediation] = useState<RemediationPayload | null>(null);
+  const [remediationOccurred, setRemediationOccurred] = useState(false);
+  const [isLoadingFollowUp, setIsLoadingFollowUp] = useState(false);
+  // Preview instances are stateless (no exercise_instances row), so the
+  // server has no persisted wrongAttempts to read for them — this is the
+  // client-side equivalent, read by the server only on the preview path.
+  // Ignored/unused for a real instance, which tracks this itself in the
+  // database as before (same convention as GeneratedNumericExercise).
+  const [previewWrongAttempts, setPreviewWrongAttempts] = useState(0);
 
   useEffect(() => {
     if (isComplete) onGraded?.();
   }, [isComplete, onGraded]);
 
+  function applyActiveInstanceResult(result: Awaited<ReturnType<typeof getOrCreateActiveInstance>>) {
+    if (result.status === "not_approved") {
+      setLoadState("not_approved");
+      return;
+    }
+    setInstance(result.instance);
+    setIsComplete(result.instance.isComplete);
+    setHintUsed(result.instance.hintUsed);
+    setExplanationDa(result.instance.explanationDa ?? null);
+    setLoadState("ready");
+  }
+
   useEffect(() => {
     let cancelled = false;
     getOrCreateActiveInstance(catalogueCode, preview).then((result) => {
-      if (cancelled) return;
-      if (result.status === "not_approved") {
-        setLoadState("not_approved");
-        return;
-      }
-      setInstance(result.instance);
-      setIsComplete(result.instance.isComplete);
-      setHintUsed(result.instance.hintUsed);
-      if (result.instance.explanationDa) setExplanationDa(result.instance.explanationDa);
-      setLoadState("ready");
+      if (!cancelled) applyActiveInstanceResult(result);
     });
     return () => {
       cancelled = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- `preview` is a fresh object literal on every parent render; its own familyId/seed fields are the real, stable dependency
   }, [catalogueCode, preview?.familyId, preview?.seed]);
+
+  async function handleFreshFollowUp() {
+    setIsLoadingFollowUp(true);
+    try {
+      setAnswerText("");
+      setFeedback(null);
+      setRemediation(null);
+      setRemediationOccurred(false);
+      setIsComplete(false);
+      setExplanationDa(null);
+      setHintUsed(false);
+      setPreviewWrongAttempts(0);
+      applyActiveInstanceResult(await getOrCreateActiveInstance(catalogueCode, preview));
+    } finally {
+      setIsLoadingFollowUp(false);
+    }
+  }
 
   if (loadState === "loading") {
     return (
@@ -78,8 +112,11 @@ export function GeneratedNumberLineExercise({
     if (!answerText.trim()) return;
     setIsChecking(true);
     try {
-      const res = await submitGeneratedSingleAnswer(instance!.id, answerText.trim(), hintUsed);
+      const res = await submitGeneratedSingleAnswer(instance!.id, answerText.trim(), hintUsed, previewWrongAttempts);
       setFeedback({ correct: res.correct, reason: res.reason });
+      setRemediation(res.remediation ?? null);
+      if (res.remediation) setRemediationOccurred(true);
+      if (!res.correct) setPreviewWrongAttempts((n) => n + 1);
       if (res.isComplete) {
         setIsComplete(true);
         if (res.explanationDa) setExplanationDa(res.explanationDa);
@@ -94,7 +131,7 @@ export function GeneratedNumberLineExercise({
       {preview && <ExerciseLabel label={`${instance.familyId} (dynamisk genereret)`} />}
       <ExercisePrompt>{instance.promptDa}</ExercisePrompt>
       <div className="overflow-hidden rounded-xl border border-neutral-200 p-3 dark:border-neutral-800">
-        <NumberLineDiagram params={params} />
+        <NumberLineDiagram params={params} revealMovement={isComplete} />
       </div>
 
       {isComplete ? (
@@ -104,6 +141,11 @@ export function GeneratedNumberLineExercise({
             <p className="flex items-start gap-1.5 rounded-lg bg-emerald-50 p-3 text-sm text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300">
               <CheckCircle2 size={15} className="mt-0.5 shrink-0" /> {explanationDa}
             </p>
+          )}
+          {remediationOccurred && (
+            <Button variant="secondary" type="button" onClick={handleFreshFollowUp} disabled={isLoadingFollowUp} isLoading={isLoadingFollowUp} className="w-fit">
+              <RefreshCw size={14} /> Prøv en ny, lignende opgave
+            </Button>
           )}
         </>
       ) : (
@@ -122,6 +164,7 @@ export function GeneratedNumberLineExercise({
           {feedback && !feedback.correct && (
             <FeedbackLine isCorrect={false} text={feedback.reason ?? "Ikke helt rigtigt endnu — prøv igen."} />
           )}
+          {remediation && <RemediationPanel instanceId={instance.id} remediation={remediation} params={instance.params} studentValue={answerText.trim()} />}
           <HintBlock
             hints={instance.hintsDa}
             onShow={() => {

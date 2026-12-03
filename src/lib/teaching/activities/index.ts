@@ -1,5 +1,6 @@
 import { registerTeachingActivity, listTeachingActivities } from "../registry";
 import type { TeachingActivityDefinition } from "../types";
+import { numberLineExploreActivity } from "./number-line-explore";
 import { powerExploreActivity } from "./power-explore";
 import { fractionEquivalenceActivity } from "./fraction-equivalence";
 import { equationBalanceActivity } from "./equation-balance";
@@ -12,6 +13,7 @@ import { functionMachineExploreActivity } from "./function-machine";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- heterogeneous over each activity's own TState/TModel, same necessity as registry.ts's own map.
 const ALL_ACTIVITIES: TeachingActivityDefinition<any, any>[] = [
+  numberLineExploreActivity,
   powerExploreActivity,
   fractionEquivalenceActivity,
   equationBalanceActivity,

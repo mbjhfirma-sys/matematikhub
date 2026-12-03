@@ -1,4 +1,5 @@
 import type React from "react";
+import { NumberLineExplorer } from "@/components/teaching/NumberLineExplorer";
 import { PowerExplorer } from "@/components/teaching/PowerExplorer";
 import { FractionEquivalenceExplorer } from "@/components/teaching/FractionEquivalenceExplorer";
 import { EquationBalanceExplorer } from "@/components/teaching/EquationBalanceExplorer";
@@ -27,6 +28,7 @@ registerAllTeachingActivities();
  * drift apart.
  */
 export const TEACHING_MODE_WIDGETS: Record<string, React.ComponentType> = {
+  "HF-MAT-C-01-02": NumberLineExplorer,
   "HF-MAT-C-03-01": PowerExplorer,
   "HF-MAT-C-02-02": FractionEquivalenceExplorer,
   "HF-MAT-C-05-03": EquationBalanceExplorer,

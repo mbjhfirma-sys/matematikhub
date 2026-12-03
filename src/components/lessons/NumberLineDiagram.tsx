@@ -2,15 +2,44 @@ import type { NumberLineParams } from "@/lib/exercise-generation/families/number
 
 /**
  * Small inline SVG number line for number-line.integer-arithmetic.v1.
- * Deliberately shows an accurate, fully-labeled line and (for "movement")
- * an exact arrow from start through the computed movement — using the
- * number line to find the answer by counting is literally this lesson's
- * own taught method, not a leak of the answer (the same way a worked
- * example in the manuscript itself draws the movement on a line).
+ *
+ * "compare" always shows both points on an accurately-scaled line — that
+ * IS the taught method for this template ("se hvilket der ligger længst
+ * til højre"), the same way a ruler is the tool for a measuring exercise,
+ * not a leak of the answer.
+ *
+ * "movement" is different: a real, confirmed answer-leak existed here
+ * before `revealMovement` was added — the diagram drew the exact movement
+ * arrow all the way to its landing tick (`start + delta`, the answer
+ * itself) UNCONDITIONALLY, before the student had even attempted the
+ * question. Counting steps is this template's own cognitive task, not
+ * something a pre-drawn, true-to-scale arrow can show without also
+ * revealing where it lands. `revealMovement: false` (the independent-
+ * practice default, before grading) now shows only the labeled line and
+ * the marked start point — the student does the counting themselves;
+ * `true` (after a correct answer, or in a teaching-mode/worked-example
+ * context where showing the method is the whole point) reveals the full
+ * arrow, reinforcing what was just learned or demonstrated.
  */
-export function NumberLineDiagram({ params }: { params: NumberLineParams }) {
-  const lo = Math.min(params.template === "movement" ? params.start : params.a, params.template === "movement" ? params.start + params.delta : params.b) - 2;
-  const hi = Math.max(params.template === "movement" ? params.start : params.a, params.template === "movement" ? params.start + params.delta : params.b) + 2;
+export function NumberLineDiagram({ params, revealMovement = true }: { params: NumberLineParams; revealMovement?: boolean }) {
+  // When the movement template's end point must stay hidden, the viewport
+  // itself must not be sized around it either — a range computed exactly
+  // from `start + delta` would silently leak the answer's rough location
+  // even with the arrow removed. A fixed, generous margin around `start`
+  // alone (±10 comfortably covers this family's own |delta| <= 8 bound)
+  // keeps the range itself answer-independent.
+  let lo: number;
+  let hi: number;
+  if (params.template === "compare") {
+    lo = Math.min(params.a, params.b) - 2;
+    hi = Math.max(params.a, params.b) + 2;
+  } else if (revealMovement) {
+    lo = Math.min(params.start, params.start + params.delta) - 2;
+    hi = Math.max(params.start, params.start + params.delta) + 2;
+  } else {
+    lo = params.start - 10;
+    hi = params.start + 10;
+  }
 
   const width = 480;
   const margin = 24;
@@ -30,7 +59,9 @@ export function NumberLineDiagram({ params }: { params: NumberLineParams }) {
       role="img"
       aria-label={
         params.template === "movement"
-          ? `Tallinje fra ${lo} til ${hi}, der viser bevægelse fra ${params.start}`
+          ? revealMovement
+            ? `Tallinje fra ${lo} til ${hi}, der viser bevægelse fra ${params.start} til ${params.start + params.delta}`
+            : `Tallinje fra ${lo} til ${hi}, med startpunktet ${params.start} markeret`
           : `Tallinje fra ${lo} til ${hi}, der viser tallene ${params.a} og ${params.b}`
       }
       className="w-full max-w-md"
@@ -54,17 +85,19 @@ export function NumberLineDiagram({ params }: { params: NumberLineParams }) {
         </g>
       ))}
 
-      {params.template === "movement" && start !== null && end !== null && (
+      {params.template === "movement" && start !== null && (
         <>
-          <line
-            x1={x(start)}
-            y1={20}
-            x2={x(end) + (end > start ? -6 : 6)}
-            y2={20}
-            markerEnd="url(#numberline-arrowhead)"
-            className="stroke-brand-500"
-            strokeWidth={2.5}
-          />
+          {revealMovement && end !== null && (
+            <line
+              x1={x(start)}
+              y1={20}
+              x2={x(end) + (end > start ? -6 : 6)}
+              y2={20}
+              markerEnd="url(#numberline-arrowhead)"
+              className="stroke-brand-500"
+              strokeWidth={2.5}
+            />
+          )}
           <circle cx={x(start)} cy={45} r={5} className="fill-brand-600" />
           <text x={x(start)} y={14} textAnchor="middle" fontSize={11} className="fill-brand-600 font-medium">
             start

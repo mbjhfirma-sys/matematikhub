@@ -4,6 +4,7 @@ import { useCallback } from "react";
 import type React from "react";
 import { FractionBarDiagram } from "@/components/lessons/FractionBarDiagram";
 import { PercentGrid } from "@/components/teaching/PercentageBarExplorer";
+import { NumberLineDiagram } from "@/components/lessons/NumberLineDiagram";
 import { MathBoard, type JsxBoard } from "@/components/math-board/MathBoard";
 import { drawAxes, drawLinearFunction, drawLabeledPoint } from "@/components/math-board/graph-helpers";
 import { leastCommonDenominator } from "@/lib/math/fraction";
@@ -17,6 +18,7 @@ import type {
   InterestFindRateParams,
 } from "@/lib/exercise-generation/families/interest-formula";
 import type { GraphicalSolveParams } from "@/lib/exercise-generation/families/linear-equation-graphical";
+import type { NumberLineParams } from "@/lib/exercise-generation/families/number-line-integer";
 
 /**
  * Failure-triggered illustrations (master prompt §2): each one is derived
@@ -208,6 +210,30 @@ export function GraphicalSolveCoordinateIllustration({ params }: RemediationIllu
   );
 }
 
+/**
+ * number-line.integer-arithmetic.v1's own remediation — this IS the point
+ * where revealing the full answer is appropriate (the student has already
+ * had 2 wrong attempts; `RemediationPanel`'s own doc comment: shown "from
+ * the second consecutive wrong attempt onward"), unlike
+ * `GeneratedNumberLineExercise`'s pre-answer view, which keeps
+ * `revealMovement` false specifically to avoid leaking it before then.
+ * Reuses `NumberLineDiagram` directly rather than a second, parallel
+ * number-line drawing routine.
+ */
+export function NumberLineMisconceptionIllustration({ params }: RemediationIllustrationProps) {
+  const p = params as NumberLineParams;
+  const explanationDa =
+    p.template === "movement"
+      ? `Start ved ${p.start} og følg pilen: ${p.delta < 0 ? "et minus betyder bevægelse til venstre" : "et plus betyder bevægelse til højre"}, ${Math.abs(p.delta)} skridt. Du lander på ${p.start + p.delta}.`
+      : `${Math.max(p.a, p.b)} ligger længst til højre på tallinjen, så ${Math.max(p.a, p.b)} er størst — cifrenes størrelse (${Math.abs(p.a)} og ${Math.abs(p.b)}) afgør ikke det, kun positionen på tallinjen gør.`;
+  return (
+    <div className="flex flex-col gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4 dark:border-amber-900 dark:bg-amber-950/40">
+      <NumberLineDiagram params={p} revealMovement />
+      <p className="text-sm text-amber-800 dark:text-amber-300">{explanationDa}</p>
+    </div>
+  );
+}
+
 export const REMEDIATION_ILLUSTRATIONS: Record<string, React.ComponentType<RemediationIllustrationProps>> = {
   "fraction-arithmetic.addition.v1": FractionCommonDenominatorIllustration,
   "fraction-arithmetic.subtraction.v1": FractionCommonDenominatorIllustration,
@@ -217,4 +243,5 @@ export const REMEDIATION_ILLUSTRATIONS: Record<string, React.ComponentType<Remed
   "interest-formula.find-starting-capital.v1": InterestFindStartingCapitalIllustration,
   "interest-formula.find-rate.v1": InterestFindRateIllustration,
   "linear-equation.graphical-solve.v1": GraphicalSolveCoordinateIllustration,
+  "number-line.integer-arithmetic.v1": NumberLineMisconceptionIllustration,
 };

@@ -21,4 +21,5 @@ export const MISCONCEPTION_ILLUSTRATION_FAMILY_IDS = [
   "interest-formula.find-starting-capital.v1",
   "interest-formula.find-rate.v1",
   "linear-equation.graphical-solve.v1",
+  "number-line.integer-arithmetic.v1",
 ] as const;

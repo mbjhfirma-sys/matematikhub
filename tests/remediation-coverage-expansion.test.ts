@@ -12,6 +12,7 @@ import { percentagePointsFamily } from "../src/lib/exercise-generation/families/
 import { percentageCalculateShareFamily, percentageCalculateFindOriginalFamily } from "../src/lib/exercise-generation/families/percentage-calculate";
 import { interestCapitalGrowthFamily, interestFindStartingCapitalFamily, interestFindRateFamily } from "../src/lib/exercise-generation/families/interest-formula";
 import { interestYearByYearFamily } from "../src/lib/exercise-generation/families/interest-basics";
+import { numberLineIntegerArithmeticFamily } from "../src/lib/exercise-generation/families/number-line-integer";
 
 /**
  * Directive E item 2 — coverage for the 16 new `buildMisconceptionFeedbackDa`
@@ -297,4 +298,42 @@ void test("illustrationKeyForFamily: the three new interest-formula illustration
   assert.equal(illustrationKeyForFamily("interest-formula.find-starting-capital.v1"), "interest-formula.find-starting-capital.v1");
   assert.equal(illustrationKeyForFamily("interest-formula.find-rate.v1"), "interest-formula.find-rate.v1");
   assert.equal(illustrationKeyForFamily("interest-formula.one-step-rollforward.v1"), null);
+});
+
+void test("number-line.integer-arithmetic.v1: 'movement' fires on the flipped-direction mistake, never on the correct answer", () => {
+  const context = getLessonContext(numberLineIntegerArithmeticFamily.supportedLessonCodes[0]);
+  let sawMovement = 0;
+  for (const seedStr of seeds("number-line-movement")) {
+    const rng = createRng(seedStr);
+    const params = numberLineIntegerArithmeticFamily.generateParams(rng, context);
+    if (params.template !== "movement") continue;
+    sawMovement++;
+    const flipped = params.start - params.delta;
+    const correct = params.start + params.delta;
+    if (flipped === correct) continue; // delta === 0 is excluded by generation, but stay honest if it were ever reachable
+    assert.ok(numberLineIntegerArithmeticFamily.buildMisconceptionFeedbackDa?.(params, flipped), `expected a hit for ${JSON.stringify(params)}`);
+    assert.equal(numberLineIntegerArithmeticFamily.buildMisconceptionFeedbackDa?.(params, correct), undefined);
+  }
+  assert.ok(sawMovement > 0, "expected at least one 'movement' instance across all seeds");
+});
+
+void test("number-line.integer-arithmetic.v1: 'compare' fires on choosing the larger-digit (wrong) number, never on the correct answer", () => {
+  const context = getLessonContext(numberLineIntegerArithmeticFamily.supportedLessonCodes[0]);
+  let sawCompare = 0;
+  for (const seedStr of seeds("number-line-compare")) {
+    const rng = createRng(seedStr);
+    const params = numberLineIntegerArithmeticFamily.generateParams(rng, context);
+    if (params.template !== "compare") continue;
+    sawCompare++;
+    const correct = Math.max(params.a, params.b);
+    const byDigitSize = Math.abs(params.a) > Math.abs(params.b) ? params.a : params.b;
+    if (byDigitSize === correct) continue; // the larger-digit number happens to already be the correct one for this instance
+    assert.ok(numberLineIntegerArithmeticFamily.buildMisconceptionFeedbackDa?.(params, byDigitSize), `expected a hit for ${JSON.stringify(params)}`);
+    assert.equal(numberLineIntegerArithmeticFamily.buildMisconceptionFeedbackDa?.(params, correct), undefined);
+  }
+  assert.ok(sawCompare > 0, "expected at least one 'compare' instance across all seeds");
+});
+
+void test("illustrationKeyForFamily: number-line.integer-arithmetic.v1 is in the allowlist", () => {
+  assert.equal(illustrationKeyForFamily("number-line.integer-arithmetic.v1"), "number-line.integer-arithmetic.v1");
 });

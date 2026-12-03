@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { registerAllTeachingActivities } from "../src/lib/teaching/activities/index";
 import { getTeachingActivity, hasTeachingActivity, listTeachingActivities, getTeachingActivityForLesson } from "../src/lib/teaching/registry";
 import { TEACHING_MODE_WIDGETS } from "../src/components/teaching/teaching-mode-widgets";
+import type { NumberLineExploreState, NumberLineExploreModel } from "../src/lib/teaching/activities/number-line-explore";
 import type { PowerExploreState, PowerExploreModel } from "../src/lib/teaching/activities/power-explore";
 import type { FractionEquivalenceState, FractionEquivalenceModel } from "../src/lib/teaching/activities/fraction-equivalence";
 import type { EquationBalanceState, EquationBalanceModel } from "../src/lib/teaching/activities/equation-balance";
@@ -266,4 +267,42 @@ void test("function-machine.explore.v1: explainDa names the actual input and out
   const model = activity.computeModel(state);
   const explanation = activity.explainDa(state, model);
   assert.ok(explanation.includes("4") && explanation.includes(String(model.outputY)));
+});
+
+void test("number-line-explore.movement-and-compare.v1: 'movement' result always matches an independently recomputed start+delta", () => {
+  const activity = getTeachingActivity<NumberLineExploreState, NumberLineExploreModel>("number-line-explore.movement-and-compare.v1");
+  for (let start = -10; start <= 10; start++) {
+    for (let delta = -8; delta <= 8; delta++) {
+      const model = activity.computeModel({ mode: "movement", start, delta, compareA: -6, compareB: -2 });
+      assert.equal(model.result, start + delta);
+    }
+  }
+});
+
+void test("number-line-explore.movement-and-compare.v1: 'compare' always picks the actual larger number, including when the smaller-magnitude number is larger", () => {
+  const activity = getTeachingActivity<NumberLineExploreState, NumberLineExploreModel>("number-line-explore.movement-and-compare.v1");
+  for (let a = -10; a <= 10; a++) {
+    for (let b = -10; b <= 10; b++) {
+      const model = activity.computeModel({ mode: "compare", start: -2, delta: 5, compareA: a, compareB: b });
+      assert.equal(model.larger, Math.max(a, b));
+    }
+  }
+  // The exact case this activity exists to teach: -2 (smaller digit) is
+  // larger than -6 (bigger digit) — confirms the model never silently
+  // reasons about digit size instead of position.
+  const model = activity.computeModel({ mode: "compare", start: -2, delta: 5, compareA: -6, compareB: -2 });
+  assert.equal(model.larger, -2);
+});
+
+void test("number-line-explore.movement-and-compare.v1: explainDa names the real numbers involved, for both modes", () => {
+  const activity = getTeachingActivity<NumberLineExploreState, NumberLineExploreModel>("number-line-explore.movement-and-compare.v1");
+  const movementState = { mode: "movement" as const, start: -2, delta: 5, compareA: -6, compareB: -2 };
+  const movementModel = activity.computeModel(movementState);
+  const movementExplanation = activity.explainDa(movementState, movementModel);
+  assert.ok(movementExplanation.includes("-2") && movementExplanation.includes("5") && movementExplanation.includes("3"));
+
+  const compareState = { mode: "compare" as const, start: -2, delta: 5, compareA: -6, compareB: -2 };
+  const compareModel = activity.computeModel(compareState);
+  const compareExplanation = activity.explainDa(compareState, compareModel);
+  assert.ok(compareExplanation.includes("-2"));
 });
