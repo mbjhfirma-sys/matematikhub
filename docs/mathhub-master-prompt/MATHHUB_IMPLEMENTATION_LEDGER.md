@@ -3759,6 +3759,55 @@ of chapter 05's equation lessons beyond the one representative, all of chapter 0
 lessons, HF-MAT-C-07-01, and 5 lessons with no lesson context yet — HF-MAT-C-10-01, 14-01, 14-13,
 21-01, 22-01); priorities C–I unchanged.
 
+## Priority G, third batch (migrate-batch-g3.ts) — 5 more lessons, completing chapter
+## "Brøkregning" (02) entirely
+
+User follow-up ("MATHHUB — REUSABLE ARCHITECTURE AND SCALABLE EDUCATIONAL DEVELOPMENT") arrived
+mid-batch, permanently supplementing the masterplan with an explicit "build once, configure,
+verify, reuse" principle and explicitly instructing "do not stop the current implementation
+merely to redesign existing architecture" and "continue autonomously." This batch already
+followed that principle before the directive arrived — the shared `checkLesson`/`processLesson`
+config-array script shape (now used for a third batch running) and the pre-existing
+`GeneratedFractionExercise` widget (configured per family via `familyId`, not rebuilt per lesson)
+are exactly the kind of reuse the directive asks for — so no architectural change was needed in
+response; the batch continued as planned.
+
+**5 lessons** (`HF-MAT-C-02-03` addition, `HF-MAT-C-02-04` subtraction, `HF-MAT-C-02-05`
+multiplication, `HF-MAT-C-02-06` division, `HF-MAT-C-02-07` algebraic fractions), completing
+chapter "Brøkregning" (02-01 and 02-02 were already done in earlier batches). All share an
+approved family and no teaching activity; four of the five families already have a
+`buildMisconceptionFeedbackDa` hook from earlier work (untouched here). Each worked example +
+reasoning check targets a real, distinct fraction misconception found directly in the lesson's
+own manuscript: adding numerators/denominators separately instead of finding a common denominator
+first; that a fraction subtraction can legitimately go negative; that multiplication (unlike
+addition) needs NO common denominator; that only the divisor gets flipped, not both fractions;
+and that a variable appearing as a TERM in a sum (x in x+2) is not a cancellable FACTOR the way it
+is in a product (x in 6x).
+
+**A real manuscript error found and corrected, not propagated**: `HF-MAT-C-02-07`'s own extracted
+manuscript note claims "(x+2)/x kan IKKE forkortes til 2 ... modbevist med x=2: 4/2=2, ikke 2/2=1"
+as its disproof — checked directly: at x=2, the REAL value (x+2)/x = 4/2 = 2, and the WRONG
+"cancel the x" shortcut also gives 2/1 = 2. Both sides coincidentally agree at x=2, so x=2 proves
+nothing; it is not a valid counter-example. Verified x=4 instead: real value 6/4=1,5 vs. the wrong
+shortcut's 2 — these genuinely disagree, which is what a disproof requires. The lesson's own
+underlying point (a term in a sum is not a factor) is unchanged and correct; only the specific
+numeric check was fixed, per CLAUDE.md's priority on correctness over copying a source note
+without verifying it computes.
+
+**Same isolated-branch approval bridge as the first two batches** (`.tmp/apply-batch-g3-isolated.ts`,
+scratch, not committed): temporary, null-contentHash approval rows for all 5 families, the real
+migration run against the isolated branch, then all 5 rows deleted immediately after.
+
+**Real browser verification**: 5 new Playwright specs, one per lesson, same structure as every
+earlier batch. All 5 passed standalone on the first run. Full isolated-branch suite re-run clean:
+85/85 pass (80 pre-existing + 5 new). `npx tsc --noEmit` clean, `npm run lint` clean, `npm test`
+594/594, `npm run build` clean.
+
+**Not done in this pass** — honestly still open: 26 of the original 39 surveyed candidates remain
+(all of chapter 04's remaining lessons, all of chapter 05's equation lessons beyond the one
+representative, all of chapter 06's formula lessons, HF-MAT-C-07-01, and the 5 lessons with no
+lesson context yet); priorities C–I unchanged.
+
 ## Exact next development action
 
 **Priority B (representative lessons across 10 mathematical domains) is done** — see immediately
@@ -3792,15 +3841,15 @@ genuinely different kind of effort than "fix one more representative lesson":
    covering conceptual/visual/equivalence/comparison/simplification/application/remediation/
    assessment activity types within one subject, not random cross-topic navigation) — untouched
    this batch.
-5. **Priority G — progressive curriculum migration**: two batches done (13 lessons total — see
-   the "Priority G, first batch" and "Priority G, second batch" entries above this section);
-   chapters 01 ("Tal og grundlæggende regning") and 03 ("Potenser og rødder") are now fully
+5. **Priority G — progressive curriculum migration**: three batches done (18 lessons total — see
+   the "Priority G, first/second/third batch" entries above this section); chapters 01 ("Tal og
+   grundlæggende regning"), 02 ("Brøkregning"), and 03 ("Potenser og rødder") are now fully
    converted. Extend the now-proven representative-lesson pattern (worked example + reasoning
-   check + delete-only-what-has-a-real-replacement) to the other ~259 lessons, in manageable
+   check + delete-only-what-has-a-real-replacement) to the other ~254 lessons, in manageable
    batches, each using the real verification/review workflow for any new family touched. A real
-   survey script (see the second batch's own entry) found 31 further candidates already sharing
-   the exact same safe shape (approved family, no teaching activity) across chapters 02, 04, 05,
-   06, and 07-01 — the next most direct continuation before the lessons needing lesson-context
+   survey script (see the second batch's own entry) found 26 further candidates already sharing
+   the exact same safe shape (approved family, no teaching activity) across chapters 04, 05, 06,
+   and 07-01 — the next most direct continuation before the lessons needing lesson-context
    authorship from scratch (HF-MAT-C-10-01, 14-01, 14-13, 21-01, 22-01).
 6. **Priority H — Visualization Studio improvements**: the admin workbench exists (editable
    seeds, animation playback, misconception simulation, coverage reporting already present per
