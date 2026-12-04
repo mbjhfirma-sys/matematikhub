@@ -3808,6 +3808,106 @@ earlier batch. All 5 passed standalone on the first run. Full isolated-branch su
 representative, all of chapter 06's formula lessons, HF-MAT-C-07-01, and the 5 lessons with no
 lesson context yet); priorities C–I unchanged.
 
+## Priority G, fourth batch (migrate-batch-g4.ts) — 5 more lessons, completing chapter
+## "Algebra og bogstavregning" (04) entirely
+
+**5 lessons** (`HF-MAT-C-04-02` algebraic terms, `HF-MAT-C-04-04` distributing into a parenthesis,
+`HF-MAT-C-04-05` minus before a parenthesis, `HF-MAT-C-04-06` multiplying two binomials,
+`HF-MAT-C-04-07` substituting values), completing chapter "Algebra og bogstavregning" (04-01 and
+04-03 were already done in earlier batches). Each worked example + reasoning check targets a real
+algebra misconception from the manuscript: 3x meaning 3·x, not 3+x; forgetting to multiply every
+term inside a parenthesis, not just the first; forgetting that EVERY term's sign flips after a
+leading minus, including an already-negative one; forgetting the two cross terms when multiplying
+two binomials (only 4, not 2, products); and −x² vs. (−x)² giving opposite results for a negative
+x. Three of the five (`algebra-expand.*`) share a MathLive `math-field` widget
+(`GeneratedExpressionExercise`) rather than a plain text input — its typing/grading mechanics are
+already exhaustively covered by the pre-existing `generated-algebra-expression.spec.ts`, so this
+batch's own specs only confirm the field renders where the deleted blocks were, not re-verify its
+grading.
+
+Same isolated-branch approval bridge as every earlier batch (`.tmp/apply-batch-g4-isolated.ts`,
+scratch, not committed). 5 new Playwright specs, one per lesson; all 5 passed standalone on the
+first run. Full isolated-branch suite: 90/90 on first re-run, then one failure on a SECOND re-run
+in `student-facing-integration.spec.ts` (a pre-existing spec this batch never touches — a
+different lesson, HF-MAT-C-05-03, and different components entirely) — re-ran that one spec
+standalone 3 times: 2 pass, 1 fail, the same "element was detached from the DOM, retrying" error
+each time, from its own click-loop re-querying a "Fortsæt/Næste/Afslut" button mid-re-render. This
+is a confirmed PRE-EXISTING, genuinely intermittent race condition in that spec's own polling
+loop — notably, unlike the two earlier documented flakes in this ledger, it reproduced once even
+standalone, not only under full-suite load. Logged honestly here as a new backlog item (see
+below) rather than patched in the middle of this unrelated batch, per the standing discipline of
+keeping each batch's own diff scoped to what it actually touches. `npx tsc --noEmit` clean,
+`npm run lint` clean, `npm test` 594/594, `npm run build` clean.
+
+**Not done in this pass** — honestly still open: 21 of the original 39 surveyed candidates remain
+(all of chapter 05's equation lessons beyond the one representative, all of chapter 06's formula
+lessons, HF-MAT-C-07-01, and the 5 lessons with no lesson context yet); priorities C–I unchanged;
+a new backlog item — `student-facing-integration.spec.ts`'s "clicking through a teaching_explore
+step... does not crash" test has a genuine, reproducible-even-standalone race condition in its own
+click-loop (`e2e/student-facing-integration.spec.ts:89`, clicking a `continueButton` locator whose
+underlying element can detach between the `isVisible()` check and the `.click()` call, mid
+re-render) — a real test-hardening fix (retry the click on a detached-element error, or re-resolve
+the locator before each click) is needed, but intentionally deferred rather than made inside an
+unrelated algebra-content batch.
+
+## User directives: "REUSABLE ARCHITECTURE AND SCALABLE EDUCATIONAL DEVELOPMENT" and "LEARNING
+## SCIENCE AND EDUCATIONAL INTELLIGENCE" — recorded as standing, permanent supplements
+
+Two further user directives arrived during the Priority G batch sequence, both explicitly
+"permanently supplementing" the existing masterplan rather than replacing it, both explicitly
+instructing "do not interrupt productive student-facing implementation" and "continue the
+existing development priorities," and both recorded here in full so a future session does not
+need either directive re-pasted to know they are standing requirements:
+
+**"REUSABLE ARCHITECTURE AND SCALABLE EDUCATIONAL DEVELOPMENT"** (arrived mid-batch-G3): build
+once, configure, verify, reuse — shared mathematical engines per domain, configuration-driven
+lessons, parameter-driven (not individually authored) visualizations and animations, shared
+presentation components per activity type, deterministic question/explanation generation from one
+authoritative set of parameters, one shared adaptive/remediation architecture, "inspect existing
+registries before building new" as the default sequence, shared-component changes must track
+every affected lesson/family so approvals can't silently go stale. Assessed directly against
+actual current practice at the time it arrived: already substantially satisfied — the
+`checkLesson`/`processLesson` shared config-array script shape (now proven across 4 Priority G
+batches), the `GeneratedNumericExercise`/`GeneratedFractionExercise`/`GeneratedExpressionExercise`/
+`GeneratedPowerEquationExercise` widgets (each configured per family, never rebuilt per lesson),
+and the single `content-blocks.ts` synthesis pipeline are exactly this pattern already in place.
+No architectural change was made in response; the batch work continued, now with this principle
+as an explicit standing check before creating anything new going forward.
+
+**"LEARNING SCIENCE AND EDUCATIONAL INTELLIGENCE"** (arrived immediately after batch G4, with the
+user's own explicit instruction to apply it only "after the old prompt has been done"): extends
+the platform toward a configurable shared learning cycle (discovery → exploration → explanation →
+guided → independent → application → retention, not forced identical per lesson), progressive
+instructional scaffolding with gradual assistance removal (explicit: never confuse successful
+guided practice with independent mastery — already the real distinction the practise/demonstrate
+instance split enforces), a wider reusable activity-pattern library (predict, find-the-mistake,
+complete-missing-steps, compare-methods, construct, explain-reasoning, match-representations,
+manipulate-parameters, estimate, apply, create-an-example, mixed), synchronized multi-representation
+models (one authoritative mathematical model drives equation/graph/diagram/table/animation/Danish
+text together), a personal mathematical knowledge map extending the EXISTING mastery/prerequisite
+architecture (not a competing one) with honest uncertainty representation, evidence-based
+recommendations in Udforsk, spaced-repetition/retrieval-practice review sessions, a "Mine fejl"
+personal-misconception-review experience built from real recorded attempts, exam-transfer
+assessment, and outcome measurement focused on independent performance/retention/transfer rather
+than engagement metrics — explicitly never requiring new, separately billed AI API calls for
+ordinary generation/adaptation/feedback, and explicitly extending existing mastery/exercise/
+grading/visualization systems rather than building parallel ones.
+
+This directive's own section 11 is explicit that these are introduced "incrementally" and that
+"existing development priorities" continue — it names no single first feature. Given its own
+instruction and CLAUDE.md's planning discipline (no large new subsystem without investigating what
+already exists first), the next session picking this up should INVESTIGATE before choosing a
+starting point, not assume one. The most promising low-risk starting points, because they extend
+infrastructure that already exists rather than requiring a new one, are likely: (a) "Mine fejl" —
+`remediation-illustrations.tsx`, the misconception-hook/`RemediationPanel` pipeline, and mastery
+evidence already capture most of what a "recent, recurring misconceptions" view would read from,
+with no new grading/generation engine needed; (b) the personal knowledge map's "honest uncertainty"
+requirement — auditing whatever mastery-evidence query already powers `/progress` for whether it
+already distinguishes assisted vs. independent evidence (the ledger elsewhere documents that this
+distinction is real and enforced at the instance-type level, but has NOT been specifically audited
+for how `/progress`'s own aggregation reads it). Both should be scoped, investigated, and verified
+with real browser tests exactly like every Priority G batch — not built speculatively.
+
 ## Exact next development action
 
 **Priority B (representative lessons across 10 mathematical domains) is done** — see immediately
@@ -3841,16 +3941,15 @@ genuinely different kind of effort than "fix one more representative lesson":
    covering conceptual/visual/equivalence/comparison/simplification/application/remediation/
    assessment activity types within one subject, not random cross-topic navigation) — untouched
    this batch.
-5. **Priority G — progressive curriculum migration**: three batches done (18 lessons total — see
-   the "Priority G, first/second/third batch" entries above this section); chapters 01 ("Tal og
-   grundlæggende regning"), 02 ("Brøkregning"), and 03 ("Potenser og rødder") are now fully
-   converted. Extend the now-proven representative-lesson pattern (worked example + reasoning
-   check + delete-only-what-has-a-real-replacement) to the other ~254 lessons, in manageable
-   batches, each using the real verification/review workflow for any new family touched. A real
-   survey script (see the second batch's own entry) found 26 further candidates already sharing
-   the exact same safe shape (approved family, no teaching activity) across chapters 04, 05, 06,
-   and 07-01 — the next most direct continuation before the lessons needing lesson-context
-   authorship from scratch (HF-MAT-C-10-01, 14-01, 14-13, 21-01, 22-01).
+5. **Priority G — progressive curriculum migration**: four batches done (23 lessons total — see
+   the "Priority G, first/second/third/fourth batch" entries above this section); chapters 01
+   ("Tal og grundlæggende regning"), 02 ("Brøkregning"), 03 ("Potenser og rødder"), and 04
+   ("Algebra og bogstavregning") are now fully converted. Extend the now-proven representative-
+   lesson pattern to the other ~249 lessons. 21 further candidates already share the exact same
+   safe shape (approved family, no teaching activity) across chapter 05 (equations, beyond the one
+   representative), chapter 06 (formulas), and HF-MAT-C-07-01 — the next most direct continuation
+   before the lessons needing lesson-context authorship from scratch (HF-MAT-C-10-01, 14-01,
+   14-13, 21-01, 22-01).
 6. **Priority H — Visualization Studio improvements**: the admin workbench exists (editable
    seeds, animation playback, misconception simulation, coverage reporting already present per
    its own earlier ledger entry) — editable difficulty/subject/visualization-type filters and
