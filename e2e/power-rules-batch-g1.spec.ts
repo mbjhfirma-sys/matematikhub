@@ -37,12 +37,16 @@ test("HF-MAT-C-03-02 via the real Mine kurser chapter journey: worked example (m
 
   // --- Worked example: real, passive demonstration.
   await selectStep(container, "Løst eksempel");
-  await expect(page.getByText(/2\^3 · 2\^2 er IKKE det samme som \(2\^3\)\^2/)).toBeVisible();
+  // Exponents now render as real superscripts (PLATFORM-WIDE MATHEMATICAL
+  // RENDERING OPTIMIZATION directive), including the nested "power of a
+  // power" case — "(2^3)^2" becomes "(2³)²", a real <sup> inside another.
+  await expect(page.getByText(/er IKKE det samme som/)).toBeVisible();
+  await expect(page.locator("sup", { hasText: "3" }).first()).toBeVisible();
   await expect(page.getByRole("button", { name: "Tjek svar" })).toHaveCount(0);
 
   // --- Reasoning check: the same point, as a question.
   await selectStep(container, "Forstå hvorfor");
-  await expect(page.getByText(/Er 2\^3 · 2\^2 det samme som \(2\^3\)\^2\?/)).toBeVisible();
+  await expect(page.getByText(/Er 2.*· 2.*det samme som/)).toBeVisible();
   await page.getByText("eksponenter lægges sammen", { exact: false }).click();
   await page.getByRole("button", { name: "Tjek svar" }).click();
   await expect(page.getByText(/32 ≠ 64/)).toBeVisible();

@@ -19,6 +19,7 @@ import type { ClientLessonContentBlock } from "@/lib/lessons/content-blocks";
 import { GeoGebraApplet } from "@/components/geogebra/GeoGebraApplet";
 import { VideoOrPlaceholder } from "@/components/lessons/VideoOrPlaceholder";
 import { KnowledgeCheckStep, QuizSetStep } from "@/components/lessons/GradedBlockSteps";
+import { MathText } from "@/components/lessons/MathText";
 import { InteractiveExerciseStep } from "@/components/lessons/InteractiveExercises";
 import { DYNAMIC_LESSON_WIDGETS } from "@/components/lessons/dynamic-lesson-widgets";
 import { TEACHING_MODE_WIDGETS } from "@/components/teaching/teaching-mode-widgets";
@@ -178,9 +179,11 @@ export function StepBody({ block, onGraded }: { block: ClientLessonContentBlock;
     case "definition":
       return (
         <div>
-          <p className="font-semibold text-neutral-900 dark:text-white">{content.termDa}</p>
+          <p className="font-semibold text-neutral-900 dark:text-white">
+            <MathText text={content.termDa} />
+          </p>
           <p className="mt-1 text-sm leading-relaxed whitespace-pre-wrap text-neutral-600 dark:text-neutral-400">
-            {content.definitionDa}
+            <MathText text={content.definitionDa} />
           </p>
         </div>
       );
@@ -191,9 +194,11 @@ export function StepBody({ block, onGraded }: { block: ClientLessonContentBlock;
           <div className="flex items-center gap-2 font-medium text-neutral-900 dark:text-white">
             <Lightbulb size={16} className="text-brand-500" /> {block.titleDa ?? "Løst eksempel"}
           </div>
-          <p className="mt-2 text-sm font-medium text-neutral-700 dark:text-neutral-300">{content.problemDa}</p>
+          <p className="mt-2 text-sm font-medium text-neutral-700 dark:text-neutral-300">
+            <MathText text={content.problemDa} />
+          </p>
           <div className="mt-2 text-sm leading-relaxed whitespace-pre-wrap text-neutral-600 dark:text-neutral-400">
-            {content.bodyDa}
+            <MathText text={content.bodyDa} />
           </div>
         </div>
       );

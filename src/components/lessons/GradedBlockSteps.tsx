@@ -5,6 +5,7 @@ import { HelpCircle, ListChecks, CheckCircle2, XCircle } from "lucide-react";
 import { submitKnowledgeCheckAnswer, submitQuizSet } from "@/lib/lessons/content-block-actions";
 import type { ClientLessonContentBlockContent } from "@/lib/lessons/content-blocks";
 import { Button } from "@/components/ui/Button";
+import { MathText } from "@/components/lessons/MathText";
 
 // Shared by LessonStepPath (one lesson's own blocks, in authored order) and
 // ChapterPlayer (the chapter page's inline step path) — grading and
@@ -44,7 +45,9 @@ export function KnowledgeCheckStep({
       <div className="flex items-center gap-1.5 text-xs font-semibold tracking-wide text-neutral-400 uppercase">
         <HelpCircle size={14} /> Tjek din forståelse
       </div>
-      <p className="font-medium text-neutral-900 dark:text-white">{content.promptDa}</p>
+      <p className="font-medium text-neutral-900 dark:text-white">
+        <MathText text={content.promptDa} />
+      </p>
       <div className="flex flex-col gap-2">
         {content.options.map((option) => {
           const isSelected = selectedId === option.id;
@@ -63,7 +66,7 @@ export function KnowledgeCheckStep({
                   : "border-neutral-200 hover:border-neutral-300 dark:border-neutral-800 dark:hover:border-neutral-700"
               }`}
             >
-              {option.textDa}
+              <MathText text={option.textDa} />
             </button>
           );
         })}
@@ -80,7 +83,7 @@ export function KnowledgeCheckStep({
           ) : (
             <XCircle size={15} className="mt-0.5 shrink-0" />
           )}
-          {result.explanationDa}
+          <MathText text={result.explanationDa} />
         </p>
       )}
 
@@ -144,7 +147,7 @@ export function QuizSetStep({
         return (
           <div key={question.id} className="flex flex-col gap-2">
             <p className="font-medium text-neutral-900 dark:text-white">
-              {qi + 1}. {question.promptDa}
+              {qi + 1}. <MathText text={question.promptDa} />
             </p>
             <div className="flex flex-col gap-2">
               {question.options.map((option) => {
@@ -161,7 +164,7 @@ export function QuizSetStep({
                         : "border-neutral-200 hover:border-neutral-300 dark:border-neutral-800 dark:hover:border-neutral-700"
                     }`}
                   >
-                    {option.textDa}
+                    <MathText text={option.textDa} />
                   </button>
                 );
               })}
@@ -177,7 +180,7 @@ export function QuizSetStep({
                 ) : (
                   <XCircle size={15} className="mt-0.5 shrink-0" />
                 )}
-                {questionResult.explanationDa}
+                <MathText text={questionResult.explanationDa} />
               </p>
             )}
           </div>

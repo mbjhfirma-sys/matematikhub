@@ -36,11 +36,17 @@ test("HF-MAT-C-03-07 via the real Mine kurser chapter journey: worked example (t
   await expect(container.getByText(/^Selvstændig opgave \d+$/)).toHaveCount(0);
 
   await selectStep(container, "Løst eksempel");
-  await expect(page.getByText(/−4\.800 = −4,8 · 10\^3 er et NEGATIVT tal med en POSITIV eksponent/)).toBeVisible();
+  // Exponents now render as real superscripts (PLATFORM-WIDE MATHEMATICAL
+  // RENDERING OPTIMIZATION directive) — the "^" character is gone from
+  // the text content.
+  await expect(page.getByText(/−4\.800 = −4,8 · 10/)).toBeVisible();
+  await expect(page.getByText(/er et NEGATIVT tal med en POSITIV eksponent/)).toBeVisible();
+  await expect(page.locator("sup", { hasText: "3" }).first()).toBeVisible();
   await expect(page.getByRole("button", { name: "Tjek svar" })).toHaveCount(0);
 
   await selectStep(container, "Forstå hvorfor");
-  await expect(page.getByText(/Hvad betyder det, at eksponenten i 7,2 · 10\^\(−4\) er negativ\?/)).toBeVisible();
+  await expect(page.getByText(/Hvad betyder det, at eksponenten i 7,2 · 10/)).toBeVisible();
+  await expect(page.getByText(/er negativ\?/)).toBeVisible();
   await page.getByText("MINDRE end 1", { exact: false }).click();
   await page.getByRole("button", { name: "Tjek svar" }).click();
   await expect(page.getByText(/et positivt, men meget lille tal/)).toBeVisible();

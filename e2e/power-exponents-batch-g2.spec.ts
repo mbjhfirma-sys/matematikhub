@@ -36,7 +36,12 @@ test("HF-MAT-C-03-03 via the real Mine kurser chapter journey: worked example (n
   await expect(container.getByText(/^Selvstændig opgave \d+$/)).toHaveCount(0);
 
   await selectStep(container, "Løst eksempel");
-  await expect(page.getByText(/\(−5\)\^\(−2\) = 1\/\(−5\)\^2 = 1\/25/)).toBeVisible();
+  // Exponents now render as real superscripts (PLATFORM-WIDE MATHEMATICAL
+  // RENDERING OPTIMIZATION directive) — the "^" character is gone from
+  // the text content.
+  await expect(page.getByText(/= 1\/\(−5\)/)).toBeVisible();
+  await expect(page.getByText(/= 1\/25/)).toBeVisible();
+  await expect(page.locator("sup", { hasText: "−2" }).first()).toBeVisible();
   await expect(page.getByRole("button", { name: "Tjek svar" })).toHaveCount(0);
 
   await selectStep(container, "Forstå hvorfor");

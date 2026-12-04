@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { Clock, CheckCircle2, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { ExerciseLabel, ExercisePrompt, FeedbackLine, HintBlock } from "@/components/lessons/exercise-ui";
+import { MathText } from "@/components/lessons/MathText";
 import { NumberLineDiagram } from "@/components/lessons/NumberLineDiagram";
 import { RemediationPanel } from "@/components/lessons/RemediationPanel";
 import { getOrCreateActiveInstance, submitGeneratedSingleAnswer, markGeneratedHintUsed, type RemediationPayload } from "@/lib/exercise-generation/actions";
@@ -139,7 +140,7 @@ export function GeneratedNumberLineExercise({
           <FeedbackLine isCorrect text="Rigtigt!" />
           {explanationDa && (
             <p className="flex items-start gap-1.5 rounded-lg bg-emerald-50 p-3 text-sm text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300">
-              <CheckCircle2 size={15} className="mt-0.5 shrink-0" /> {explanationDa}
+              <CheckCircle2 size={15} className="mt-0.5 shrink-0" /> <MathText text={explanationDa} />
             </p>
           )}
           {remediationOccurred && (

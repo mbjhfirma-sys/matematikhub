@@ -3,6 +3,7 @@
 import { useState, type ReactNode } from "react";
 import { Puzzle, Lightbulb, CheckCircle2, XCircle } from "lucide-react";
 import { Button } from "@/components/ui/Button";
+import { MathText } from "@/components/lessons/MathText";
 
 // Small presentational chrome shared by every interactive_exercise kind,
 // split out of InteractiveExercises.tsx so EquationStepsExercise.tsx (a
@@ -41,7 +42,7 @@ export function FeedbackLine({ isCorrect, text }: { isCorrect: boolean; text: st
       ) : (
         <XCircle size={15} className="mt-0.5 shrink-0" />
       )}
-      {text}
+      <MathText text={text} />
     </p>
   );
 }
@@ -67,7 +68,7 @@ export function FeedbackLine({ isCorrect, text }: { isCorrect: boolean; text: st
 export function ExercisePrompt({ children }: { children: ReactNode }) {
   return (
     <p className="rounded-xl border border-neutral-200 bg-neutral-50/60 px-4 py-3 text-lg leading-snug font-medium text-neutral-900 dark:border-neutral-800 dark:bg-neutral-900/60 dark:text-white">
-      {children}
+      {typeof children === "string" ? <MathText text={children} /> : children}
     </p>
   );
 }
@@ -97,7 +98,7 @@ export function HintBlock({ hints, onShow }: { hints: string[]; onShow?: () => v
           key={i}
           className="flex items-start gap-1.5 rounded-lg bg-blue-50 p-3 text-sm text-blue-800 dark:bg-blue-950/60 dark:text-blue-300"
         >
-          <Lightbulb size={15} className="mt-0.5 shrink-0" /> {hint}
+          <Lightbulb size={15} className="mt-0.5 shrink-0" /> <MathText text={hint} />
         </p>
       ))}
       {hasMore && (

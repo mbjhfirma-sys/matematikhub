@@ -66,7 +66,10 @@ test("power-equations.isolate-root.v1: solves whichever shape (one or two soluti
   // "coefficient x^order + constant = rhs" (constant/sign formatting
   // handled by the family itself) — recover order, coefficient, constant
   // and rhs purely from the displayed text, independent of server internals.
-  const m = prompt.match(/Løs ligningen:\s*(\d*)x\^(\d)\s*(?:([+−])\s*(\d+))?\s*=\s*(-?\d+)/);
+  // The exponent now renders as a real <sup> (PLATFORM-WIDE MATHEMATICAL
+  // RENDERING OPTIMIZATION directive), so `.textContent()` concatenates
+  // "x" and the order digit directly with no literal "^" between them.
+  const m = prompt.match(/Løs ligningen:\s*(\d*)x(\d)\s*(?:([+−])\s*(\d+))?\s*=\s*(-?\d+)/);
   if (!m) throw new Error(`could not parse power-equation prompt: ${prompt}`);
   const coefficient = m[1] ? Number(m[1]) : 1;
   const order = Number(m[2]) as 2 | 3;

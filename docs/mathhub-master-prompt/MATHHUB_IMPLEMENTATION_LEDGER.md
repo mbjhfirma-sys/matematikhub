@@ -3992,6 +3992,97 @@ distinction is real and enforced at the instance-type level, but has NOT been sp
 for how `/progress`'s own aggregation reads it). Both should be scoped, investigated, and verified
 with real browser tests exactly like every Priority G batch — not built speculatively.
 
+## "PLATFORM-WIDE MATHEMATICAL RENDERING OPTIMIZATION" directive — first increment: real
+## superscript exponents at every shared presentation boundary
+
+A new user directive arrived (explicitly "supplement the mathematical typesetting directive" —
+no such prior directive exists anywhere in this repo or ledger; treated, like the two Priority-G-
+era directives, as a standing supplement recorded here in full rather than ignored or
+hallucinated a predecessor for). Core instructions: build ONE shared mathematical-content renderer
+at the highest reusable presentation boundaries rather than per-feature; a conservative,
+deterministic parser with safe fallbacks that never silently changes an exercise's meaning; no new
+competing rendering framework; prefer runtime, non-destructive rendering over a database migration
+when it's sufficient; report honestly what's covered vs. what still needs attention rather than
+claiming full platform coverage.
+
+**Investigation first (no KaTeX exists in this codebase at all — only `mathlive`, and only as an
+editable `<math-field>` input widget, never for static display).** Grep across every exercise-
+generation family and the static lesson-content renderers found the one real, concrete, currently-
+visible defect matching the directive's own list: caret exponent notation (`5^2`, `(-5)^-3`, `a^n`,
+`x^{2}`) — the literal source-code `^` operator — leaking directly into student-facing text in
+`power-exponents.ts`, `power-meaning.ts`, `power-rules.ts`, `power-equations.ts`, `scientific-
+notation.ts`, `root-meaning.ts`, `formula-rearrange.ts`, and others. Everything else on the
+directive's notation list (fractions written `a/b`, Unicode superscripts/roots/Greek letters/
+inequality symbols already in use, function notation) already renders correctly as plain Unicode
+text today — no engine is needed for those, and fractions specifically are DELIBERATELY left alone
+this pass: a bare `1/2` in running Danish prose is genuinely ambiguous with a short-form date
+(`1/2` = "1. februar"), exactly the kind of blind slash-conversion the directive itself warns
+against, and the family-level data (numerator/denominator as actual numbers, not prose) is the
+right place to fix that later — not a free-text retrofit parser.
+
+**Built**: `src/lib/math-text/parse-math-text.ts` — a small, pure, deterministic `parseMathText`
+recognizing ONLY the unambiguous `base^exponent` shape (`"^"` never occurs in ordinary Danish
+prose, so a match is always safe), with an explicit non-empty-group requirement (`()`/`{}` never
+match) and safe fallback to plain text for anything else. `src/components/lessons/MathText.tsx` —
+the one shared `<MathText text={...} />` renderer, wired into `exercise-ui.tsx`'s `ExercisePrompt`/
+`HintBlock`/`FeedbackLine` (covers every generated-exercise widget's prompt, hints, and feedback/
+remediation-reason text platform-wide in 3 edits), `GradedBlockSteps.tsx`'s `KnowledgeCheckStep`/
+`QuizSetStep` (every "Forstå hvorfor" reasoning check and quiz across the whole Priority G/
+representative-lesson body of work), and `LessonStepPath.tsx`'s static `worked_example`/
+`definition` block renderers — plus the 8 remaining `Generated*Exercise.tsx` widgets that inlined
+their own `{explanationDa}` directly rather than going through the shared `FeedbackLine`.
+Deliberately did NOT touch `remediation-illustrations.tsx`'s 7 caption paragraphs: none of them
+currently contain exponent notation (they're fraction/percentage/interest/graph-coordinate prose),
+and most interpolate multiple JSX expressions rather than a single string — wrapping one spot
+inconsistently with the other six for zero present benefit would have been exactly the kind of
+unjustified churn CLAUDE.md warns against.
+
+**A real bug found and fixed before shipping, not after**: a naive non-recursive renderer correctly
+converts a simple `5^2` but, for a genuine "power of a power" case like `(2^3)^2` (which appears in
+this exact curriculum, HF-MAT-C-03-02's own worked example), only converts the OUTER `^`, leaving
+the INNER `2^3` sitting as a literal, still-visible caret inside the rendered parentheses — a worse
+result than not converting at all. Fixed by making `<MathText>` recurse on both the base and the
+exponent text (bounded and safe: each recursive call only ever sees a strictly shorter, already-
+captured sub-token, never the original string) — verified both by a new unit test
+(`parseMathText` on a captured base re-finds the inner match) and by a real browser check showing
+`(2³)²` rendering correctly, sup nested inside sup.
+
+**Verification**: 17 new unit tests for `parseMathText`/`formatExponentForDisplay`, explicitly
+covering what must stay UNTOUCHED (plain prose, bare `a/b` fractions, a Danish short-form date,
+empty-group non-matches, a trailing bare caret) as carefully as what must convert. `npm test`
+613/613 (597 prior + 16 new — one of this pass's own tests was added after the first count).
+`npx tsc --noEmit` clean, `npm run lint` clean, `npm run build` clean.
+
+**A real, substantial regression was found and fixed, not glossed over**: sweeping `e2e/*.spec.ts`
+found 5 existing, already-passing spec files with assertions that checked for the literal `^`
+character in rendered worked-example/reasoning-check/prompt text — `power-exponents-batch-g2.spec.ts`,
+`power-meaning-representative-lesson.spec.ts`, `power-rules-batch-g1.spec.ts`, `scientific-
+notation-batch-g2.spec.ts` (all checking static hand-authored content), and `generated-power-
+equation.spec.ts` (which parses a DYNAMIC generated prompt's own `.textContent()` via regex to
+recover numeric values for the rest of the test). These assertions encoded the exact unpolished
+behavior this pass deliberately fixes, so — matching this session's own established practice of
+updating a test to match a verified, intentional behavior improvement rather than reverting the
+improvement — each was rewritten to check for a real `<sup>` element plus the surrounding
+caret-free text, verified individually against the real dev server (reading each failure's actual
+accessibility-tree snapshot rather than guessing at Playwright's text-matching/DOM-concatenation
+behavior), then the complete isolated-branch suite was re-run once more as the final authoritative
+check: **91/91 passed**, zero regressions, the previously-documented load-dependent flake
+(`generated-remediation.spec.ts`) didn't even reproduce this run.
+
+**Honest coverage report (directive's own explicit requirement — "do not claim complete platform-
+wide coverage until all relevant rendering paths have been accounted for")**: covered — Mine
+kurser's generated-exercise widgets (prompt/hints/feedback/explanation) and knowledge-check/quiz
+reasoning checks and static worked-example/definition blocks, platform-wide, via the shared
+components they already funnel through. NOT yet covered, and not claimed as covered — Formelsamling,
+Exercise Studio, Visualization Studio, mock-exam/round/oral-exam/placement runners, Udforsk's own
+teaching-mode widgets, and `remediation-illustrations.tsx`'s captions (no current need, see above).
+Fractions remain deliberately unparsed from free text for the ambiguity reason given above; the
+real fix there is a family-level structured-data helper (e.g. a Unicode fraction-slash
+construction), not a text-scanning retrofit — investigated this pass and explicitly NOT attempted,
+because `formatFraction`'s current plain `"n/d"` output is asserted verbatim by literal ASCII-slash
+regexes in dozens of already-passing Priority G e2e specs; changing its format would cascade into
+a much larger, differently-scoped rewrite than this increment, not a rendering polish.
+
 ## Exact next development action
 
 **Learning Science directive, section 8 ("Mine fejl") — first increment done** — see "'Mine fejl'
@@ -3999,6 +4090,14 @@ with real browser tests exactly like every Priority G batch — not built specul
 open; of the two candidate starting points the previous session flagged, (a) "Mine fejl" is now
 done and (b) the personal-knowledge-map "honest uncertainty"/`/progress` assisted-vs-independent
 audit is still open.
+
+**PLATFORM-WIDE MATHEMATICAL RENDERING OPTIMIZATION directive — first increment (exponents) done.**
+Remaining, in the directive's own stated priority order: extend coverage to the not-yet-covered
+surfaces named above; the family-level fraction-formatting primitive (point 5 of the directive);
+representative fixtures/automated coverage reporting across mathematical domains (point 7) rather
+than this pass's manual file-by-file sweep; and, only if a genuine need is found, Unicode roots/
+inequality-rendering polish (today's plain-Unicode rendering for those already matches the
+directive's own bar, so no work is currently indicated there).
 
 **Priority B (representative lessons across 10 mathematical domains) is done** — see immediately
 above for the full, honest breakdown. The remaining work is the rest of the "AUTONOMOUS OVERNIGHT

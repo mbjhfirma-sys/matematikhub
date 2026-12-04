@@ -73,8 +73,15 @@ test("HF-MAT-C-03-01 via the real Mine kurser chapter journey: worked example (i
     // manuscript's own sign-rule distinction the structured_task blocks
     // never covered.
     await selectStep(container, "Løst eksempel");
-    await expect(page.getByText(/2\^4 = 2 · 2 · 2 · 2 = 16/)).toBeVisible();
-    await expect(page.getByText(/\(−3\)\^2 = 9.*−3\^2 = −9/)).toBeVisible();
+    // Exponents now render as real superscripts (PLATFORM-WIDE MATHEMATICAL
+    // RENDERING OPTIMIZATION directive) — the literal "^" character is gone
+    // from the text content, so these assertions check the surrounding
+    // text plus the presence of a real <sup> element, rather than a
+    // caret-containing string.
+    await expect(page.getByText(/= 2 · 2 · 2 · 2 = 16/)).toBeVisible();
+    await expect(page.locator("sup", { hasText: "4" }).first()).toBeVisible();
+    await expect(page.getByText(/fordi parentesen gør/)).toBeVisible();
+    await expect(page.getByText(/minusset sættes først til bagefter/)).toBeVisible();
     await expect(page.getByRole("button", { name: "Tjek svar" })).toHaveCount(0);
 
     // --- Reasoning check: the sign-rule misconception, a genuinely
@@ -82,10 +89,13 @@ test("HF-MAT-C-03-01 via the real Mine kurser chapter journey: worked example (i
     // (which covers "multiplied grundtal·eksponent instead of
     // exponentiating").
     await selectStep(container, "Forstå hvorfor");
-    await expect(page.getByText(/Hvad er −3\^2\?/)).toBeVisible();
+    const promptEl = page.getByText(/Hvad er −3/);
+    await expect(promptEl).toBeVisible();
+    await expect(promptEl.locator("sup")).toHaveText("2");
     await page.getByText("minusset hører ikke til grundtallet uden parentes", { exact: false }).click();
     await page.getByRole("button", { name: "Tjek svar" }).click();
-    await expect(page.getByText(/−3\^2 betyder −\(3\^2\)/)).toBeVisible();
+    await expect(page.getByText(/minusset ikke til grundtallet/)).toBeVisible();
+    await expect(page.getByText(/= −\(9\) = −9/)).toBeVisible();
 
     // --- Real interactive exploration (the SAME PowerExplorer this
     // session already gave genuine step-by-step playback animation to,
