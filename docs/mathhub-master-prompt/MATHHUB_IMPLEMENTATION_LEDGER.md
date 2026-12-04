@@ -3629,6 +3629,70 @@ through the real Exercise Studio UI — correctly caught and handled with a temp
 bridge rather than shipped as a regression; recorded as a standing action item below, not solved
 by scripting around it.
 
+## Priority G, first batch (migrate-batch-g1.ts) — 5 more lessons, the representative-lesson
+## pattern scaled via one shared config array instead of five near-identical scripts
+
+User follow-up ("AUTONOMOUS OVERNIGHT DEVELOPMENT DIRECTIVE") explicitly authorized continuing
+without interim check-ins. With Priority B's 10 representative lessons done and the pattern
+proven across 7 genuinely different starting shapes, continued directly into Priority G
+("progressive curriculum migration... the direct, mechanical continuation of this whole batch of
+work") rather than stopping to ask which priority to take next.
+
+**5 lessons** (`HF-MAT-C-01-03` arithmetic, `HF-MAT-C-02-01` fractions, `HF-MAT-C-03-02` powers,
+`HF-MAT-C-01-04` negative numbers, `HF-MAT-C-04-01` algebra), all sharing the exact same confirmed
+shape: an approved exercise family with **no** misconception hook (zero content-hash staleness
+risk — no family code touched) and **no** teaching activity (so "Udforsk"/"Guidet øvelse" are left
+exactly as they were, same honest-gap treatment as the algebra/statistics representative lessons).
+Only the worked example was converted to a real `worked_example`, a new reasoning `knowledge_check`
+("Forstå hvorfor") was added, and the 6 genuinely redundant "Selvstændig opgave" blocks (duplicating
+each family's own dynamic `generated_practice` step) were deleted.
+
+**One shared script instead of five near-identical files** (`tools/curriculum-pipeline/migrate-
+batch-g1.ts`): a `FIXES: LessonFix[]` config array plus one `checkLesson()` (all safety checks —
+approval status, lesson existence, block-shape assertion, "already fixed" guard, completion-history
+check — shared identically between `--dry-run` and the real run, so the two paths can never drift
+apart) and one `processLesson()`. Each lesson is processed independently; one failing safety check
+does not block the others. A real, concrete difference from a single-lesson script: this is the
+first batch where the per-lesson content (worked example + reasoning check) targets a core
+*operation-definition* misconception rather than a *procedural* one — division/fractions/powers/
+negative-numbers/algebra all hinge on "two things that look similar are not interchangeable" (÷0 is
+undefined vs. ÷n is not; numerator>denominator is valid but denominator=0 is not; adding exponents
+vs. multiplying them; subtracting a negative vs. adding one; a variable vs. an unknown) — a
+different flavor of misconception than the ten representative lessons' own worked examples, found
+directly from each lesson's own manuscript content, not assumed from a template.
+
+**The isolated branch's own approval state needed its own temporary bridge, the same established
+pattern as every representative-lesson spec, now applied to a batch MIGRATION rather than just a
+single e2e test**: all 5 families were confirmed "approved" in production (via `pickApprovedFamily`-
+style real lookups, with genuine review history — several through `needs_changes` first, then
+`approved` on resubmission), but the isolated branch's `exerciseFamilyApprovals` table starts empty
+regardless of production state (confirmed directly: the first isolated dry-run reported all 5 as
+"unreviewed"). Rather than leaving a persistent approval row on isolated (which no single
+representative-lesson spec does either), a one-off wrapper (`.tmp/apply-batch-g1-isolated.ts`,
+scratch, not committed) inserted a temporary, null-contentHash, self-cleaning approval row per
+family, ran the real migration script as a child process against the isolated branch, then deleted
+all 5 temporary rows immediately after — mirroring exactly how every representative-lesson spec
+inserts its own temporary approval for the single test it needs it for, then cleans up. The content
+change itself (delete/convert/insert content-block rows) is permanent on isolated, matching
+production; only the approval-row bridge used to pass the migration's own safety gate is temporary,
+the same category of DB write already explicitly permitted on the isolated branch (never attempted
+against production).
+
+**Real browser verification**: 5 new Playwright specs (`e2e/basic-arithmetic-batch-g1.spec.ts`,
+`e2e/fraction-meaning-batch-g1.spec.ts`, `e2e/power-rules-batch-g1.spec.ts`, `e2e/negative-numbers-
+batch-g1.spec.ts`, `e2e/algebra-variable-batch-g1.spec.ts`), each via the real Mine kurser chapter
+journey, each confirming: no duplicated "Selvstændig opgave" blocks remain, the new worked example
+and reasoning check render and grade correctly, "Udforsk"/"Guidet øvelse" are still present
+unchanged, and — using the spec's own temporary, self-cleaning approval insert, same pattern as
+`fraction-simplify-representative-lesson.spec.ts` — the dynamic "Øv dig — ny opgave hver gang" step
+genuinely renders in place of the deleted blocks. All 5 passed on their first real run. Re-ran the
+full isolated-branch suite afterward (72/72 pass, including all 10 prior representative-lesson
+specs plus these 5 — zero regressions). `npx tsc --noEmit` clean, `npm run lint` clean, `npm test`
+594/594, `npm run build` clean.
+
+**Not done in this pass** — honestly still open: the other ~272 lessons still on the generic
+structured_task template; priorities C–I unchanged from the summary below.
+
 ## Exact next development action
 
 **Priority B (representative lessons across 10 mathematical domains) is done** — see immediately
@@ -3662,11 +3726,13 @@ genuinely different kind of effort than "fix one more representative lesson":
    covering conceptual/visual/equivalence/comparison/simplification/application/remediation/
    assessment activity types within one subject, not random cross-topic navigation) — untouched
    this batch.
-5. **Priority G — progressive curriculum migration**: extend the now-proven representative-lesson
-   pattern (worked example + reasoning check + delete-only-what-has-a-real-replacement) to the
-   other ~277 lessons, in manageable batches, each using the real verification/review workflow for
-   any new family touched — this is the direct, mechanical continuation of this whole batch of
-   work, now that the pattern itself is proven across 10 genuinely different starting shapes.
+5. **Priority G — progressive curriculum migration**: first batch done (5 lessons — see the
+   "Priority G, first batch" entry immediately above this section); extend the now-proven
+   representative-lesson pattern (worked example + reasoning check + delete-only-what-has-a-real-
+   replacement) to the other ~272 lessons, in manageable batches, each using the real verification/
+   review workflow for any new family touched — a reusable shared-config-array script shape
+   (`migrate-batch-g1.ts`) is now proven for batches of lessons sharing the same starting shape,
+   not just single-lesson scripts.
 6. **Priority H — Visualization Studio improvements**: the admin workbench exists (editable
    seeds, animation playback, misconception simulation, coverage reporting already present per
    its own earlier ledger entry) — editable difficulty/subject/visualization-type filters and
