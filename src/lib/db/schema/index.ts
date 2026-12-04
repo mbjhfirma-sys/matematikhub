@@ -14,3 +14,4 @@ export * from "./chapters";
 export * from "./rounds";
 export * from "./exercise-generation";
 export * from "./exercise-remediation";
+export * from "./misconception-log";

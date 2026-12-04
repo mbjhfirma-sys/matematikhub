@@ -13,6 +13,7 @@ import { classifyMisconception, illustrationKeyForFamily, prerequisiteRuleFor } 
 import { getFamilyApprovalStatus } from "./family-approval";
 import { decodePreviewInstanceId, resolvePreviewInstance, buildPreviewClientInstance } from "./preview";
 import { hasFamily, getFamily } from "./registry";
+import { misconceptionOccurrences } from "@/lib/db/schema/misconception-log";
 import {
   getActiveExerciseInstance,
   updateInstanceState,
@@ -102,6 +103,24 @@ export async function markGeneratedHintUsed(instanceId: string): Promise<void> {
   }
   const user = await requireUser();
   await updateInstanceState(instanceId, user.id, { hintUsed: true });
+}
+
+/**
+ * Durably logs a real (non-preview) remediation moment — the "Mine fejl"
+ * feature's read model. Only ever called with a `remediation` that was
+ * actually just computed for the live response, so a row always reflects
+ * what the student was really shown, never a re-derivation. No new
+ * generation or grading happens here; it is purely an additional write
+ * beside the existing `updateInstanceState` call at each site.
+ */
+async function logMisconceptionOccurrence(userId: string, instanceId: string, remediation: RemediationPayload): Promise<void> {
+  await db.insert(misconceptionOccurrences).values({
+    userId,
+    exerciseInstanceId: instanceId,
+    misconceptionLabel: remediation.misconceptionLabel,
+    misconceptionConfidence: remediation.misconceptionConfidence,
+    attemptNumber: remediation.attemptNumber,
+  });
 }
 
 async function getSkillIdForLesson(lessonId: string): Promise<string | null> {
@@ -330,6 +349,7 @@ export async function submitGeneratedEquationStep(
         attemptNumber: wrongAttempts,
         prerequisiteOffer: await buildPrerequisiteOffer("linear-equation.two-step.v1", classification?.confidence ?? "uncertain"),
       };
+      await logMisconceptionOccurrence(user.id, instanceId, remediation);
     }
     if (isWrongStep && mode === "demonstrate" && !hintUsed) {
       const lessonId = await getInstanceLessonId(instanceId, user.id);
@@ -442,6 +462,7 @@ export async function submitGeneratedSingleAnswer(
         attemptNumber: wrongAttempts,
         prerequisiteOffer: await buildPrerequisiteOffer(familyId, assessment.confidence),
       };
+      await logMisconceptionOccurrence(user.id, instanceId, remediation);
     }
 
     if (mode === "demonstrate" && !hintUsed) {

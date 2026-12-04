@@ -3850,6 +3850,90 @@ re-render) — a real test-hardening fix (retry the click on a detached-element 
 the locator before each click) is needed, but intentionally deferred rather than made inside an
 unrelated algebra-content batch.
 
+## "Mine fejl" — first Learning Science directive increment: misconception persistence and a
+## real, evidence-gated recurring-mistake view
+
+The Learning Science directive's own section 8 ("Mine fejl") was chosen as the starting point
+(see the investigation note at the end of the previous section) because the free, deterministic
+misconception ladder every wrong answer already runs (`classifyMisconception`/
+`buildMisconceptionFeedbackDa`, `misconception.ts`) computes a label on every qualifying wrong
+attempt but never durably persisted it — only the rare, separately-rate-limited paid-AI-escalation
+path (`exerciseRemediations`) was logged. Zero new generation, grading, or AI cost; this is purely
+a new write beside already-existing code plus a new read.
+
+**Schema**: `misconception_occurrences` (new table, `src/lib/db/schema/misconception-log.ts`) —
+`userId`, `exerciseInstanceId`, `misconceptionLabel`, `misconceptionConfidence`, `attemptNumber`,
+`createdAt`. Migration `0030_swift_loners.sql` is a single `CREATE TABLE` plus two FK constraints
+— verified additive before running, applied with explicit user authorization to BOTH production
+and the isolated e2e branch (the user ran `npm run db:migrate` themselves after reviewing the
+generated SQL and the schema file directly).
+
+**Write path**: `src/lib/exercise-generation/actions.ts` gained one small `logMisconceptionOccurrence`
+helper, called at the two existing real (non-preview) call sites that already build a
+`RemediationPayload` — inside `submitGeneratedEquationStep` and `submitGeneratedSingleAnswer`,
+exactly where `wrongAttempts >= 2` already gates showing a label to the student. Preview branches
+and `submitGeneratedTriangleAnswer` (builds no remediation object) were deliberately left
+untouched.
+
+**A real correctness bug was found and fixed before the read side was built, not after**: every
+family's `buildMisconceptionFeedbackDa` hook embeds that INSTANCE's own numbers into its Danish
+sentence (e.g. "du har lagt tællere og nævnere sammen hver for sig (1+2 over 3+4)") — two
+different instances of the exact same mistake produce two different label strings. An initial
+design that grouped occurrences by the literal label text would have almost never detected a
+recurring pattern, silently defeating the entire feature. Fixed by grouping by `(lessonId,
+familyId)` instead — correct today because every family currently has exactly one
+confidence:"specific" branch — with the label field kept purely as the most recent occurrence's
+display text (`src/lib/exercise-generation/misconception-patterns.ts`, documented in-line with an
+explicit note for whoever adds a second specific-mistake branch to a family in the future).
+
+**Read path / UX**: `getMisconceptionPatterns(userId)` (same "fetch flat rows, reduce in
+application code" convention as `getReadinessReport`, not a SQL `GROUP BY` — consistent with the
+rest of this codebase) requires confidence:"specific" AND recurrence across >= 2 DISTINCT
+exercise instances (not raw rows — a student retrying one stuck problem five times is one stuck
+moment, not a pattern) before surfacing anything, directly implementing the directive's own "do
+not assign a specific misconception without sufficient evidence." `hasRecentlyImproved` gives an
+honest, real improvement signal (whether the gap since the last occurrence exceeds half the
+pattern's own lifespan) rather than an invented metric. New route `/mine-fejl`
+(`src/app/(app)/mine-fejl/page.tsx`, `requireUser` + empty state, matching `/progress`'s own
+pattern exactly) plus a new sidebar nav entry (`SidebarNav.tsx`).
+
+**Verification**: 3 new unit tests for the pure `hasRecentlyImproved` boundary (none existed for
+`getReadinessReport` either — DB-query functions are exercised through e2e in this codebase, not
+unit-mocked). One new real-browser e2e spec (`e2e/mine-fejl.spec.ts`) drives a real student
+through TWO SEPARATE, independently-generated fraction-addition exercise instances into the exact
+same real mistake (not one instance answered wrong twice — that distinction is the whole point),
+and explicitly proves the >=2 bar is a real gate by asserting `/mine-fejl` stays on its empty
+state after exactly one qualifying instance, then shows the pattern after the second. `npx tsc
+--noEmit` clean, `npm run lint` clean, `npm test` 597/597 (594 pre-existing + 3 new), `npm run
+build` clean (`/mine-fejl` registered as a dynamic route). Full isolated-branch e2e suite: 91 of
+92 passed; the one failure
+(`generated-remediation.spec.ts`'s "interest-formula.capital-growth.v1: two 'simpel rente' wrong
+answers..." test, failing on the exercise prompt never rendering within its 15s timeout before any
+answer was even submitted) reproduced 0/3 times on a standalone re-run — a third confirmed
+load-dependent flake in the same category as the two already documented in this ledger, not a
+regression from this change (the new write path only ever executes AFTER a wrong-answer
+submission, which this failure never reached).
+
+**A newly-noticed, pre-existing, unrelated issue, logged here rather than silently ignored**: the
+dev server's console repeatedly logged "Maximum update depth exceeded" during this spec's run,
+traced to `ChapterPlayer.tsx`'s `onGraded={() => setCompletedStepIds(...)}` — a fresh inline
+closure on every render, passed into `GeneratedFractionExercise`'s `useEffect(() => { if
+(isComplete) onGraded?.(); }, [isComplete, onGraded])`. Once a step is already complete on
+mount/re-render, the unstable callback identity re-fires the effect every render, which updates
+state, which re-renders, which creates a new callback identity — a real, pre-existing render-loop
+bug (capped by React's own safety warning, so it never crashed anything, including this spec) that
+likely affects every generated-exercise widget sharing this same prop pattern, not something
+specific to fractions or to this feature. Not fixed here (out of scope, unrelated to "Mine fejl");
+added to the Known Limitations Backlog below.
+
+**Not done in this pass** — honestly still open: the Learning Science directive's other ten
+sections (progressive scaffolding, the wider activity-pattern library, synchronized multi-
+representation models, the personal knowledge map, Udforsk recommendations, spaced repetition,
+exam-transfer assessment, outcome measurement) are untouched; "Mine fejl" itself could still grow
+real explanatory/illustration/guided-activity content per occurrence (today it links back to the
+lesson's own existing practice step rather than building a second remediation surface) and a
+"recently improved" visual distinction beyond the current emerald/orange icon tint.
+
 ## User directives: "REUSABLE ARCHITECTURE AND SCALABLE EDUCATIONAL DEVELOPMENT" and "LEARNING
 ## SCIENCE AND EDUCATIONAL INTELLIGENCE" — recorded as standing, permanent supplements
 
@@ -3909,6 +3993,12 @@ for how `/progress`'s own aggregation reads it). Both should be scoped, investig
 with real browser tests exactly like every Priority G batch — not built speculatively.
 
 ## Exact next development action
+
+**Learning Science directive, section 8 ("Mine fejl") — first increment done** — see "'Mine fejl'
+— first Learning Science directive increment" above. The directive's other ten sections remain
+open; of the two candidate starting points the previous session flagged, (a) "Mine fejl" is now
+done and (b) the personal-knowledge-map "honest uncertainty"/`/progress` assisted-vs-independent
+audit is still open.
 
 **Priority B (representative lessons across 10 mathematical domains) is done** — see immediately
 above for the full, honest breakdown. The remaining work is the rest of the "AUTONOMOUS OVERNIGHT
@@ -4023,6 +4113,22 @@ lesson's full learning objective is covered," either.
 
 New entries get appended here as later review batches find more of the same kind of gap — this
 list is the actual backlog, not the individual JSON reports.
+
+10. **`generated-remediation.spec.ts`'s "interest-formula.capital-growth.v1: two 'simpel rente'
+    wrong answers..." test** — a third confirmed, load-dependent-only e2e flake (fails under
+    full-suite resource contention, 0/3 standalone reproductions), same category as the two
+    flakes already documented above (`number-line-representative-lesson.spec.ts`,
+    `student-facing-integration.spec.ts`). No code fix needed; logged for visibility if it
+    recurs often enough to be worth investigating as a real timing issue in CI.
+11. **`ChapterPlayer.tsx`'s `onGraded` inline-closure render loop** — found while verifying "Mine
+    fejl" (see above). `onGraded={() => setCompletedStepIds(...)}` is a fresh closure every
+    render; `GeneratedFractionExercise`'s (and likely every sibling generated-exercise widget's)
+    `useEffect(() => { if (isComplete) onGraded?.(); }, [isComplete, onGraded])` re-fires on every
+    such render once a step is already complete, producing a real (capped, non-crashing)
+    "Maximum update depth exceeded" loop. Fix: memoize the callback per step id in
+    `ChapterPlayer.tsx` (e.g. `useCallback` keyed on `selectedStep.id`), or drop `onGraded` from
+    the effect's dependency array with a justifying comment. Not fixed in this pass — unrelated
+    to the feature being verified when it was found.
 
 ### Real defects found and fixed during the chapter 04 ("Algebra og bogstavregning") batch
 
