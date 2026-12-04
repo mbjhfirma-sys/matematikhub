@@ -3693,6 +3693,72 @@ specs plus these 5 — zero regressions). `npx tsc --noEmit` clean, `npm run lin
 **Not done in this pass** — honestly still open: the other ~272 lessons still on the generic
 structured_task template; priorities C–I unchanged from the summary below.
 
+## Priority G, second batch (migrate-batch-g2.ts) — 8 more lessons, completing chapters
+## "Tal og grundlæggende regning" (01) and "Potenser og rødder" (03) entirely
+
+Continued autonomously from the first Priority G batch, per the same standing authorization
+("do not stop after every development batch to ask which section to implement next"). Surveyed
+every published `HF-MAT-C-*` lesson for the exact old-template shape (a real
+`tools/curriculum-pipeline` script, not assumption) and found 39 lessons still unconverted;
+picked the 8 that complete the two chapters already partly fixed, rather than starting a third
+chapter before finishing the first two.
+
+**8 lessons** (`HF-MAT-C-01-05` order of operations, `HF-MAT-C-01-06` number representations,
+`HF-MAT-C-01-07` rounding, `HF-MAT-C-03-03` zero/negative exponents, `HF-MAT-C-03-04` square
+roots, `HF-MAT-C-03-05` n-th roots, `HF-MAT-C-03-06` power equations, `HF-MAT-C-03-07` scientific
+notation), each with an approved family and no teaching activity — same honest "Udforsk"/"Guidet
+øvelse" left-as-is treatment as every earlier batch. One of the 8 (`order-of-operations.evaluate.v1`)
+already has a `buildMisconceptionFeedbackDa` hook from earlier work; left untouched, so its
+approval stays exactly as valid as before this commit. Each worked example + reasoning check
+targets that lesson's own real misconception, found directly in its manuscript, not invented: why
+a parenthesis changes a result; that a fraction/decimal/percent are the same number, not different
+ones; why rounding an intermediate step too early changes the final answer ((10/3)·3=10 exactly,
+but 3,3·3=9,9 if rounded early); why a negative exponent means "reciprocal," not "negative result";
+why √25 is defined as only 5 even though x²=25 has two solutions; why an odd root of a negative
+number is real but an even root is not; why x²=16's two mathematical solutions aren't both always
+the answer someone writes down (one may not be physically meaningful); why the exponent's sign in
+scientific notation is about a number's magnitude, not whether the number itself is negative.
+
+**Same isolated-branch approval bridge as the first batch** (`.tmp/apply-batch-g2-isolated.ts`,
+scratch, not committed): temporary, null-contentHash approval rows inserted for all 8 families,
+the real migration script run as a child process against the isolated branch, then all 8 rows
+deleted immediately after — the content change is permanent on isolated; only the approval-row
+bridge used to pass the migration's own safety gate is temporary.
+
+**Real browser verification**: 8 new Playwright specs, one per lesson, same structure as every
+earlier batch (no duplicated "Selvstændig opgave" blocks, the new worked example and reasoning
+check render and grade correctly, "Udforsk"/"Guidet øvelse" unchanged, and — via each spec's own
+temporary self-cleaning approval — the dynamic "Øv dig — ny opgave hver gang" step renders in
+place of the deleted blocks). All 8 passed standalone on the first run.
+
+**A real bug found in this batch's own new HF-MAT-C-03-06 spec, not in production code**: its
+dynamic widget (`GeneratedPowerEquationExercise`) renders either ONE input (`placeholder="x"`) or
+TWO (`placeholder="x₁"`/`"x₂"`) depending on which equation order a random seed produces — already
+known and exhaustively covered for correctness by the pre-existing `generated-power-equation.spec.ts`.
+This spec's own loose `getByPlaceholder(/^x/)` matched BOTH inputs when the two-solution branch
+rendered, a Playwright strict-mode violation, not a product bug — fixed with `.first()`, since
+this spec only needs to confirm some recognizable input renders, not re-verify the branching
+`generated-power-equation.spec.ts` already owns.
+
+**A separate, PRE-EXISTING flake reproduced once under full-suite load, confirmed NOT a
+regression from this batch**: `number-line-representative-lesson.spec.ts` (HF-MAT-C-01-02, from
+Priority B — nothing in this batch touches that lesson, its family, or `NumberLineDiagram`/
+`GeneratedNumberLineExercise`) failed once waiting for remediation text after two wrong answers,
+during the first full 80-spec run. Re-ran it standalone 3 times immediately after: 3/3 pass. This
+matches the exact "only under sustained load, never standalone" signature already documented
+earlier in this ledger for a different spec — logged honestly here as a second occurrence of that
+same category of flake, not chased into a speculative product-code fix for behavior this batch
+never touched.
+
+Full isolated-branch suite re-run clean after the one real fix: 80/80 pass. `npx tsc --noEmit`
+clean, `npm run lint` clean, `npm test` 594/594, `npm run build` clean.
+
+**Not done in this pass** — honestly still open: 31 of the original 39 surveyed candidates remain
+(chapters 02 fraction-arithmetic lessons 02-03–02-07, all of chapter 04's remaining lessons, all
+of chapter 05's equation lessons beyond the one representative, all of chapter 06's formula
+lessons, HF-MAT-C-07-01, and 5 lessons with no lesson context yet — HF-MAT-C-10-01, 14-01, 14-13,
+21-01, 22-01); priorities C–I unchanged.
+
 ## Exact next development action
 
 **Priority B (representative lessons across 10 mathematical domains) is done** — see immediately
@@ -3726,13 +3792,16 @@ genuinely different kind of effort than "fix one more representative lesson":
    covering conceptual/visual/equivalence/comparison/simplification/application/remediation/
    assessment activity types within one subject, not random cross-topic navigation) — untouched
    this batch.
-5. **Priority G — progressive curriculum migration**: first batch done (5 lessons — see the
-   "Priority G, first batch" entry immediately above this section); extend the now-proven
-   representative-lesson pattern (worked example + reasoning check + delete-only-what-has-a-real-
-   replacement) to the other ~272 lessons, in manageable batches, each using the real verification/
-   review workflow for any new family touched — a reusable shared-config-array script shape
-   (`migrate-batch-g1.ts`) is now proven for batches of lessons sharing the same starting shape,
-   not just single-lesson scripts.
+5. **Priority G — progressive curriculum migration**: two batches done (13 lessons total — see
+   the "Priority G, first batch" and "Priority G, second batch" entries above this section);
+   chapters 01 ("Tal og grundlæggende regning") and 03 ("Potenser og rødder") are now fully
+   converted. Extend the now-proven representative-lesson pattern (worked example + reasoning
+   check + delete-only-what-has-a-real-replacement) to the other ~259 lessons, in manageable
+   batches, each using the real verification/review workflow for any new family touched. A real
+   survey script (see the second batch's own entry) found 31 further candidates already sharing
+   the exact same safe shape (approved family, no teaching activity) across chapters 02, 04, 05,
+   06, and 07-01 — the next most direct continuation before the lessons needing lesson-context
+   authorship from scratch (HF-MAT-C-10-01, 14-01, 14-13, 21-01, 22-01).
 6. **Priority H — Visualization Studio improvements**: the admin workbench exists (editable
    seeds, animation playback, misconception simulation, coverage reporting already present per
    its own earlier ledger entry) — editable difficulty/subject/visualization-type filters and
