@@ -5,21 +5,21 @@ import { Clock, CheckCircle2, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { ExerciseLabel, ExercisePrompt, FeedbackLine, HintBlock } from "@/components/lessons/exercise-ui";
 import { MathText } from "@/components/lessons/MathText";
-import { NumberLineDiagram } from "@/components/lessons/NumberLineDiagram";
+import { getGeneratedExerciseVisualAid } from "@/components/lessons/generated-exercise-visual-aids";
 import { RemediationPanel } from "@/components/lessons/RemediationPanel";
 import { getOrCreateActiveInstance, submitGeneratedSingleAnswer, markGeneratedHintUsed, type RemediationPayload } from "@/lib/exercise-generation/actions";
-import type { NumberLineParams } from "@/lib/exercise-generation/families/number-line-integer";
 import type { ClientExerciseInstance } from "@/lib/exercise-generation/instance-store";
 
 /** Widget for number-line.integer-arithmetic.v1 (HF-MAT-C-01-02) — the
  * shared numeric-answer flow from GeneratedNumericExercise, plus the
- * family-specific NumberLineDiagram visualization (read directly from
- * `instance.params`, the same pattern GeneratedTriangleExercise uses for
- * its own geometry), and the same remediation wiring
- * (GeneratedFractionExercise's own minimal pattern: misconception panel +
- * "try a new similar exercise" once remediation has occurred) — this
- * family already has a real `buildMisconceptionFeedbackDa` and a
- * registered illustration; the widget just needs to show them. */
+ * shared `getGeneratedExerciseVisualAid` dispatch (engineering-efficiency-
+ * and-architecture-correction directive §1: one shared familyId -> visual
+ * registry, not a one-off `NumberLineDiagram` call duplicated per widget),
+ * and the same remediation wiring (GeneratedFractionExercise's own
+ * minimal pattern: misconception panel + "try a new similar exercise"
+ * once remediation has occurred) — this family already has a real
+ * `buildMisconceptionFeedbackDa` and a registered illustration; the
+ * widget just needs to show them. */
 export function GeneratedNumberLineExercise({
   catalogueCode,
   onGraded,
@@ -107,8 +107,6 @@ export function GeneratedNumberLineExercise({
   }
   if (!instance) return null;
 
-  const params = instance.params as NumberLineParams;
-
   async function handleCheck() {
     if (!answerText.trim()) return;
     setIsChecking(true);
@@ -132,7 +130,7 @@ export function GeneratedNumberLineExercise({
       {preview && <ExerciseLabel label={`${instance.familyId} (dynamisk genereret)`} />}
       <ExercisePrompt>{instance.promptDa}</ExercisePrompt>
       <div className="overflow-hidden rounded-xl border border-neutral-200 p-3 dark:border-neutral-800">
-        <NumberLineDiagram params={params} revealMovement={isComplete} />
+        {getGeneratedExerciseVisualAid(instance.familyId, instance.params, isComplete)}
       </div>
 
       {isComplete ? (

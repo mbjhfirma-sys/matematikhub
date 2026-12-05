@@ -7,9 +7,7 @@ import { ExerciseLabel, ExercisePrompt, FeedbackLine, HintBlock } from "@/compon
 import { MathText } from "@/components/lessons/MathText";
 import { RemediationPanel } from "@/components/lessons/RemediationPanel";
 import { PrerequisiteDetour } from "@/components/lessons/PrerequisiteDetour";
-import { GraphicalEquationBoard } from "@/components/lessons/GraphicalEquationBoard";
-import { SingleFunctionGraphBoard } from "@/components/lessons/SingleFunctionGraphBoard";
-import type { GraphicalSolveParams } from "@/lib/exercise-generation/families/linear-equation-graphical";
+import { getGeneratedExerciseVisualAid } from "@/components/lessons/generated-exercise-visual-aids";
 import {
   getOrCreateActiveInstance,
   submitGeneratedSingleAnswer,
@@ -17,7 +15,6 @@ import {
   type RemediationPayload,
 } from "@/lib/exercise-generation/actions";
 import type { ClientExerciseInstance } from "@/lib/exercise-generation/instance-store";
-import { formatExpandedForm, type PowerMeaningParams } from "@/lib/exercise-generation/families/power-meaning";
 
 /**
  * The shared widget for every single-numeric-answer dynamic family in the
@@ -178,7 +175,7 @@ export function GeneratedNumericExercise({
     <div className="flex flex-col gap-4">
       {preview && <ExerciseLabel label={`${instance.familyId} (dynamisk genereret)`} />}
       <ExercisePrompt>{instance.promptDa}</ExercisePrompt>
-      <NumericVisualAid familyId={instance.familyId} params={instance.params} />
+      {getGeneratedExerciseVisualAid(instance.familyId, instance.params, isComplete)}
 
       {isComplete ? (
         <>
@@ -248,52 +245,4 @@ export function GeneratedNumericExercise({
       )}
     </div>
   );
-}
-
-/**
- * Most families sharing this widget are a bare "type one number" task by
- * design (the manuscript itself asks for direct computation, nothing to
- * visualize). `power-meaning.evaluate.v1` is the exception found during
- * this pass's educational-quality audit: the lesson's entire point is
- * "a power IS repeated multiplication," but the exercise only showed that
- * fact AFTER the student answered (inside the worked solution), never
- * while they were still doing the arithmetic — exactly the "feels like a
- * traditional Q&A page" pattern the audit was asked to find. Showing the
- * real expansion here (same `formatExpandedForm` the worked solution
- * itself uses, so the two can never disagree) reinforces the definition
- * WHILE the student works, not only after. Extend this switch for another
- * family only once a second one in this shared widget has a comparably
- * concrete, lesson-defining visual to show — not speculatively now.
- */
-function NumericVisualAid({ familyId, params }: { familyId: string; params: unknown }) {
-  if (familyId === "power-meaning.evaluate.v1") {
-    const p = params as PowerMeaningParams;
-    return (
-      <p className="rounded-xl border border-neutral-200 p-4 text-center font-mono text-base text-neutral-700 dark:border-neutral-800 dark:text-neutral-300">
-        {formatExpandedForm(p)}
-      </p>
-    );
-  }
-  if (familyId === "linear-equation.graphical-solve.v1") {
-    return <GraphicalEquationBoard params={params as GraphicalSolveParams} />;
-  }
-  if (
-    familyId === "function-graph.read-value.v1" ||
-    familyId === "function-graph.find-input.v1" ||
-    familyId === "linear-function.read-graph.v1"
-  ) {
-    // Required, not optional, for these: the prompt itself gives no
-    // forskrift at all ("på figuren ser du grafen for f") — the graph IS
-    // the only source of the answer.
-    const p = params as { a: number; b: number };
-    return <SingleFunctionGraphBoard a={p.a} b={p.b} />;
-  }
-  if (familyId === "function-graph.intercepts.v1") {
-    // Here the forskrift IS also stated in the prompt text, so this is a
-    // reinforcing visual, not the only path to the answer — still built
-    // from the exact same real params, never a generic placeholder.
-    const p = params as { a: number; b: number };
-    return <SingleFunctionGraphBoard a={p.a} b={p.b} />;
-  }
-  return null;
 }

@@ -1,0 +1,56 @@
+import { GraphicalEquationBoard } from "@/components/lessons/GraphicalEquationBoard";
+import { SingleFunctionGraphBoard } from "@/components/lessons/SingleFunctionGraphBoard";
+import { NumberLineDiagram } from "@/components/lessons/NumberLineDiagram";
+import type { GraphicalSolveParams } from "@/lib/exercise-generation/families/linear-equation-graphical";
+import { formatExpandedForm, type PowerMeaningParams } from "@/lib/exercise-generation/families/power-meaning";
+import type { NumberLineParams } from "@/lib/exercise-generation/families/number-line-integer";
+
+/**
+ * Engineering-efficiency-and-architecture-correction directive §1: ONE
+ * shared familyId -> visual-aid dispatch, used by every dynamically-
+ * generated exercise widget that can show one, instead of each widget
+ * growing (or re-implementing) its own copy. Extracted from what used to
+ * be GeneratedNumericExercise's own private `NumericVisualAid` — that
+ * component's own design rationale still applies here unchanged: most
+ * families sharing a plain-answer widget are a bare "type one number"
+ * task BY DESIGN (the manuscript itself asks for direct computation,
+ * nothing to visualize), so this returns `null` for any familyId without
+ * a genuinely concrete, lesson-defining visual to show — never a
+ * decorative placeholder. Extend this switch only once a family has a
+ * real visual worth showing, not speculatively.
+ *
+ * `revealMovement` only matters to the number-line case (see
+ * NumberLineDiagram's own doc comment on the answer-leak it prevents);
+ * every other branch ignores it.
+ */
+export function getGeneratedExerciseVisualAid(familyId: string, params: unknown, revealMovement: boolean) {
+  if (familyId === "number-line.integer-arithmetic.v1") {
+    return <NumberLineDiagram params={params as NumberLineParams} revealMovement={revealMovement} />;
+  }
+  if (familyId === "power-meaning.evaluate.v1") {
+    const p = params as PowerMeaningParams;
+    return (
+      <p className="rounded-xl border border-neutral-200 p-4 text-center font-mono text-base text-neutral-700 dark:border-neutral-800 dark:text-neutral-300">
+        {formatExpandedForm(p)}
+      </p>
+    );
+  }
+  if (familyId === "linear-equation.graphical-solve.v1") {
+    return <GraphicalEquationBoard params={params as GraphicalSolveParams} />;
+  }
+  if (familyId === "function-graph.read-value.v1" || familyId === "function-graph.find-input.v1" || familyId === "linear-function.read-graph.v1") {
+    // Required, not optional, for these: the prompt itself gives no
+    // forskrift at all ("på figuren ser du grafen for f") — the graph IS
+    // the only source of the answer.
+    const p = params as { a: number; b: number };
+    return <SingleFunctionGraphBoard a={p.a} b={p.b} />;
+  }
+  if (familyId === "function-graph.intercepts.v1") {
+    // Here the forskrift IS also stated in the prompt text, so this is a
+    // reinforcing visual, not the only path to the answer — still built
+    // from the exact same real params, never a generic placeholder.
+    const p = params as { a: number; b: number };
+    return <SingleFunctionGraphBoard a={p.a} b={p.b} />;
+  }
+  return null;
+}
