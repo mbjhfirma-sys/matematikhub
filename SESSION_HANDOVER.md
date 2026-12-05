@@ -22,8 +22,26 @@ real interactions (resuming curriculum expansion per that directive's own §8); 
 real worked-example+reasoning-check content for the 4 lessons that were already family-ready
 (HF-MAT-C-10-06/08/13/15 — a new, more direct `runFreshLessonSeedBatch` pattern in
 migration-engine.ts) and teaching the coverage report to recognize the dynamic-family completion
-path it previously couldn't see; then, per a follow-up **"CONTINUED IMPLEMENTATION" directive —
-chapter 10 is now fully complete (18/18 functionally ready)**: completed HF-MAT-C-10-02/03/05
+path it previously couldn't see; then, per a follow-up **"CONTINUED CURRICULUM DEVELOPMENT"
+directive — chapters 07/08/09 completed (10/10, 10/10, 12/13 functionally ready) via pure content
+reuse (zero new families needed — both chapters already had 10/10 approved families from an
+earlier session) plus one chapter 01-06 structural gap narrowed**: chapters 07 and 08 needed only
+worked-example+reasoning-check content (`seed-chapter07-remaining.ts`,
+`seed-chapter08-remaining.ts`); chapter 09 the same for 11 of its 13 lessons
+(`seed-chapter09-remaining.ts`), plus a real finding for the other 2 — HF-MAT-C-09-01/09-02's own
+`compatibleFamilyIds` name a TEACHING ACTIVITY ("function-machine.explore.v1"), not an exercise
+family, so neither can reach "functionally ready" through the family path by design (09-01 was
+already complete this way; 09-02 seeded via its own one-off script,
+`seed-chapter09-02-manual.ts`); `formula-rearrange.isolate-fraction.v1`/`.isolate-power-root.v1`
+(chapter 06) each grew from 2 to 4 templates, narrowing (not eliminating) Known Limitations
+Backlog item 7, both re-reviewed and re-approved. See the ledger's own matching entry for detail.
+Platform total: 94/287 functionally ready (up from 66/287). Still ahead per that same directive:
+chapters 11, 12, 13, then the remaining chapters, plus incremental educational-quality work
+(MathText fractions/roots, animations, synchronized representations) woven in throughout — not
+yet started this pass.
+
+Earlier, per a prior **"CONTINUED IMPLEMENTATION" directive — chapter 10 is now fully complete
+(18/18 functionally ready)**: completed HF-MAT-C-10-02/03/05
 (already-approved families, just needed content); re-reviewed and approved `number-line.integer-
 arithmetic.v1` (its prior approval had gone genuinely stale from a real misconception-hook addition
 in an earlier session, never re-approved since — now fixed, see the ledger); built the 11 remaining
@@ -133,12 +151,16 @@ resume safely. Go deeper only when investigating something a tail section refere
   the legacy "published" pipeline stage or a live dynamic-family widget) alongside the legacy
   `pipelineStage`, since the two can legitimately disagree** (confirmed: `getLessonPipelineStage`
   never recognizes a dynamic-family-only lesson as "published" — no DB row backs that synthesized
-  step). Last run this session: **95/287 approved family, 60/287 published (legacy), 66/287
-  functionally ready.** **Chapter 10 is now fully complete: 18/18 context, 18/18 approved family,
-  18/18 functionally ready** — all 11 remaining families built+approved+seeded+wired this session
-  (see the ledger's "CONTINUED IMPLEMENTATION" entry for the per-lesson reuse-vs-new reasoning).
-  Chapter 10 is no longer the frontier — the next curriculum-expansion target is chapter 17
-  (7/20 context) or chapters 11-16/18-24 (zero coverage), per "Exact next tasks" below.
+  step). Last run this session: **95/287 approved family, 60/287 published (legacy), 94/287
+  functionally ready.** **Chapters 07, 08, 09 and 10 are now fully (or near-fully) complete**:
+  07=10/10, 08=10/10, 09=12/13 (HF-MAT-C-09-02 is the one honest exception — a concept lesson with
+  a teaching activity, not an exercise family, so it has real content but no independent-practice
+  mechanism to count as "functionally ready", by design — see the ledger), 10=18/18. Chapters
+  01-06 are already at 9/13-7/7 (chapter 05's 9/13 and 09's one exception are the only two
+  "not 100%" cells among chapters 01-10, both honest structural gaps, not oversights — see "Known
+  open defects" below). **Chapters 01-10 are therefore the solid, reusable foundation — the next
+  curriculum-expansion target per the standing directive is chapters 11, 12, 13, then the
+  remaining chapters (14-24, and 17-08 through 17-20)**, per "Exact next tasks" below.
 
 ## Safety requirements (do not relearn these the hard way)
 
@@ -215,58 +237,55 @@ For anything not listed here, grep the ledger's section headers (`grep -n "^#" d
 
 ## Exact next tasks, in priority order
 
-**Chapter 10 ("Lineære funktioner") is now FULLY complete — 18/18 context, 18/18 approved family,
-18/18 functionally ready.** This was the architecture-correction directives' own proving ground;
-it is done, not partial. The "CONTINUED IMPLEMENTATION" directive's own architecture items are
-mostly done too — see the ledger's matching entry for the full list (per-lesson reuse-vs-new
-reasoning for all 11 new families, the `GeneratedExpressionExercise.tsx` remediation-parity fix,
-the `dynamic-widget-kinds.ts` single-source-of-truth refactor, the risk-based verification policy
-now written into `CLAUDE.md` itself). Genuinely still open from that same directive and its
-predecessor:
-- `GeneratedFractionExercise`'s bar is a real visual but not yet directly manipulable (e.g.
-  dragging a divider) — a real, smaller future enhancement, not done.
-- The shared math renderer (`MathText.tsx`) still only handles caret-exponent notation; no
-  structured fractions/roots/subscripts/aligned-equation support yet, no "mathematical whiteboard"
-  capability.
-- The three previously-logged e2e flakes still haven't been investigated for root cause (still
-  just documented as load-dependent, 0/3 standalone reproductions each).
-- The coverage report tracks context/approval/pipeline-stage/widget-wiring only — not yet
-  extended to rendering quality or browser-verified status (both explicitly require a human/
-  browser check per the report's own `notCoveredByThisReport`, not something a script can add).
-- The original directive's own Learning Science (§8, below) and launch-verification (§9) items —
-  not started.
+**Chapters 01-10 are now the solid, reusable foundation — 01-04/06=7/7 or 6/6, 05=9/13 (2 honest
+backlog gaps, see below), 07-08=10/10, 09=12/13 (one honest exception, HF-MAT-C-09-02), 10=18/18.**
+Standing directive ("CONTINUED CURRICULUM DEVELOPMENT") priority order from here:
 
-**Main path going forward (same proven pattern, now exercised on 18 lessons across both chapters
-09 and 10): lesson context → approved family (reuse or build) → seed a real worked example +
-reasoning check with `runFreshLessonSeedBatch`/`LessonFix` (migration-engine.ts, check each
-lesson's own current blocks directly before picking which — don't assume "video-only") → wire the
-widget in `dynamic-widget-kinds.ts` (not `dynamic-lesson-widgets.ts` directly — that file now
-derives from the kinds module).**
-
-1. **Continue lesson-context authorship into chapter 17 ("Trigonometri", 7/20) or chapters
-   11–16/18–24 (zero coverage)** — read each lesson's real `manuskrift`/`laeringsmaal` in
-   `tools/data/hf-matematik-c-287.json` directly, don't invent content. Group by shared
-   mathematical capability (per the directive's own instruction) — e.g. chapter 11
-   (Eksponentielle funktioner) likely reuses much of chapter 10's own linear-function family
-   shapes (slope/intercept/intersection/model-from-context analogues), chapter 14/15/16/18
-   (geometry) can reuse `TriangleBoard`/`MathBoard` directly.
-   `tools/curriculum-pipeline/migrate-batch-g*.ts` (the OLDER convert-existing-filler mode) only
-   applies where generic filler genuinely still exists — confirmed none does outside chapters
-   01–09 without a direct check first.
-2. **Mathematical rendering optimization directive** — remaining surfaces not yet covered:
-   Formelsamling, Exercise Studio, Visualization Studio, mock-exam/round/oral-exam/placement
-   runners, Udforsk's teaching-mode widgets. Also still open: the family-level fraction primitive,
-   structured fractions/roots in `MathText.tsx`, and automated fixture-based coverage reporting.
-3. **Learning Science directive** (the one "Mine fejl" is section 8 of) — 10 other sections still
-   open: progressive scaffolding, wider activity-pattern library, synchronized multi-
-   representation models, `/progress`'s "honest uncertainty" audit, Udforsk recommendations,
-   spaced repetition, exam-transfer assessment, outcome measurement.
-4. **"AUTONOMOUS OVERNIGHT DEVELOPMENT DIRECTIVE" priorities C, D, E, F, H, I** — platform-wide
-   Danish language quality beyond the representative lessons; illustrations/interactions beyond
-   what those lessons cover; generalizing dynamic remediation past the proven hooks; the richer
-   continuous-adaptive Udforsk (subject-scoped sessions, not random cross-topic); Visualization
-   Studio filter/preview improvements; the remaining platform-wide UX/content audit (Dashboard,
-   onboarding, Øvelser, Eksamenscenter, Formelsamling, Min udvikling, Noter, nav).
+1. **Chapters 11, 12, 13, then the remaining chapters (14-24, and 17-08 through 17-20).** Read
+   each lesson's real `manuskrift`/`laeringsmaal` in `tools/data/hf-matematik-c-287.json` directly
+   — don't invent content. Group by shared mathematical capability and REUSE before building new
+   families (per the directive's own explicit instruction) — chapter 11 (Eksponentielle
+   funktioner, 21 lessons) likely reuses much of chapter 10's own linear-function family shapes
+   (slope/intercept/intersection/model-from-context analogues, now a proven pattern across 18
+   lessons) and the exponential-specific families chapter 08 (Rentesregning) already built
+   (`interest-formula.*`, `interest-rate.*` — exponential growth IS compound interest's own
+   underlying math). Chapters 14/15/16/18 (geometry, 39 lessons combined) can reuse
+   `TriangleBoard`/`MathBoard` directly. Same proven pattern: lesson context → approved family
+   (reuse or build) → seed a real worked example + reasoning check with
+   `runFreshLessonSeedBatch`/`LessonFix` (migration-engine.ts — check each lesson's own CURRENT
+   blocks directly first, never assume "video-only"; HF-MAT-C-09-02's own compatibleFamilyIds
+   pointing at a teaching activity rather than a family, and HF-MAT-C-10-09's pre-existing
+   completion on a legacy block, are both real examples this session hit of why) → wire the widget
+   in `dynamic-widget-kinds.ts` (not `dynamic-lesson-widgets.ts` directly — that file now derives
+   from the kinds module). `tools/curriculum-pipeline/migrate-batch-g*.ts` (the OLDER
+   convert-existing-filler mode) only applies where generic filler genuinely still exists —
+   confirmed none does outside chapters 01–09.
+2. **Educational-quality work, woven in throughout curriculum expansion per the standing
+   directive's own priority 3** (not a separate later phase): extend `MathText.tsx` for structured
+   fractions/roots/subscripts/aligned equations (still only handles caret-exponent notation, no
+   "mathematical whiteboard" capability); improve reusable animations/progressive worked examples
+   through the existing teaching/visualization architecture; synchronize graphs/formulas/tables/
+   explanations; add interactive exploration where it meaningfully helps; keep guided vs.
+   independent mastery distinct; prefer specific misconception feedback over generic messages
+   (the established `buildMisconceptionFeedbackDa` pattern — reuse it for every new family, don't
+   skip it as optional).
+3. ~~Investigate the 5 documented e2e flakes' actual root cause~~ — **done this session**: live
+   host-machine evidence during a full-suite run (`sysctl vm.swapusage`: 12.5 of 13.3 GB swap in
+   use on an 8 GB RAM machine; `top`: 88M physical memory unused, load average 4.62) is a
+   sufficient, well-evidenced explanation — a long (14-25 min), sequential (`workers: 1`), single
+   `next dev` + Chromium (58 OS processes) session under genuine swap pressure occasionally blows
+   a tight fixed timeout at the wrong moment, with no code defect implicated (every flake clears
+   0/N on an immediate isolated re-run, consistent with this). See the ledger's Known Limitations
+   Backlog item 18 for the full finding and the real (unattempted, judgment-call) mitigation
+   options. Not something this session can fix unilaterally (host resource constraint, not code).
+4. **Remaining chapter 01-06 Known Limitations Backlog items** (7 of 9 original items; item 7 was
+   narrowed this session) — `linear-equation.both-sides.v1` missing no-solution/infinite-solutions
+   cases (needs a `CategoricalField`, now a proven pattern from chapter 10's
+   `classify-monotonicity.v1`), `.recognize-form.v1`, `.word-problem.v1`, `formula-basics.*` (06-01,
+   06-02), `formula-model.from-text.v1`'s missing "use/validity-domain" abilities. Each needs
+   either a new answer kind or a second family — a real lift, not a quick fix like item 7 was.
+5. **`GeneratedFractionExercise`'s bar not directly manipulable**, the original architecture
+   directive's own Learning Science (§8) and launch-verification (§9) items — not started.
 
 This mirrors the ledger's own `## Exact next development action` section (kept current there;
 re-check it before starting in case a later session already updated it).

@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "familyId": "formula-rearrange.isolate-power-root.v1",
   "generatorVersion": "formula-rearrange-v1",
-  "contentHash": "4f792a8fc4a38a3dd8bcfc841a54f819e73948ce99e4e2455f94e45f42c250bc",
+  "contentHash": "626f766789fbd2d4202a709644b3758e784c624516ce9246cb5ae708a8defc2a",
   "reviewPolicyVersion": "claude-code-review-v2",
   "reviewedLessonCodes": ["HF-MAT-C-06-05"],
   "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
@@ -14,22 +14,28 @@
     {
       "criterion": "manuskript-sammenhæng",
       "severity": "ok",
-      "note": "De to templates (A=πr²→r=√(A/π), V=l³→l=∛V) matcher manuskriptets to eksempler nøjagtigt. Opgaveteksten eksplicit kræver r>0 for cirkel-templaten, matchende manuskriptets pointe om kun at vælge den positive, fysisk meningsfulde løsning."
+      "note": "De to oprindelige templates (A=πr²→r=√(A/π), V=l³→l=∛V) matcher stadig manuskriptets to eksempler nøjagtigt, inklusive kravet om kun den positive, fysisk meningsfulde rod. To nye templates: 'square-area' (A=s²→s=√A) er en bevidst SIMPLERE variant end cirkel-arealet (ingen π-division), god kontrast på samme niveau; 'kinetic-energy' (E=½mv²→v=√(2E/m)) er bevidst en ÆGTE sværhedsgrad-optrapning — den kombinerer BEGGE denne families egne delfærdigheder (fjern en brøk, tag derefter en rod) i én opgave, i stedet for altid at præsentere dem isoleret."
     },
     {
       "criterion": "dansk sprogkvalitet",
       "severity": "ok",
-      "note": "Klar forklaring, nævner eksplicit valget af kun den positive rod for en geometrisk størrelse."
+      "note": "Klar forklaring for alle fire templates, nævner eksplicit valget af kun den positive rod, hvor det er relevant."
     },
     {
       "criterion": "notation",
       "severity": "ok",
-      "note": "Rodtegn (√, ∛) og potensnotation er korrekt."
+      "note": "Rodtegn (√, ∛) og potensnotation er korrekt for alle fire templates."
     },
     {
       "criterion": "hint-kvalitet",
       "severity": "ok",
-      "note": "Peger på at kigge på eksponenten og vælge den rigtige rod, uden at afsløre svaret."
+      "note": "Et dedikeret, to-trins hint er tilføjet specifikt til 'kinetic-energy' (fjern brøken, isolér v², tag roden), da det generiske hint for de andre tre ikke ville dække det ekstra trin."
+    },
+    {
+      "criterion": "generel pædagogisk værdi",
+      "severity": "minor",
+      "status": "fixed_during_review",
+      "note": "RETTET under denne gennemgang: samme Known Limitations Backlog item 7 som isolate-fraction.v1 (2 helt fikserede templates, ingen variation). Rettet ved at tilføje 2 nye templates, hvoraf én ('kinetic-energy') specifikt tester en kombination af begge delfærdigheder — en reel udvidelse af, hvad familien tester, ikke blot gentagelse af samme mønster med nye bogstaver."
     }
   ],
   "mathVerificationSnapshot": {
@@ -40,9 +46,9 @@
     "mathVerificationStatus": "verified"
   },
   "verdict": "approve",
-  "summary": "Korrekt matematik og notation, inklusive den fysisk-meningsfulde-løsning-pointe. Samme variationsbegrænsning som isolate-fraction.v1 noteret nedenfor.",
+  "summary": "Known Limitations Backlog item 7 (ingen variation) delvist løst: udvidet fra 2 til 4 helt faste templates, med én ny template ('kinetic-energy') der tester en ægte kombination af begge delfærdigheder i stedet for kun at gentage et enkelt mønster.",
   "knownLimitations": [
-    "Begge templates (circle-area, cube-volume) er HELT fikserede — ingen tal eller bogstaver varierer, så hver opgaveinstans er ordret identisk hver gang den trækkes. Se samme fund for formula-rearrange.isolate-fraction.v1."
+    "Stadig 4 helt faste templates uden intern numerisk variation — en elev, der trækker samme template to gange, ser samme opgave ordret."
   ],
-  "reviewedAt": "2026-12-03T06:38:06.052Z"
+  "reviewedAt": "2026-12-05T00:00:00.000Z"
 }

@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "familyId": "formula-rearrange.isolate-fraction.v1",
   "generatorVersion": "formula-rearrange-v1",
-  "contentHash": "5738306ffe37d592da152305357f3e260e3fd0fa69c9819527be020808921ead",
+  "contentHash": "469acda113ba8a819d257c9be41d8b4a6805b1caf79244ac696fa13be9bb92ac",
   "reviewPolicyVersion": "claude-code-review-v2",
   "reviewedLessonCodes": ["HF-MAT-C-06-04"],
   "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
@@ -13,23 +13,29 @@
   "findings": [
     {
       "criterion": "manuskript-sammenhæng",
-      "severity": "minor",
-      "note": "De to templates (A=½hg→h=2A/g, v=s/t→t=s/v) matcher manuskriptets to eksempler nøjagtigt, inklusive den eksplicit fremhævede 'gang med 2, dividér ikke'-fejl. Se knownLimitations for en reel variations-begrænsning."
+      "severity": "ok",
+      "note": "De to oprindelige templates (A=½hg→h=2A/g, v=s/t→t=s/v) matcher stadig manuskriptets to eksempler nøjagtigt, inklusive den eksplicit fremhævede 'gang med 2, dividér ikke'-fejl. To nye templates (Ohms lov R=U/I→I=U/R, densitet d=m/V→V=m/d) tester den SAMME underliggende færdighed (fjern en brøk ved at gange med nævneren, isolér derefter) på to reelle, anderledes formler — ikke bare omdøbte bogstaver i den samme kontekst."
     },
     {
       "criterion": "dansk sprogkvalitet",
       "severity": "ok",
-      "note": "Klar forklaring, matcher manuskriptets to-trins fremgangsmåde."
+      "note": "Klar forklaring for alle fire templates, samme stil og detaljeringsgrad."
     },
     {
       "criterion": "notation",
       "severity": "ok",
-      "note": "Korrekt EquationField-svartype for en omskrevet formel som svar."
+      "note": "Korrekt EquationField-svartype. Densitets-templaten bruger bevidst det latinske bogstav 'd' i stedet for det græske ρ i selve prompten og svarnøglen — ρ ville ikke blive genkendt af extractVariables's [a-zA-Z]-regex, og en elev ville ikke vide, hvordan man taster det latinske 'rho' uden at det blev vist. Dette undgår en reel, ikke-triviel mismatch-risiko."
     },
     {
       "criterion": "hint-kvalitet",
       "severity": "ok",
-      "note": "Peger specifikt på den typiske fejl (gange, ikke dividere, med brøkfaktoren) uden at afsløre svaret."
+      "note": "Det delte hint ('gang med nævneren') passer til alle fire templates uden at afsløre et specifikt svar."
+    },
+    {
+      "criterion": "generel pædagogisk værdi",
+      "severity": "minor",
+      "status": "fixed_during_review",
+      "note": "RETTET under denne gennemgang: Known Limitations Backlog item 7 flagede, at begge oprindelige templates var HELT fikserede (ingen variation, hver trækning ordret identisk). Rettet ved at tilføje 2 nye faste templates (ikke numerisk variation, da denne familie ikke har et numerisk svar at variere — selve den symbolske relation er det, der varierer), hvilket fordobler den reelle tekstvariation en elev ser ved gentagne forsøg."
     }
   ],
   "mathVerificationSnapshot": {
@@ -40,9 +46,9 @@
     "mathVerificationStatus": "verified"
   },
   "verdict": "approve",
-  "summary": "Korrekt matematik, notation og en pædagogisk velvalgt fejl-fremhævning. En reel, mindre variationsbegrænsning noteret nedenfor.",
+  "summary": "Known Limitations Backlog item 7 (ingen variation) delvist løst: udvidet fra 2 til 4 helt faste templates. Fortsat ingen NUMERISK variation inden for en enkelt template (ikke relevant for denne svartype), men fire gange så meget tekstvariation som før.",
   "knownLimitations": [
-    "Begge templates (half-product, quotient) er HELT fikserede — ingen tal eller bogstaver varierer inden for en template, så hver af de to mulige opgaveinstanser er ordret identisk hver gang den trækkes. Samme begrænsning gælder formula-rearrange.isolate-power-root.v1. Lav øvelsesvariation for gentagen praksis; en fremtidig udvidelse kunne variere bogstavnavne eller tilføje et konstant led."
+    "Stadig 4 helt faste templates uden intern numerisk variation — en elev, der trækker samme template to gange, ser samme opgave ordret. En fremtidig udvidelse kunne tilføje endnu flere templates eller variere bogstavnavnene selv."
   ],
-  "reviewedAt": "2026-12-03T06:38:06.052Z"
+  "reviewedAt": "2026-12-05T00:00:00.000Z"
 }

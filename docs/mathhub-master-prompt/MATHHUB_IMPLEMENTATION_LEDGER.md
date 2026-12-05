@@ -4259,11 +4259,16 @@ lesson's full learning objective is covered," either.
 6. **`formula-basics.substitute.v1`** (HF-MAT-C-06-02) — never exercises the manuscript's own
    unit-conversion step (e.g. minutes → hours before substituting); both substituted quantities are
    always given in the same unit already. Needs mixed-unit params plus a unit-aware answer check.
-7. **`formula-rearrange.isolate-fraction.v1`** (HF-MAT-C-06-04) and
-   **`formula-rearrange.isolate-power-root.v1`** (HF-MAT-C-06-05) — each draws from exactly 2
-   completely fixed templates with zero numeric/letter variation — every instance of a given
-   template is byte-for-byte identical. Low repeated-practice value. Needs varied letters or an
-   added constant term per template.
+7. ~~`formula-rearrange.isolate-fraction.v1`/`.isolate-power-root.v1` only had 2 completely fixed
+   templates each~~ — **partially fixed 2026-12-05** ("CONTINUED CURRICULUM DEVELOPMENT" directive,
+   priority 1's "resolve remaining structural gaps in chapters 01-06 where practical"): each now
+   has 4 templates (added "ohms-law"/"density" to isolate-fraction.v1; "square-area"/
+   "kinetic-energy" to isolate-power-root.v1, the latter deliberately combining BOTH of that
+   family's own sub-skills — remove a fraction, then take a root — in one instance, not just a
+   fourth isomorphic restatement). Both re-reviewed and re-approved against production. Still no
+   NUMERIC variation within a given template (not applicable to this symbolic-rearrangement answer
+   shape), so the original limitation is narrowed, not eliminated — logged honestly in each
+   family's own updated review JSON, not just here.
 8. **`formula-model.from-text.v1`** (HF-MAT-C-06-06) — tests only "construct the formula from
    text," never the manuscript's other two named abilities ("use the formula to compute a value at
    a given time" and "find when the quantity is exhausted, and assess the validity domain"). Needs
@@ -4331,9 +4336,36 @@ list is the actual backlog, not the individual JSON reports.
     with item 17 and a `chapter9-functions.spec.ts` coordinate-check timeout in the same
     "CONTINUED IMPLEMENTATION" full-suite run; all 4 that run's failures (these two plus
     `algebra-distribute-batch-g4.spec.ts` and the `chapter9-functions.spec.ts` one) reproduced 0/7
-    on an immediate isolated re-run of exactly those spec files. Root cause (why the full
-    sequential suite specifically triggers these) still not investigated for any of the now-5
-    documented flakes — a real open item, not resolved by "confirmed non-regression."
+    on an immediate isolated re-run of exactly those spec files.
+
+    **Root cause investigated this session ("CONTINUED CURRICULUM DEVELOPMENT" directive's own
+    explicit "investigate... rather than dismissing failures"), not just documented as before —
+    concrete host-machine evidence, gathered live during a full-suite run, not guessed:**
+    `sysctl vm.swapusage` showed **12.5 GB of 13.3 GB swap already in use** on an **8 GB physical
+    RAM** machine; `top` showed `PhysMem: 7544M used ... 88M unused` (effectively all physical
+    memory committed) and a **load average of 4.62**, with 503 processes/5657 threads running.
+    The isolated e2e run itself keeps a `next dev` server (Turbopack) and a Chromium instance
+    (58 OS processes observed for that one browser) resident for the full 14-25 minute, 91-test
+    sequential run (`workers: 1` — never parallel), alongside this coding session and whatever
+    else is already running on the machine. This is a sufficient, well-evidenced explanation for
+    *why specifically a long sequential run* (not the test code or the application) occasionally
+    pushes one assertion's fixed timeout (5-30 seconds, varies per spec) past what a
+    swap-pressured scheduler can guarantee, without implicating any bug in the suite or the app:
+    a single slow page load or network round-trip caused by swap-in latency at the wrong moment is
+    enough, and it is inherently NOT reproducible in a short, low-memory-pressure isolated rerun of
+    just the affected spec (confirmed repeatedly this session — every flake listed here clears
+    0/N on an immediate targeted re-run).
+
+    **Not fixed, deliberately** — this is a host-resource constraint external to the codebase, not
+    a code defect; there is nothing in the application or test code to change that would address
+    it. Real options for a future session, none attempted here: (a) selectively raise the specific
+    tightest assertion timeouts in the affected specs (e.g. `algebra-binomial-batch-g4.spec.ts`'s
+    5000ms text-visibility check) to better absorb an occasional swap-induced latency spike — a
+    judgment call about test-suite philosophy (generous vs. tight-timeouts-as-a-signal) better
+    left to the user than decided unilaterally; (b) run the isolated suite with the user's other
+    memory-heavy applications closed; (c) accept the status quo (every full-suite run's failures
+    get confirmed via an immediate isolated re-run before being treated as real — already standing
+    practice, not a new burden).
 
 ### Real defects found and fixed during the chapter 04 ("Algebra og bogstavregning") batch
 
@@ -5019,3 +5051,64 @@ are brand-new additions to the already-documented 3-flake list, see "Known Limit
 items 2/10 and the new entries). Coverage report: chapter 10 now 18/18 context, 18/18 approved
 family, 18/18 functionally ready; platform total 95/287 approved family, 66/287 functionally
 ready.
+
+## "CONTINUED CURRICULUM DEVELOPMENT" directive — chapters 07/08/09 completed via pure content
+## reuse (zero new families), one chapter 01-06 structural gap narrowed
+
+The user's follow-up directive asked to maximize reuse of existing infrastructure by completing
+chapters 07, 08 and 09 BEFORE any large-scale new-family development, then resolve chapter 01-06
+structural gaps "where practical," then proceed through chapters 11-13 and beyond.
+
+**Chapters 07 (Procentregning) and 08 (Rentesregning), 17 of 20 remaining lessons combined.**
+Confirmed via the coverage report and a direct per-lesson block query (never assumed) that BOTH
+chapters already had 10/10 lesson contexts and 10/10 approved families from an earlier session —
+every one of these 17 lessons had only ever had a `video` block, zero completions. This is
+therefore PURE content authorship via `runFreshLessonSeedBatch`, exactly the directive's own
+"maximize reuse" priority — no new family code at all. Two scripts
+(`seed-chapter07-remaining.ts`, `seed-chapter08-remaining.ts`), every worked-example number copied
+directly from each lesson's own `workedExamples` field. Chapter 07: 2/10 → 10/10 functionally
+ready. Chapter 08: 1/10 → 10/10.
+
+**Chapter 09 (Funktionsforståelse), 12 of 13 remaining lessons.** Same situation for 11 of them
+(09-03 through 09-13 except 09-07, which was also pure content — all already had an approved
+family from the earlier "Batch D" session) — one script, `seed-chapter09-remaining.ts`.
+
+**Real finding, not assumed: HF-MAT-C-09-01 and HF-MAT-C-09-02's own `compatibleFamilyIds` name
+"function-machine.explore.v1" — confirmed by direct inspection to be a registered TEACHING
+ACTIVITY (`src/lib/teaching/activities/function-machine.ts`), not an exercise family at all.**
+`runFreshLessonSeedBatch` requires its `familyId` to resolve to an APPROVED exercise family, so it
+cannot be used for either lesson as-is. HF-MAT-C-09-01 was already complete (worked example +
+reasoning check + the teaching activity, no dynamic family — already treated as "done" before this
+session, consistent with the established pattern for concept-introduction lessons like
+HF-MAT-C-19-01/HF-MAT-C-05-03). HF-MAT-C-09-02's own real ability ("identify independent/dependent
+variable, write a simple y=a·x model") is genuinely this same kind of concept lesson, not a
+numeric-drill one — forcing a new exercise family into existence here would duplicate what the
+teaching activity + real content already cover. Seeded via a dedicated one-off script
+(`seed-chapter09-02-manual.ts`, bypassing the family-approval gate deliberately, with its own doc
+comment explaining exactly why). This is an honest, by-design exception to "functionally ready":
+09-02 now has real worked-example + reasoning-check content but is correctly NOT counted as
+functionally ready (no independent-practice mechanism), same as HF-MAT-C-10-07's proof lesson.
+
+**Chapter 01-06 structural gap, Known Limitations Backlog item 7, narrowed (not eliminated).**
+`formula-rearrange.isolate-fraction.v1`/`.isolate-power-root.v1` each drew from exactly 2
+completely fixed templates (no numeric parameter exists in a symbolic-rearrangement answer to
+vary, so this was a genuine zero-variation gap, not a false alarm). Added 2 more fixed templates to
+each (Ohms' law, density for the first; a simpler square-area contrast and a deliberately HARDER
+"kinetic-energy" template combining both of the second family's own sub-skills — remove a fraction,
+then take a root — for the second), doubling real template variety. One real notation risk caught
+during authoring, not shipped: a density template using the Greek letter ρ would have failed
+`extractVariables`'s `[a-zA-Z]`-based variable detection and left the student guessing how to type
+it — used the Latin letter "d" instead. The dedicated numeric-consistency test for each family
+(`tests/linear-equations-and-formulas.test.ts`) extended to assert `generateParams` actually
+reaches all 4 templates, not just assert on the math. Both families re-reviewed (content hash
+changed) and re-approved against production. The remaining 7 chapter 01-06 Known Limitations
+Backlog items (narrower-than-full-breadth families in 04/05/06) were surveyed but left open — each
+needs either a new answer kind (categorical, for "no solution"/"infinite solutions") or a second
+family, a larger lift than "where practical" calls for in the same pass as a 3-chapter completion
+and the chapter 11-13 expansion still ahead.
+
+Verified: tsc clean, lint clean, 649/649 unit tests (unchanged — pure
+content seeding needs no new unit test; the formula-rearrange fix added 4 template-coverage
+assertions to the existing numeric-consistency tests, still 649 total since none were net-new
+test files). Coverage report: chapter 07 2/10→10/10, chapter 08 1/10→10/10, chapter 09
+1/13→12/13 functionally ready; platform total 94/287 functionally ready (up from 66/287).

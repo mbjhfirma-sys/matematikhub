@@ -170,8 +170,12 @@ void test("formula-rearrange.*/formula-model.*: the family's own buildAnswerKey 
     },
     { family: formulaRearrangeIsolateFractionFamily as never, params: { template: "half-product" } as never, independentExpr: "h=A*2/g" },
     { family: formulaRearrangeIsolateFractionFamily as never, params: { template: "quotient" } as never, independentExpr: "t=s*(1/v)" },
+    { family: formulaRearrangeIsolateFractionFamily as never, params: { template: "ohms-law" } as never, independentExpr: "I=U*(1/R)" },
+    { family: formulaRearrangeIsolateFractionFamily as never, params: { template: "density" } as never, independentExpr: "V=m*(1/d)" },
     { family: formulaRearrangeIsolatePowerRootFamily as never, params: { template: "circle-area" } as never, independentExpr: "r=(A/\\pi)^{1/2}" },
     { family: formulaRearrangeIsolatePowerRootFamily as never, params: { template: "cube-volume" } as never, independentExpr: "l=V^{1/3}" },
+    { family: formulaRearrangeIsolatePowerRootFamily as never, params: { template: "square-area" } as never, independentExpr: "s=A^{1/2}" },
+    { family: formulaRearrangeIsolatePowerRootFamily as never, params: { template: "kinetic-energy" } as never, independentExpr: "v=(2*E/m)^{1/2}" },
   ];
   for (const { family, params, independentExpr } of checks) {
     const answerKey = family.buildAnswerKey(params);
@@ -209,7 +213,7 @@ void test("formula-rearrange.isolate-linear.v1: the rearranged formula is numeri
   assert.equal(seenTemplates.size, 2, "expected to see both templates across 40 seeds");
 });
 
-void test("formula-rearrange.isolate-fraction.v1: the rearranged formula is numerically consistent with the original, for both templates", () => {
+void test("formula-rearrange.isolate-fraction.v1: the rearranged formula is numerically consistent with the original, for all 4 templates, and generateParams actually produces all 4", () => {
   const h = 4,
     g = 6;
   const A = 0.5 * h * g; // original: A = (1/2)*h*g
@@ -220,9 +224,28 @@ void test("formula-rearrange.isolate-fraction.v1: the rearranged formula is nume
     v = 60;
   const t = s / v; // original: v = s/t  =>  t = s/v
   assert.equal(s / v, t);
+
+  const I = 3,
+    R = 7;
+  const U = I * R; // original: R = U/I  =>  U = I*R
+  const IFromRearranged = U / R; // rearranged: I = U/R
+  assert.equal(IFromRearranged, I);
+
+  const V = 5,
+    d = 8;
+  const m = d * V; // original: d = m/V  =>  m = d*V
+  const VFromRearranged = m / d; // rearranged: V = m/d
+  assert.equal(VFromRearranged, V);
+
+  const context = getLessonContext("HF-MAT-C-06-04");
+  const seenTemplates = new Set<string>();
+  for (let i = 0; i < 40; i++) {
+    seenTemplates.add(formulaRearrangeIsolateFractionFamily.generateParams(createRng(`isolate-fraction-check:${i}`), context).template);
+  }
+  assert.equal(seenTemplates.size, 4, "expected to see all 4 templates across 40 seeds");
 });
 
-void test("formula-rearrange.isolate-power-root.v1: the rearranged formula is numerically consistent with the original, for both templates", () => {
+void test("formula-rearrange.isolate-power-root.v1: the rearranged formula is numerically consistent with the original, for all 4 templates, and generateParams actually produces all 4", () => {
   const r = 5;
   const pi = Math.PI;
   const A = pi * r * r; // original: A = pi*r^2
@@ -233,6 +256,24 @@ void test("formula-rearrange.isolate-power-root.v1: the rearranged formula is nu
   const V = l * l * l; // original: V = l^3
   const lFromRearranged = Math.cbrt(V); // rearranged: l = cbrt(V)
   assert.ok(Math.abs(lFromRearranged - l) < 1e-9);
+
+  const s = 6;
+  const squareArea = s * s; // original: A = s^2
+  const sFromRearranged = Math.sqrt(squareArea); // rearranged: s = sqrt(A)
+  assert.ok(Math.abs(sFromRearranged - s) < 1e-9);
+
+  const m = 3,
+    v = 7;
+  const E = 0.5 * m * v * v; // original: E = (1/2)*m*v^2
+  const vFromRearranged = Math.sqrt((2 * E) / m); // rearranged: v = sqrt(2E/m)
+  assert.ok(Math.abs(vFromRearranged - v) < 1e-9);
+
+  const context = getLessonContext("HF-MAT-C-06-05");
+  const seenTemplates = new Set<string>();
+  for (let i = 0; i < 40; i++) {
+    seenTemplates.add(formulaRearrangeIsolatePowerRootFamily.generateParams(createRng(`isolate-power-root-check:${i}`), context).template);
+  }
+  assert.equal(seenTemplates.size, 4, "expected to see all 4 templates across 40 seeds");
 });
 
 void test("formula-model.from-text.v1: the claimed formula reproduces the SAME numbers the manuscript's own method would, for a concrete time value", () => {

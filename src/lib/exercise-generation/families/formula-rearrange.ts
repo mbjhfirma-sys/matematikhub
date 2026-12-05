@@ -112,10 +112,20 @@ export const formulaRearrangeIsolateLinearFamily: ExerciseFamilyDefinition<Isola
 // A = (1/2)·h·g -> h = 2A/g, or v = s/t -> t = s/v
 // ---------------------------------------------------------------------------
 
-export type IsolateFractionParams = { template: "half-product" } | { template: "quotient" };
+export type IsolateFractionParams = { template: "half-product" } | { template: "quotient" } | { template: "ohms-law" } | { template: "density" };
 
+// Known Limitations Backlog item 7: this family originally drew from
+// exactly 2 completely fixed templates (zero numeric/letter variation —
+// every instance of a given template was byte-for-byte identical, since
+// neither template has an actual numeric parameter to vary; the "variable"
+// here is the symbolic relationship itself, not a number). Two more fixed
+// templates (same underlying skill — remove a fraction by multiplying by
+// the denominator, then isolate — applied to two more real formulas) at
+// least doubles the chance a student sees a different prompt on retry,
+// without pretending to add numeric variation that doesn't apply to a
+// symbolic-rearrangement answer.
 function buildIsolateFractionCandidate(rng: Rng): IsolateFractionParams {
-  return { template: pick(rng, ["half-product", "quotient"] as const) };
+  return { template: pick(rng, ["half-product", "quotient", "ohms-law", "density"] as const) };
 }
 
 export const formulaRearrangeIsolateFractionFamily: ExerciseFamilyDefinition<IsolateFractionParams, EquationField> = {
@@ -142,27 +152,45 @@ export const formulaRearrangeIsolateFractionFamily: ExerciseFamilyDefinition<Iso
       const A = (h * g) / 2;
       return verifyNumericExpressionValue(`2*${A}/${g}`, h, 1e-9);
     }
-    const t = 5;
-    const v = 2;
-    const s = v * t;
-    return verifyNumericExpressionValue(`${s}/${v}`, t, 1e-9);
+    if (params.template === "quotient") {
+      const t = 5;
+      const v = 2;
+      const s = v * t;
+      return verifyNumericExpressionValue(`${s}/${v}`, t, 1e-9);
+    }
+    if (params.template === "ohms-law") {
+      const I = 2;
+      const R = 5;
+      const U = I * R;
+      return verifyNumericExpressionValue(`${U}/${R}`, I, 1e-9);
+    }
+    const V = 3;
+    const d = 4;
+    const m = d * V;
+    return verifyNumericExpressionValue(`${m}/${d}`, V, 1e-9);
   },
 
   buildPromptDa(params) {
     if (params.template === "half-product") return "Formlen A = ½·h·g beskriver en trekants areal. Omskriv formlen, så den giver h alene (isolér h).";
-    return "Formlen v = s/t beskriver en hastighed. Omskriv formlen, så den giver t alene (isolér t).";
+    if (params.template === "quotient") return "Formlen v = s/t beskriver en hastighed. Omskriv formlen, så den giver t alene (isolér t).";
+    if (params.template === "ohms-law") return "Formlen R = U/I beskriver en elektrisk modstand (Ohms lov). Omskriv formlen, så den giver I alene (isolér I).";
+    return "Formlen d = m/V beskriver en densitet (d er densiteten, m er massen, V er rumfanget). Omskriv formlen, så den giver V alene (isolér V).";
   },
 
   buildAnswerKey(params): EquationField {
     if (params.template === "half-product") return { kind: "equation", lhs: "h", rhs: "2*A/g", allowSideSwap: true };
-    return { kind: "equation", lhs: "t", rhs: "s/v", allowSideSwap: true };
+    if (params.template === "quotient") return { kind: "equation", lhs: "t", rhs: "s/v", allowSideSwap: true };
+    if (params.template === "ohms-law") return { kind: "equation", lhs: "I", rhs: "U/R", allowSideSwap: true };
+    return { kind: "equation", lhs: "V", rhs: "m/d", allowSideSwap: true };
   },
 
   buildExplanationDa(params) {
     if (params.template === "half-product") {
       return "Vi ganger først begge sider med 2 for at fjerne brøken en halv: 2A = h·g. Derefter dividerer vi begge sider med g: h = 2A/g.";
     }
-    return "Vi ganger begge sider med t: v·t = s. Derefter dividerer vi begge sider med v: t = s/v.";
+    if (params.template === "quotient") return "Vi ganger begge sider med t: v·t = s. Derefter dividerer vi begge sider med v: t = s/v.";
+    if (params.template === "ohms-law") return "Vi ganger begge sider med I: R·I = U. Derefter dividerer vi begge sider med R: I = U/R.";
+    return "Vi ganger begge sider med V: d·V = m. Derefter dividerer vi begge sider med d: V = m/d.";
   },
 
   buildHintsDa(params) {
@@ -176,10 +204,15 @@ export const formulaRearrangeIsolateFractionFamily: ExerciseFamilyDefinition<Iso
 // A = pi*r^2 -> r = sqrt(A/pi), or V = l^3 -> l = cbrt(V)
 // ---------------------------------------------------------------------------
 
-export type IsolatePowerRootParams = { template: "circle-area" } | { template: "cube-volume" };
+export type IsolatePowerRootParams = { template: "circle-area" } | { template: "cube-volume" } | { template: "square-area" } | { template: "kinetic-energy" };
 
+// Known Limitations Backlog item 7 (same reasoning as isolate-fraction.v1
+// above): two more fixed templates for real variety across retries.
+// "kinetic-energy" is deliberately a genuine step up — it combines BOTH
+// skills this family teaches (remove a fraction, then take a root) in one
+// instance, rather than only ever presenting them separately.
 function buildIsolatePowerRootCandidate(rng: Rng): IsolatePowerRootParams {
-  return { template: pick(rng, ["circle-area", "cube-volume"] as const) };
+  return { template: pick(rng, ["circle-area", "cube-volume", "square-area", "kinetic-energy"] as const) };
 }
 
 export const formulaRearrangeIsolatePowerRootFamily: ExerciseFamilyDefinition<IsolatePowerRootParams, EquationField> = {
@@ -205,30 +238,48 @@ export const formulaRearrangeIsolatePowerRootFamily: ExerciseFamilyDefinition<Is
       const A = Math.PI * r * r;
       return verifyNumericExpressionValue(`\\sqrt{${A}/\\pi}`, r, 1e-6);
     }
-    const l = 4;
-    const V = Math.pow(l, 3);
-    return verifyNumericExpressionValue(`${V}^{1/3}`, l, 1e-6);
+    if (params.template === "cube-volume") {
+      const l = 4;
+      const V = Math.pow(l, 3);
+      return verifyNumericExpressionValue(`${V}^{1/3}`, l, 1e-6);
+    }
+    if (params.template === "square-area") {
+      const s = 3;
+      const A = s * s;
+      return verifyNumericExpressionValue(`\\sqrt{${A}}`, s, 1e-6);
+    }
+    const m = 2;
+    const v = 4;
+    const E = 0.5 * m * v * v;
+    return verifyNumericExpressionValue(`\\sqrt{2*${E}/${m}}`, v, 1e-6);
   },
 
   buildPromptDa(params) {
     if (params.template === "circle-area") return "Formlen A = π·r² beskriver en cirkels areal. Omskriv formlen, så den giver r alene (isolér r, r > 0).";
-    return "Formlen V = l³ beskriver en ternings rumfang. Omskriv formlen, så den giver l alene (isolér l).";
+    if (params.template === "cube-volume") return "Formlen V = l³ beskriver en ternings rumfang. Omskriv formlen, så den giver l alene (isolér l).";
+    if (params.template === "square-area") return "Formlen A = s² beskriver et kvadrats areal (s er sidelængden). Omskriv formlen, så den giver s alene (isolér s, s > 0).";
+    return "Formlen E = ½·m·v² beskriver den kinetiske energi (E er energien, m er massen, v er hastigheden). Omskriv formlen, så den giver v alene (isolér v, v > 0).";
   },
 
   buildAnswerKey(params): EquationField {
     if (params.template === "circle-area") return { kind: "equation", lhs: "r", rhs: "\\sqrt{A/\\pi}", allowSideSwap: true };
-    return { kind: "equation", lhs: "l", rhs: "\\sqrt[3]{V}", allowSideSwap: true };
+    if (params.template === "cube-volume") return { kind: "equation", lhs: "l", rhs: "\\sqrt[3]{V}", allowSideSwap: true };
+    if (params.template === "square-area") return { kind: "equation", lhs: "s", rhs: "\\sqrt{A}", allowSideSwap: true };
+    return { kind: "equation", lhs: "v", rhs: "\\sqrt{2*E/m}", allowSideSwap: true };
   },
 
   buildExplanationDa(params) {
     if (params.template === "circle-area") {
       return "Vi dividerer først begge sider med π: A/π = r². For at få r (ikke r²) tager vi kvadratroden på begge sider: r = √(A/π). Radius er en længde, så vi vælger kun den positive rod.";
     }
-    return "Rumfanget er sidelængden i tredje potens. Kubikroden ophæver tredje potens, så vi tager kubikroden på begge sider: l = ∛V.";
+    if (params.template === "cube-volume") return "Rumfanget er sidelængden i tredje potens. Kubikroden ophæver tredje potens, så vi tager kubikroden på begge sider: l = ∛V.";
+    if (params.template === "square-area") return "Arealet er sidelængden i anden potens. Kvadratroden ophæver anden potens, så vi tager kvadratroden på begge sider: s = √A. Sidelængden er positiv, så vi vælger kun den positive rod.";
+    return "Vi ganger først begge sider med 2 for at fjerne brøken en halv: 2E = m·v². Derefter dividerer vi med m: 2E/m = v². Til sidst tager vi kvadratroden på begge sider: v = √(2E/m). Hastigheden er positiv, så vi vælger kun den positive rod.";
   },
 
   buildHintsDa(params) {
     if (params.template === "circle-area") return ["Isolér først r² ved at dividere med π, og brug derefter kvadratroden — kun den positive, fordi r er en længde."];
+    if (params.template === "kinetic-energy") return ["Fjern først brøken en halv (gang med 2), isolér derefter v² ved at dividere med m, og tag til sidst kvadratroden."];
     return ["Kig på eksponenten i den oprindelige formel, og brug den rod, der netop ophæver den."];
   },
 };
