@@ -13,7 +13,12 @@ exercise families; chapter 17 intro/unit-circle contexts (7/20); then, per a new
 pauses curriculum expansion — a real numberline visual for static exercises, a shared
 familyId→visual-aid registry, the 6 Priority-G scripts consolidated into one migration engine, an
 automated per-lesson coverage report, and the long-known `ChapterPlayer.tsx` render-loop bug
-fixed. See the ledger's own matching entries for detail; this file stays the short version.
+fixed; then, per a follow-up "ARCHITECTURE CORRECTION CONTINUATION" directive — migration-engine
+writes now atomic (`db.batch`, since `neon-http`'s `db.transaction()` doesn't exist), CLAUDE.md
+split into a concise active file plus `ENGINEERING_PHILOSOPHY.md`, and the number-line exercise
+widget is now genuinely interactive (drag/click/keyboard/nudge-buttons on the diagram itself, not
+just a text field), real-browser-verified via Playwright against the isolated database. See the
+ledger's own matching entries for detail; this file stays the short version.
 
 ## What this is
 
@@ -21,9 +26,10 @@ Mathhub is a Next.js (App Router) + TypeScript platform teaching the full Danish
 curriculum (287 lessons across 24 `hovedemner`). Postgres (Neon) via Drizzle ORM. The guiding
 spec is `/Users/magnus1970/Downloads/MATHHUB_ULTIMATE_MASTER_PROMPT_V3.md` (not checked into the
 repo) plus every directive layered on top of it since, each recorded in the ledger as it's acted
-on. `CLAUDE.md`'s own "MatematikHub — Project-Specific Context" section (appended below its
-generic engineering-philosophy content) has the stack/safety specifics; this file has the status
-and the next steps.
+on. `CLAUDE.md`'s own "MatematikHub — Project-Specific Context" section has the stack/safety
+specifics (its generic engineering-philosophy content now lives separately in
+`ENGINEERING_PHILOSOPHY.md`, moved there 2026-12-05 to cut per-session context cost); this file
+has the status and the next steps.
 
 ## Read order to get oriented
 
@@ -173,22 +179,34 @@ For anything not listed here, grep the ledger's section headers (`grep -n "^#" d
 
 ## Exact next tasks, in priority order
 
-**Standing directive override (2026-12-05): the "ENGINEERING EFFICIENCY AND ARCHITECTURE
-CORRECTION DIRECTIVE" explicitly supersedes the sequencing below until its own priorities 1–6 are
-substantially done** (curriculum expansion is paused meanwhile, per that directive's own §2). Its
-priorities 1 (shared exercise architecture), 3 (migration tooling), 4 (one known render-loop
-defect), and 6 (automated coverage report) are done this session — see the ledger's own
-"engineering-efficiency-and-architecture-correction directive" entry for exactly what. Still open
-from that directive, in its own stated order:
-- §2: broader representative-interaction sweep (only "numberline" got a real visual this pass;
-  `balance`/`graph`/`geometry` componentKeys were checked and do NOT share a safe, consistent
-  prompt template to extract from — that's a real, harder content-authorship problem, not a quick
-  parser fix).
-- §5: CLAUDE.md's 1–80 generic-philosophy sections were judged likely a cross-project template,
-  not Mathhub-specific bloat — deliberately NOT rewritten without the user's explicit go-ahead
-  first (high blast-radius, governs every future session's behavior).
-- §7 (resume curriculum expansion once §1/§2 are solid), §8 (Learning Science), §9 (launch
-  verification) — not started.
+**Standing directive override (2026-12-05): the architecture-correction directives (original +
+the "ARCHITECTURE CORRECTION CONTINUATION" follow-up) explicitly supersede the sequencing below
+until substantially done** (curriculum expansion is paused meanwhile, per the original's own §2).
+Done so far, across both directives — see the ledger's two matching entries for exactly what:
+shared familyId→visual-aid registry + a real numberline visual; migration tooling consolidated
+into one engine, now writing atomically via `db.batch`; the known `ChapterPlayer.tsx` render-loop
+bug; an automated per-lesson coverage report; CLAUDE.md split into a concise active file plus
+`ENGINEERING_PHILOSOPHY.md`; and a genuinely interactive number-line exercise widget
+(drag/click/keyboard/nudge-buttons on the diagram, not just a text field), real-browser-verified
+via Playwright. Still open, in the continuation directive's own stated order:
+- §2: the shared interaction-contract architecture only has ONE representative example so far
+  (number-line). The directive names 8 more domains (fractions, equation balances, algebra,
+  functions/graphs, geometry/triangles, trigonometry, statistics, probability/combinatorics,
+  finance) — most already have SOME real widget (`FractionBarDiagram`, `GraphicalEquationBoard`,
+  `GeneratedPointPlacementExercise`'s `MathBoard`, `GeneratedTriangleExercise`, the various
+  teaching-activity explorers), so the next step per domain is auditing what's already real vs.
+  still a bare text field, not assuming every domain needs net-new work.
+- §3: the shared math renderer (`MathText.tsx`) still only handles caret-exponent notation; no
+  structured fractions/roots/subscripts/aligned-equation support yet, no "mathematical whiteboard"
+  capability.
+- §6: risk-based verification is already being PRACTICED (this session used it throughout), but
+  not written down anywhere as an explicit policy; the three previously-logged e2e flakes haven't
+  been investigated for root cause (still just documented as load-dependent).
+- §7: the automated coverage report (`coverage-report.ts`) tracks context/approval/pipeline-stage
+  only — not yet extended to interaction availability, widget connectivity, rendering quality, or
+  browser-verified status per the continuation directive's own fuller spec.
+- §8 (resume curriculum expansion once the above is solid), the original directive's own §8
+  (Learning Science) and §9 (launch verification) — not started.
 
 This mirrors the ledger's own `## Exact next development action` section (kept current there;
 re-check it before starting in case a later session already updated it).

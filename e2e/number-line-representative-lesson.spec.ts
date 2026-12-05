@@ -147,6 +147,22 @@ test("HF-MAT-C-01-02 via the real Mine kurser chapter journey: worked example, g
       await input.fill(String(start));
       await page.getByRole("button", { name: "Tjek svar" }).click();
       await expect(page.getByText(/Ikke helt rigtigt endnu|forkert retning|usikker/)).toBeVisible();
+
+      // --- Engineering-efficiency-and-architecture-correction directive
+      // §1: the student can also answer BY INTERACTING WITH THE NUMBER
+      // LINE itself, not only by typing — the nudge buttons and the text
+      // field drive the exact same underlying value, so moving one updates
+      // the other. The interactive marker (an ARIA slider on the diagram)
+      // only appears once a value exists — it does here, since `input`
+      // still holds the last submitted value.
+      await expect(page.getByRole("slider", { name: "Dit svar på tallinjen" })).toBeVisible();
+      await expect(input).toHaveValue(String(start));
+      await page.getByRole("button", { name: "Flyt svar til højre" }).click();
+      await expect(input).toHaveValue(String(start + 1));
+      await page.getByRole("button", { name: "Flyt svar til venstre" }).click();
+      await page.getByRole("button", { name: "Flyt svar til venstre" }).click();
+      await expect(input).toHaveValue(String(start - 1));
+      await expect(page.getByRole("slider", { name: "Dit svar på tallinjen" })).toHaveAttribute("aria-valuenow", String(start - 1));
     } else {
       // Compare template: both points are legitimately shown (the taught
       // method), so just confirm the widget rendered a real question.

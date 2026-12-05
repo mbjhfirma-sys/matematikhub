@@ -4737,3 +4737,50 @@ template, not Mathhub-specific bloat — NOT touched without the user's explicit
 Mathhub-specific §81 section and `SESSION_HANDOVER.md` were already reasonably concise before this
 pass), §7 (curriculum expansion stays paused per this directive's own §2), §8 (Learning Science),
 §9 (full launch verification).
+
+## "ARCHITECTURE CORRECTION CONTINUATION" directive — genuine number-line interaction, batch
+## atomicity, CLAUDE.md split now executed
+
+The user's follow-up directive explicitly authorized §5 (CLAUDE.md optimization, deferred above)
+and asked for real interactivity beyond the passive SVG, plus migration-engine atomicity.
+
+1. **Migration-engine write atomicity (§4)** — `processLesson`'s update/insert/delete now run via
+   `db.batch([...])` instead of three sequential statements. Confirmed directly (not assumed)
+   that `drizzle-orm/neon-http`'s `db.transaction()` throws `"No transactions support in neon-http
+   driver"` by reading the installed driver's own source; `db.batch()` is its real non-interactive-
+   transaction primitive. Verified against the isolated test database with a dedicated throwaway
+   script: a batch with a deliberately-failing final query rolls back the earlier queries'
+   effects; a fully valid batch applies all three together. Re-ran all 6 `migrate-batch-g*.ts` in
+   `--dry-run` afterward — same correct result.
+2. **CLAUDE.md split (§5, now authorized)** — `ENGINEERING_PHILOSOPHY.md` holds the former
+   sections 1–80 verbatim (byte-diff-confirmed, not retyped). `CLAUDE.md` is now 176 lines: mission
+   + a condensed non-negotiables list (security/DB/testing/git/production-mindset) + the full,
+   unmodified Mathhub-specific section. Nothing deleted, only relocated.
+3. **Genuine number-line interaction (§1)** — `NumberLineDiagram` gained an `interactive` prop: a
+   draggable/clickable ARIA-slider marker (pointer events with `setPointerCapture`, click-to-jump,
+   keyboard arrows/Home/End), reusing the SAME component already shared across the generated
+   widget, `StructuredTaskExercise`'s static visual, and `NumberLineExplorer`'s teaching mode — not
+   a second number-line component. New `NumberLineAnswerInput` composes the diagram with this
+   marker, nudge buttons (`Flyt svar til venstre/højre`, matching `GeneratedPointPlacementExercise`'s
+   own established drag+nudge-button convention), and the pre-existing `placeholder="Dit svar"`
+   text field — all three update ONE shared value, so a student can drag, click, use arrow keys,
+   press the nudge buttons, or just type, and none of these paths can disagree with another.
+   Wired into `GeneratedNumberLineExercise` in place of the bare text input; no change to
+   grading, evidence persistence, hints, or the answer-protection (pre-reveal range) logic — only
+   the input mechanism.
+
+   **A real, reproducible verification detour worth recording**: the claude-in-chrome browser tool
+   became unreliable mid-session (navigation silently not completing, then a screenshot
+   permission denial, then zero React hydration detected on a throwaway preview page) — spent
+   real effort ruling out a genuine bug before concluding the remote-browser connection itself had
+   degraded, not the component. Fell back to this project's own established, more reliable path:
+   the real isolated Playwright suite. `e2e/number-line-representative-lesson.spec.ts`'s existing
+   test failed ONCE on a cold Turbopack compile (15s per-step timeout too tight for a
+   never-before-compiled route) and passed cleanly on every re-run after — a timing fluke, not a
+   regression (confirmed by re-running 3×). Added new assertions to that same spec for the
+   interactive marker itself: the ARIA slider appears once a value exists, the nudge buttons and
+   the text field stay in sync in both directions, `aria-valuenow` tracks correctly — all passing
+   against the real isolated database, not just reasoned about.
+
+Verified: tsc clean, lint clean, 619/619 unit tests, clean build, full `test:e2e:isolated` suite
+re-run (see this entry's own commit message for the pass count).

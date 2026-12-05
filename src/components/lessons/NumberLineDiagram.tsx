@@ -1,4 +1,19 @@
+import { useRef } from "react";
 import type { NumberLineParams } from "@/lib/exercise-generation/families/number-line-integer";
+
+/** Engineering-efficiency-and-architecture-correction directive §1: the
+ * student-controlled answer marker, shared across every surface that asks
+ * a number-line question. `value: null` before the student has placed a
+ * first guess (e.g. a freshly loaded exercise) — nothing is drawn until
+ * they interact, never a marker silently pre-placed on a guessed value. */
+export type NumberLineInteractive = {
+  value: number | null;
+  onChange: (value: number) => void;
+  disabled?: boolean;
+  /** Accessible name for the marker, e.g. "Dit svar" — read by a screen
+   * reader together with its current value and the slider's min/max. */
+  labelDa: string;
+};
 
 /**
  * "sequence" is a superset of "movement" for MULTIPLE successive moves
@@ -37,7 +52,16 @@ export type NumberLineDiagramParams = NumberLineParams | { template: "sequence";
  * context where showing the method is the whole point) reveals the full
  * arrow(s), reinforcing what was just learned or demonstrated.
  */
-export function NumberLineDiagram({ params, revealMovement = true }: { params: NumberLineDiagramParams; revealMovement?: boolean }) {
+export function NumberLineDiagram({
+  params,
+  revealMovement = true,
+  interactive,
+}: {
+  params: NumberLineDiagramParams;
+  revealMovement?: boolean;
+  interactive?: NumberLineInteractive;
+}) {
+  const svgRef = useRef<SVGSVGElement>(null);
   // When the movement template's end point must stay hidden, the viewport
   // itself must not be sized around it either — a range computed exactly
   // from `start + delta` would silently leak the answer's rough location
@@ -74,6 +98,54 @@ export function NumberLineDiagram({ params, revealMovement = true }: { params: N
   const x = (v: number) => margin + ((v - lo) / (hi - lo)) * usableWidth;
   const skipLabels = hi - lo > 18;
 
+  // Inverse of x(v) above, clamped to the same [lo, hi] the track itself
+  // spans — a drag/click can never set a value the diagram doesn't draw a
+  // tick for. Reads the SVG's own rendered size (not a hardcoded pixel
+  // guess) so this works at any CSS width the parent lays it out at,
+  // mobile included.
+  function valueFromClientX(clientX: number): number {
+    const svg = svgRef.current;
+    if (!svg) return interactive?.value ?? lo;
+    const rect = svg.getBoundingClientRect();
+    const fraction = (clientX - rect.left) / rect.width;
+    const svgX = fraction * width;
+    const raw = lo + ((svgX - margin) / usableWidth) * (hi - lo);
+    return Math.round(Math.max(lo, Math.min(hi, raw)));
+  }
+
+  function handlePointerDown(e: React.PointerEvent<SVGRectElement>) {
+    if (!interactive || interactive.disabled) return;
+    e.currentTarget.setPointerCapture(e.pointerId);
+    interactive.onChange(valueFromClientX(e.clientX));
+  }
+
+  function handlePointerMove(e: React.PointerEvent<SVGRectElement>) {
+    if (!interactive || interactive.disabled) return;
+    // buttons===0 covers hover/touch-without-press; only react while the
+    // pointer that triggered capture is actually held down (mouse button
+    // or an active touch), i.e. a real drag.
+    if (e.buttons === 0) return;
+    interactive.onChange(valueFromClientX(e.clientX));
+  }
+
+  function handleMarkerKeyDown(e: React.KeyboardEvent) {
+    if (!interactive || interactive.disabled) return;
+    const current = interactive.value ?? Math.round((lo + hi) / 2);
+    if (e.key === "ArrowLeft" || e.key === "ArrowDown") {
+      e.preventDefault();
+      interactive.onChange(Math.max(lo, current - 1));
+    } else if (e.key === "ArrowRight" || e.key === "ArrowUp") {
+      e.preventDefault();
+      interactive.onChange(Math.min(hi, current + 1));
+    } else if (e.key === "Home") {
+      e.preventDefault();
+      interactive.onChange(lo);
+    } else if (e.key === "End") {
+      e.preventDefault();
+      interactive.onChange(hi);
+    }
+  }
+
   const ticks = [];
   for (let v = lo; v <= hi; v++) ticks.push(v);
 
@@ -82,6 +154,7 @@ export function NumberLineDiagram({ params, revealMovement = true }: { params: N
 
   return (
     <svg
+      ref={svgRef}
       viewBox={`0 0 ${width} 90`}
       role="img"
       aria-label={
@@ -102,6 +175,19 @@ export function NumberLineDiagram({ params, revealMovement = true }: { params: N
       </defs>
 
       <line x1={margin} y1={45} x2={width - margin} y2={45} className="stroke-neutral-400 dark:stroke-neutral-600" strokeWidth={1.5} />
+
+      {interactive && !interactive.disabled && (
+        <rect
+          x={margin}
+          y={10}
+          width={usableWidth}
+          height={70}
+          fill="transparent"
+          className="cursor-pointer touch-none"
+          onPointerDown={handlePointerDown}
+          onPointerMove={handlePointerMove}
+        />
+      )}
 
       {ticks.map((v) => (
         <g key={v}>
@@ -144,6 +230,23 @@ export function NumberLineDiagram({ params, revealMovement = true }: { params: N
           <circle cx={x(params.a)} cy={45} r={5} className="fill-brand-600" />
           <circle cx={x(params.b)} cy={45} r={5} className="fill-brand-600" />
         </>
+      )}
+
+      {interactive && interactive.value !== null && (
+        <circle
+          cx={x(Math.max(lo, Math.min(hi, interactive.value)))}
+          cy={45}
+          r={8}
+          tabIndex={interactive.disabled ? undefined : 0}
+          role="slider"
+          aria-label={interactive.labelDa}
+          aria-valuemin={lo}
+          aria-valuemax={hi}
+          aria-valuenow={interactive.value}
+          aria-disabled={interactive.disabled}
+          onKeyDown={handleMarkerKeyDown}
+          className={`fill-amber-100 stroke-amber-600 stroke-[2.5] dark:fill-amber-950 ${interactive.disabled ? "" : "cursor-pointer focus:outline-none focus-visible:stroke-amber-400 focus-visible:stroke-[3.5]"}`}
+        />
       )}
     </svg>
   );

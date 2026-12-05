@@ -5,21 +5,22 @@ import { Clock, CheckCircle2, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { ExerciseLabel, ExercisePrompt, FeedbackLine, HintBlock } from "@/components/lessons/exercise-ui";
 import { MathText } from "@/components/lessons/MathText";
-import { getGeneratedExerciseVisualAid } from "@/components/lessons/generated-exercise-visual-aids";
+import { NumberLineAnswerInput } from "@/components/lessons/NumberLineAnswerInput";
+import type { NumberLineDiagramParams } from "@/components/lessons/NumberLineDiagram";
 import { RemediationPanel } from "@/components/lessons/RemediationPanel";
 import { getOrCreateActiveInstance, submitGeneratedSingleAnswer, markGeneratedHintUsed, type RemediationPayload } from "@/lib/exercise-generation/actions";
 import type { ClientExerciseInstance } from "@/lib/exercise-generation/instance-store";
 
 /** Widget for number-line.integer-arithmetic.v1 (HF-MAT-C-01-02) — the
- * shared numeric-answer flow from GeneratedNumericExercise, plus the
- * shared `getGeneratedExerciseVisualAid` dispatch (engineering-efficiency-
- * and-architecture-correction directive §1: one shared familyId -> visual
- * registry, not a one-off `NumberLineDiagram` call duplicated per widget),
- * and the same remediation wiring (GeneratedFractionExercise's own
- * minimal pattern: misconception panel + "try a new similar exercise"
- * once remediation has occurred) — this family already has a real
- * `buildMisconceptionFeedbackDa` and a registered illustration; the
- * widget just needs to show them. */
+ * shared numeric-answer flow from GeneratedNumericExercise, plus
+ * `NumberLineAnswerInput` (engineering-efficiency-and-architecture-
+ * correction directive §1: the student answers BY INTERACTING WITH THE
+ * NUMBER LINE — drag/click/keyboard — not only a bare text field next to
+ * a passive diagram), and the same remediation wiring (GeneratedFraction
+ * Exercise's own minimal pattern: misconception panel + "try a new
+ * similar exercise" once remediation has occurred) — this family already
+ * has a real `buildMisconceptionFeedbackDa`; the widget just needs to
+ * show it. */
 export function GeneratedNumberLineExercise({
   catalogueCode,
   onGraded,
@@ -129,9 +130,15 @@ export function GeneratedNumberLineExercise({
     <div className="flex flex-col gap-4">
       {preview && <ExerciseLabel label={`${instance.familyId} (dynamisk genereret)`} />}
       <ExercisePrompt>{instance.promptDa}</ExercisePrompt>
-      <div className="overflow-hidden rounded-xl border border-neutral-200 p-3 dark:border-neutral-800">
-        {getGeneratedExerciseVisualAid(instance.familyId, instance.params, isComplete)}
-      </div>
+
+      <NumberLineAnswerInput
+        params={instance.params as NumberLineDiagramParams}
+        revealMovement={isComplete}
+        value={answerText}
+        onChange={setAnswerText}
+        disabled={isComplete}
+        onSubmit={handleCheck}
+      />
 
       {isComplete ? (
         <>
@@ -149,17 +156,6 @@ export function GeneratedNumberLineExercise({
         </>
       ) : (
         <>
-          <input
-            type="text"
-            inputMode="decimal"
-            value={answerText}
-            onChange={(e) => setAnswerText(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter") handleCheck();
-            }}
-            placeholder="Dit svar"
-            className="w-full max-w-xs rounded-xl border border-neutral-300 px-4 py-3 text-lg transition-colors focus:border-brand-400 focus:outline-none dark:border-neutral-700 dark:bg-neutral-900"
-          />
           {feedback && !feedback.correct && (
             <FeedbackLine isCorrect={false} text={feedback.reason ?? "Ikke helt rigtigt endnu — prøv igen."} />
           )}
