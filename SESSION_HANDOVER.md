@@ -5,11 +5,15 @@ else in `docs/mathhub-master-prompt/` is historical detail — reuse it, don't r
 don't trust its headline numbers over this file or `MATHHUB_IMPLEMENTATION_LEDGER.md`'s own
 latest entries, which are the two living documents updated every session.
 
-Last verified: **2026-12-05**, after commit `74f5f9a` — Priority G batches 5–6 (chapters 05–06 +
-HF-MAT-C-07-01) applied to the database, plus a standing authorization added to `CLAUDE.md` to
-commit/push verified work without asking each time — and a further, same-day commit adding full
-lesson-context authorship for chapter 10 ("Lineære funktioner", 18/18, up from 3/18) after a
-discovery pass found zero remaining Priority G filler candidates in chapters 07–09.
+Last verified: **2026-12-05**. This session (commits `74f5f9a`..`HEAD`, all pushed under the
+standing `CLAUDE.md` commit/push authorization added this session): Priority G batches 5–6;
+chapter 10 lesson-context authorship (18/18) with 2 family-reuse extensions; 2 new approved
+exercise families; chapter 17 intro/unit-circle contexts (7/20); then, per a new standing
+"ENGINEERING EFFICIENCY AND ARCHITECTURE CORRECTION DIRECTIVE" that supersedes sequencing and
+pauses curriculum expansion — a real numberline visual for static exercises, a shared
+familyId→visual-aid registry, the 6 Priority-G scripts consolidated into one migration engine, an
+automated per-lesson coverage report, and the long-known `ChapterPlayer.tsx` render-loop bug
+fixed. See the ledger's own matching entries for detail; this file stays the short version.
 
 ## What this is
 
@@ -37,10 +41,12 @@ resume safely. Go deeper only when investigating something a tail section refere
 
 ## Current verified state
 
-- **Tests**: 614/614 unit tests (`npm test`), clean `npx tsc --noEmit`, clean `npm run lint`,
-  clean `npm run build`, 91/91 passing on the full isolated-branch e2e suite
-  (`npm run test:e2e:isolated`) — all re-verified after the Priority G batch 5–6 content changes
-  described below (database content only; no family/application code changed).
+- **Tests**: 619/619 unit tests (`npm test`, +5 for `parse-numberline-prompt`), clean
+  `npx tsc --noEmit`, clean `npm run lint`, clean `npm run build`, 91/91 passing on the full
+  isolated-branch e2e suite (`npm run test:e2e:isolated`) — re-verified twice this session: once
+  after the Priority G batch 5–6 content changes, and again after the `ChapterPlayer.tsx`
+  render-loop fix (application code change, hence the full suite re-run rather than a narrower
+  check).
 - **Database migrations**: `0030_swift_loners.sql` is the latest, applied to **both** production
   and the isolated test branch. Purely additive (one new table, two FK constraints).
 - **Curriculum coverage** (real pipeline stage, not the `lessons.status` visibility flag — see
@@ -145,10 +151,11 @@ For anything not listed here, grep the ledger's section headers (`grep -n "^#" d
 
 ## Known open defects (the real, current list — not aspirational)
 
-1. `ChapterPlayer.tsx`'s `onGraded` inline-closure causes a capped (non-crashing) render-loop
-   warning once a generated-exercise step is already complete. Fix: memoize the callback per step
-   id (`useCallback` keyed on the step id) in `ChapterPlayer.tsx`. Not yet fixed — found while
-   verifying "Mine fejl", unrelated to that feature.
+1. ~~`ChapterPlayer.tsx`'s `onGraded` inline-closure render-loop~~ — **fixed 2026-12-05**:
+   `useCallback` keyed on the step id (stable reference) plus an idempotent `setCompletedStepIds`
+   updater (returns the same `Set` instance when the id is already present). Verified via the full
+   `npm run test:e2e:isolated` suite, 91/91 passing (ChapterPlayer is the path every spec already
+   exercises).
 2. Three confirmed, load-dependent-only e2e flakes (fail only under full-suite resource
    contention, 0/3 standalone reproductions each) — not real regressions: `number-line-
    representative-lesson.spec.ts`, `student-facing-integration.spec.ts`, and one test inside
@@ -166,8 +173,29 @@ For anything not listed here, grep the ledger's section headers (`grep -n "^#" d
 
 ## Exact next tasks, in priority order
 
+**Standing directive override (2026-12-05): the "ENGINEERING EFFICIENCY AND ARCHITECTURE
+CORRECTION DIRECTIVE" explicitly supersedes the sequencing below until its own priorities 1–6 are
+substantially done** (curriculum expansion is paused meanwhile, per that directive's own §2). Its
+priorities 1 (shared exercise architecture), 3 (migration tooling), 4 (one known render-loop
+defect), and 6 (automated coverage report) are done this session — see the ledger's own
+"engineering-efficiency-and-architecture-correction directive" entry for exactly what. Still open
+from that directive, in its own stated order:
+- §2: broader representative-interaction sweep (only "numberline" got a real visual this pass;
+  `balance`/`graph`/`geometry` componentKeys were checked and do NOT share a safe, consistent
+  prompt template to extract from — that's a real, harder content-authorship problem, not a quick
+  parser fix).
+- §5: CLAUDE.md's 1–80 generic-philosophy sections were judged likely a cross-project template,
+  not Mathhub-specific bloat — deliberately NOT rewritten without the user's explicit go-ahead
+  first (high blast-radius, governs every future session's behavior).
+- §7 (resume curriculum expansion once §1/§2 are solid), §8 (Learning Science), §9 (launch
+  verification) — not started.
+
 This mirrors the ledger's own `## Exact next development action` section (kept current there;
-re-check it before starting in case a later session already updated it):
+re-check it before starting in case a later session already updated it).
+
+**The Priority G curriculum-migration backlog below is paused, not abandoned** — resume it once
+the architecture directive's own open items above are addressed, or if the user explicitly asks
+for curriculum content work specifically:
 
 1. **Priority G curriculum migration — the filler-conversion pattern is now exhausted for
    chapters 01–09.** Six batches done, 38 lessons total (chapters 01–06 + HF-MAT-C-07-01). A
@@ -207,8 +235,6 @@ re-check it before starting in case a later session already updated it):
    the richer continuous-adaptive Udforsk (subject-scoped sessions, not random cross-topic);
    Visualization Studio filter/preview improvements; the remaining platform-wide UX/content audit
    (Dashboard, onboarding, Øvelser, Eksamenscenter, Formelsamling, Min udvikling, Noter, nav).
-5. Fix the `ChapterPlayer.tsx` render-loop bug (item 1 above) — small, isolated, safe to do any
-   time.
 
 ## How to verify your own work before committing
 

@@ -4689,3 +4689,51 @@ documentation overhead, and only then resume curriculum expansion. This and the 
 ledger entries track that directive instead. All work above this point stays valid and committed;
 nothing done above needs to be undone — the new directive asks for different NEXT work, not a
 revert.
+
+## Engineering-efficiency-and-architecture-correction directive — priorities 1, 3, 4, 6 (kept
+## deliberately concise per the same directive's own §5 ask)
+
+Four commits, each independently verified (tsc/lint/tests/build, plus the specific check named):
+
+1. **Shared exercise architecture (§1)** — `StructuredTaskExercise`'s `componentKey` was pure label
+   metadata, never routed to a real visual (confirmed concern). Added `parseNumberLineMovementPrompt`
+   (`src/lib/lessons/parse-numberline-prompt.ts`) to extract a diagram's params from the one
+   consistent template most live "numberline" content follows (sampled directly from the database;
+   a differently-worded prompt under the same key correctly returns `null`, never a guess).
+   `NumberLineDiagram` gained a `"sequence"` template for multi-step movement. Then extracted the
+   familyId→visual dispatch that used to live only inside `GeneratedNumericExercise` into one shared
+   `getGeneratedExerciseVisualAid()` (`generated-exercise-visual-aids.tsx`), now used by BOTH
+   `GeneratedNumericExercise` and `GeneratedNumberLineExercise` — one registry, not a duplicate
+   switch per widget. Real-browser-verified (desktop 1568px + mobile 390px) via a throwaway preview
+   route, created/screenshotted/deleted. A full merge of all 9 `Generated*Exercise` widgets into one
+   mega-component was considered and deliberately NOT attempted — too large/risky a scope for this
+   pass; `balance`/`graph`/`geometry` componentKeys were checked directly and do not share
+   `numberline`'s one-consistent-template property, so they're correctly left unextracted rather
+   than forced.
+2. **Migration tooling (§3)** — `migrate-batch-g1.ts` through `g6.ts` carried a byte-identical
+   (diff-confirmed) copy of the same safety-check/mutation/dry-run logic, 661 duplicated lines
+   total. Extracted into `tools/curriculum-pipeline/migration-engine.ts`; each batch script is now
+   only its own `FIXES` array + one `runMigrationBatch()` call. Verified by re-running all 6 in
+   `--dry-run` against the live database: all 38 already-migrated lessons still correctly report
+   "already has a Forstå hvorfor block" — stronger evidence than a type-check alone.
+3. **Known render-loop defect (§4)** — fixed the ledger's own previously-logged
+   `ChapterPlayer.tsx` `onGraded` inline-closure bug (Known Limitations Backlog #11): a fresh
+   closure every render re-fired a generated widget's `useEffect([isComplete, onGraded])` even
+   after a step was already complete. Fixed with `useCallback` keyed on the step id (stable
+   reference) plus an idempotent `setCompletedStepIds` updater (returns the same `Set` instance,
+   not just an equal one, when the id is already present — React bails out of re-rendering on that
+   alone). Verified via the full `npm run test:e2e:isolated` suite (ChapterPlayer is the path every
+   e2e spec already exercises) — see this entry's own commit for the pass count.
+4. **Automated coverage report (§6)** — `tools/curriculum-pipeline/coverage-report.ts` writes
+   `docs/mathhub-master-prompt/curriculum-coverage-report.json`, one record per lesson with
+   `hasLessonContext`/`approvedFamilyId`/`pipelineStage`/block-presence/completion-count kept as
+   SEPARATE fields (never collapsed into one "done" boolean), plus an explicit, printed list of
+   what it deliberately does NOT assess (Danish notation quality, browser-verified visual richness,
+   actual pedagogical completeness — all require human/Claude-Code judgment, not a script).
+
+Not attempted this pass, left open: §2 (broader representative-interaction sweep beyond
+numberline), §5 (CLAUDE.md's generic 1–80 philosophy sections were judged likely a cross-project
+template, not Mathhub-specific bloat — NOT touched without the user's explicit go-ahead; the
+Mathhub-specific §81 section and `SESSION_HANDOVER.md` were already reasonably concise before this
+pass), §7 (curriculum expansion stays paused per this directive's own §2), §8 (Learning Science),
+§9 (full launch verification).

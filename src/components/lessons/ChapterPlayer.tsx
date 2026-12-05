@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import {
   ChevronDown,
@@ -150,6 +150,25 @@ export function ChapterPlayer({
   const selectedAfsnit = chapter.afsnit.find((a) => a.lessonId === selectedLessonId) ?? chapter.afsnit[0];
   const selectedStep = selectedAfsnit?.steps.find((s) => s.id === selectedStepId) ?? selectedAfsnit?.steps[0] ?? null;
 
+  // Known render-loop defect (ledger's own "Known Limitations Backlog" #11):
+  // an inline `() => setCompletedStepIds(...)` closure here is a fresh
+  // function on every render, so a generated-exercise widget's own
+  // `useEffect(() => { if (isComplete) onGraded?.(); }, [isComplete, onGraded])`
+  // re-fires every time THIS component re-renders, even long after the step
+  // was already marked complete — a real (capped, non-crashing) "Maximum
+  // update depth exceeded" loop. Fixed two ways at once: `useCallback` keyed
+  // on the step id keeps the SAME function reference across renders where
+  // the selected step hasn't changed, and the updater itself is idempotent
+  // (returns the same Set instance, not just an equal one, when the id is
+  // already present) — React bails out of re-rendering entirely on an
+  // Object.is-equal state value, which stops the loop even if some other
+  // caller ever invokes this callback repeatedly for an already-complete step.
+  const stepIdForGrading = selectedStep?.id;
+  const handleStepGraded = useCallback(() => {
+    if (!stepIdForGrading) return;
+    setCompletedStepIds((prev) => (prev.has(stepIdForGrading) ? prev : new Set(prev).add(stepIdForGrading)));
+  }, [stepIdForGrading]);
+
   // Flattened across all afsnit, in order — lets "Forrige"/"Næste" walk
   // straight through the whole chapter, crossing from one afsnit's last step
   // into the next afsnit's first step, instead of stopping at afsnit edges.
@@ -290,11 +309,7 @@ export function ChapterPlayer({
             {stageTab === "content" && (
               <>
                 <Card>
-                  <StepBody
-                    key={selectedStep.id}
-                    block={selectedStep}
-                    onGraded={() => setCompletedStepIds((prev) => new Set(prev).add(selectedStep.id))}
-                  />
+                  <StepBody key={selectedStep.id} block={selectedStep} onGraded={handleStepGraded} />
                 </Card>
 
                 <div className="flex items-center justify-between">
