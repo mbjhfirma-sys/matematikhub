@@ -14,6 +14,13 @@ import { GeneratedPointPlacementExercise } from "@/components/lessons/GeneratedP
 // — one map, not two, so a new family's widget is wired into both places by
 // construction rather than by remembering to update both.
 //
+// Adding or removing a key here also means updating
+// `src/lib/lessons/dynamic-widget-lesson-codes.ts`'s own plain catalogue-
+// code list by hand — that file exists specifically so a Node script
+// (coverage-report.ts, any future one) can ask "is this lesson's practice
+// widget wired?" without importing this file's MathLive/JSXGraph-touching
+// components, which crash outside a browser.
+//
 // Each lesson currently has exactly one compatible dynamic family (see each
 // lesson context's own `compatibleFamilyIds`), so a simple map is enough —
 // this becomes a real "ask which family is active, then pick a widget"
@@ -112,6 +119,10 @@ export const DYNAMIC_LESSON_WIDGETS: Record<
   "HF-MAT-C-10-02": GeneratedNumericExercise,
   "HF-MAT-C-10-03": GeneratedNumericExercise,
   "HF-MAT-C-10-05": GeneratedNumericExercise,
+  "HF-MAT-C-10-06": GeneratedNumericExercise,
+  "HF-MAT-C-10-08": GeneratedNumericExercise,
+  "HF-MAT-C-10-13": GeneratedNumericExercise,
+  "HF-MAT-C-10-15": GeneratedNumericExercise,
 };
 
 /**

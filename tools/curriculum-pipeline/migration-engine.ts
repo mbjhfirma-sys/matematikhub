@@ -129,6 +129,131 @@ export async function processLesson(fix: LessonFix): Promise<{ ok: boolean; reas
 }
 
 /**
+ * Second mode (architecture-correction continuation directive §8: "group
+ * lessons by shared interaction capabilities... prioritize lessons already
+ * possessing approved families and real manuscript-derived contexts"): a
+ * lesson that was NEVER seeded with the old generic template at all (only
+ * a `video` block — true for 226 of 287 lessons, confirmed by
+ * `status-report.ts`) needs its worked example and reasoning check
+ * INSERTED fresh, not converted from an existing block. Distinct safety
+ * shape from `LessonFix` above on purpose: refuses any lesson that
+ * already has a worked_example or "Forstå hvorfor" block (never assume
+ * it's safe to add a second one), and still refuses on any existing
+ * completion row, even though a lesson at this stage realistically can't
+ * have one yet (no widget was ever wired to generate one) — the same
+ * never-trust-it-by-construction discipline as `checkLesson` above.
+ *
+ * This only authors the CONTENT. Wiring `familyId`'s widget into
+ * `DYNAMIC_LESSON_WIDGETS` (`src/components/lessons/dynamic-lesson-
+ * widgets.ts`) is a separate, deliberate code change — never done here —
+ * since which widget component fits is a per-family judgment call, not
+ * something this generic engine should guess.
+ */
+export type FreshLessonSeed = {
+  catalogueCode: string;
+  familyId: string;
+  generatorVersion: string;
+  workedExample: { problemDa: string; bodyDa: string };
+  reasoningCheck: { promptDa: string; options: KnowledgeCheckOption[]; explanationDa: string };
+};
+
+type VerifiedFreshLesson = { lessonId: string; nextSortOrder: number };
+
+export async function checkFreshLesson(seed: FreshLessonSeed): Promise<{ ok: true; verified: VerifiedFreshLesson } | { ok: false; reason: string }> {
+  const familyStatus = await getFamilyApprovalStatus(seed.familyId, seed.generatorVersion);
+  if (familyStatus !== "approved") {
+    return { ok: false, reason: `${seed.familyId}@${seed.generatorVersion} is "${familyStatus}", not "approved"` };
+  }
+
+  const [lesson] = await db.select().from(lessons).where(eq(lessons.catalogueCode, seed.catalogueCode)).limit(1);
+  if (!lesson) return { ok: false, reason: "lesson not found" };
+
+  const blocks = await db.select().from(lessonContentBlocks).where(eq(lessonContentBlocks.lessonId, lesson.id));
+  const alreadyHasWorkedExample = blocks.some((b) => b.blockType === "worked_example" || b.titleDa === "Løst eksempel");
+  const alreadyHasReasoningCheck = blocks.some((b) => b.titleDa === "Forstå hvorfor");
+  if (alreadyHasWorkedExample || alreadyHasReasoningCheck) {
+    return { ok: false, reason: `already has real content (workedExample=${alreadyHasWorkedExample}, reasoningCheck=${alreadyHasReasoningCheck}) — refusing to assume it is safe to add more` };
+  }
+
+  const existingCompletions = await db
+    .select()
+    .from(lessonContentBlockCompletions)
+    .where(inArray(lessonContentBlockCompletions.blockId, blocks.map((b) => b.id)));
+  if (existingCompletions.length > 0) {
+    return { ok: false, reason: `${existingCompletions.length} completion row(s) already exist on this lesson's blocks — refusing to touch real student history` };
+  }
+
+  const nextSortOrder = (blocks.length ? Math.max(...blocks.map((b) => b.sortOrder)) : 0) + 1;
+  return { ok: true, verified: { lessonId: lesson.id, nextSortOrder } };
+}
+
+export async function processFreshLesson(seed: FreshLessonSeed): Promise<{ ok: boolean; reason?: string }> {
+  const checked = await checkFreshLesson(seed);
+  if (!checked.ok) return checked;
+  const { lessonId, nextSortOrder } = checked.verified;
+
+  await db.batch([
+    db.insert(lessonContentBlocks).values({
+      lessonId,
+      blockType: "worked_example",
+      titleDa: "Løst eksempel",
+      content: { type: "worked_example", problemDa: seed.workedExample.problemDa, bodyDa: seed.workedExample.bodyDa },
+      sortOrder: nextSortOrder,
+      publicationStatus: "published",
+    }),
+    db.insert(lessonContentBlocks).values({
+      lessonId,
+      blockType: "knowledge_check",
+      titleDa: "Forstå hvorfor",
+      content: {
+        type: "knowledge_check",
+        promptDa: seed.reasoningCheck.promptDa,
+        options: seed.reasoningCheck.options,
+        explanationDa: seed.reasoningCheck.explanationDa,
+      },
+      sortOrder: nextSortOrder + 1,
+      publicationStatus: "published",
+    }),
+  ]);
+
+  return { ok: true };
+}
+
+/** Same dry-run/real-run/argv-driven shape as `runMigrationBatch`, for
+ * `FreshLessonSeed`s instead of `LessonFix`es. */
+export function runFreshLessonSeedBatch(seeds: FreshLessonSeed[]): void {
+  async function main() {
+    const dryRun = process.argv.includes("--dry-run");
+    registerAllFamilies();
+
+    for (const seed of seeds) {
+      if (dryRun) {
+        const checked = await checkFreshLesson(seed);
+        if (checked.ok) {
+          console.log(`[dry-run] OK ${seed.catalogueCode}: would insert 1 worked_example + 1 "Forstå hvorfor" reasoning block. No rows written.`);
+        } else {
+          console.error(`[dry-run] SKIP ${seed.catalogueCode}: ${checked.reason}`);
+        }
+        continue;
+      }
+      const result = await processFreshLesson(seed);
+      if (result.ok) {
+        console.log(`  OK ${seed.catalogueCode}: inserted worked_example + "Forstå hvorfor" reasoning block.`);
+      } else {
+        console.error(`  SKIP ${seed.catalogueCode}: ${result.reason}`);
+      }
+    }
+  }
+
+  main()
+    .then(() => process.exit(0))
+    .catch((err) => {
+      console.error(err);
+      process.exit(1);
+    });
+}
+
+/**
  * Entry point a batch script calls directly — reads `--dry-run` off
  * `process.argv` and exits the process itself (`process.exit(0)` on
  * completion, `process.exit(1)` on an uncaught error), exactly as every
