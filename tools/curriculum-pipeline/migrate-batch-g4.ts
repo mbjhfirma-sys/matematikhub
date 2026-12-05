@@ -9,20 +9,7 @@
  *
  * Usage: node --env-file=.env --import tsx tools/curriculum-pipeline/migrate-batch-g4.ts [--dry-run]
  */
-import { eq, inArray } from "drizzle-orm";
-import { db } from "../../src/lib/db";
-import { lessons, lessonContentBlocks, lessonContentBlockCompletions } from "../../src/lib/db/schema";
-import { getFamilyApprovalStatus } from "../../src/lib/exercise-generation/family-approval";
-import { registerAllFamilies } from "../../src/lib/exercise-generation/families/index";
-
-type KnowledgeCheckOption = { id: string; textDa: string; isCorrect: boolean };
-type LessonFix = {
-  catalogueCode: string;
-  familyId: string;
-  generatorVersion: string;
-  workedExample: { problemDa: string; bodyDa: string };
-  reasoningCheck: { promptDa: string; options: KnowledgeCheckOption[]; explanationDa: string };
-};
+import { runMigrationBatch, type LessonFix } from "./migration-engine";
 
 const FIXES: LessonFix[] = [
   {
@@ -137,98 +124,4 @@ const FIXES: LessonFix[] = [
   },
 ];
 
-type VerifiedLesson = {
-  lessonId: string;
-  workedExample: typeof lessonContentBlocks.$inferSelect;
-  toDelete: (typeof lessonContentBlocks.$inferSelect)[];
-};
-
-async function checkLesson(fix: LessonFix): Promise<{ ok: true; verified: VerifiedLesson } | { ok: false; reason: string }> {
-  const familyStatus = await getFamilyApprovalStatus(fix.familyId, fix.generatorVersion);
-  if (familyStatus !== "approved") {
-    return { ok: false, reason: `${fix.familyId}@${fix.generatorVersion} is "${familyStatus}", not "approved"` };
-  }
-
-  const [lesson] = await db.select().from(lessons).where(eq(lessons.catalogueCode, fix.catalogueCode)).limit(1);
-  if (!lesson) return { ok: false, reason: "lesson not found" };
-
-  const blocks = await db.select().from(lessonContentBlocks).where(eq(lessonContentBlocks.lessonId, lesson.id));
-  const workedExample = blocks.find((b) => b.titleDa === "Løst eksempel");
-  const toDelete = blocks.filter((b) => /^Selvstændig opgave \d+$/.test(b.titleDa ?? ""));
-  const alreadyFixed = blocks.some((b) => b.titleDa === "Forstå hvorfor");
-
-  if (alreadyFixed) return { ok: false, reason: 'already has a "Forstå hvorfor" block — refusing to assume pre-fix shape' };
-  if (!workedExample || toDelete.length !== 6) {
-    return { ok: false, reason: `unexpected block shape (workedExample=${!!workedExample}, toDelete=${toDelete.length}, expected 6)` };
-  }
-
-  const touchedIds = [workedExample.id, ...toDelete.map((b) => b.id)];
-  const existingCompletions = await db.select().from(lessonContentBlockCompletions).where(inArray(lessonContentBlockCompletions.blockId, touchedIds));
-  if (existingCompletions.length > 0) {
-    return { ok: false, reason: `${existingCompletions.length} completion row(s) exist on touched blocks — refusing to touch real student history` };
-  }
-
-  return { ok: true, verified: { lessonId: lesson.id, workedExample, toDelete } };
-}
-
-async function processLesson(fix: LessonFix): Promise<{ ok: boolean; reason?: string }> {
-  const checked = await checkLesson(fix);
-  if (!checked.ok) return checked;
-  const { lessonId, workedExample, toDelete } = checked.verified;
-
-  await db
-    .update(lessonContentBlocks)
-    .set({
-      blockType: "worked_example",
-      content: { type: "worked_example", problemDa: fix.workedExample.problemDa, bodyDa: fix.workedExample.bodyDa },
-    })
-    .where(eq(lessonContentBlocks.id, workedExample.id));
-
-  await db.insert(lessonContentBlocks).values({
-    lessonId,
-    blockType: "knowledge_check",
-    titleDa: "Forstå hvorfor",
-    content: {
-      type: "knowledge_check",
-      promptDa: fix.reasoningCheck.promptDa,
-      options: fix.reasoningCheck.options,
-      explanationDa: fix.reasoningCheck.explanationDa,
-    },
-    sortOrder: workedExample.sortOrder + 1,
-    publicationStatus: "published",
-  });
-
-  await db.delete(lessonContentBlocks).where(inArray(lessonContentBlocks.id, toDelete.map((b) => b.id)));
-
-  return { ok: true };
-}
-
-async function main() {
-  const dryRun = process.argv.includes("--dry-run");
-  registerAllFamilies();
-
-  for (const fix of FIXES) {
-    if (dryRun) {
-      const checked = await checkLesson(fix);
-      if (checked.ok) {
-        console.log(`[dry-run] OK ${fix.catalogueCode}: would convert "Løst eksempel" to worked_example, add 1 "Forstå hvorfor" reasoning block, delete 6 "Selvstændig opgave" blocks. No rows written.`);
-      } else {
-        console.error(`[dry-run] SKIP ${fix.catalogueCode}: ${checked.reason}`);
-      }
-      continue;
-    }
-    const result = await processLesson(fix);
-    if (result.ok) {
-      console.log(`  OK ${fix.catalogueCode}: worked example -> real worked_example; deleted 6 redundant blocks; added 1 reasoning block.`);
-    } else {
-      console.error(`  SKIP ${fix.catalogueCode}: ${result.reason}`);
-    }
-  }
-}
-
-main()
-  .then(() => process.exit(0))
-  .catch((err) => {
-    console.error(err);
-    process.exit(1);
-  });
+runMigrationBatch(FIXES);
