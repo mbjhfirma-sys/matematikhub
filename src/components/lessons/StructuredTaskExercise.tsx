@@ -10,6 +10,8 @@ import { submitInteractiveExercise } from "@/lib/lessons/content-block-actions";
 import type { ClientInteractiveExerciseContent } from "@/lib/lessons/content-blocks";
 import type { GradedResult } from "@/components/lessons/GradedBlockSteps";
 import type { GradeOutcome } from "@/lib/curriculum-pipeline/answer-kinds";
+import { NumberLineDiagram } from "@/components/lessons/NumberLineDiagram";
+import { parseNumberLineMovementPrompt } from "@/lib/lessons/parse-numberline-prompt";
 
 // Danish decimal convention — a class-wide (static) setting, not per-
 // instance; harmless to set again if EquationStepsExercise.tsx already has.
@@ -58,12 +60,42 @@ const COMPONENT_KEY_LABELS_DA: Record<string, string> = {
   cas: "CAS-opgave",
 };
 
-// A generic multi-field renderer, not yet a bespoke visual per
-// componentKey ("balance", "sort", "graph", "triangle"...) — 23 distinct
-// component_keys exist in the supplied curriculum package; this proves the
-// grading/completion pipeline works end-to-end on real content first,
-// exactly the "prove it narrow and real before building it broad" pattern
-// this session has used throughout. Richer per-component visuals (an
+/**
+ * Engineering-efficiency-and-architecture-correction directive §1: reuse
+ * the SAME `NumberLineDiagram` the dynamically-generated
+ * number-line.integer-arithmetic.v1 widget already renders with, rather
+ * than building a second number-line component for this static content —
+ * these legacy blocks have no structured params, only the Danish
+ * `promptDa` prose a human/import script originally wrote, so
+ * `parseNumberLineMovementPrompt` extracts a diagram's worth of params
+ * from the one consistent template most "numberline" content actually
+ * follows. Returns `null` (no visual, current/prior behavior) for a
+ * prompt that doesn't match — never a guessed or partially-wrong diagram.
+ * Extend this per componentKey only once a SAFE, reliable extraction
+ * exists for it — "balance"/"graph"/"geometry" content was checked
+ * directly and does not share "numberline"'s single consistent template,
+ * so it is correctly left as a documented follow-up, not forced here.
+ */
+function ComponentVisualAid({ componentKey, promptDa, revealMovement }: { componentKey: string; promptDa: string; revealMovement: boolean }) {
+  if (componentKey === "numberline") {
+    const sequence = parseNumberLineMovementPrompt(promptDa);
+    if (sequence) {
+      return (
+        <div className="overflow-hidden rounded-xl border border-neutral-200 p-3 dark:border-neutral-800">
+          <NumberLineDiagram params={{ template: "sequence", ...sequence }} revealMovement={revealMovement} />
+        </div>
+      );
+    }
+  }
+  return null;
+}
+
+// A generic multi-field renderer for everything `ComponentVisualAid`
+// above does not (yet) recognize — 23 distinct component_keys exist in
+// the supplied curriculum package; this proves the grading/completion
+// pipeline works end-to-end on real content first, exactly the "prove it
+// narrow and real before building it broad" pattern this session has
+// used throughout. Richer per-component visuals beyond "numberline" (an
 // actual two-pan balance, a draggable sort, a live graph) are a real,
 // scoped follow-up, not done here.
 //
@@ -165,6 +197,7 @@ export function StructuredTaskExercise({
     <div className="flex flex-col gap-4">
       <ExerciseLabel label={COMPONENT_KEY_LABELS_DA[content.componentKey] ?? "Opgave"} />
       <p className="font-medium text-neutral-900 dark:text-white">{content.promptDa}</p>
+      <ComponentVisualAid componentKey={content.componentKey} promptDa={content.promptDa} revealMovement={isComplete} />
 
       {isComplete ? (
         explanationDa && <FeedbackLine isCorrect text={explanationDa} />
