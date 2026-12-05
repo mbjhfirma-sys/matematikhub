@@ -62,6 +62,8 @@ import { functionModelDomainBoundaryFamily } from "./function-model-domain";
 import { linearFunctionSlopeFromPointsFamily } from "./linear-function-slope";
 import { linearFunctionInterceptFromPointFamily } from "./linear-function-intercept";
 import { linearFunctionReadGraphFamily } from "./linear-function-read-graph";
+import { linearFunctionZeroFamily } from "./linear-function-zero";
+import { linearFunctionPointOnGraphFamily } from "./linear-function-point-on-graph";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- heterogeneous over each family's own TParams/TAnswerKey, same necessity as registry.ts's own map.
 const ALL_FAMILIES: ExerciseFamilyDefinition<any, any>[] = [
@@ -144,6 +146,8 @@ const ALL_FAMILIES: ExerciseFamilyDefinition<any, any>[] = [
   linearFunctionSlopeFromPointsFamily,
   linearFunctionInterceptFromPointFamily,
   linearFunctionReadGraphFamily,
+  linearFunctionZeroFamily,
+  linearFunctionPointOnGraphFamily,
 ];
 
 /** Side-effect import point — every registered family is wired in here,

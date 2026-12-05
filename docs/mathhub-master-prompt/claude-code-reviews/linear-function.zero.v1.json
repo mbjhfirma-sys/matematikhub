@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "familyId": "linear-function.zero.v1",
+  "generatorVersion": "linear-function-zero-v1",
+  "contentHash": "55edaf0ef61a95a3ded64e95e8fe0a4775c92664536272cf7baccb4726b619e3",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": ["HF-MAT-C-10-13"],
+  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
+  "reviewer": {
+    "kind": "claude_code_session",
+    "model": "claude-sonnet-5"
+  },
+  "findings": [
+    {
+      "criterion": "manuskript-sammenhæng",
+      "severity": "ok",
+      "note": "Lektionens eneste navngivne mål er at løse ax+b=0 for x=-b/a og forstå det som grafens skæring med x-aksen. Familien tester netop dette: forskriften f(x)=ax+b opgives, eleven skal finde nulpunktet. a konstrueres til aldrig at være 0, matcher manuskriptets eksplicitte undtagelse (en konstant funktion ≠0 har intet nulpunkt)."
+    },
+    {
+      "criterion": "dansk sprogkvalitet",
+      "severity": "ok",
+      "note": "'Bestem nulpunktet for funktionen f(x) = ...' er klar, naturlig opgavetekst, samme register som de øvrige linear-function.*-familier."
+    },
+    {
+      "criterion": "notation",
+      "severity": "blocking",
+      "note": "Første udkast af lineLabel() viste a=1/a=-1 som '1x'/'-1x' (fx 'f(x) = 1x + 2'), hvilket er ukorrekt matematisk notation (koefficienten 1 skrives aldrig ud). Rettet under reviewet: tilføjet coefficientTerm() der giver 'x'/'−x' for a=±1, brugt konsekvent i både prompt og forklaring. Verificeret efter rettelsen med direkte preview af flere seeds, inklusive a=1 og a=-6.",
+      "status": "fixed_during_review"
+    },
+    {
+      "criterion": "hint-kvalitet",
+      "severity": "ok",
+      "note": "Peger på metoden (sæt =0, isolér x) uden at afsløre facit."
+    }
+  ],
+  "mathVerificationSnapshot": {
+    "passed": true,
+    "samplesChecked": 84,
+    "hasIndependentReferenceCheck": true,
+    "boundaryCasesChecked": 3,
+    "mathVerificationStatus": "verified"
+  },
+  "verdict": "approve",
+  "summary": "Dækker lektionens eneste navngivne mål (nulpunkt for en lineær funktion, x=-b/a) korrekt. Et reelt notationsproblem (koefficienten 1 vist ud) blev fundet og rettet under dette review, ikke efterladt.",
+  "knownLimitations": [],
+  "reviewedAt": "2026-12-05T00:00:00.000Z"
+}

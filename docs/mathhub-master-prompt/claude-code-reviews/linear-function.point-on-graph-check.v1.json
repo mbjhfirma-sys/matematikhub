@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "familyId": "linear-function.point-on-graph-check.v1",
+  "generatorVersion": "linear-function-point-on-graph-v1",
+  "contentHash": "9e5828bbe835e4a3c7f93ee7387a2c97dd8afa5ddb4e9bc0561428f75e8a4bac",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": ["HF-MAT-C-10-15"],
+  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
+  "reviewer": {
+    "kind": "claude_code_session",
+    "model": "claude-sonnet-5"
+  },
+  "findings": [
+    {
+      "criterion": "manuskript-sammenhæng",
+      "severity": "ok",
+      "note": "Lektionens mål er at undersøge, om et punkt ligger på grafen, ved at indsætte x-koordinaten i forskriften og sammenligne med y-koordinaten — præcis det manuskriptets egen metode beskriver ('generel regel: et punkt (x0,y0) ligger på grafen for f, hvis og kun hvis f(x0)=y0'). Designet er bevidst parallelt med linear-equation.verify-solution.v1 (HF-MAT-C-05-10): eleven bedes beregne f(x0) (den faktisk gradbare værdi), ikke afgive et ja/nej-skøn direkte — konklusionen 'ligger/ligger ikke på grafen' står i forklaringen, afledt af sammenligningen. Omkring halvdelen af instanserne har et punkt, der faktisk ligger på grafen, og halvdelen et nærliggende forkert punkt, matcher manuskriptets egne to eksempler (A ligger på grafen, B gør ikke)."
+    },
+    {
+      "criterion": "dansk sprogkvalitet",
+      "severity": "ok",
+      "note": "Opgavetekst og forklaring er klar og i samme register som linear-equation.verify-solution.v1's egen 'ER/ER IKKE en løsning'-formulering."
+    },
+    {
+      "criterion": "notation",
+      "severity": "blocking",
+      "note": "Første udkast brugte lineLabel(...).replace('x', ...) til at bygge substitutionstrinnet, hvilket gav ukorrekt/uklar notation for a=±1 ('f(-8) = 1·-8 + 3' i stedet for 'f(-8) = (-8) + 3', og manglende parentes om negativt x0 ved multiplikation med |a|≥2, fx '-4·-6' i stedet for '-4·(-6)' — samme type dobbelt-fortegn-problem linear-function-slope.ts's egen buildExplanationDa allerede retter for subtraktion). Rettet under reviewet: ny substitutedTerm()-hjælpefunktion håndterer a=1, a=-1 og |a|≥2 hver for sig, med parentes om negativt x0 i alle tilfælde. Verificeret efter rettelsen med direkte preview af flere seeds, inklusive a=1, a=-1 og negativt x0.",
+      "status": "fixed_during_review"
+    },
+    {
+      "criterion": "hint-kvalitet",
+      "severity": "ok",
+      "note": "Peger på metoden (indsæt x-koordinat, beregn, sammenlign) uden at afsløre facit eller konklusionen."
+    }
+  ],
+  "mathVerificationSnapshot": {
+    "passed": true,
+    "samplesChecked": 83,
+    "hasIndependentReferenceCheck": true,
+    "boundaryCasesChecked": 2,
+    "mathVerificationStatus": "verified"
+  },
+  "verdict": "approve",
+  "summary": "Dækker lektionens eneste navngivne mål (undersøge om et punkt ligger på en lineær funktions graf, via f(x0) vs. y0) korrekt, med samme bevist design som den analoge linear-equation.verify-solution.v1. Et reelt notationsproblem med substitution af negative tal blev fundet og rettet under dette review.",
+  "knownLimitations": [],
+  "reviewedAt": "2026-12-05T00:00:00.000Z"
+}
