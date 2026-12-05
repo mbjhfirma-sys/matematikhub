@@ -11,6 +11,14 @@ import { verifyNumericExpressionValue } from "../quality/reference-checks";
  * NOT the y-intercept itself, isolate b from f(x) = ax + b. x is never
  * generated as 0, since that would trivially give b = y without needing
  * the substitution step this lesson actually teaches.
+ *
+ * Also supports HF-MAT-C-10-08 ("Beregning af begyndelsesværdien"): that
+ * lesson's manuscript teaches the identical back-substitution step as a
+ * reinforcement right before HF-MAT-C-10-09/10-10 compose it into
+ * "determine the whole forskrift". Appended at the END of
+ * supportedLessonCodes deliberately — computeFamilyContentHash only
+ * hashes supportedLessonCodes[0]'s lesson context, so this stays additive
+ * and does not disturb the existing HF-MAT-C-10-03 approval.
  */
 
 const MAX_GENERATION_ATTEMPTS = 20;
@@ -39,7 +47,7 @@ function validateParams(params: InterceptFromPointParams): string[] {
 export const linearFunctionInterceptFromPointFamily: ExerciseFamilyDefinition<InterceptFromPointParams, DecimalField> = {
   familyId: "linear-function.intercept-from-point.v1",
   generatorVersion: "linear-function-intercept-from-point-v1",
-  supportedLessonCodes: ["HF-MAT-C-10-03"],
+  supportedLessonCodes: ["HF-MAT-C-10-03", "HF-MAT-C-10-08"],
   requiredConcepts: ["begyndelsesvaerdi", "indsaettelse-i-forskrift"],
   initialStage: "answer",
   pedagogicalPurpose: ["independent_practice"],

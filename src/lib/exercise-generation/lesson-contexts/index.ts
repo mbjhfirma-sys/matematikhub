@@ -79,9 +79,24 @@ import ctx_hf_mat_c_09_10 from "./hf-mat-c-09-10";
 import ctx_hf_mat_c_09_11 from "./hf-mat-c-09-11";
 import ctx_hf_mat_c_09_12 from "./hf-mat-c-09-12";
 import ctx_hf_mat_c_09_13 from "./hf-mat-c-09-13";
+import ctx_hf_mat_c_10_01 from "./hf-mat-c-10-01";
 import ctx_hf_mat_c_10_02 from "./hf-mat-c-10-02";
 import ctx_hf_mat_c_10_03 from "./hf-mat-c-10-03";
+import ctx_hf_mat_c_10_04 from "./hf-mat-c-10-04";
 import ctx_hf_mat_c_10_05 from "./hf-mat-c-10-05";
+import ctx_hf_mat_c_10_06 from "./hf-mat-c-10-06";
+import ctx_hf_mat_c_10_07 from "./hf-mat-c-10-07";
+import ctx_hf_mat_c_10_08 from "./hf-mat-c-10-08";
+import ctx_hf_mat_c_10_09 from "./hf-mat-c-10-09";
+import ctx_hf_mat_c_10_10 from "./hf-mat-c-10-10";
+import ctx_hf_mat_c_10_11 from "./hf-mat-c-10-11";
+import ctx_hf_mat_c_10_12 from "./hf-mat-c-10-12";
+import ctx_hf_mat_c_10_13 from "./hf-mat-c-10-13";
+import ctx_hf_mat_c_10_14 from "./hf-mat-c-10-14";
+import ctx_hf_mat_c_10_15 from "./hf-mat-c-10-15";
+import ctx_hf_mat_c_10_16 from "./hf-mat-c-10-16";
+import ctx_hf_mat_c_10_17 from "./hf-mat-c-10-17";
+import ctx_hf_mat_c_10_18 from "./hf-mat-c-10-18";
 import ctx_hf_mat_c_17_07 from "./hf-mat-c-17-07";
 
 /** One registered record per lesson that has a manuscript-aligned lesson
@@ -172,9 +187,24 @@ const LESSON_CONTEXTS: Record<string, ExerciseLessonContext> = {
   "HF-MAT-C-09-11": ctx_hf_mat_c_09_11,
   "HF-MAT-C-09-12": ctx_hf_mat_c_09_12,
   "HF-MAT-C-09-13": ctx_hf_mat_c_09_13,
+  "HF-MAT-C-10-01": ctx_hf_mat_c_10_01,
   "HF-MAT-C-10-02": ctx_hf_mat_c_10_02,
   "HF-MAT-C-10-03": ctx_hf_mat_c_10_03,
+  "HF-MAT-C-10-04": ctx_hf_mat_c_10_04,
   "HF-MAT-C-10-05": ctx_hf_mat_c_10_05,
+  "HF-MAT-C-10-06": ctx_hf_mat_c_10_06,
+  "HF-MAT-C-10-07": ctx_hf_mat_c_10_07,
+  "HF-MAT-C-10-08": ctx_hf_mat_c_10_08,
+  "HF-MAT-C-10-09": ctx_hf_mat_c_10_09,
+  "HF-MAT-C-10-10": ctx_hf_mat_c_10_10,
+  "HF-MAT-C-10-11": ctx_hf_mat_c_10_11,
+  "HF-MAT-C-10-12": ctx_hf_mat_c_10_12,
+  "HF-MAT-C-10-13": ctx_hf_mat_c_10_13,
+  "HF-MAT-C-10-14": ctx_hf_mat_c_10_14,
+  "HF-MAT-C-10-15": ctx_hf_mat_c_10_15,
+  "HF-MAT-C-10-16": ctx_hf_mat_c_10_16,
+  "HF-MAT-C-10-17": ctx_hf_mat_c_10_17,
+  "HF-MAT-C-10-18": ctx_hf_mat_c_10_18,
   "HF-MAT-C-17-07": ctx_hf_mat_c_17_07,
 };
 

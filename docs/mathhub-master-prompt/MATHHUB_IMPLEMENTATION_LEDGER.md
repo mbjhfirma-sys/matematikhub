@@ -4140,12 +4140,68 @@ genuinely different kind of effort than "fix one more representative lesson":
    not an oversight. HF-MAT-C-05-12 ("Ligningsløsning med CAS") is the one chapter 05/06 lesson
    still NOT converted: its own lesson context's `compatibleFamilyIds`
    (`linear-equation.cas-workflow.v1`) names a family that was never actually built — see the
-   Known Limitations Backlog's new entry below. Extend the now-proven representative-lesson
-   pattern to the other ~245 lessons — the next most direct continuations are the lessons needing
-   lesson-context authorship from scratch (HF-MAT-C-10-01, 14-01, 14-13, 21-01, 22-01), or a fresh
-   survey of chapters 08–24 for more lessons sharing the exact same safe generic-template shape
-   this batch's own discovery script checked for (approved family, 1 "Løst eksempel" + 6
-   "Selvstændig opgave N" blocks, zero completions on either).
+   Known Limitations Backlog's new entry below.
+
+   **A full discovery pass across chapters 07–09 (the ones with full lesson-context coverage but
+   no Priority G batch yet) found ZERO further generic-filler candidates** — not because those
+   chapters are done, but because of a real distinction the discovery script surfaced directly:
+   Priority G's "generic filler → real content" pattern only ever applies to a lesson that was
+   already seeded with the OLD generic block structure (1 "Løst eksempel" + 6 "Selvstændig opgave
+   N"). Every lesson in 07/08/09 other than the already-migrated representative lessons
+   (07-01/02, 08-02, 09-01) has ONLY a `video` block — it was never seeded with that generic
+   structure at all (confirmed via `tools/curriculum-pipeline/status-report.ts`: 226 of 287
+   lessons are still pipeline-stage "unprocessed", 60 "published", 1 "awaiting_review"). So
+   "survey chapters 08–24 for remaining generic filler" (this directive's own Priority 1) comes up
+   empty by construction for any chapter whose lessons were never seeded — the real remaining work
+   for those ~226 lessons is authoring their lesson context + building/connecting a real family +
+   generating and reviewing their FIRST real content, not converting existing filler.
+
+   **Chapter 10 ("Lineære funktioner") now has lesson-context authorship for all 18 lessons**
+   (was 3/18: HF-MAT-C-10-02/03/05). The 15 new records (HF-MAT-C-10-01, 04, 06, 07, 08, 09, 10,
+   11–18) were extracted directly from their real manuscripts
+   (`tools/data/hf-matematik-c-287.json`). Two of them reuse an EXISTING, already-approved family
+   rather than naming a new one — a genuine "reuse before creating" finding, not a guess:
+   - HF-MAT-C-10-06 ("Beregning af hældningskoefficient ud fra to punkter") reuses
+     `linear-function.slope-from-points.v1` (HF-MAT-C-10-02's family) — its `buildPromptDa`/
+     `buildExplanationDa` already present exactly this lesson's topunktsformlen skill with the
+     x1/y1/x2/y2 index notation this lesson introduces by name.
+   - HF-MAT-C-10-08 ("Beregning af begyndelsesværdien") reuses
+     `linear-function.intercept-from-point.v1` (HF-MAT-C-10-03's family) — its own manuscript
+     teaches the identical back-substitution step as a deliberate reinforcement before
+     HF-MAT-C-10-09/10 compose it into the full-equation lessons.
+
+   Both families' `supportedLessonCodes` arrays were extended (appended, not replaced — see
+   `src/lib/exercise-generation/families/linear-function-slope.ts` and
+   `linear-function-intercept.ts`) and verified to keep `getFamilyApprovalStatus` returning
+   `"approved"` for both: `computeFamilyContentHash` only ever hashes
+   `supportedLessonCodes[0]`'s own lesson context, so appending at the end is provably additive
+   and does not require re-review. **HF-MAT-C-10-06 and HF-MAT-C-10-08 are therefore now eligible
+   for real content generation with zero further family work** — the next concrete step for
+   those two specifically is generating and seeding their actual `interactive_exercise`/worked-
+   example/knowledge-check blocks (the same kind of per-lesson content-authorship step the
+   `seed-*.ts`/representative-lesson scripts already did for other lessons), not more family or
+   context work.
+
+   The other 13 chapter-10 lessons (01, 04, 07, 09, 10, 11, 12, 13, 14, 15, 16, 17, 18) each name a
+   new, not-yet-built family in their `compatibleFamilyIds` (expected/fine per
+   `check-lesson-contexts.ts` — see its "Compatible family IDs named but not yet built" output);
+   each context file's own doc comment records the reasoning for why it isn't reusing an existing
+   family. HF-MAT-C-10-07 ("Bevis for topunktsformlen") is flagged distinctly: it is a proof/
+   derivation lesson, not a numeric-drill lesson, and needs a step-justification-style family
+   design, not a generic parametrized generator.
+
+   `check-lesson-contexts.ts` confirms chapter 10 at 18/18 with zero inconsistencies; `npx tsc
+   --noEmit`, `npm run lint`, `npm test` (614/614) and `npm run build` all stay clean after this
+   change (pure addition — no existing family's generation logic or approval was altered).
+
+   Extend the now-proven lesson-context-authorship pattern to the other ~230 lessons still
+   missing one — chapter 17 ("Trigonometri") is the next partially-started chapter (1/20:
+   HF-MAT-C-17-07), or author chapter 14/21/22's first lessons (HF-MAT-C-14-01, 14-13, 21-01,
+   22-01) named by earlier sessions. Then build the 13 new families chapter 10 now names (several
+   are small, single-concept, low-risk builds closely matching an existing family's own shape —
+   HF-MAT-C-10-13's `linear-function.zero.v1` and HF-MAT-C-10-15's
+   `linear-function.point-on-graph-check.v1` in particular), and only then generate+seed each
+   lesson's first real content.
 6. **Priority H — Visualization Studio improvements**: the admin workbench exists (editable
    seeds, animation playback, misconception simulation, coverage reporting already present per
    its own earlier ledger entry) — editable difficulty/subject/visualization-type filters and
@@ -4508,3 +4564,96 @@ touch, e.g. HF-MAT-C-05-03, 05-06, 05-12, 07-02) and no new failure from this ba
 reflect six batches done (38 lessons total) and the new next-continuation options, per this
 ledger's own established convention of keeping that section current regardless of its physical
 position in the file.
+
+## Continuous autonomous session — chapters 07–09 discovery pass (zero new candidates, with a
+## real reason) and full chapter 10 lesson-context authorship (18/18, two family-reuse findings)
+
+Resumed per the standing "MATHHUB — CONTINUOUS AUTONOMOUS DEVELOPMENT" directive's own priority
+list: (1) survey chapters 08–24 for remaining generic filler, (2) author missing lesson contexts,
+(3) implement missing families and connect them. Also granted, per this same directive: standing
+authorization in `CLAUDE.md` to commit and push verified work without asking each time (see that
+file's "Standing safety rules for this repository" section, dated 2026-12-05) — this and the next
+several ledger entries are committed/pushed under that authorization, not asked about individually.
+
+**Step 1 — chapters 07–09 filler survey.** Ran a direct discovery script (registers all families,
+checks each lesson's own block shape and family-approval status against the live database) across
+every lesson in chapters 07, 08 and 09 — the three chapters with full lesson-context coverage that
+had not yet had a Priority G batch. Result: zero candidates. Every lesson other than the four
+already-migrated representative lessons (HF-MAT-C-07-01/02, 08-02, 09-01) has ONLY a `video`
+content block — never seeded with the generic "Løst eksempel + 6 Selvstændig opgave" structure
+Priority G converts. `tools/curriculum-pipeline/status-report.ts` confirms the platform-wide
+picture: of 287 lessons, 226 are pipeline-stage "unprocessed" (video only), 60 "published", 1
+"awaiting_review" — Priority G's own conversion pattern can only ever apply to a lesson that
+already has the old generic structure, which is a small, specific subset of "published", not most
+of "unprocessed". This is a real, verified finding, not an abandoned search — it redirects
+Priority 1 of the new directive (there is no more filler to survey for in 07–24 under the current
+definition) toward Priorities 2–3 (contexts and families) as the actually-productive path for the
+226 unprocessed lessons.
+
+**Step 2 — chapter 10 lesson-context authorship.** `tools/curriculum-pipeline/check-lesson-
+contexts.ts` showed chapter 10 ("Lineære funktioner") at 3/18 (HF-MAT-C-10-02, 10-03, 10-05 only).
+Authored the other 15 (HF-MAT-C-10-01, 04, 06, 07, 08, 09, 10, 11, 12, 13, 14, 15, 16, 17, 18)
+directly from their real manuscripts in `tools/data/hf-matematik-c-287.json`
+(`laeringsmaal`/`manuskrift` fields — the same source every other lesson context in this codebase
+is extracted from), following the exact schema and doc-comment convention the three existing
+chapter-10 files already establish. `sourceStatus: "manuscript_aligned"`, `reviewStatus:
+"ai_extracted"` on all 15 — no independent human educator review has happened, and none of these
+should be flipped to `"human_reviewed"` without that review actually occurring.
+
+Two genuine family-reuse findings came out of this pass, not assumptions:
+- **HF-MAT-C-10-06** ("Beregning af hældningskoefficient ud fra to punkter") teaches the exact
+  same computation `linear-function.slope-from-points.v1` (HF-MAT-C-10-02's own family) already
+  generates — two coordinate points, `a=(y2-y1)/(x2-x1)` — down to the same x1/y1/x2/y2 index
+  notation already used in that family's `buildExplanationDa`.
+- **HF-MAT-C-10-08** ("Beregning af begyndelsesværdien") teaches the exact same back-substitution
+  step `linear-function.intercept-from-point.v1` (HF-MAT-C-10-03's own family) already generates —
+  given a and one point, isolate b — as a deliberate curriculum reinforcement right before
+  HF-MAT-C-10-09/10 compose it into "determine the whole forskrift".
+
+Both families' `supportedLessonCodes` arrays were extended by APPENDING the new catalogue code
+(never replacing the original), specifically because `computeFamilyContentHash`
+(`src/lib/exercise-generation/content-hash.ts`) only ever reads `supportedLessonCodes[0]`'s own
+lesson context when computing the hash it compares against a recorded approval — appending at the
+end provably cannot change the hash for the already-approved lesson, confirmed empirically (both
+families still report `getFamilyApprovalStatus(...) === "approved"` after the change, for their
+original generatorVersion, with no new approval row written). This means **HF-MAT-C-10-06 and
+HF-MAT-C-10-08 are immediately eligible for real content generation** — no family-building or
+re-review work stands between them and a real `interactive_exercise` block, unlike every other
+newly-contexted lesson in this batch.
+
+The other 13 chapter-10 lessons each name a new, not-yet-built family (expected/fine per
+`check-lesson-contexts.ts`, same convention as HF-MAT-C-09-01/09-02/05-03/05-12's own pre-existing
+not-yet-built family references): `linear-function.define-from-context.v1` (10-01),
+`classify-monotonicity.v1` (10-04), `two-point-formula-proof.v1` (10-07, deliberately flagged as a
+proof/derivation lesson needing a step-justification design, not a numeric generator),
+`equation-from-two-points.v1` (10-09), `equation-from-slope-point.v1` (10-10),
+`graph-from-equation.v1` (10-11), `rate-of-change.v1` (10-12), `zero.v1` (10-13),
+`parallel-line.v1` (10-14), `point-on-graph-check.v1` (10-15), `intersection-point.v1` (10-16),
+`model-from-context.v1` (10-17), `compare-models.v1` (10-18). Each context file's own doc comment
+records why that specific lesson was NOT folded into an existing family (either a genuinely
+different answer shape — e.g. 10-09/10-10 require the full forskrift, not a single number — or a
+genuinely different prompt framing needed to test the lesson's own specific concept, e.g. 10-14's
+"parallel ⟹ same a" reasoning).
+
+`src/lib/exercise-generation/lesson-contexts/index.ts` was updated (15 new imports + map entries,
+alphabetically placed, no existing entry touched) since nothing currently regenerates it
+automatically from a directory listing in this flow.
+
+No family's generation logic, prompt text, or explanation text was changed — only
+`supportedLessonCodes` arrays (additive, hash-stable, verified above) and 15 brand-new lesson-
+context files. No database writes of any kind occurred in this step (lesson contexts are
+code-only, validated by `lessonContextSchema.parse` at import time).
+
+Verification performed: `check-lesson-contexts.ts` — chapter 10 now 18/18, zero inconsistencies,
+all 287-lesson-manifest cross-checks still pass; `npx tsc --noEmit` clean; `npm run lint` clean
+(same pre-existing, untouched `.tmp/` hits as every prior session); `npm test` 614/614 passing
+(unchanged — no family behavior changed); `npm run build` clean. `npm run test:e2e:isolated` was
+not re-run for this step, since it touches no database row and no runtime code path a student
+session exercises differently (a lesson context only matters once a family is actually wired to
+generate against it, which chapter 10's 15 new lessons are not yet).
+
+**`## Exact next development action`'s own Priority G item (above) was updated in place again**
+to record both findings and the concrete next steps: seed real content for HF-MAT-C-10-06/10-08
+(family-ready, zero further family work needed), build the 13 named-but-missing chapter 10
+families (starting with the simplest, e.g. `linear-function.zero.v1`), and continue lesson-context
+authorship into chapter 17 or chapters 11–16/18–24 next.

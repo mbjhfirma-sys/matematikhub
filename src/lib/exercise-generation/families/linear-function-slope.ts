@@ -10,6 +10,15 @@ import { verifyNumericExpressionValue } from "../quality/reference-checks";
  * this generates two concrete points on a line of a KNOWN integer slope
  * (constructed from a, not the other way around, so the slope is always
  * exact, never a messy fraction) and asks the student to recover a.
+ *
+ * Also supports HF-MAT-C-10-06 ("Beregning af hældningskoefficient ud fra
+ * to punkter"): that lesson's own manuscript teaches the identical
+ * computation (topunktsformlen a=(y2-y1)/(x2-x1) from two coordinate
+ * points), and this family's buildPromptDa/buildExplanationDa already
+ * present it exactly that way. Appended at the END of
+ * supportedLessonCodes deliberately — computeFamilyContentHash only
+ * hashes supportedLessonCodes[0]'s lesson context, so this stays additive
+ * and does not disturb the existing HF-MAT-C-10-02 approval.
  */
 
 const MAX_GENERATION_ATTEMPTS = 20;
@@ -39,7 +48,7 @@ function validateParams(params: SlopeFromPointsParams): string[] {
 export const linearFunctionSlopeFromPointsFamily: ExerciseFamilyDefinition<SlopeFromPointsParams, DecimalField> = {
   familyId: "linear-function.slope-from-points.v1",
   generatorVersion: "linear-function-slope-from-points-v1",
-  supportedLessonCodes: ["HF-MAT-C-10-02"],
+  supportedLessonCodes: ["HF-MAT-C-10-02", "HF-MAT-C-10-06"],
   requiredConcepts: ["haeldningskoefficient", "aendring-pr-x-enhed"],
   initialStage: "answer",
   pedagogicalPurpose: ["independent_practice"],

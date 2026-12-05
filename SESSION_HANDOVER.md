@@ -5,9 +5,11 @@ else in `docs/mathhub-master-prompt/` is historical detail — reuse it, don't r
 don't trust its headline numbers over this file or `MATHHUB_IMPLEMENTATION_LEDGER.md`'s own
 latest entries, which are the two living documents updated every session.
 
-Last verified: **2026-12-05**, after commit `5183970` — Priority G batches 5–6 (chapters 05–06 +
-HF-MAT-C-07-01) applied directly to the database; the two new migration scripts
-(`tools/curriculum-pipeline/migrate-batch-g5.ts`, `migrate-batch-g6.ts`) are not yet committed.
+Last verified: **2026-12-05**, after commit `74f5f9a` — Priority G batches 5–6 (chapters 05–06 +
+HF-MAT-C-07-01) applied to the database, plus a standing authorization added to `CLAUDE.md` to
+commit/push verified work without asking each time — and a further, same-day commit adding full
+lesson-context authorship for chapter 10 ("Lineære funktioner", 18/18, up from 3/18) after a
+discovery pass found zero remaining Priority G filler candidates in chapters 07–09.
 
 ## What this is
 
@@ -78,6 +80,25 @@ resume safely. Go deeper only when investigating something a tail section refere
   (aggregate counts) — there is no committed per-chapter script; write one from
   `getLessonPipelineStage` (`src/lib/curriculum-pipeline/status.ts`) joined against `chapters` if
   you need the breakdown again.
+  **A direct discovery pass across chapters 07/08/09 (full lesson-context coverage, no Priority G
+  batch yet) found that every lesson in them besides the four already-migrated representative
+  lessons has ONLY a `video` block — never seeded with Priority G's generic template at all. So
+  Priority G's own conversion pattern has nothing left to find there**, and the real path forward
+  for the 226 "unprocessed" lessons platform-wide is lesson-context authorship + new families +
+  first-time content generation, not filler conversion.
+- **Lesson-context coverage** (a separate, code-only axis from the table above —
+  `tools/curriculum-pipeline/check-lesson-contexts.ts`): **99/287** lessons now have an authored
+  `ExerciseLessonContext` record (up from 84). Chapters 01–09 are each fully covered; chapter 10
+  ("Lineære funktioner") is now also fully covered (18/18, up from 3/18 — HF-MAT-C-10-01, 04, 06,
+  07, 08, 09, 10, 11–18 newly authored this session, straight from their real manuscripts in
+  `tools/data/hf-matematik-c-287.json`). Chapter 17 ("Trigonometri") remains the next
+  partially-covered chapter (1/20). Having a lesson context does NOT mean a lesson is "published"
+  above — a context only becomes useful once a real, approved family is actually wired to it and
+  real content is generated; two of chapter 10's 15 new contexts (HF-MAT-C-10-06, 10-08) reuse an
+  already-approved existing family and are therefore immediately eligible for that next step with
+  zero further family work, the other 13 each still need a new family built first (see the
+  ledger's own chapter-10 entry for exactly which family id maps to which lesson, and why each was
+  not folded into an existing one).
 
 ## Safety requirements (do not relearn these the hard way)
 
@@ -146,20 +167,30 @@ For anything not listed here, grep the ledger's section headers (`grep -n "^#" d
 This mirrors the ledger's own `## Exact next development action` section (kept current there;
 re-check it before starting in case a later session already updated it):
 
-1. **Priority G curriculum migration** (highest-leverage, proven pattern) — **chapters 05 and 06
-   plus HF-MAT-C-07-01 are now done** (batches 5–6, `migrate-batch-g5.ts`/`migrate-batch-g6.ts`,
-   15 lessons; see the ledger's own "Priority G, fifth and sixth batch" entry for the full
-   honest breakdown of why this was 15, not the previously-estimated 21: HF-MAT-C-05-07/08/09
-   already had real hand-built content, and HF-MAT-C-05-12 is blocked on a never-built family —
-   now tracked as Known Limitations Backlog item 12). Six batches done, 38 lessons total. Next
-   continuation: the lessons needing lesson-context authorship from scratch (HF-MAT-C-10-01,
-   14-01, 14-13, 21-01, 22-01), or a fresh database survey of chapters 08–24 for more lessons
-   sharing the exact same safe generic-template shape (approved family, 1 "Løst eksempel" + 6
-   "Selvstændig opgave N" blocks, zero completions on either — write a discovery script the same
-   way this batch did rather than trusting an old estimate). Use
-   `tools/curriculum-pipeline/migrate-batch-g*.ts` as the template. The two new scripts from this
-   batch are gitignored nowhere but are not yet committed — commit them (and this documentation
-   update) together if/when asked to.
+1. **Priority G curriculum migration — the filler-conversion pattern is now exhausted for
+   chapters 01–09.** Six batches done, 38 lessons total (chapters 01–06 + HF-MAT-C-07-01). A
+   direct discovery pass across chapters 07/08/09 found **zero further candidates**: every
+   lesson there besides the four already-migrated representative ones has only a `video` block,
+   never seeded with the generic template Priority G converts — there is nothing left to survey
+   for in that chapter range under this pattern. Don't re-run the chapters-08–24 filler survey
+   without first checking a chapter's own lesson-context coverage and block shape directly; most
+   of the 226 "unprocessed" lessons were never seeded with filler in the first place.
+   **New, more productive next steps, in order:**
+   - Seed real content for **HF-MAT-C-10-06 and HF-MAT-C-10-08** — both now have an approved,
+     already-built family wired to them (`linear-function.slope-from-points.v1` and
+     `linear-function.intercept-from-point.v1` respectively, extended this session) and a real
+     lesson context; no further family work is needed, only the generation+review+publish step
+     itself (see how the `seed-*.ts`/representative-lesson scripts did this for other lessons).
+   - Build the 13 new, currently-unbuilt exercise families chapter 10's lesson contexts now name
+     (`linear-function.zero.v1` and `.point-on-graph-check.v1` are the simplest, single-concept
+     starting points; `.two-point-formula-proof.v1` for HF-MAT-C-10-07 needs a step-justification
+     design, not a numeric generator — see that lesson's own context file for why).
+   - Continue lesson-context authorship into chapter 17 ("Trigonometri", 1/20) or chapters
+     11–16/18–24 (zero coverage), the same way chapter 10 was just done — read each lesson's real
+     `manuskrift`/`laeringsmaal` in `tools/data/hf-matematik-c-287.json` directly, don't invent
+     content.
+   `tools/curriculum-pipeline/migrate-batch-g*.ts` remains the template for converting filler
+   WHERE it genuinely still exists (confirmed, not assumed, via a direct discovery script first).
 2. **Mathematical rendering optimization directive** — remaining surfaces not yet covered:
    Formelsamling, Exercise Studio, Visualization Studio, mock-exam/round/oral-exam/placement
    runners, Udforsk's teaching-mode widgets. Also still open: the family-level fraction primitive,
@@ -188,4 +219,7 @@ npm run test:e2e:isolated   # only after confirming TEST_DATABASE_URL is set and
 ```
 
 Run the targeted test for whatever you changed first; run the full set before committing anything
-non-trivial. Commit and push only when the user explicitly asks for it.
+non-trivial. **Standing authorization (CLAUDE.md, 2026-12-05): commit and push verified,
+forward-moving work to `main` without asking each time** — this does not cover production DB
+migrations (still need the user's explicit in-the-moment instruction) or any destructive Git
+operation (force push, history rewrite — always ask first).
