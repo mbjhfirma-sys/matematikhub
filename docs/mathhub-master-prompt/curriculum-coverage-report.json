@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-05T14:19:25.467Z",
+  "generatedAt": "2026-12-05T15:44:28.324Z",
   "notCoveredByThisReport": [
     "Danish text/notation quality (requires human or Claude-Code-review reading of the actual prompts/explanations)",
     "Whether the real interactive visual is genuinely pedagogically appropriate, not just present (requires an actual browser check)",
@@ -17,6 +17,7 @@
       ],
       "approvedFamilyId": "number-sets.classify.v1",
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "published",
       "blockTypesPresent": [
         "interactive_exercise",
@@ -37,6 +38,7 @@
       ],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "published",
       "blockTypesPresent": [
         "interactive_exercise",
@@ -59,6 +61,7 @@
       ],
       "approvedFamilyId": "basic-arithmetic.four-operations.v1",
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "published",
       "blockTypesPresent": [
         "interactive_exercise",
@@ -81,6 +84,7 @@
       ],
       "approvedFamilyId": "negative-numbers.sign-rules.v1",
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "published",
       "blockTypesPresent": [
         "interactive_exercise",
@@ -103,6 +107,7 @@
       ],
       "approvedFamilyId": "order-of-operations.evaluate.v1",
       "hasMisconceptionHook": true,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "published",
       "blockTypesPresent": [
         "interactive_exercise",
@@ -125,6 +130,7 @@
       ],
       "approvedFamilyId": "number-representations.convert.v1",
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "published",
       "blockTypesPresent": [
         "interactive_exercise",
@@ -147,6 +153,7 @@
       ],
       "approvedFamilyId": "rounding.precision.v1",
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "published",
       "blockTypesPresent": [
         "interactive_exercise",
@@ -169,6 +176,7 @@
       ],
       "approvedFamilyId": "fraction-meaning.visualize.v1",
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "published",
       "blockTypesPresent": [
         "interactive_exercise",
@@ -191,6 +199,7 @@
       ],
       "approvedFamilyId": "fraction-simplify.reduce.v1",
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "published",
       "blockTypesPresent": [
         "interactive_exercise",
@@ -213,6 +222,7 @@
       ],
       "approvedFamilyId": "fraction-arithmetic.addition.v1",
       "hasMisconceptionHook": true,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "published",
       "blockTypesPresent": [
         "interactive_exercise",
@@ -235,6 +245,7 @@
       ],
       "approvedFamilyId": "fraction-arithmetic.subtraction.v1",
       "hasMisconceptionHook": true,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "published",
       "blockTypesPresent": [
         "interactive_exercise",
@@ -257,6 +268,7 @@
       ],
       "approvedFamilyId": "fraction-arithmetic.multiplication.v1",
       "hasMisconceptionHook": true,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "published",
       "blockTypesPresent": [
         "interactive_exercise",
@@ -279,6 +291,7 @@
       ],
       "approvedFamilyId": "fraction-arithmetic.division.v1",
       "hasMisconceptionHook": true,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "published",
       "blockTypesPresent": [
         "interactive_exercise",
@@ -301,6 +314,7 @@
       ],
       "approvedFamilyId": "fraction-algebra.simplify.v1",
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "published",
       "blockTypesPresent": [
         "interactive_exercise",
@@ -323,6 +337,7 @@
       ],
       "approvedFamilyId": "power-meaning.evaluate.v1",
       "hasMisconceptionHook": true,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "published",
       "blockTypesPresent": [
         "interactive_exercise",
@@ -345,6 +360,7 @@
       ],
       "approvedFamilyId": "power-rules.simplify.v1",
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "published",
       "blockTypesPresent": [
         "interactive_exercise",
@@ -367,6 +383,7 @@
       ],
       "approvedFamilyId": "power-exponents.zero-negative.v1",
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "published",
       "blockTypesPresent": [
         "interactive_exercise",
@@ -389,6 +406,7 @@
       ],
       "approvedFamilyId": "root-meaning.square-root.v1",
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "published",
       "blockTypesPresent": [
         "interactive_exercise",
@@ -411,6 +429,7 @@
       ],
       "approvedFamilyId": "root-meaning.nth-root.v1",
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "published",
       "blockTypesPresent": [
         "interactive_exercise",
@@ -433,6 +452,7 @@
       ],
       "approvedFamilyId": "power-equations.isolate-root.v1",
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "published",
       "blockTypesPresent": [
         "interactive_exercise",
@@ -455,6 +475,7 @@
       ],
       "approvedFamilyId": "scientific-notation.convert.v1",
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "published",
       "blockTypesPresent": [
         "interactive_exercise",
@@ -477,6 +498,7 @@
       ],
       "approvedFamilyId": "algebra-basics.variable-meaning.v1",
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "published",
       "blockTypesPresent": [
         "interactive_exercise",
@@ -499,6 +521,7 @@
       ],
       "approvedFamilyId": "algebra-basics.identify-terms.v1",
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "published",
       "blockTypesPresent": [
         "interactive_exercise",
@@ -521,6 +544,7 @@
       ],
       "approvedFamilyId": "algebra-basics.combine-like-terms.v1",
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "published",
       "blockTypesPresent": [
         "interactive_exercise",
@@ -543,6 +567,7 @@
       ],
       "approvedFamilyId": "algebra-expand.distribute.v1",
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "published",
       "blockTypesPresent": [
         "interactive_exercise",
@@ -565,6 +590,7 @@
       ],
       "approvedFamilyId": "algebra-expand.negative-sign.v1",
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "published",
       "blockTypesPresent": [
         "interactive_exercise",
@@ -587,6 +613,7 @@
       ],
       "approvedFamilyId": "algebra-expand.binomial-product.v1",
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "published",
       "blockTypesPresent": [
         "interactive_exercise",
@@ -609,6 +636,7 @@
       ],
       "approvedFamilyId": "algebra-basics.substitute-value.v1",
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "published",
       "blockTypesPresent": [
         "interactive_exercise",
@@ -631,6 +659,7 @@
       ],
       "approvedFamilyId": "linear-equation.identify-solution.v1",
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "published",
       "blockTypesPresent": [
         "interactive_exercise",
@@ -653,6 +682,7 @@
       ],
       "approvedFamilyId": "linear-equation.recognize-form.v1",
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "published",
       "blockTypesPresent": [
         "interactive_exercise",
@@ -675,6 +705,7 @@
       ],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "published",
       "blockTypesPresent": [
         "interactive_exercise",
@@ -697,6 +728,7 @@
       ],
       "approvedFamilyId": "linear-equation.one-step-additive.v1",
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "published",
       "blockTypesPresent": [
         "interactive_exercise",
@@ -719,6 +751,7 @@
       ],
       "approvedFamilyId": "linear-equation.one-step-multiplicative.v1",
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "published",
       "blockTypesPresent": [
         "interactive_exercise",
@@ -741,6 +774,7 @@
       ],
       "approvedFamilyId": "linear-equation.two-step.v1",
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "published",
       "blockTypesPresent": [
         "interactive_exercise",
@@ -763,6 +797,7 @@
       ],
       "approvedFamilyId": "linear-equation.both-sides.v1",
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "published",
       "blockTypesPresent": [
         "interactive_exercise",
@@ -783,6 +818,7 @@
       ],
       "approvedFamilyId": "linear-equation.parentheses.v1",
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "published",
       "blockTypesPresent": [
         "interactive_exercise",
@@ -803,6 +839,7 @@
       ],
       "approvedFamilyId": "linear-equation.fractions.v1",
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "published",
       "blockTypesPresent": [
         "interactive_exercise",
@@ -823,6 +860,7 @@
       ],
       "approvedFamilyId": "linear-equation.verify-solution.v1",
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "published",
       "blockTypesPresent": [
         "interactive_exercise",
@@ -845,6 +883,7 @@
       ],
       "approvedFamilyId": "linear-equation.graphical-solve.v1",
       "hasMisconceptionHook": true,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "published",
       "blockTypesPresent": [
         "interactive_exercise",
@@ -867,6 +906,7 @@
       ],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "published",
       "blockTypesPresent": [
         "interactive_exercise",
@@ -887,6 +927,7 @@
       ],
       "approvedFamilyId": "linear-equation.word-problem.v1",
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "published",
       "blockTypesPresent": [
         "interactive_exercise",
@@ -909,6 +950,7 @@
       ],
       "approvedFamilyId": "formula-basics.identify-components.v1",
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "published",
       "blockTypesPresent": [
         "interactive_exercise",
@@ -931,6 +973,7 @@
       ],
       "approvedFamilyId": "formula-basics.substitute.v1",
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "published",
       "blockTypesPresent": [
         "interactive_exercise",
@@ -953,6 +996,7 @@
       ],
       "approvedFamilyId": "formula-rearrange.isolate-linear.v1",
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "published",
       "blockTypesPresent": [
         "interactive_exercise",
@@ -975,6 +1019,7 @@
       ],
       "approvedFamilyId": "formula-rearrange.isolate-fraction.v1",
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "published",
       "blockTypesPresent": [
         "interactive_exercise",
@@ -997,6 +1042,7 @@
       ],
       "approvedFamilyId": "formula-rearrange.isolate-power-root.v1",
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "published",
       "blockTypesPresent": [
         "interactive_exercise",
@@ -1019,6 +1065,7 @@
       ],
       "approvedFamilyId": "formula-model.from-text.v1",
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "published",
       "blockTypesPresent": [
         "interactive_exercise",
@@ -1041,6 +1088,7 @@
       ],
       "approvedFamilyId": "percentage-basics.convert.v1",
       "hasMisconceptionHook": true,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "published",
       "blockTypesPresent": [
         "interactive_exercise",
@@ -1063,6 +1111,7 @@
       ],
       "approvedFamilyId": "percentage-calculate.of-quantity.v1",
       "hasMisconceptionHook": true,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "published",
       "blockTypesPresent": [
         "interactive_exercise",
@@ -1085,6 +1134,7 @@
       ],
       "approvedFamilyId": "percentage-calculate.share.v1",
       "hasMisconceptionHook": true,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -1104,6 +1154,7 @@
       ],
       "approvedFamilyId": "percentage-calculate.find-original.v1",
       "hasMisconceptionHook": true,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -1123,6 +1174,7 @@
       ],
       "approvedFamilyId": "percentage-rate.growth-rate.v1",
       "hasMisconceptionHook": true,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -1142,6 +1194,7 @@
       ],
       "approvedFamilyId": "percentage-rate.growth-factor.v1",
       "hasMisconceptionHook": true,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -1161,6 +1214,7 @@
       ],
       "approvedFamilyId": "percentage-change.apply-factor.v1",
       "hasMisconceptionHook": true,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -1180,6 +1234,7 @@
       ],
       "approvedFamilyId": "percentage-change.find-rate.v1",
       "hasMisconceptionHook": true,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -1199,6 +1254,7 @@
       ],
       "approvedFamilyId": "percentage-change.repeated.v1",
       "hasMisconceptionHook": true,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -1218,6 +1274,7 @@
       ],
       "approvedFamilyId": "percentage-points.vs-relative.v1",
       "hasMisconceptionHook": true,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -1237,6 +1294,7 @@
       ],
       "approvedFamilyId": "interest-basics.compute-interest.v1",
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -1256,6 +1314,7 @@
       ],
       "approvedFamilyId": "interest-compound.year-by-year.v1",
       "hasMisconceptionHook": true,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "knowledge_check",
@@ -1277,6 +1336,7 @@
       ],
       "approvedFamilyId": "interest-formula.capital-growth.v1",
       "hasMisconceptionHook": true,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -1296,6 +1356,7 @@
       ],
       "approvedFamilyId": "interest-formula.one-step-rollforward.v1",
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -1315,6 +1376,7 @@
       ],
       "approvedFamilyId": "interest-formula.find-starting-capital.v1",
       "hasMisconceptionHook": true,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -1334,6 +1396,7 @@
       ],
       "approvedFamilyId": "interest-formula.find-rate.v1",
       "hasMisconceptionHook": true,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -1353,6 +1416,7 @@
       ],
       "approvedFamilyId": "interest-formula.find-periods.v1",
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -1372,6 +1436,7 @@
       ],
       "approvedFamilyId": "interest-rate.convert-periods.v1",
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -1391,6 +1456,7 @@
       ],
       "approvedFamilyId": "interest-rate.negative-rate.v1",
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -1410,6 +1476,7 @@
       ],
       "approvedFamilyId": "interest-compare.two-accounts.v1",
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -1429,6 +1496,7 @@
       ],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "published",
       "blockTypesPresent": [
         "interactive_exercise",
@@ -1451,6 +1519,7 @@
       ],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -1470,6 +1539,7 @@
       ],
       "approvedFamilyId": "function-notation.evaluate.v1",
       "hasMisconceptionHook": true,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -1489,6 +1559,7 @@
       ],
       "approvedFamilyId": "coordinate-system.plot-point.v1",
       "hasMisconceptionHook": true,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -1508,6 +1579,7 @@
       ],
       "approvedFamilyId": "function-values.evaluate.v1",
       "hasMisconceptionHook": true,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -1527,6 +1599,7 @@
       ],
       "approvedFamilyId": "function-table.complete.v1",
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -1546,6 +1619,7 @@
       ],
       "approvedFamilyId": "function-graph.construct.v1",
       "hasMisconceptionHook": true,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -1565,6 +1639,7 @@
       ],
       "approvedFamilyId": "function-graph.read-value.v1",
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -1584,6 +1659,7 @@
       ],
       "approvedFamilyId": "function-graph.find-input.v1",
       "hasMisconceptionHook": true,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -1603,6 +1679,7 @@
       ],
       "approvedFamilyId": "function-values.evaluate.v1",
       "hasMisconceptionHook": true,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -1622,6 +1699,7 @@
       ],
       "approvedFamilyId": "function-model.domain-boundary.v1",
       "hasMisconceptionHook": true,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -1641,6 +1719,7 @@
       ],
       "approvedFamilyId": "function-graph.intercepts.v1",
       "hasMisconceptionHook": true,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -1660,6 +1739,7 @@
       ],
       "approvedFamilyId": "function-intersection.find-point.v1",
       "hasMisconceptionHook": true,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -1679,6 +1759,7 @@
       ],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "published",
       "blockTypesPresent": [
         "interactive_exercise",
@@ -1699,6 +1780,7 @@
       ],
       "approvedFamilyId": "linear-function.slope-from-points.v1",
       "hasMisconceptionHook": true,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -1718,6 +1800,7 @@
       ],
       "approvedFamilyId": "linear-function.intercept-from-point.v1",
       "hasMisconceptionHook": true,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -1737,6 +1820,7 @@
       ],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -1756,6 +1840,7 @@
       ],
       "approvedFamilyId": "linear-function.read-graph.v1",
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -1775,12 +1860,15 @@
       ],
       "approvedFamilyId": "linear-function.slope-from-points.v1",
       "hasMisconceptionHook": true,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
-        "video"
+        "knowledge_check",
+        "video",
+        "worked_example"
       ],
-      "hasWorkedExample": false,
-      "hasReasoningCheck": false,
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
       "studentCompletionCount": 0
     },
     {
@@ -1794,6 +1882,7 @@
       ],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -1813,12 +1902,15 @@
       ],
       "approvedFamilyId": "linear-function.intercept-from-point.v1",
       "hasMisconceptionHook": true,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
-        "video"
+        "knowledge_check",
+        "video",
+        "worked_example"
       ],
-      "hasWorkedExample": false,
-      "hasReasoningCheck": false,
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
       "studentCompletionCount": 0
     },
     {
@@ -1832,6 +1924,7 @@
       ],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "published",
       "blockTypesPresent": [
         "interactive_exercise",
@@ -1852,6 +1945,7 @@
       ],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -1871,6 +1965,7 @@
       ],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -1890,6 +1985,7 @@
       ],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -1909,12 +2005,15 @@
       ],
       "approvedFamilyId": "linear-function.zero.v1",
       "hasMisconceptionHook": true,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
-        "video"
+        "knowledge_check",
+        "video",
+        "worked_example"
       ],
-      "hasWorkedExample": false,
-      "hasReasoningCheck": false,
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
       "studentCompletionCount": 0
     },
     {
@@ -1928,6 +2027,7 @@
       ],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -1947,12 +2047,15 @@
       ],
       "approvedFamilyId": "linear-function.point-on-graph-check.v1",
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
-        "video"
+        "knowledge_check",
+        "video",
+        "worked_example"
       ],
-      "hasWorkedExample": false,
-      "hasReasoningCheck": false,
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
       "studentCompletionCount": 0
     },
     {
@@ -1966,6 +2069,7 @@
       ],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -1985,6 +2089,7 @@
       ],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -2004,6 +2109,7 @@
       ],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -2021,6 +2127,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -2038,6 +2145,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -2055,6 +2163,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -2072,6 +2181,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -2089,6 +2199,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -2106,6 +2217,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -2123,6 +2235,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -2140,6 +2253,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -2157,6 +2271,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -2174,6 +2289,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -2191,6 +2307,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -2208,6 +2325,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -2225,6 +2343,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -2242,6 +2361,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -2259,6 +2379,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -2276,6 +2397,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -2293,6 +2415,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -2310,6 +2433,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -2327,6 +2451,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -2344,6 +2469,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -2361,6 +2487,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -2378,6 +2505,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -2395,6 +2523,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -2412,6 +2541,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -2429,6 +2559,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -2446,6 +2577,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -2463,6 +2595,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -2480,6 +2613,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -2497,6 +2631,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -2514,6 +2649,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -2531,6 +2667,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -2548,6 +2685,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -2565,6 +2703,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -2582,6 +2721,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -2599,6 +2739,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -2616,6 +2757,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -2633,6 +2775,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -2650,6 +2793,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -2667,6 +2811,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -2684,6 +2829,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -2701,6 +2847,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "published",
       "blockTypesPresent": [
         "interactive_exercise",
@@ -2719,6 +2866,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -2736,6 +2884,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -2753,6 +2902,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -2770,6 +2920,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -2787,6 +2938,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -2804,6 +2956,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -2821,6 +2974,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -2838,6 +2992,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -2855,6 +3010,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -2872,6 +3028,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -2889,6 +3046,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -2906,6 +3064,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "published",
       "blockTypesPresent": [
         "interactive_exercise",
@@ -2924,6 +3083,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -2941,6 +3101,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -2958,6 +3119,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -2975,6 +3137,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -2992,6 +3155,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -3009,6 +3173,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -3026,6 +3191,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -3043,6 +3209,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -3060,6 +3227,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -3077,6 +3245,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "published",
       "blockTypesPresent": [
         "interactive_explore",
@@ -3096,6 +3265,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -3113,6 +3283,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -3130,6 +3301,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -3147,6 +3319,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -3164,6 +3337,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -3183,6 +3357,7 @@
       ],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -3202,6 +3377,7 @@
       ],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -3221,6 +3397,7 @@
       ],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -3240,6 +3417,7 @@
       ],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -3259,6 +3437,7 @@
       ],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -3278,6 +3457,7 @@
       ],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -3297,6 +3477,7 @@
       ],
       "approvedFamilyId": "triangle-task.sin.right-triangle.v1",
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "awaiting_review",
       "blockTypesPresent": [
         "interactive_exercise",
@@ -3317,6 +3498,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -3334,6 +3516,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -3351,6 +3534,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -3368,6 +3552,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -3385,6 +3570,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -3402,6 +3588,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -3419,6 +3606,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -3436,6 +3624,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -3453,6 +3642,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -3470,6 +3660,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -3487,6 +3678,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -3504,6 +3696,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -3521,6 +3714,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -3538,6 +3732,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -3555,6 +3750,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -3572,6 +3768,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -3589,6 +3786,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -3606,6 +3804,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -3623,6 +3822,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -3640,6 +3840,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -3657,6 +3858,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -3674,6 +3876,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -3691,6 +3894,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -3708,6 +3912,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -3725,6 +3930,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "published",
       "blockTypesPresent": [
         "interactive_exercise",
@@ -3745,6 +3951,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -3762,6 +3969,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -3779,6 +3987,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -3796,6 +4005,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -3813,6 +4023,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -3830,6 +4041,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -3847,6 +4059,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -3864,6 +4077,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -3881,6 +4095,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -3898,6 +4113,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "published",
       "blockTypesPresent": [
         "interactive_exercise",
@@ -3916,6 +4132,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -3933,6 +4150,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -3950,6 +4168,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -3967,6 +4186,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -3984,6 +4204,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -4001,6 +4222,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -4018,6 +4240,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -4035,6 +4258,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -4052,6 +4276,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -4069,6 +4294,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -4086,6 +4312,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -4103,6 +4330,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -4120,6 +4348,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -4137,6 +4366,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -4154,6 +4384,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -4171,6 +4402,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -4188,6 +4420,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -4205,6 +4438,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -4222,6 +4456,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -4239,6 +4474,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -4256,6 +4492,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -4273,6 +4510,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -4290,6 +4528,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -4307,6 +4546,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -4324,6 +4564,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -4341,6 +4582,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -4358,6 +4600,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "published",
       "blockTypesPresent": [
         "interactive_exercise",
@@ -4376,6 +4619,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -4393,6 +4637,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -4410,6 +4655,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -4427,6 +4673,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -4444,6 +4691,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -4461,6 +4709,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -4478,6 +4727,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -4495,6 +4745,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -4512,6 +4763,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -4529,6 +4781,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -4546,6 +4799,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -4563,6 +4817,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "published",
       "blockTypesPresent": [
         "interactive_exercise",
@@ -4581,6 +4836,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -4598,6 +4854,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -4615,6 +4872,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -4632,6 +4890,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -4649,6 +4908,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -4666,6 +4926,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -4683,6 +4944,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -4700,6 +4962,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -4717,6 +4980,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "published",
       "blockTypesPresent": [
         "interactive_exercise",
@@ -4735,6 +4999,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -4752,6 +5017,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -4769,6 +5035,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -4786,6 +5053,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -4803,6 +5071,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -4820,6 +5089,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -4837,6 +5107,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -4854,6 +5125,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -4871,6 +5143,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -4888,6 +5161,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -4905,6 +5179,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -4922,6 +5197,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -4939,6 +5215,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -4956,6 +5233,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -4973,6 +5251,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -4990,6 +5269,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -5007,6 +5287,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -5024,6 +5305,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -5041,6 +5323,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -5058,6 +5341,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -5075,6 +5359,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -5092,6 +5377,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -5109,6 +5395,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -5126,6 +5413,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -5143,6 +5431,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -5160,6 +5449,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -5177,6 +5467,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -5194,6 +5485,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -5211,6 +5503,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -5228,6 +5521,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -5245,6 +5539,7 @@
       "compatibleFamilyIds": [],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
+      "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"

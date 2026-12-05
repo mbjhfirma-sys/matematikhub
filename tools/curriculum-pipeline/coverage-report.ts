@@ -32,6 +32,7 @@ import { hasFamily, getFamily } from "../../src/lib/exercise-generation/registry
 import { registerAllFamilies } from "../../src/lib/exercise-generation/families/index";
 import { getFamilyApprovalStatus } from "../../src/lib/exercise-generation/family-approval";
 import { getLessonPipelineStage, type PipelineStage } from "../../src/lib/curriculum-pipeline/status";
+import { DYNAMIC_WIDGET_LESSON_CODES } from "../../src/lib/lessons/dynamic-widget-lesson-codes";
 
 const MANIFEST_PATH = path.join(__dirname, "../data/hf-matematik-c-287.json");
 type ManuscriptEntry = { videoId: string; hovedemneNr: number; hovedemne: string; underemne: string };
@@ -42,6 +43,8 @@ const NOT_COVERED = [
   "Whether a published lesson's content is actually GOOD (correct per math-verification is covered elsewhere; 'good teaching' is not a boolean this script can produce)",
 ] as const;
 
+const DYNAMIC_WIDGET_LESSON_CODE_SET = new Set(DYNAMIC_WIDGET_LESSON_CODES);
+
 type LessonReport = {
   catalogueCode: string;
   hovedemneNr: number;
@@ -51,6 +54,18 @@ type LessonReport = {
   compatibleFamilyIds: string[];
   approvedFamilyId: string | null;
   hasMisconceptionHook: boolean;
+  /** engineering-efficiency-and-architecture-correction directive §7: a
+   * lesson can be fully functional for real students (worked example +
+   * reasoning check + a live `generated_practice` step) while
+   * `pipelineStage` still reads "unprocessed", because that field only
+   * ever recognizes the OLDER static interactive_exercise/interactive_
+   * explore block model (confirmed directly: `getDynamicActivityBlocks`
+   * synthesizes the practice step at request time, with NO corresponding
+   * database row for `getLessonPipelineStage` to ever find). This field
+   * is the honest, separate signal for the dynamic-family path — never
+   * folded into `pipelineStage` itself, so neither one can be
+   * misread as the other. */
+  hasDynamicWidgetWired: boolean;
   pipelineStage: PipelineStage;
   blockTypesPresent: string[];
   hasWorkedExample: boolean;
@@ -108,6 +123,7 @@ async function buildLessonReport(entry: ManuscriptEntry): Promise<LessonReport> 
     compatibleFamilyIds: context?.compatibleFamilyIds ?? [],
     approvedFamilyId,
     hasMisconceptionHook,
+    hasDynamicWidgetWired: DYNAMIC_WIDGET_LESSON_CODE_SET.has(entry.videoId),
     pipelineStage,
     blockTypesPresent,
     hasWorkedExample,
@@ -116,15 +132,25 @@ async function buildLessonReport(entry: ManuscriptEntry): Promise<LessonReport> 
   };
 }
 
+/** A lesson a real student can genuinely learn from and practice right
+ * now — worked example, a reasoning check, AND either the legacy
+ * "published" pipeline stage or a live dynamic-family widget. Computed
+ * here (not stored) so it can never silently drift from the three
+ * underlying fields it reads. */
+function isFunctionallyReady(r: LessonReport): boolean {
+  return r.hasWorkedExample && r.hasReasoningCheck && (r.pipelineStage === "published" || (r.hasDynamicWidgetWired && !!r.approvedFamilyId));
+}
+
 function summarize(reports: LessonReport[]) {
-  const byChapter = new Map<string, { total: number; hasContext: number; hasApprovedFamily: number; published: number }>();
+  const byChapter = new Map<string, { total: number; hasContext: number; hasApprovedFamily: number; published: number; functionallyReady: number }>();
   for (const r of reports) {
     const key = `${String(r.hovedemneNr).padStart(2, "0")} ${r.hovedemne}`;
-    const entry = byChapter.get(key) ?? { total: 0, hasContext: 0, hasApprovedFamily: 0, published: 0 };
+    const entry = byChapter.get(key) ?? { total: 0, hasContext: 0, hasApprovedFamily: 0, published: 0, functionallyReady: 0 };
     entry.total += 1;
     if (r.hasLessonContext) entry.hasContext += 1;
     if (r.approvedFamilyId) entry.hasApprovedFamily += 1;
     if (r.pipelineStage === "published") entry.published += 1;
+    if (isFunctionallyReady(r)) entry.functionallyReady += 1;
     byChapter.set(key, entry);
   }
   return byChapter;
@@ -146,19 +172,22 @@ async function main() {
 
   const byChapter = summarize(reports);
   console.log(`Curriculum coverage report written to ${outPath} (${reports.length} lessons).\n`);
-  console.log("Chapter | context | approved family | published");
+  console.log("Chapter | context | approved family | published (legacy) | functionally ready (worked example + reasoning check + real practice)");
   for (const [chapter, s] of [...byChapter.entries()].sort()) {
-    console.log(`${chapter}: ${s.hasContext}/${s.total} context, ${s.hasApprovedFamily}/${s.total} approved family, ${s.published}/${s.total} published`);
+    console.log(`${chapter}: ${s.hasContext}/${s.total} context, ${s.hasApprovedFamily}/${s.total} approved family, ${s.published}/${s.total} published, ${s.functionallyReady}/${s.total} functionally ready`);
   }
   const totals = reports.reduce(
     (acc, r) => ({
       hasContext: acc.hasContext + (r.hasLessonContext ? 1 : 0),
       hasApprovedFamily: acc.hasApprovedFamily + (r.approvedFamilyId ? 1 : 0),
       published: acc.published + (r.pipelineStage === "published" ? 1 : 0),
+      functionallyReady: acc.functionallyReady + (isFunctionallyReady(r) ? 1 : 0),
     }),
-    { hasContext: 0, hasApprovedFamily: 0, published: 0 },
+    { hasContext: 0, hasApprovedFamily: 0, published: 0, functionallyReady: 0 },
   );
-  console.log(`\nTOTAL: ${totals.hasContext}/287 context, ${totals.hasApprovedFamily}/287 approved family, ${totals.published}/287 published.`);
+  console.log(
+    `\nTOTAL: ${totals.hasContext}/287 context, ${totals.hasApprovedFamily}/287 approved family, ${totals.published}/287 published (legacy pipeline stage), ${totals.functionallyReady}/287 functionally ready for a real student.`,
+  );
   console.log("\nDimensions this report does NOT cover (see notCoveredByThisReport in the JSON):");
   for (const n of NOT_COVERED) console.log(`  - ${n}`);
 }
