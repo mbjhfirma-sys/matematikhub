@@ -5,6 +5,17 @@ the phase sequence for Phases 5–10. Grounded in this repo's actual, confirmed 
 and actual competitor evidence (research) — not the master prompt's own illustrative P0–P3
 examples, which were a starting frame, not a literal checklist to copy.
 
+**Correction (2026-12-05, Session Handover checkpoint)**: every correction note below this one
+is itself now stale — real, re-verified state as of commit `27a4d09`: 60/287 lessons published
+(pipeline stage), 0 validation_failed, 613/613 unit tests, 91/91 isolated-branch e2e, clean
+typecheck/lint/build. The "Priority G" curriculum migration (a structural pass distinct from
+"published" — see `SESSION_HANDOVER.md`'s note on the two axes) has fully converted chapters
+01–04; chapters 05–06 and HF-MAT-C-07-01 have 21 further surveyed candidates. Read
+`SESSION_HANDOVER.md` at the repo root and `MATHHUB_IMPLEMENTATION_LEDGER.md`'s tail
+(`## Exact next development action`) for the actual current phase/priority queue — this
+document's phase sequence below predates several completed phases and two new directives
+(Learning Science's "Mine fejl", platform-wide math rendering) layered on top since.
+
 **Correction (Phase 5, 2026-11-28)**: the step-validation row below originally scoped this
 as "High — new validation engine." It isn't — the validation engine already exists and is
 in production in a separate Practice/Skills subsystem (see the audit's correction note).

@@ -4387,3 +4387,53 @@ ordering):**
     evidence can never reach `demonstrated_independent` regardless.
 16. Investigate the `Agent`/`subagent_type: "fork"` hook-blocking issue; strengthen Neon
     test-branch safety beyond host-endpoint comparison — both explicitly deferred, not forgotten.
+
+## Session Handover Checkpoint — 2026-12-05
+
+A "SESSION HANDOVER AND CONTEXT RESET" directive asked this session to make the project
+resumable by a completely fresh session from the repository documentation alone, without
+replaying this conversation. Rather than rewriting this ledger (it already does its job — recent
+work is always nearest the end, and `## Exact next development action` above stays current), this
+checkpoint:
+
+- Created **`SESSION_HANDOVER.md`** at the repo root — the new single entry point for any new
+  session: current verified test/build/migration status, a real (re-queried, not assumed)
+  curriculum coverage table by chapter, the standing safety rules, a reusable-systems index
+  (name → file path → what to reuse it for, across exercise generation, validation, misconception
+  detection, math-text rendering, mastery/adaptive evidence, graphing, teaching-activity
+  animation, Exercise/Visualization Studio, and the curriculum pipeline), and the known-open-
+  defects list consolidated in one place.
+- Appended a new **"MatematikHub — Project-Specific Context"** section (§81) to `CLAUDE.md`,
+  below its pre-existing generic engineering-philosophy content (preserved unchanged) — stack,
+  the standing safety rules (migration authorization, isolated-branch e2e, no paid API calls for
+  routine work), and a pointer to where live status actually lives.
+- Re-verified curriculum coverage directly against the live database (not from memory or stale
+  doc claims): **60/287 published, 1 awaiting_review, 226 unprocessed, 0 draft,
+  0 validation_failed** (`tools/curriculum-pipeline/status-report.ts`), with a genuine
+  clarification found in the process — "published" (pipeline stage: real approved exercise
+  content exists) and "Priority G migrated" (the later structural pass removing duplicated
+  generic blocks) are two different axes. Chapters 05–06 are fully *published* (exercise
+  families generated under the earlier "Batch B" effort) but have **not** yet had the Priority G
+  structural pass applied — this was genuinely ambiguous reading this ledger's own prior wording
+  and is now stated explicitly in `SESSION_HANDOVER.md` so a future session doesn't conflate the
+  two and skip real work.
+- Appended a dated "Correction" note (matching this project's own established convention — see
+  the existing correction notes already in `MATHHUB_PROJECT_AUDIT.md`,
+  `MATHHUB_GAP_ANALYSIS.md`, `MATHHUB_IMPLEMENTATION_ROADMAP.md`, and
+  `MATHHUB_CURRICULUM_INVENTORY.md`) to each of those four documents, pointing their stale
+  headline numbers (written 2026-11-28/29/30, long before the Priority G batches, "Mine fejl",
+  and the math-rendering directive) at this checkpoint and `SESSION_HANDOVER.md` instead of
+  rewriting their full historical bodies — consistent with "reuse existing documentation rather
+  than creating redundant or conflicting files."
+- Did not touch `MATHHUB_EDUCATIONAL_QUALITY_AUDIT.md`, `MATHHUB_QA_REPORT.md`, or the spec/
+  research documents (`MATHHUB_PRODUCT_BLUEPRINT.md`, `MATHHUB_ADAPTIVE_LEARNING_SPEC.md`,
+  `MATHHUB_AI_TUTOR_SPEC.md`, `MATHHUB_EXAM_CENTRE_SPEC.md`,
+  `MATHHUB_MATHEMATICAL_INTERACTION_SPEC.md`, `MATHHUB_COMPETITOR_RESEARCH.md`) — these are
+  historical-findings or spec documents, not "current totals" trackers, and don't go stale the
+  same way a lesson/test count does.
+- No implementation work was done or interrupted this pass — this was a pure documentation
+  checkpoint, requested explicitly as a session handover, at a point where the working tree was
+  already clean and fully verified (commit `27a4d09`).
+
+**Safe to clear.** The next session should read `SESSION_HANDOVER.md` first, then resume at
+`## Exact next development action` above.

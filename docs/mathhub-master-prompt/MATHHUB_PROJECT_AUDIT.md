@@ -7,6 +7,19 @@ but inadequate** — and records the one external finding Part 1.2 asks for (vis
 references). It does not yet cover Part 2's full 287-lesson coverage matrix or Part 3's
 competitor research (both tracked separately; see "Status and blockers" at the end).
 
+## Correction (2026-12-05, Session Handover checkpoint)
+
+This document's content below (and its first correction's "18 lessons" framing) is from
+2026-11-28/29 and is now far behind reality — many further sessions of work (the "Priority G"
+curriculum migration batches, the Learning Science directive's "Mine fejl" feature, the
+platform-wide math-rendering directive, and more) have happened since. **Do not treat this
+document's counts as current.** For the real, re-verified-against-the-live-database current
+state (60/287 lessons published, test/build status, known defects, reusable systems), read
+`SESSION_HANDOVER.md` at the repo root and `MATHHUB_IMPLEMENTATION_LEDGER.md`'s own tail
+(`## Exact next development action`) instead. This document's own historical findings below
+(the Practice/Skills subsystem discovery, etc.) remain true and useful — only the headline
+counts are stale.
+
 ## Correction (added during Phase 5, 2026-11-28)
 
 **§2 below materially understated what already existed.** While starting Phase 5

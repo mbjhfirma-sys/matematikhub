@@ -1766,3 +1766,70 @@ Every change should aim to make the system:
 while introducing the minimum necessary complexity.
 
 **Understand. Reuse. Implement. Verify. Improve.**
+
+---
+
+# 81. MatematikHub — Project-Specific Context
+
+Everything above this line is generic engineering philosophy. Everything below is specific to
+this repository. **Read `SESSION_HANDOVER.md` at the repo root first** — it has current status,
+the exact next tasks, and a reusable-systems index; this section has the stack and the standing
+safety rules that don't change session to session.
+
+## What this project is
+
+Mathhub teaches the full Danish HF Matematik C curriculum (287 lessons, 24 `hovedemner`). The
+guiding spec is `MATHHUB_ULTIMATE_MASTER_PROMPT_V3.md` (kept outside the repo, in Downloads) plus
+a series of further directives layered on top of it over many sessions — each one is recorded in
+`docs/mathhub-master-prompt/MATHHUB_IMPLEMENTATION_LEDGER.md` as it is acted on, append-only.
+
+## Stack
+
+- Next.js (App Router) + TypeScript, Drizzle ORM, Neon (Postgres), Playwright for e2e.
+- `mathlive` for editable math input fields only — there is no KaTeX in this codebase. Static
+  math-notation rendering (e.g. exponent superscripts) goes through the shared
+  `src/components/lessons/MathText.tsx` primitive, not a LaTeX renderer.
+- `compute-engine` is installed and used for linear-equation/expression step validation
+  (`src/lib/validation/`). `mathjs` is installed but **deliberately unused** — kept only in case
+  `compute-engine` genuinely can't cover a future need; don't reach for it by default.
+
+## Standing safety rules for this repository
+
+- **Database migrations against production require the user's explicit, literal instruction in
+  that exact moment** (e.g. them typing `npm run db:migrate` after reviewing the staged
+  migration file). The permission classifier blocks a bare `drizzle-kit migrate` as a
+  destructive/unwanted action outright — if blocked, stop and explain, never work around it.
+  Every migration to date has been purely additive; flag loudly before proposing anything else.
+- **All Playwright e2e runs must go through `npm run test:e2e:isolated`**
+  (`tools/run-e2e-isolated.ts`), never bare `npm run test:e2e` / `playwright test` against the
+  real `DATABASE_URL`. The isolated-branch script itself refuses to run if `TEST_DATABASE_URL`
+  is unset or resolves to the same Neon host as `DATABASE_URL`.
+- **No paid AI API calls for routine content generation, debugging, or review.** The
+  deterministic exercise-generation pipeline and the free Claude-Code-review QA path
+  (`src/lib/exercise-generation/quality/claude-code-review.ts`) handle routine work without
+  spending Anthropic API credits. Only spend real credits when a task explicitly requires it and
+  the user is aware it will.
+- Student evidence data (exercise instances, misconception occurrences, mastery/readiness
+  records) is real product data the moment a real student account produces it — never truncate,
+  regenerate, or treat as disposable test fixtures outside the isolated test branch.
+
+## Where the live status lives (don't duplicate it here)
+
+- `SESSION_HANDOVER.md` (repo root) — current status, exact next tasks, reusable-systems index.
+- `docs/mathhub-master-prompt/MATHHUB_IMPLEMENTATION_LEDGER.md` — full history; read its tail
+  (`## Exact next development action`, `## Known Limitations Backlog`) first, go deeper only
+  when something there needs more context.
+- `docs/mathhub-master-prompt/MATHHUB_IMPLEMENTATION_ROADMAP.md`,
+  `MATHHUB_CURRICULUM_INVENTORY.md`, `MATHHUB_GAP_ANALYSIS.md`, `MATHHUB_PROJECT_AUDIT.md` — each
+  carries its own "Correction (date)" notes at the top when its original numbers went stale;
+  trust the latest correction note (and `SESSION_HANDOVER.md`) over the document's older body.
+
+## Verification commands for this repo
+
+```bash
+npx tsc --noEmit
+npm run lint
+npm test                      # node --test over tests/*.test.ts
+npm run build
+npm run test:e2e:isolated     # full real-browser suite against the isolated Neon branch
+```

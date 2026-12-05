@@ -5,6 +5,13 @@ This document is a focused synthesis of `MATHHUB_PROJECT_AUDIT.md` (what exists)
 and where the real opportunity is" view. It deliberately doesn't repeat either document's
 full detail — see those for evidence and sourcing.
 
+**Correction (2026-12-05, Session Handover checkpoint)**: this document's gaps below were
+written 2026-11-28/29, before the "Priority G" curriculum migration batches, the "Mine fejl"
+feature, and the platform-wide math-rendering directive. Several gaps described below as
+"missing" (e.g. curriculum content coverage) have materially moved since. For current, re-
+verified status, read `SESSION_HANDOVER.md` at the repo root and
+`MATHHUB_IMPLEMENTATION_LEDGER.md`'s tail instead of this document's counts.
+
 **Correction (Phase 5, 2026-11-28)**: gap #1 below originally claimed method-agnostic step
 validation was "missing entirely." It already existed, in a separate pre-existing
 Practice/Skills subsystem the first audit pass didn't fully survey — see
