@@ -86,29 +86,44 @@ export async function processLesson(fix: LessonFix): Promise<{ ok: boolean; reas
   if (!checked.ok) return checked;
   const { lessonId, workedExample, toDelete } = checked.verified;
 
-  await db
-    .update(lessonContentBlocks)
-    .set({
-      blockType: "worked_example",
-      content: { type: "worked_example", problemDa: fix.workedExample.problemDa, bodyDa: fix.workedExample.bodyDa },
-    })
-    .where(eq(lessonContentBlocks.id, workedExample.id));
-
-  await db.insert(lessonContentBlocks).values({
-    lessonId,
-    blockType: "knowledge_check",
-    titleDa: "Forstå hvorfor",
-    content: {
-      type: "knowledge_check",
-      promptDa: fix.reasoningCheck.promptDa,
-      options: fix.reasoningCheck.options,
-      explanationDa: fix.reasoningCheck.explanationDa,
-    },
-    sortOrder: workedExample.sortOrder + 1,
-    publicationStatus: "published",
-  });
-
-  await db.delete(lessonContentBlocks).where(inArray(lessonContentBlocks.id, toDelete.map((b) => b.id)));
+  // engineering-efficiency-and-architecture-correction directive §4: these
+  // three writes used to run as separate, sequential statements — a crash
+  // or dropped connection between them could leave a lesson with its
+  // worked example already converted but NEITHER the new reasoning block
+  // NOR the old "Selvstændig opgave" blocks (a genuinely broken, half-
+  // migrated lesson a student could load mid-failure). `db.batch(...)` is
+  // this project's Neon HTTP driver's own non-interactive-transaction
+  // primitive (`drizzle-orm/neon-http`'s own `db.transaction()` throws
+  // "No transactions support in neon-http driver" — confirmed directly
+  // against the installed driver, not assumed; `.batch()` exists
+  // specifically because of that limitation, and executes every query
+  // inside one real Postgres BEGIN/COMMIT via a single HTTP round trip).
+  // All three queries' parameters are already fully known from `checked`
+  // before this call — none depends on another's result — which is
+  // exactly what the non-interactive batch form requires.
+  await db.batch([
+    db
+      .update(lessonContentBlocks)
+      .set({
+        blockType: "worked_example",
+        content: { type: "worked_example", problemDa: fix.workedExample.problemDa, bodyDa: fix.workedExample.bodyDa },
+      })
+      .where(eq(lessonContentBlocks.id, workedExample.id)),
+    db.insert(lessonContentBlocks).values({
+      lessonId,
+      blockType: "knowledge_check",
+      titleDa: "Forstå hvorfor",
+      content: {
+        type: "knowledge_check",
+        promptDa: fix.reasoningCheck.promptDa,
+        options: fix.reasoningCheck.options,
+        explanationDa: fix.reasoningCheck.explanationDa,
+      },
+      sortOrder: workedExample.sortOrder + 1,
+      publicationStatus: "published",
+    }),
+    db.delete(lessonContentBlocks).where(inArray(lessonContentBlocks.id, toDelete.map((b) => b.id))),
+  ]);
 
   return { ok: true };
 }
