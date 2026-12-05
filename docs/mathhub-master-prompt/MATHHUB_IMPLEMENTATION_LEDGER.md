@@ -4657,3 +4657,35 @@ to record both findings and the concrete next steps: seed real content for HF-MA
 (family-ready, zero further family work needed), build the 13 named-but-missing chapter 10
 families (starting with the simplest, e.g. `linear-function.zero.v1`), and continue lesson-context
 authorship into chapter 17 or chapters 11–16/18–24 next.
+
+## Continuous session, continued — 2 new chapter 10 families built+approved; chapter 17
+## intro/unit-circle sub-unit authored; then pivoted to the new architecture directive
+
+Built and approved `linear-function.zero.v1` (HF-MAT-C-10-13) and
+`linear-function.point-on-graph-check.v1` (HF-MAT-C-10-15) — both follow an existing family's
+shape closely (`linear-function-intercept.ts` and `linear-equation-verify.ts` respectively), both
+caught and fixed a real coefficient-notation defect (literal "1x"/"-1·-8" instead of "x"/
+properly-parenthesized negatives) during review, both approved through the free Claude Code
+review path (`docs/mathhub-master-prompt/claude-code-reviews/*.json` + `apply-claude-code-
+reviews.ts` — no paid API calls), both pass deterministic math-verification cleanly.
+
+Investigated what HF-MAT-C-10-06/08/13/15 (all now family-ready) would actually need to reach
+"published": not a quick `generate-and-persist`-style call — every currently-published lesson's
+block set includes an "Udforsk" and/or "Guidet øvelse" `interactive_exercise` block alongside the
+Priority-G-era worked example, and these 4 lessons have ONLY a `video` block today (never seeded
+at all). Reaching "published" needs a genuine first-content-authorship pass per lesson, not a
+one-line script — correctly left undone rather than rushed; `generate-and-persist.ts` is the only
+existing precedent and is hard-coded to one content `kind` (`triangle_task`).
+
+Authored lesson contexts for HF-MAT-C-17-01 through 17-06 (the trigonometry intro + unit-circle
+sub-unit — chapter 17 now 7/20, up from 1/20), same manuscript-sourced method as chapter 10.
+
+**Mid-session, the user issued a new, higher-priority directive ("ENGINEERING EFFICIENCY AND
+ARCHITECTURE CORRECTION DIRECTIVE") that explicitly supersedes the sequencing of Priority G/
+lesson-context expansion**: pause broad curriculum expansion, fix the shared exercise-widget
+architecture first (confirmed concern: `StructuredTaskExercise` renders generic input fields even
+when `componentKey` calls for a real visualization), consolidate migration tooling, reduce
+documentation overhead, and only then resume curriculum expansion. This and the next several
+ledger entries track that directive instead. All work above this point stays valid and committed;
+nothing done above needs to be undone — the new directive asks for different NEXT work, not a
+revert.

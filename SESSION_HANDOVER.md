@@ -87,12 +87,14 @@ resume safely. Go deeper only when investigating something a tail section refere
   for the 226 "unprocessed" lessons platform-wide is lesson-context authorship + new families +
   first-time content generation, not filler conversion.
 - **Lesson-context coverage** (a separate, code-only axis from the table above —
-  `tools/curriculum-pipeline/check-lesson-contexts.ts`): **99/287** lessons now have an authored
-  `ExerciseLessonContext` record (up from 84). Chapters 01–09 are each fully covered; chapter 10
-  ("Lineære funktioner") is now also fully covered (18/18, up from 3/18 — HF-MAT-C-10-01, 04, 06,
-  07, 08, 09, 10, 11–18 newly authored this session, straight from their real manuscripts in
-  `tools/data/hf-matematik-c-287.json`). Chapter 17 ("Trigonometri") remains the next
-  partially-covered chapter (1/20). Having a lesson context does NOT mean a lesson is "published"
+  `tools/curriculum-pipeline/check-lesson-contexts.ts`): **105/287** lessons now have an authored
+  `ExerciseLessonContext` record (up from 84). Chapters 01-10 are each fully covered. Chapter 17
+  ("Trigonometri") is now 7/20 (HF-MAT-C-17-01 through 17-06 newly authored this session, plus the
+  pre-existing 17-07 — the intro+unit-circle sub-unit done; 17-08 through 17-20 remain). **Per the
+  "ENGINEERING EFFICIENCY AND ARCHITECTURE CORRECTION DIRECTIVE" (2026-12-05), further curriculum/
+  lesson-context expansion is paused** until the shared exercise-interaction architecture and
+  representative high-quality experiences meet that directive's own bar — see the ledger's newest
+  entry. Having a lesson context does NOT mean a lesson is "published"
   above — a context only becomes useful once a real, approved family is actually wired to it and
   real content is generated; two of chapter 10's 15 new contexts (HF-MAT-C-10-06, 10-08) reuse an
   already-approved existing family and are therefore immediately eligible for that next step with
