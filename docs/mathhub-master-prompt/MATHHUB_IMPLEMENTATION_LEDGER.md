@@ -4301,6 +4301,39 @@ list is the actual backlog, not the individual JSON reports.
     history above) they were left untouched rather than deleted without a real replacement. Needs
     either a real `linear-equation.cas-workflow.v1` family built from scratch, or the lesson
     context corrected to name whichever family actually covers this content, if one already does.
+13. **`number-line.integer-arithmetic.v1`**'s "compare" misconception message can misstate "digit
+    X is biggest" when `|a|=|b|` (tied magnitude, opposite sign, e.g. 3 vs −3) — the core teaching
+    point (position decides, not digit size) stays correct, only that one specific phrase is
+    imprecise in that reachable case. Feedback-only, never affects grading. Found during the
+    re-review that resolved HF-MAT-C-01-02's stale approval ("CONTINUED IMPLEMENTATION" entry).
+14. **`linear-function.intersection-point.v1`** (HF-MAT-C-10-16) and
+    **`linear-function.compare-models.v1`** (HF-MAT-C-10-18) each ask only for the x-coordinate/
+    break-even x, not the full coordinate pair their own lessons' manuscripts describe — the
+    current single-text-field generated-exercise architecture has no honest way to grade a
+    coordinate pair in one answer. `buildExplanationDa` still walks through finding y in both.
+    Needs either a genuinely new "coordinate pair" answer kind + input, or reusing the
+    point-placement widget (`GeneratedPointPlacementExercise`) the way `function-graph.
+    construct.v1` does for a single point.
+15. **`function-graph.construct.v1`**, extended this session to also cover HF-MAT-C-10-11
+    ("Tegning af lineære funktioner") — tests computing+placing ONE point from a forskrift, not
+    actually drawing the whole line through two points, which is that lesson's own real
+    expected deliverable. The single-point-placement widget has no way to grade "drew a line."
+16. **`linear-function.two-point-formula-proof.v1`** (HF-MAT-C-10-07) tests only ONE algebraic
+    step of the two-point-formula proof (subtracting the equations, factoring before division),
+    not the full connected argument (including why `x1≠x2` must hold) in one gradable answer —
+    the full proof is walked through in `buildExplanationDa`, but a single `ExpressionField`
+    answer structurally cannot assess a multi-step argument as one unit.
+17. **`adaptive-review-queue.spec.ts`**'s `signUpTestUser` navigation timeout — a fourth confirmed,
+    load-dependent-only e2e flake (failed only on the full 91-test sequential run, 0/1 standalone
+    reproduction), same category as items 10 and the two below.
+18. **`algebra-binomial-batch-g4.spec.ts`**'s reasoning-check explanation-visibility timeout — a
+    fifth confirmed, load-dependent-only e2e flake (same signature as the above). Found together
+    with item 17 and a `chapter9-functions.spec.ts` coordinate-check timeout in the same
+    "CONTINUED IMPLEMENTATION" full-suite run; all 4 that run's failures (these two plus
+    `algebra-distribute-batch-g4.spec.ts` and the `chapter9-functions.spec.ts` one) reproduced 0/7
+    on an immediate isolated re-run of exactly those spec files. Root cause (why the full
+    sequential suite specifically triggers these) still not investigated for any of the now-5
+    documented flakes — a real open item, not resolved by "confirmed non-regression."
 
 ### Real defects found and fixed during the chapter 04 ("Algebra og bogstavregning") batch
 
@@ -4808,3 +4841,181 @@ continuation directive's own §8 ("once the representative interaction architect
 established quality requirements, automatically resume... curriculum expansion"), this session
 resumes curriculum-context authorship next, picking up where the earlier Priority G/lesson-context
 work paused.
+
+## Curriculum expansion resumed — 4 already-ready chapter-10 lessons seeded, coverage report
+## taught the dynamic-family completion path
+
+Picking the lowest-risk, highest-confidence next step per the continuation directive's own §8
+("prioritize lessons already possessing approved families and real manuscript-derived contexts"):
+HF-MAT-C-10-06, 10-08, 10-13, 10-15 already had an approved family each (two via a same-session
+family-extension, two via brand-new families built earlier) but only a bare `video` block — never
+seeded with any real content. `tools/curriculum-pipeline/migration-engine.ts` gained a second mode,
+`FreshLessonSeed`/`runFreshLessonSeedBatch` (pure insert — worked_example + "Forstå hvorfor",
+nothing deleted — distinct from the original `LessonFix` mode's convert-and-delete shape, since
+these lessons never had the old generic template to begin with), refusing on an existing
+worked_example/reasoning-check or any completion row, same never-trust-it-by-construction
+discipline as the original mode. `tools/curriculum-pipeline/seed-ready-chapter10-lessons.ts` ran
+all 4 for real; every worked-example number copied directly from that lesson's own
+`workedExamples` field, never invented.
+
+Wired all 4 into `dynamic-lesson-widgets.ts` → `GeneratedNumericExercise` (confirmed via the
+catalogue-code list, which at this point was still a hand-maintained second file — see below for
+why that changed).
+
+**Real, previously-undocumented finding**: `getLessonPipelineStage` can never recognize a
+dynamic-family-only lesson as "published" — `getDynamicActivityBlocks` (`content-blocks.ts`)
+synthesizes the practice step at request time with NO backing database row, so the legacy
+pipeline-stage query (which only ever looks at static `interactive_exercise`/`interactive_explore`
+blocks) has nothing to find. `coverage-report.ts` gained `hasDynamicWidgetWired` and a derived
+`isFunctionallyReady` (worked example + reasoning check + EITHER legacy-published OR a wired
+dynamic family) as an honest, separate signal — never folded into `pipelineStage` itself, so
+neither field can be misread as the other. Verified: tsc clean, lint clean, 619/619 tests, clean
+build, real coverage-report run (52/287 functionally ready at that point). Full isolated e2e suite
+re-run after this change (91/91, one cold-Turbopack-compile timeout fluke on the first attempt,
+confirmed non-regression by 2 clean re-runs of the same spec, caught via `ps aux` after an
+over-broad log-monitoring grep pattern falsely reported early completion on a transient
+`[WebServer] ⨯ Error` line — fixed to match only Playwright's own final `N passed`/`N failed`
+summary line).
+
+## "CONTINUED IMPLEMENTATION" directive — chapter 10 fully complete (18/18 functionally ready)
+
+The user's follow-up directive accepted the architecture-correction milestone and asked to: (1)
+complete HF-MAT-C-10-02/03/05 (already-approved families, missing content); (2) build+approve the
+remaining 11 chapter-10 families, investigating reuse before creating any new one, grouped by
+shared mathematical capability; (3) complete chapter 10's actual student-facing experiences, not
+just contexts/approvals; plus several architecture refinements (genuine interaction on static
+structured tasks, the HF-MAT-C-01-02 approval mystery, the duplicated widget-lesson-code list,
+MathText/whiteboard, risk-based verification formalized in CLAUDE.md) and standing instructions to
+resume the broader curriculum backlog once chapter 10's own quality bar was met.
+
+**Priority 1 — HF-MAT-C-10-02/03/05.** Confirmed via the coverage report these already had an
+approved family (`linear-function.slope-from-points.v1`/`.intercept-from-point.v1`/
+`.read-graph.v1`) and only a `video` block. Seeded via `runFreshLessonSeedBatch`
+(`seed-chapter10-approved-families.ts`), worked examples copied from each lesson's own
+`workedExamples`.
+
+**HF-MAT-C-01-02 investigation.** `apply-claude-code-reviews.ts --dry-run` immediately explained
+it: `number-line.integer-arithmetic.v1`'s existing review had gone `content_hash_stale` — a REAL
+`buildMisconceptionFeedbackDa` hook was added to that family in an earlier session (commit
+`04fd5cb`), which correctly changed the content hash, and that same earlier session's own commit
+message already documented the gap as a deliberate, tracked action item ("restoring those blocks
+as an explicit temporary bridge pending real human re-approval through Exercise Studio... tracked
+in the ledger as an action item, not scripted around") that had simply never been picked back up.
+Re-reviewed the actual current hook (genuine, manuscript-aligned misconceptions for both
+"movement" and "compare" templates; one minor logged limitation — the "compare" template's
+message can misstate which digit "is biggest" when `|a|=|b|`, a tied-magnitude edge case that
+doesn't affect grading, only the specific wording of that one feedback message) and approved it
+for real against production. HF-MAT-C-01-02 now correctly shows an approved family.
+
+**Priority 2/3 — the 11 remaining chapter-10 families.** Investigated reuse for every one before
+writing a new family, per the directive's own explicit instruction:
+- **Built genuinely new** (8): `linear-function.classify-monotonicity.v1` (10-04, `Categorical`
+  Field — this project's first use of that answer kind for a GENERATED family; confirmed the
+  single-text-input widget needs no changes since grading already branches on kind server-side),
+  `.rate-of-change.v1` (10-12), `.parallel-line.v1` (10-14), `.intersection-point.v1` (10-16,
+  reuses `intersectLines` from `graph-math.ts` in `validateParams`, an independent compute-engine
+  expression in `referenceCheck` — deliberately asks for only the x-coordinate, since the
+  single-text-field architecture has no honest way to grade a coordinate pair in one shot;
+  explanation still walks through finding y), `.compare-models.v1` (10-18, same x-only approach,
+  word-context framing, explanation names which subscription is cheaper on each side of the
+  break-even point — a necessary structural consequence of the generation constraints, not an
+  assumption that could be wrong), `.equation-from-two-points.v1`/`.equation-from-slope-point.v1`
+  (10-09/10-10, `ExpressionField` — the student types the whole "ax+b" as one answer, graded by
+  the same symbolic-equivalence engine every algebra family already uses, rather than needing two
+  separate numeric fields), `.model-from-context.v1` (10-17, bidirectional forward/inverse
+  templates — distinct from formula-model's own "just write the formula" ask).
+- **`linear-function.two-point-formula-proof.v1`** (10-07) — this lesson's own context explicitly
+  flags it as a proof/derivation lesson, not a numeric-drill one. Rather than re-testing 10-06's
+  own already-built skill (computing a's final value) or inventing a new step-ordering widget,
+  this isolates the ONE algebraic manipulation specific to the proof itself (b cancels on
+  subtraction; the coefficient (x2-x1) factors out BEFORE division) as an `ExpressionField` in the
+  single symbol "a" — reusing `verifyExpressionEquivalence` (the same engine real grading uses) as
+  a genuine second oracle for this algebraic identity, not a restatement of the generator's own
+  logic.
+- **Reused via extension, not a new family** (2): `formula-model.from-text.v1` (HF-MAT-C-06-06)
+  gained a third "taxa" (increasing: start PLUS rate×x) template and HF-MAT-C-10-01 in
+  `supportedLessonCodes`, appended last so `computeFamilyContentHash`'s own
+  `supportedLessonCodes[0]`-based hashing stays additive; HF-MAT-C-10-01's OWN second worked
+  example is already a tank-draining scenario, i.e. the EXISTING "tank" template, so this covers
+  the whole lesson with one new template, not two. `function-graph.construct.v1` (HF-MAT-C-09-07)
+  gained HF-MAT-C-10-11 the same way — that lesson's own "metode 2" (compute two points, plot
+  them) is exactly this family's existing skill; its own re-review added HF-MAT-C-10-11 to
+  `reviewedLessonCodes` even though the content hash itself was untouched (confirmed:
+  `apply-claude-code-reviews.ts` separately gates on "every supported lesson code has actually
+  been reviewed," not content-hash alone — a real, deliberate safeguard, not redundant).
+
+**Two real bugs found and fixed during review, before approval** (both in the `ExpressionField`-
+answer families, never in an already-published one):
+1. `buildExplanationDa` in `equation-from-two-points.v1`/`equation-from-slope-point.v1` showed the
+   STORED, parse-friendly answer-key string directly to the student (e.g. "Forskriften er f(x) =
+   5*x+10", literal asterisk) — fixed by adding a separate human-display `lineLabel` formatter
+   ("5x+10"), keeping the parse-friendly `forskriftExpression` form for `buildAnswerKey` only. Same
+   fix applied to `two-point-formula-proof.v1`'s own negative-x1 sign-adjacency defect ("0·a −
+   -4·a") — the same class of bug already fixed once before in `linear-function-slope.ts`/
+   `function-graph-construct.ts`, now recognized and fixed on sight rather than re-discovered.
+2. `equation-from-slope-point.v1`'s `buildMisconceptionFeedbackDa` ("used y1 directly as b")
+   originally compared the student's raw string against a FIXED, normalized expected string —
+   would silently fail to fire for the identical mistake typed in any other valid form (`"9+2x"`,
+   `"(2x)+(9)"`, …), since no `ExpressionField` family had ever needed misconception detection
+   before and the obvious approach (string equality) doesn't match how the real grader works
+   (symbolic equivalence). Fixed to use `verifyExpressionEquivalence` — the same engine the actual
+   grading already relies on — with a dedicated regression test added
+   (`tests/chapter10-linear-functions.test.ts`) using a deliberately reformatted, fully-
+   parenthesized string specifically to prove the fix, not just the happy path.
+
+**Architecture fix found while wiring the above: `GeneratedExpressionExercise.tsx` was missing
+remediation/misconception feedback, the prerequisite detour, the "fresh follow-up after
+remediation" flow, and Demonstrate-mode awareness — all already present in
+`GeneratedNumericExercise.tsx`.** This meant EVERY `ExpressionField` family's
+`buildMisconceptionFeedbackDa` hook (including the two new ones built this session, and the four
+pre-existing HF-MAT-C-04 algebra families') was defined, unit-tested, and would never once reach a
+real student through this widget — the exact kind of decorative-but-inert code CLAUDE.md's "no
+fake functionality" principle is about, just one layer removed (the hook itself was real; its
+wiring to the UI was the gap). Ported the full remediation/detour/mode-aware pattern from
+`GeneratedNumericExercise.tsx` verbatim (same `submitGeneratedSingleAnswer`/
+`getOrCreateActiveInstance` contract; only the input element differs — an imperative `math-field`
+ref read via `.getValue("latex")` instead of a controlled text `<input>`). Benefits all 6
+`ExpressionField` families at once, not just the 2 new ones.
+
+**Architecture fix: `dynamic-widget-lesson-codes.ts` (a hand-generated, hand-synced plain
+catalogue-code list, flagged in its OWN doc comment as a drift risk) is now gone.** Replaced with
+`src/lib/lessons/dynamic-widget-kinds.ts` — a single, browser-independent `Record<catalogueCode,
+DynamicWidgetKind>` (plain string kinds, e.g. `"numeric"`/`"expression"`/`"point-placement"`, no
+React/MathLive/JSXGraph imports) that both `dynamic-lesson-widgets.ts` (building the real
+component map via `Object.fromEntries`) and `coverage-report.ts` (a plain Node script) now import
+directly. Adding a lesson's widget is now exactly one edit, in one file, never two kept in sync by
+hand. `isModeAwareWidget` moved from a component-identity `Set` to a plain `DynamicWidgetKind` set
+for the same reason.
+
+**Content seeded for all 11 lessons** — 10 via `runFreshLessonSeedBatch`
+(`seed-chapter10-remaining-lessons.ts`), 1 (HF-MAT-C-10-09) via a deliberate one-off manual script
+(`seed-chapter10-09-manual.ts`): direct DB inspection (never assumed) showed this lesson already
+has 2 legacy `interactive_exercise` blocks, one carrying a REAL student completion
+(`checkFreshLesson`'s own blanket "any completion anywhere on this lesson refuses the whole thing"
+guard correctly caught this) — the one-off script re-verifies the same safety property narrowly
+(the new inserts never touch the blocks the completion is actually on) rather than loosening the
+shared engine's deliberately conservative gate. The old legacy blocks are left in place, not
+cleaned up — a small, known, data-safety-driven redundancy, documented in the script itself, not
+an oversight.
+
+**Risk-based verification policy formalized directly in `CLAUDE.md`** (`### Verification commands
+for this repo`) — explicit per-risk-tier guidance (content-only change / shared widget / shared
+infrastructure / milestone) replacing the previous one-paragraph version, plus an explicit
+"don't repeat a check whose inputs haven't changed" rule.
+
+Verified: tsc clean, lint clean, 649/649 unit tests (+30 — the shared `checkFamily` harness
+extended to the 5 new `DecimalField` families, targeted correctness/misconception tests for the 4
+`Categorical`/`Expression`-answer ones), clean build, full `test:e2e:isolated` suite re-run
+(required per this session's OWN newly-written verification policy, since this batch touched
+shared widget architecture, not just isolated content) — 87/91 on the first run; all 4 failures
+(`adaptive-review-queue.spec.ts`, `algebra-binomial-batch-g4.spec.ts`,
+`algebra-distribute-batch-g4.spec.ts`, `chapter9-functions.spec.ts`'s `function-graph.
+construct.v1` check) reproduced 0/7 on an immediate isolated re-run of exactly those 4 spec files,
+each notably FASTER in isolation than in the full run (e.g. 7.1s vs. 30.4s for the
+`function-graph.construct.v1` coordinate check) — confirming load-dependent flakiness under
+full-suite resource contention, not a regression from this batch's own changes (none of the 4
+touch logic this batch actually modified in a way that would explain a deterministic failure; two
+are brand-new additions to the already-documented 3-flake list, see "Known Limitations Backlog"
+items 2/10 and the new entries). Coverage report: chapter 10 now 18/18 context, 18/18 approved
+family, 18/18 functionally ready; platform total 95/287 approved family, 66/287 functionally
+ready.

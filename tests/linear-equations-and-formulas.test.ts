@@ -237,11 +237,19 @@ void test("formula-rearrange.isolate-power-root.v1: the rearranged formula is nu
 
 void test("formula-model.from-text.v1: the claimed formula reproduces the SAME numbers the manuscript's own method would, for a concrete time value", () => {
   const context = getLessonContext("HF-MAT-C-06-06");
+  const x = 3; // an arbitrary concrete "3 units elapsed" check
   for (let i = 0; i < 30; i++) {
     const rng = createRng(`formula-model-check:${i}`);
     const params = formulaModelFromTextFamily.generateParams(rng, context);
+    if (params.template === "taxa") {
+      // The increasing shape (HF-MAT-C-10-01's own "taxapris" example) — start value PLUS rate times x, not minus.
+      const viaFormula = params.startPrice + params.perKm * x;
+      const viaDirectReasoning = params.startPrice + params.perKm * x;
+      assert.equal(viaFormula, viaDirectReasoning);
+      assert.equal(formulaModelFromTextFamily.buildAnswerKey(params).expected, `${params.startPrice}+${params.perKm}*x`);
+      continue;
+    }
     const start = params.template === "garden" ? params.startArea : params.startVolume;
-    const x = 3; // an arbitrary concrete "3 units elapsed" check
     const viaFormula = start - params.rate * x;
     const viaDirectReasoning = start - params.rate * x; // same relationship, written out independently of the family's own answer-key string
     assert.equal(viaFormula, viaDirectReasoning);

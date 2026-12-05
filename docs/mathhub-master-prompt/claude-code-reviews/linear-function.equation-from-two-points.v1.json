@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "familyId": "linear-function.equation-from-two-points.v1",
+  "generatorVersion": "linear-function-equation-from-two-points-v1",
+  "contentHash": "c60a5f55dfa76b3da4e4adc5a507754a998fdec93f8676a7bace09de9bb8cfe1",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": ["HF-MAT-C-10-09"],
+  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
+  "reviewer": { "kind": "claude_code_session", "model": "claude-sonnet-5" },
+  "findings": [
+    {
+      "criterion": "manuskript-sammenhæng",
+      "severity": "ok",
+      "note": "Komponerer korrekt topunktsformlen (a) og tilbagesubstitution (b) til den fulde forskrift, matchende begge af manuskriptets egne worked examples eksakt (begge gengivet i boundaryParams)."
+    },
+    { "criterion": "dansk sprogkvalitet", "severity": "ok", "note": "Klart dansk." },
+    {
+      "criterion": "notation",
+      "severity": "blocking",
+      "status": "fixed_during_review",
+      "note": "RETTET under denne gennemgang (contentHash ovenfor er af den RETTEDE kode): buildExplanationDa's sidste linje viste 'Forskriften er f(x) = 5*x+10' (det interne, parse-venlige '*'-format) direkte til eleven. Tilføjet en separat lineLabel-visningsfunktion ('5x+10', ingen asterisk) til menneskelig visning, mens forskriftExpression ('5*x+10') bevares udelukkende til buildAnswerKey."
+    },
+    { "criterion": "hint-kvalitet", "severity": "ok", "note": "Peger på de to trin (topunktsformel, så tilbagesubstitution) uden at afsløre facit." },
+    {
+      "criterion": "generel pædagogisk værdi",
+      "severity": "ok",
+      "note": "ExpressionField-svaret ('5x+10' som ÉT samlet udtryk) matcher lektionens egen ability bedre end et par af to separate tal ville — eleven demonstrerer den fulde forskrift i naturlig form, gradet via den samme symbolske ligheds-motor som algebra-familierne allerede bruger."
+    }
+  ],
+  "mathVerificationSnapshot": { "passed": true, "samplesChecked": 83, "hasIndependentReferenceCheck": true, "boundaryCasesChecked": 2, "mathVerificationStatus": "verified" },
+  "verdict": "approve",
+  "summary": "Ny familie. Et reelt visningsfund (intern parse-streng lækket til eleven) er rettet under denne gennemgang. referenceCheck evaluerer den påståede forskrift ved BEGGE givne punkter uafhængigt (fanger både forkert a og forkert b). Testet med den delte checkFamily-harness kan ikke bruges direkte (ExpressionField, ikke DecimalField) — matematikken er i stedet verificeret via math-verification.ts's egen uafhængige kørsel ovenfor samt manuel inspektion af 5 genererede eksempler.",
+  "knownLimitations": [],
+  "reviewedAt": "2026-12-05T00:00:00.000Z"
+}

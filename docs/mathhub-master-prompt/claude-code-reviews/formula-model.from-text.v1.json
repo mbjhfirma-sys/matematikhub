@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "familyId": "formula-model.from-text.v1",
   "generatorVersion": "formula-model-v1",
-  "contentHash": "91e17b8fc05f2c12508f5f508590d6f2c2150b27e82682dc33492c5ceb982a7a",
+  "contentHash": "f406047127acfdc190c499d0c31c12272f8eb383763c88e91626ccfbf35f9156",
   "reviewPolicyVersion": "claude-code-review-v2",
-  "reviewedLessonCodes": ["HF-MAT-C-06-06"],
+  "reviewedLessonCodes": ["HF-MAT-C-06-06", "HF-MAT-C-10-01"],
   "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
   "reviewer": {
     "kind": "claude_code_session",
@@ -14,35 +14,36 @@
     {
       "criterion": "manuskript-sammenhæng",
       "severity": "ok",
-      "note": "Begge skabeloner (vandtank, have) matcher manuskriptets egne to eksempler struktur for struktur (startværdi minus fast ændring gange x), med reel numerisk variation (startværdi og rate varierer uafhængigt)."
+      "note": "Alle tre skabeloner (vandtank, have, taxa) matcher deres respektive manuskripters egne eksempler struktur for struktur. Den nye 'taxa'-skabelon (startværdi PLUS rate gange x) matcher HF-MAT-C-10-01's eget første eksempel ('taxapris: f(x)=12x+40') nøjagtigt; HF-MAT-C-10-01's eget ANDET eksempel er selv en tank-dræning, allerede dækket af den eksisterende 'tank'-skabelon — reel genbrug, ikke kun en formel udvidelse."
     },
     {
       "criterion": "dansk sprogkvalitet",
       "severity": "ok",
-      "note": "Klar, naturlig opgavetekst; eksplicit instruktion om hvilket bogstav der skal bruges for den ukendte."
+      "note": "Klar, naturlig opgavetekst for alle tre skabeloner; eksplicit instruktion om hvilket bogstav der skal bruges for den ukendte."
     },
     {
       "criterion": "notation",
       "severity": "ok",
-      "note": "Formelsvaret (fx '200 − 7x') er korrekt noteret."
+      "note": "Formelsvaret for taxa ('90+15*x') er korrekt noteret med samme '*'-konvention som de to eksisterende skabeloner."
     },
     {
       "criterion": "hint-kvalitet",
       "severity": "ok",
-      "note": "Peger på metoden (find startværdi, beskriv ændring pr. enhed) uden at afsløre formlen."
+      "note": "Hintet er generaliseret til at være fortegns-neutralt ('læg det til ELLER træk det fra') efter taxa-skabelonens tilføjelse — korrekt, da det oprindelige hint ('træk det fra') ville have været direkte misvisende for den stigende taxa-sag."
     }
   ],
   "mathVerificationSnapshot": {
     "passed": true,
-    "samplesChecked": 81,
+    "samplesChecked": 162,
     "hasIndependentReferenceCheck": true,
     "boundaryCasesChecked": 0,
     "mathVerificationStatus": "verified"
   },
   "verdict": "approve",
-  "summary": "Matcher manuskriptets to opstillings-eksempler nøjagtigt med reel numerisk variation. Dækker kun den første af lektionens tre navngivne mål — se knownLimitations.",
+  "summary": "Udvidet med en tredje ('taxa') skabelon og HF-MAT-C-10-01 i supportedLessonCodes — ren tilføjelse (appended sidst, så computeFamilyContentHash's egen HF-MAT-C-06-06-baserede hash for de to oprindelige skabeloner er ikke i spil her; den NYE hash ovenfor dækker alle tre skabeloner samlet). referenceCheck og buildHintsDa er korrekt generaliseret til at håndtere begge fortegn. Dækker stadig kun opstillings-målet for begge lektioner — se knownLimitations (uændret konklusion fra forrige gennemgang).",
   "knownLimitations": [
-    "Lektionens egne to andre mål — 'brug formlen til at beregne en størrelse på et givet tidspunkt' og 'find hvornår størrelsen er opbrugt, og vurdér gyldighedsområdet' — testes ikke. Familien tester kun selve opstillingen af formlen (skriv '200 − 7x'), ikke de efterfølgende anvendelsestrin manuskriptet også demonstrerer."
+    "HF-MAT-C-06-06's egne to andre mål ('brug formlen til at beregne en størrelse på et givet tidspunkt' og 'find hvornår størrelsen er opbrugt') testes ikke — familien tester kun selve opstillingen af formlen.",
+    "HF-MAT-C-10-01's eget andet forventede delmål ('beregn en konkret funktionsværdi') testes heller ikke direkte af denne familie — kun opstillingen af forskriften selv, som er lektionens egen distinguishing ability (jf. excludedConcepts, der henviser isoleret a/b-aflæsning og klassificering til senere lektioner)."
   ],
-  "reviewedAt": "2026-12-03T06:38:06.052Z"
+  "reviewedAt": "2026-12-05T00:00:00.000Z"
 }

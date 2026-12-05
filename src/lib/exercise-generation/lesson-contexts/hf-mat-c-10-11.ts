@@ -7,10 +7,16 @@ import { lessonContextSchema, type ExerciseLessonContext } from "../types";
  * catalogueCode). reviewStatus "ai_extracted": no independent human
  * educator review has happened yet — do not change this to
  * "human_reviewed" without that review actually occurring.
- * compatibleFamilyIds names a family that is not yet built; related to
- * (but distinct from) function-graph.construct.v1 (HF-MAT-C-09-07), which
- * only computes/places a SINGLE point, whereas this lesson's own
- * expected deliverable is drawing the whole line.
+ * compatibleFamilyIds points at `function-graph.construct.v1`
+ * (HF-MAT-C-09-07), extended this session to also serve this lesson: that
+ * family only computes/places a SINGLE point (this lesson's own
+ * expected deliverable is drawing the whole line, which the single-point
+ * widget has no way to grade directly), but computing a point from the
+ * forskrift and placing it IS this lesson's own "metode 2" prerequisite
+ * step, and the family's existing prompt wording is already
+ * lesson-agnostic — see that family's own doc comment. The original
+ * placeholder name ("linear-function.graph-from-equation.v1") was never
+ * built and is not used anywhere.
  */
 const context_hf_mat_c_10_11: ExerciseLessonContext = {
   catalogueCode: "HF-MAT-C-10-11",
@@ -39,7 +45,7 @@ const context_hf_mat_c_10_11: ExerciseLessonContext = {
   prerequisiteConcepts: ["HF-MAT-C-10-02 (hældningskoefficienten a)", "HF-MAT-C-10-03 (begyndelsesværdien b)"],
   excludedConcepts: ["aflæsning af a og b fra en allerede tegnet graf — HF-MAT-C-10-05"],
   expectedAbilities: ["tegne grafen for en given lineær forskrift f(x)=ax+b, enten via b+hældningstrekant eller via to beregnede punkter"],
-  compatibleFamilyIds: ["linear-function.graph-from-equation.v1"],
+  compatibleFamilyIds: ["function-graph.construct.v1"],
 };
 
 lessonContextSchema.parse(context_hf_mat_c_10_11);

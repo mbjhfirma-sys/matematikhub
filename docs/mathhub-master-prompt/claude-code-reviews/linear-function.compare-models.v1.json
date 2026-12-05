@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "familyId": "linear-function.compare-models.v1",
+  "generatorVersion": "linear-function-compare-models-v1",
+  "contentHash": "f776fc6228e91be8e127df67e58e09039b0b7903ba21f019b548ab2dd5d6da66",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": ["HF-MAT-C-10-18"],
+  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
+  "reviewer": { "kind": "claude_code_session", "model": "claude-sonnet-5" },
+  "findings": [
+    {
+      "criterion": "manuskript-sammenhæng",
+      "severity": "ok",
+      "note": "Rammesætningen (to abonnementer, månedspris plus pris pr. enhed) matcher manuskriptets eget worked example struktur for struktur; boundaryParams reproducerer det eksakte eksempel (10x+40 vs 5x+70 → x=6, 100 kr.)."
+    },
+    { "criterion": "dansk sprogkvalitet", "severity": "ok", "note": "Klart dansk." },
+    { "criterion": "notation", "severity": "ok", "note": "Korrekt." },
+    { "criterion": "hint-kvalitet", "severity": "ok", "note": "Peger på at sætte prisudtrykkene lig med hinanden." },
+    {
+      "criterion": "generel pædagogisk værdi",
+      "severity": "ok",
+      "note": "buildExplanationDa forklarer EKSPLICIT hvilket abonnement der er billigst før/efter skæringspunktet (ikke kun selve x-værdien) — den strukturelle påstand bag dette (lavere b ⟺ højere a, for at en skæring overhovedet findes ved positiv x) er en nødvendig matematisk konsekvens af generatorens egne constraints, ikke en antagelse der kan vise sig forkert; verificeret manuelt mod flere genererede eksempler."
+    }
+  ],
+  "mathVerificationSnapshot": { "passed": true, "samplesChecked": 82, "hasIndependentReferenceCheck": true, "boundaryCasesChecked": 1, "mathVerificationStatus": "verified" },
+  "verdict": "approve",
+  "summary": "Ny familie, korrekt. Beregningsmæssigt samme skæringsformel som intersection-point.v1, men egen familie pga. den afgørende forskellige rammesætning (ordpro­blem, sammenligning af to modeller) og forklaring (hvilken model er størst hvor), jf. filens egen docstring. Testet med den delte checkFamily-harness (minDiversity sat lavere end de andre, 5, da både a1/a2 og b1/b2 skal være positive og forskellige, hvilket er en strammere constraint).",
+  "knownLimitations": [],
+  "reviewedAt": "2026-12-05T00:00:00.000Z"
+}

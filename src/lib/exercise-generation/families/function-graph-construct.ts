@@ -13,6 +13,16 @@ import { verifyNumericExpressionValue } from "../quality/reference-checks";
  * g(x)=x², is there to show WHY you can't just connect points with a
  * straight line — a single-point placement can't test that distinction;
  * it stays a teaching-activity concern, not this family's).
+ *
+ * Also supports HF-MAT-C-10-11 ("Tegning af lineære funktioner"): that
+ * lesson's own "metode 2" is exactly this family's own skill (compute two
+ * points from the forskrift, then plot them to draw the line) — the
+ * single-point-placement widget has no good way to grade "drew the whole
+ * line," but this is the genuine prerequisite computation+placement step,
+ * and the existing prompt wording is already lesson-agnostic. Appended at
+ * the END of supportedLessonCodes deliberately (computeFamilyContentHash
+ * only hashes supportedLessonCodes[0]'s own lesson context), so this stays
+ * additive and does not disturb the existing HF-MAT-C-09-07 approval.
  */
 export type FunctionGraphConstructParams = { a: number; b: number; targetX: number; targetY: number };
 
@@ -43,7 +53,7 @@ const MAX_GENERATION_ATTEMPTS = 20;
 export const functionGraphConstructFamily: ExerciseFamilyDefinition<FunctionGraphConstructParams, PointAnswerKey> = {
   familyId: "function-graph.construct.v1",
   generatorVersion: "function-graph-construct-v1",
-  supportedLessonCodes: ["HF-MAT-C-09-07"],
+  supportedLessonCodes: ["HF-MAT-C-09-07", "HF-MAT-C-10-11"],
   requiredConcepts: ["fra-forskrift-til-punkt-paa-grafen"],
   initialStage: "answer",
   pedagogicalPurpose: ["mathematical_construction"],

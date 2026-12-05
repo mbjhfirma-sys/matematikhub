@@ -32,7 +32,7 @@ import { hasFamily, getFamily } from "../../src/lib/exercise-generation/registry
 import { registerAllFamilies } from "../../src/lib/exercise-generation/families/index";
 import { getFamilyApprovalStatus } from "../../src/lib/exercise-generation/family-approval";
 import { getLessonPipelineStage, type PipelineStage } from "../../src/lib/curriculum-pipeline/status";
-import { DYNAMIC_WIDGET_LESSON_CODES } from "../../src/lib/lessons/dynamic-widget-lesson-codes";
+import { DYNAMIC_WIDGET_LESSON_CODES } from "../../src/lib/lessons/dynamic-widget-kinds";
 
 const MANIFEST_PATH = path.join(__dirname, "../data/hf-matematik-c-287.json");
 type ManuscriptEntry = { videoId: string; hovedemneNr: number; hovedemne: string; underemne: string };

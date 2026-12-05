@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "familyId": "linear-function.rate-of-change.v1",
+  "generatorVersion": "linear-function-rate-of-change-v1",
+  "contentHash": "11da9fbe727a34f3dc781e4aeb2d21e6a0c8a07438d3bad2fb84b40646fe1762",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": ["HF-MAT-C-10-12"],
+  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
+  "reviewer": { "kind": "claude_code_session", "model": "claude-sonnet-5" },
+  "findings": [
+    {
+      "criterion": "manuskript-sammenhæng",
+      "severity": "ok",
+      "note": "Matcher Δy=a·Δx direkte, uden at kræve begge fulde funktionsværdier. b vises i den givne forskrift (realistisk) men er bevidst irrelevant for beregningen — matcher manuskriptets egen pointe at b forsvinder ved subtraktion."
+    },
+    { "criterion": "dansk sprogkvalitet", "severity": "ok", "note": "Klart dansk." },
+    { "criterion": "notation", "severity": "ok", "note": "Korrekt." },
+    { "criterion": "hint-kvalitet", "severity": "ok", "note": "Peger på Δy=a·Δx direkte uden at afsløre facit." },
+    {
+      "criterion": "generel pædagogisk værdi",
+      "severity": "ok",
+      "note": "buildMisconceptionFeedbackDa fanger specifikt 'lagde b med' (a·Δx+b i stedet for a·Δx alene) — kun når det reelt giver en anden værdi end facit."
+    }
+  ],
+  "mathVerificationSnapshot": { "passed": true, "samplesChecked": 84, "hasIndependentReferenceCheck": true, "boundaryCasesChecked": 3, "mathVerificationStatus": "verified" },
+  "verdict": "approve",
+  "summary": "Ny familie, enkel og korrekt. referenceCheck genberegner a·Δx via compute-engine, uafhængigt af buildAnswerKey's egen multiplikation. Testet med den delte checkFamily-harness i tests/chapter10-linear-functions.test.ts.",
+  "knownLimitations": [],
+  "reviewedAt": "2026-12-05T00:00:00.000Z"
+}

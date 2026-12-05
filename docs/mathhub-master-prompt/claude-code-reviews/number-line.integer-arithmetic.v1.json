@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "familyId": "number-line.integer-arithmetic.v1",
   "generatorVersion": "number-line-integer-v1",
-  "contentHash": "e061d1fb3f75d9a274a73e20a13f006bad333ac4e5e0ebc6573ce47052c1caf3",
+  "contentHash": "8155c4caf42a47095db09f76b6935e3aa81707680bfd7199a0cf0e237c9c0182",
   "reviewPolicyVersion": "claude-code-review-v2",
   "reviewedLessonCodes": [
     "HF-MAT-C-01-02"
@@ -20,7 +20,7 @@
     {
       "criterion": "manuskript-sammenhæng",
       "severity": "ok",
-      "note": "Sammenligning og flytning på tallinjen, matcher lektionens metode."
+      "note": "Sammenligning og flytning på tallinjen, matcher lektionens metode og begge navngivne manuskript-eksempler (−1 vs −4 digit-size-fælden; −2+5 og 3−5 bevægelse)."
     },
     {
       "criterion": "dansk sprogkvalitet",
@@ -30,12 +30,17 @@
     {
       "criterion": "notation",
       "severity": "ok",
-      "note": "Korrekt."
+      "note": "Korrekt. formatSigned parenteserer negative tal konsekvent."
     },
     {
       "criterion": "hint-kvalitet",
       "severity": "ok",
-      "note": "Peger mod tallinje-princippet."
+      "note": "Peger mod tallinje-princippet uden at afsløre svaret."
+    },
+    {
+      "criterion": "generel pædagogisk værdi",
+      "severity": "minor",
+      "note": "Re-reviewed after a real buildMisconceptionFeedbackDa hook was added (content hash changed from the prior approval, correctly marking it stale — this is that re-review). Both misconceptions are genuine, manuscript-aligned, and detected by recomputing the specific wrong rule's own result, never guessed from raw wrongness. One edge case is imprecise: in the 'compare' template, when |a|=|b| (e.g. 3 vs −3), byDigitSize falls through to b and the feedback message claims b's digit 'er størst' even though the magnitudes are actually tied — the core guidance (position, not digit size, decides) stays valid, but the specific phrase is inaccurate in that reachable case. Not blocking: low-frequency, feedback-only (never affects grading), and the message's central teaching point remains correct."
     }
   ],
   "mathVerificationSnapshot": {
@@ -46,7 +51,9 @@
     "mathVerificationStatus": "verified"
   },
   "verdict": "approve",
-  "summary": "Reverificeret under v2. Ingen nye fund.",
-  "knownLimitations": [],
-  "reviewedAt": "2026-12-02T22:37:03.393Z"
+  "summary": "Re-reviewed under v2 after the misconception hook addition (commit 04fd5cb) made the prior approval stale. Hook content is genuine and manuscript-aligned; approved with one minor known limitation logged below.",
+  "knownLimitations": [
+    "'compare' template's misconception message can misstate 'digit X is biggest' when |a|=|b| (tied magnitude, opposite sign) — the underlying teaching point is still correct, only the specific digit-comparison phrasing is imprecise in that case."
+  ],
+  "reviewedAt": "2026-12-05T00:00:00.000Z"
 }

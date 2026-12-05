@@ -7,6 +7,15 @@ import { gradeAnswerField } from "../src/lib/curriculum-pipeline/answer-kinds";
 import { linearFunctionSlopeFromPointsFamily } from "../src/lib/exercise-generation/families/linear-function-slope";
 import { linearFunctionInterceptFromPointFamily } from "../src/lib/exercise-generation/families/linear-function-intercept";
 import { linearFunctionReadGraphFamily } from "../src/lib/exercise-generation/families/linear-function-read-graph";
+import { linearFunctionRateOfChangeFamily } from "../src/lib/exercise-generation/families/linear-function-rate-of-change";
+import { linearFunctionParallelLineFamily } from "../src/lib/exercise-generation/families/linear-function-parallel-line";
+import { linearFunctionIntersectionPointFamily } from "../src/lib/exercise-generation/families/linear-function-intersection-point";
+import { linearFunctionCompareModelsFamily } from "../src/lib/exercise-generation/families/linear-function-compare-models";
+import { linearFunctionModelFromContextFamily } from "../src/lib/exercise-generation/families/linear-function-model-from-context";
+import { linearFunctionMonotonicityFamily } from "../src/lib/exercise-generation/families/linear-function-monotonicity";
+import { linearFunctionEquationFromSlopePointFamily } from "../src/lib/exercise-generation/families/linear-function-equation-from-slope-point";
+import { linearFunctionTwoPointFormulaProofFamily } from "../src/lib/exercise-generation/families/linear-function-two-point-formula-proof";
+import { verifyExpressionEquivalence } from "../src/lib/exercise-generation/quality/reference-checks";
 
 /**
  * Batch D, chapter 10 ("Lineære funktioner") — first 3 families (slope
@@ -94,6 +103,15 @@ checkFamily(
   10,
 );
 
+// "CONTINUED IMPLEMENTATION" directive — the 5 new DecimalField-answer
+// families from this batch, same harness, each independentValue a fresh
+// derivation rather than a restatement of buildAnswerKey's own logic.
+checkFamily(linearFunctionRateOfChangeFamily, (p) => p.a * p.deltaX, 10);
+checkFamily(linearFunctionParallelLineFamily, (p) => p.y - p.a * p.x, 10);
+checkFamily(linearFunctionIntersectionPointFamily, (p) => (p.b2 - p.b1) / (p.a1 - p.a2), 10);
+checkFamily(linearFunctionCompareModelsFamily, (p) => (p.b2 - p.b1) / (p.a1 - p.a2), 5);
+checkFamily(linearFunctionModelFromContextFamily, (p) => (p.template === "forward" ? p.startFee + p.rate * p.x : (p.value - p.startFee) / p.rate), 10);
+
 void test("linear-function.read-graph.v1: the prompt never states the forskrift — the graph is the only source of the answer", () => {
   const context = getLessonContext("HF-MAT-C-10-05");
   for (let i = 0; i < 50; i++) {
@@ -143,4 +161,76 @@ void test("linear-function.intercept-from-point.v1: the 'forgot to multiply by x
     checkedARealCase = true;
   }
   assert.ok(checkedARealCase, "no seed in this range produced a genuine forgot-to-multiply case to test");
+});
+
+// "CONTINUED IMPLEMENTATION" directive — targeted tests for the 4 new
+// families whose answer kind (categorical/expression) doesn't fit the
+// generic DecimalField checkFamily harness above.
+
+void test("linear-function.classify-monotonicity.v1: the classification always matches an independently recomputed sign check", () => {
+  const context = getLessonContext("HF-MAT-C-10-04");
+  for (let i = 0; i < 100; i++) {
+    const rng = createRng(`monotonicity-check:${i}`);
+    const params = linearFunctionMonotonicityFamily.generateParams(rng, context);
+    const expected = params.a > 0 ? "voksende" : params.a < 0 ? "aftagende" : "konstant";
+    const outcome = gradeAnswerField(linearFunctionMonotonicityFamily.buildAnswerKey(params), expected);
+    assert.ok(outcome.correct, `seed ${i}: a=${params.a} expected "${expected}" to grade correct`);
+  }
+});
+
+void test("linear-function.classify-monotonicity.v1: the lesson's own named trap (positive a, negative b) occurs, and the digit-size-of-b misconception fires for it", () => {
+  const context = getLessonContext("HF-MAT-C-10-04");
+  let checkedARealCase = false;
+  for (let i = 0; i < 200; i++) {
+    const rng = createRng(`monotonicity-trap-check:${i}`);
+    const params = linearFunctionMonotonicityFamily.generateParams(rng, context);
+    if (params.a <= 0 || params.b >= 0) continue;
+    // a>0 means the real answer is "voksende"; a student who classified by b's sign instead would answer "aftagende".
+    const feedback = linearFunctionMonotonicityFamily.buildMisconceptionFeedbackDa?.(params, "aftagende");
+    assert.ok(feedback && feedback.length > 0, `expected the b-sign misconception for params ${JSON.stringify(params)}`);
+    checkedARealCase = true;
+  }
+  assert.ok(checkedARealCase, "no seed in this range produced a>0 with b<0");
+});
+
+void test("linear-function.equation-from-slope-point.v1: the 'used y1 directly as b' misconception fires regardless of how the student formats the (wrong) expression", () => {
+  const context = getLessonContext("HF-MAT-C-10-10");
+  let checkedARealCase = false;
+  for (let i = 0; i < 100; i++) {
+    const rng = createRng(`slope-point-misconception-check:${i}`);
+    const params = linearFunctionEquationFromSlopePointFamily.generateParams(rng, context);
+    if (params.y1 === params.b) continue;
+    const term = params.a === 1 ? "x" : params.a === -1 ? "-x" : `${params.a}*x`;
+    // Fully parenthesized and reordered — deliberately different RAW TEXT
+    // from the family's own internal wrong-answer string, so this only
+    // passes if the hook compares by symbolic value, not by string match
+    // (the exact bug a prior version of this hook actually had).
+    const studentText = `(${params.y1})+(${term})`;
+    const feedback = linearFunctionEquationFromSlopePointFamily.buildMisconceptionFeedbackDa?.(params, studentText);
+    assert.ok(feedback && feedback.length > 0, `expected the y1-as-b misconception for params ${JSON.stringify(params)}, student text "${studentText}"`);
+    checkedARealCase = true;
+  }
+  assert.ok(checkedARealCase, "no seed in this range produced y1 != b");
+});
+
+void test("linear-function.two-point-formula-proof.v1: the claimed factored expression is always symbolically equivalent to the direct (unsimplified) subtraction", () => {
+  const context = getLessonContext("HF-MAT-C-10-07");
+  for (let i = 0; i < 50; i++) {
+    const rng = createRng(`proof-check:${i}`);
+    const params = linearFunctionTwoPointFormulaProofFamily.generateParams(rng, context);
+    const answerKey = linearFunctionTwoPointFormulaProofFamily.buildAnswerKey(params);
+    const direct = `${params.x2}*a-(${params.x1}*a)`;
+    assert.ok(verifyExpressionEquivalence(direct, answerKey.expected).ok, `seed ${i}: ${JSON.stringify(params)}`);
+  }
+});
+
+void test("linear-function.two-point-formula-proof.v1: the 'dropped the ·a' misconception fires on the bare coefficient alone", () => {
+  const context = getLessonContext("HF-MAT-C-10-07");
+  for (let i = 0; i < 50; i++) {
+    const rng = createRng(`proof-misconception-check:${i}`);
+    const params = linearFunctionTwoPointFormulaProofFamily.generateParams(rng, context);
+    const coefficient = params.x2 - params.x1;
+    const feedback = linearFunctionTwoPointFormulaProofFamily.buildMisconceptionFeedbackDa?.(params, String(coefficient));
+    assert.ok(feedback && feedback.length > 0, `expected the dropped-a misconception for params ${JSON.stringify(params)}`);
+  }
 });

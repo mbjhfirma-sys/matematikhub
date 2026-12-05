@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "familyId": "linear-function.classify-monotonicity.v1",
+  "generatorVersion": "linear-function-monotonicity-v1",
+  "contentHash": "5e4a92cb9f1b04a1967a7618c00103b41b200b66d79387b2a74f6096c9328146",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": ["HF-MAT-C-10-04"],
+  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
+  "reviewer": { "kind": "claude_code_session", "model": "claude-sonnet-5" },
+  "findings": [
+    {
+      "criterion": "manuskript-sammenhæng",
+      "severity": "ok",
+      "note": "Matcher manuskriptets egen pointe nøjagtigt: kun fortegnet på a afgør voksende/aftagende/konstant. Genererer bevidst den navngivne fælde (positiv a, negativ b, fx 3x-10) som en reel, ikke-triviel andel af instanserne, ikke kun som et boundaryParams-særtilfælde."
+    },
+    { "criterion": "dansk sprogkvalitet", "severity": "ok", "note": "Klart dansk." },
+    { "criterion": "notation", "severity": "ok", "note": "lineLabel håndterer a=0 (viser kun b), a=±1 (viser 'x'/'−x') og det almindelige tilfælde korrekt." },
+    { "criterion": "hint-kvalitet", "severity": "ok", "note": "Peger direkte på 'kun fortegnet på a', uden at afsløre selve klassifikationen." },
+    {
+      "criterion": "generel pædagogisk værdi",
+      "severity": "ok",
+      "note": "CategoricalField (accepted: [korrekt label], caseInsensitive) er en ny svartype for dette projekt — bekræftet at UI'et er et almindeligt tekstfelt uafhængigt af svartype (samme <input> for alle), så eleven skriver blot ordet direkte; ingen ny komponent krævet."
+    }
+  ],
+  "mathVerificationSnapshot": { "passed": true, "samplesChecked": 85, "hasIndependentReferenceCheck": true, "boundaryCasesChecked": 4, "mathVerificationStatus": "verified" },
+  "verdict": "approve",
+  "summary": "Ny familie, enkel og korrekt. referenceCheck genberegner klassifikationen direkte fra a (uafhængigt af buildAnswerKey's egen ternary). Testet med egen node:test-sweep (gradeAnswerField-match + fælde-misconception) i tests/chapter10-linear-functions.test.ts.",
+  "knownLimitations": [],
+  "reviewedAt": "2026-12-05T00:00:00.000Z"
+}

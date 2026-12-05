@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "familyId": "linear-function.intersection-point.v1",
+  "generatorVersion": "linear-function-intersection-point-v1",
+  "contentHash": "38c242d4275c6d38df7bd8452eb586a5551409bf7f3fde26dadafc192c826521",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": ["HF-MAT-C-10-16"],
+  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
+  "reviewer": { "kind": "claude_code_session", "model": "claude-sonnet-5" },
+  "findings": [
+    {
+      "criterion": "manuskript-sammenhæng",
+      "severity": "ok",
+      "note": "Kræver, at eleven løser f(x)=g(x) for x UOPFORDRET (x gives ikke på forhånd, i modsætning til function-intersection.find-point.v1's egen 'du har allerede fundet x'-rammesætning) — netop den trinforskel, lektionens egen docstring efterspørger. Genbruger intersectLines i validateParams (samme autoritative helper som de to relaterede familier allerede bruger)."
+    },
+    { "criterion": "dansk sprogkvalitet", "severity": "ok", "note": "Klart dansk." },
+    { "criterion": "notation", "severity": "ok", "note": "Korrekt; lineLabel-varianten undgår '1x'/'-1x'." },
+    { "criterion": "hint-kvalitet", "severity": "ok", "note": "Peger på f(x)=g(x) uden at afsløre x." },
+    {
+      "criterion": "generel pædagogisk værdi",
+      "severity": "minor",
+      "note": "Prompten spørger ÆRLIGT kun om x-koordinaten (ikke det fulde skæringspunkt) — en bevidst begrænsning af den nuværende ét-tekstfelt-arkitektur, dokumenteret i filens egen docstring og i knownLimitations her, ikke skjult. buildExplanationDa viser stadig udregningen af y, så eleven ser hele metoden."
+    }
+  ],
+  "mathVerificationSnapshot": { "passed": true, "samplesChecked": 83, "hasIndependentReferenceCheck": true, "boundaryCasesChecked": 2, "mathVerificationStatus": "verified" },
+  "verdict": "approve",
+  "summary": "Ny familie, korrekt. referenceCheck genberegner x=(b2-b1)/(a1-a2) via compute-engine, en anden kodevej end validateParams's egen brug af intersectLines. boundaryParams's andet tilfælde er lektionens eget manuskript-eksempel (4,1)/(-2,13)→(2,9). Testet med den delte checkFamily-harness.",
+  "knownLimitations": [
+    "Spørger kun om x-koordinaten, ikke det fulde skæringspunkt (x,y) — den nuværende ét-tekstfelt-arkitektur har ingen god måde at grade et koordinatpar i ét svar. Metoden for at finde y vises stadig i buildExplanationDa."
+  ],
+  "reviewedAt": "2026-12-05T00:00:00.000Z"
+}

@@ -162,6 +162,24 @@ a series of further directives layered on top of it over many sessions — each 
 
 ### Verification commands for this repo
 
+**Risk-based verification policy** — run the smallest set that actually covers the change while
+iterating; run the full set at a real integration/release milestone (a push, a "this is done," the
+end of a multi-lesson batch):
+- New/changed lesson context, exercise family, or seeded content only: `npx tsc --noEmit` + the
+  family's own `node:test` file (or a one-off `dump-review-input.ts`/`apply-claude-code-reviews.ts
+  --dry-run` check) is enough day to day. No full suite, no full build, no e2e run per family.
+- Shared widget/component change (anything under `src/components/lessons/`, `math-board/`,
+  `teaching/`): add `npx tsc --noEmit` + a real isolated e2e spec touching that widget, not just
+  the unit tests.
+- Shared infrastructure, grading (`answer-kinds.ts`, `reference-checks.ts`), security, persistence,
+  or the migration engine itself: run the full set below.
+- Milestone/"done"/about to push: run the full set below, once — not after every intermediate step
+  inside the same batch.
+- Don't repeat a check whose inputs haven't changed since it last passed (a second full e2e run
+  after only touching unrelated lesson-context content; re-reading a historical audit doc already
+  summarized in `SESSION_HANDOVER.md`; a fresh database survey when `curriculum-coverage-report.json`
+  is still current) — regenerate/re-run only what the change could plausibly have affected.
+
 ```bash
 npx tsc --noEmit
 npm run lint
@@ -169,8 +187,3 @@ npm test                      # node --test over tests/*.test.ts
 npm run build
 npm run test:e2e:isolated     # full real-browser suite against the isolated Neon branch
 ```
-
-Risk-based verification: for an isolated curriculum-content change, targeted content
-validators/regression tests are enough day to day. For a shared widget/component change, add an
-actual browser check. For shared infrastructure, grading, security, or persistence changes, or at
-a real milestone/before a push you're about to call "done," run the full set above.

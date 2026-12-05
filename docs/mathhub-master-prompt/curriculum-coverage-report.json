@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-05T15:44:28.324Z",
+  "generatedAt": "2026-12-05T19:47:31.032Z",
   "notCoveredByThisReport": [
     "Danish text/notation quality (requires human or Claude-Code-review reading of the actual prompts/explanations)",
     "Whether the real interactive visual is genuinely pedagogically appropriate, not just present (requires an actual browser check)",
@@ -36,8 +36,8 @@
       "compatibleFamilyIds": [
         "number-line.integer-arithmetic.v1"
       ],
-      "approvedFamilyId": null,
-      "hasMisconceptionHook": false,
+      "approvedFamilyId": "number-line.integer-arithmetic.v1",
+      "hasMisconceptionHook": true,
       "hasDynamicWidgetWired": true,
       "pipelineStage": "published",
       "blockTypesPresent": [
@@ -71,7 +71,7 @@
       ],
       "hasWorkedExample": true,
       "hasReasoningCheck": true,
-      "studentCompletionCount": 3
+      "studentCompletionCount": 4
     },
     {
       "catalogueCode": "HF-MAT-C-01-04",
@@ -140,7 +140,7 @@
       ],
       "hasWorkedExample": true,
       "hasReasoningCheck": true,
-      "studentCompletionCount": 0
+      "studentCompletionCount": 1
     },
     {
       "catalogueCode": "HF-MAT-C-01-07",
@@ -163,7 +163,7 @@
       ],
       "hasWorkedExample": true,
       "hasReasoningCheck": true,
-      "studentCompletionCount": 0
+      "studentCompletionCount": 1
     },
     {
       "catalogueCode": "HF-MAT-C-02-01",
@@ -1755,18 +1755,20 @@
       "underemne": "Hvad er en lineær funktion?",
       "hasLessonContext": true,
       "compatibleFamilyIds": [
-        "linear-function.define-from-context.v1"
+        "formula-model.from-text.v1"
       ],
-      "approvedFamilyId": null,
+      "approvedFamilyId": "formula-model.from-text.v1",
       "hasMisconceptionHook": false,
-      "hasDynamicWidgetWired": false,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "published",
       "blockTypesPresent": [
         "interactive_exercise",
-        "video"
+        "knowledge_check",
+        "video",
+        "worked_example"
       ],
       "hasWorkedExample": true,
-      "hasReasoningCheck": false,
+      "hasReasoningCheck": true,
       "studentCompletionCount": 2
     },
     {
@@ -1783,10 +1785,12 @@
       "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
-        "video"
+        "knowledge_check",
+        "video",
+        "worked_example"
       ],
-      "hasWorkedExample": false,
-      "hasReasoningCheck": false,
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
       "studentCompletionCount": 0
     },
     {
@@ -1803,10 +1807,12 @@
       "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
-        "video"
+        "knowledge_check",
+        "video",
+        "worked_example"
       ],
-      "hasWorkedExample": false,
-      "hasReasoningCheck": false,
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
       "studentCompletionCount": 0
     },
     {
@@ -1818,15 +1824,17 @@
       "compatibleFamilyIds": [
         "linear-function.classify-monotonicity.v1"
       ],
-      "approvedFamilyId": null,
-      "hasMisconceptionHook": false,
-      "hasDynamicWidgetWired": false,
+      "approvedFamilyId": "linear-function.classify-monotonicity.v1",
+      "hasMisconceptionHook": true,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
-        "video"
+        "knowledge_check",
+        "video",
+        "worked_example"
       ],
-      "hasWorkedExample": false,
-      "hasReasoningCheck": false,
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
       "studentCompletionCount": 0
     },
     {
@@ -1843,10 +1851,12 @@
       "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
-        "video"
+        "knowledge_check",
+        "video",
+        "worked_example"
       ],
-      "hasWorkedExample": false,
-      "hasReasoningCheck": false,
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
       "studentCompletionCount": 0
     },
     {
@@ -1880,15 +1890,17 @@
       "compatibleFamilyIds": [
         "linear-function.two-point-formula-proof.v1"
       ],
-      "approvedFamilyId": null,
-      "hasMisconceptionHook": false,
-      "hasDynamicWidgetWired": false,
+      "approvedFamilyId": "linear-function.two-point-formula-proof.v1",
+      "hasMisconceptionHook": true,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
-        "video"
+        "knowledge_check",
+        "video",
+        "worked_example"
       ],
-      "hasWorkedExample": false,
-      "hasReasoningCheck": false,
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
       "studentCompletionCount": 0
     },
     {
@@ -1922,16 +1934,18 @@
       "compatibleFamilyIds": [
         "linear-function.equation-from-two-points.v1"
       ],
-      "approvedFamilyId": null,
+      "approvedFamilyId": "linear-function.equation-from-two-points.v1",
       "hasMisconceptionHook": false,
-      "hasDynamicWidgetWired": false,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "published",
       "blockTypesPresent": [
         "interactive_exercise",
-        "video"
+        "knowledge_check",
+        "video",
+        "worked_example"
       ],
-      "hasWorkedExample": false,
-      "hasReasoningCheck": false,
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
       "studentCompletionCount": 2
     },
     {
@@ -1943,15 +1957,17 @@
       "compatibleFamilyIds": [
         "linear-function.equation-from-slope-point.v1"
       ],
-      "approvedFamilyId": null,
-      "hasMisconceptionHook": false,
-      "hasDynamicWidgetWired": false,
+      "approvedFamilyId": "linear-function.equation-from-slope-point.v1",
+      "hasMisconceptionHook": true,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
-        "video"
+        "knowledge_check",
+        "video",
+        "worked_example"
       ],
-      "hasWorkedExample": false,
-      "hasReasoningCheck": false,
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
       "studentCompletionCount": 0
     },
     {
@@ -1961,17 +1977,19 @@
       "underemne": "Tegning af lineære funktioner",
       "hasLessonContext": true,
       "compatibleFamilyIds": [
-        "linear-function.graph-from-equation.v1"
+        "function-graph.construct.v1"
       ],
-      "approvedFamilyId": null,
-      "hasMisconceptionHook": false,
-      "hasDynamicWidgetWired": false,
+      "approvedFamilyId": "function-graph.construct.v1",
+      "hasMisconceptionHook": true,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
-        "video"
+        "knowledge_check",
+        "video",
+        "worked_example"
       ],
-      "hasWorkedExample": false,
-      "hasReasoningCheck": false,
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
       "studentCompletionCount": 0
     },
     {
@@ -1983,15 +2001,17 @@
       "compatibleFamilyIds": [
         "linear-function.rate-of-change.v1"
       ],
-      "approvedFamilyId": null,
-      "hasMisconceptionHook": false,
-      "hasDynamicWidgetWired": false,
+      "approvedFamilyId": "linear-function.rate-of-change.v1",
+      "hasMisconceptionHook": true,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
-        "video"
+        "knowledge_check",
+        "video",
+        "worked_example"
       ],
-      "hasWorkedExample": false,
-      "hasReasoningCheck": false,
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
       "studentCompletionCount": 0
     },
     {
@@ -2025,15 +2045,17 @@
       "compatibleFamilyIds": [
         "linear-function.parallel-line.v1"
       ],
-      "approvedFamilyId": null,
-      "hasMisconceptionHook": false,
-      "hasDynamicWidgetWired": false,
+      "approvedFamilyId": "linear-function.parallel-line.v1",
+      "hasMisconceptionHook": true,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
-        "video"
+        "knowledge_check",
+        "video",
+        "worked_example"
       ],
-      "hasWorkedExample": false,
-      "hasReasoningCheck": false,
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
       "studentCompletionCount": 0
     },
     {
@@ -2067,15 +2089,17 @@
       "compatibleFamilyIds": [
         "linear-function.intersection-point.v1"
       ],
-      "approvedFamilyId": null,
-      "hasMisconceptionHook": false,
-      "hasDynamicWidgetWired": false,
+      "approvedFamilyId": "linear-function.intersection-point.v1",
+      "hasMisconceptionHook": true,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
-        "video"
+        "knowledge_check",
+        "video",
+        "worked_example"
       ],
-      "hasWorkedExample": false,
-      "hasReasoningCheck": false,
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
       "studentCompletionCount": 0
     },
     {
@@ -2087,15 +2111,17 @@
       "compatibleFamilyIds": [
         "linear-function.model-from-context.v1"
       ],
-      "approvedFamilyId": null,
-      "hasMisconceptionHook": false,
-      "hasDynamicWidgetWired": false,
+      "approvedFamilyId": "linear-function.model-from-context.v1",
+      "hasMisconceptionHook": true,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
-        "video"
+        "knowledge_check",
+        "video",
+        "worked_example"
       ],
-      "hasWorkedExample": false,
-      "hasReasoningCheck": false,
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
       "studentCompletionCount": 0
     },
     {
@@ -2107,15 +2133,17 @@
       "compatibleFamilyIds": [
         "linear-function.compare-models.v1"
       ],
-      "approvedFamilyId": null,
-      "hasMisconceptionHook": false,
-      "hasDynamicWidgetWired": false,
+      "approvedFamilyId": "linear-function.compare-models.v1",
+      "hasMisconceptionHook": true,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
-        "video"
+        "knowledge_check",
+        "video",
+        "worked_example"
       ],
-      "hasWorkedExample": false,
-      "hasReasoningCheck": false,
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
       "studentCompletionCount": 0
     },
     {

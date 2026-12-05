@@ -64,6 +64,15 @@ import { linearFunctionInterceptFromPointFamily } from "./linear-function-interc
 import { linearFunctionReadGraphFamily } from "./linear-function-read-graph";
 import { linearFunctionZeroFamily } from "./linear-function-zero";
 import { linearFunctionPointOnGraphFamily } from "./linear-function-point-on-graph";
+import { linearFunctionMonotonicityFamily } from "./linear-function-monotonicity";
+import { linearFunctionRateOfChangeFamily } from "./linear-function-rate-of-change";
+import { linearFunctionParallelLineFamily } from "./linear-function-parallel-line";
+import { linearFunctionIntersectionPointFamily } from "./linear-function-intersection-point";
+import { linearFunctionCompareModelsFamily } from "./linear-function-compare-models";
+import { linearFunctionEquationFromTwoPointsFamily } from "./linear-function-equation-from-two-points";
+import { linearFunctionEquationFromSlopePointFamily } from "./linear-function-equation-from-slope-point";
+import { linearFunctionModelFromContextFamily } from "./linear-function-model-from-context";
+import { linearFunctionTwoPointFormulaProofFamily } from "./linear-function-two-point-formula-proof";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- heterogeneous over each family's own TParams/TAnswerKey, same necessity as registry.ts's own map.
 const ALL_FAMILIES: ExerciseFamilyDefinition<any, any>[] = [
@@ -148,6 +157,15 @@ const ALL_FAMILIES: ExerciseFamilyDefinition<any, any>[] = [
   linearFunctionReadGraphFamily,
   linearFunctionZeroFamily,
   linearFunctionPointOnGraphFamily,
+  linearFunctionMonotonicityFamily,
+  linearFunctionRateOfChangeFamily,
+  linearFunctionParallelLineFamily,
+  linearFunctionIntersectionPointFamily,
+  linearFunctionCompareModelsFamily,
+  linearFunctionEquationFromTwoPointsFamily,
+  linearFunctionEquationFromSlopePointFamily,
+  linearFunctionModelFromContextFamily,
+  linearFunctionTwoPointFormulaProofFamily,
 ];
 
 /** Side-effect import point — every registered family is wired in here,

@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "familyId": "linear-function.model-from-context.v1",
+  "generatorVersion": "linear-function-model-from-context-v1",
+  "contentHash": "2aa8b9e9ba7fbd063806bf032e727fe082d8e5a971826099630b0c42118a1b57",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": ["HF-MAT-C-10-17"],
+  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
+  "reviewer": { "kind": "claude_code_session", "model": "claude-sonnet-5" },
+  "findings": [
+    {
+      "criterion": "manuskript-sammenhæng",
+      "severity": "ok",
+      "note": "Begge skabeloner (forward/inverse) matcher manuskriptets eget taxa-eksempel og dets eksplicitte 'brug modellen begge veje'-pointe eksakt (startpris 45, 8 kr./km → 125 kr. ved 8 km; 155 kr. → 11 km — begge gengivet i boundaryParams)."
+    },
+    { "criterion": "dansk sprogkvalitet", "severity": "ok", "note": "Klart dansk; 'inverse'-spørgsmålets 'hvor mange km kan du HØJST køre' matcher den naturlige danske formulering af et budget-spørgsmål." },
+    { "criterion": "notation", "severity": "ok", "note": "Korrekt." },
+    { "criterion": "hint-kvalitet", "severity": "ok", "note": "To separate hints (ét pr. skabelon) peger på henholdsvis indsættelse og ligningsløsning, uden at afsløre facit." },
+    {
+      "criterion": "generel pædagogisk værdi",
+      "severity": "ok",
+      "note": "Bevidst adskilt fra formula-model.from-text.v1 (udvidet denne session til HF-MAT-C-10-01): den familie tester KUN at opstille formlen; denne familie tester at BRUGE en allerede identificeret model i begge retninger, hvilket er denne lektions egen distinguishing ability (jf. dens expectedAbilities)."
+    }
+  ],
+  "mathVerificationSnapshot": { "passed": true, "samplesChecked": 83, "hasIndependentReferenceCheck": true, "boundaryCasesChecked": 2, "mathVerificationStatus": "verified" },
+  "verdict": "approve",
+  "summary": "Ny familie, korrekt. referenceCheck genberegner enten startFee+rate*x (forward) eller (value-startFee)/rate (inverse) via compute-engine. Testet med den delte checkFamily-harness (independentValue grener korrekt på template).",
+  "knownLimitations": [],
+  "reviewedAt": "2026-12-05T00:00:00.000Z"
+}

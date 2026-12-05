@@ -6,9 +6,14 @@ import { lessonContextSchema, type ExerciseLessonContext } from "../types";
  * (tools/data/hf-matematik-c-287.json, videoId === catalogueCode).
  * reviewStatus "ai_extracted": no independent human educator review has
  * happened yet — do not change this to "human_reviewed" without that
- * review actually occurring. compatibleFamilyIds names a family that is
- * not yet built (expected and fine per check-lesson-contexts.ts) — the
- * next implementer should build it against this record, not re-derive it.
+ * review actually occurring. compatibleFamilyIds points at
+ * `formula-model.from-text.v1` (HF-MAT-C-06-06), extended this session
+ * with a "taxa" template to cover this lesson's own ability directly
+ * (its existing "tank" template already matches this lesson's own
+ * second worked example) rather than building a near-duplicate family —
+ * see that family's own doc comment. The original placeholder name
+ * ("linear-function.define-from-context.v1") was never built and is not
+ * used anywhere.
  */
 const context_hf_mat_c_10_01: ExerciseLessonContext = {
   catalogueCode: "HF-MAT-C-10-01",
@@ -46,7 +51,7 @@ const context_hf_mat_c_10_01: ExerciseLessonContext = {
   expectedAbilities: [
     "ud fra en tekstbeskrivelse med en startværdi og en fast ændring pr. enhed opstille den lineære forskrift f(x)=ax+b og beregne en konkret funktionsværdi",
   ],
-  compatibleFamilyIds: ["linear-function.define-from-context.v1"],
+  compatibleFamilyIds: ["formula-model.from-text.v1"],
 };
 
 lessonContextSchema.parse(context_hf_mat_c_10_01);

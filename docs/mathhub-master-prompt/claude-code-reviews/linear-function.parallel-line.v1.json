@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "familyId": "linear-function.parallel-line.v1",
+  "generatorVersion": "linear-function-parallel-line-v1",
+  "contentHash": "f69a2aba3d58e6fd0596760c868abd2cee1e25cc477ac6772263ca297dd069ac",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": ["HF-MAT-C-10-14"],
+  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
+  "reviewer": { "kind": "claude_code_session", "model": "claude-sonnet-5" },
+  "findings": [
+    {
+      "criterion": "manuskript-sammenhæng",
+      "severity": "ok",
+      "note": "Foregrunder korrekt 'parallel ⟹ samme a' som selve pointen (prompten navngiver den kendte linje og kræver, at eleven overfører a), i stedet for bare at bede om en back-substitution med a allerede isoleret — adskiller sig bevidst fra intercept-from-point.v1's rammesætning, selvom den endelige udregning er identisk (dokumenteret i filens egen docstring)."
+    },
+    { "criterion": "dansk sprogkvalitet", "severity": "ok", "note": "Klart dansk." },
+    { "criterion": "notation", "severity": "ok", "note": "Korrekt; negativ ax parentetiseres i forklaringen, samme konvention som intercept-from-point.ts." },
+    { "criterion": "hint-kvalitet", "severity": "ok", "note": "Peger på 'samme a, nyt punkt giver ny b' uden at afsløre facit." },
+    {
+      "criterion": "generel pædagogisk værdi",
+      "severity": "ok",
+      "note": "buildMisconceptionFeedbackDa fanger specifikt genbrug af den KENDTE linjes egen b (den 'parallel = samme linje'-fejlopfattelse) — kun når det reelt adskiller sig fra facit."
+    }
+  ],
+  "mathVerificationSnapshot": { "passed": true, "samplesChecked": 83, "hasIndependentReferenceCheck": true, "boundaryCasesChecked": 2, "mathVerificationStatus": "verified" },
+  "verdict": "approve",
+  "summary": "Ny familie, korrekt. boundaryParams's to håndskrevne randtilfælde er verificeret (y=a·x+bNew holder eksakt for begge). Testet med den delte checkFamily-harness.",
+  "knownLimitations": [],
+  "reviewedAt": "2026-12-05T00:00:00.000Z"
+}

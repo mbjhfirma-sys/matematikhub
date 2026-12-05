@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "familyId": "linear-function.two-point-formula-proof.v1",
+  "generatorVersion": "linear-function-two-point-formula-proof-v1",
+  "contentHash": "d0f7af9fc530918926bf691f0c715a95a68269688de3dc30992e879793ed8312",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": ["HF-MAT-C-10-07"],
+  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
+  "reviewer": { "kind": "claude_code_session", "model": "claude-sonnet-5" },
+  "findings": [
+    {
+      "criterion": "manuskript-sammenhæng",
+      "severity": "ok",
+      "note": "Dette er en bevis-lektion, ikke en tal-drill-lektion (jf. lektionskontekstens egen docstring: 'should design a step-justification... not a generic numeric generator'). I stedet for at genteste HF-MAT-C-10-06's allerede-byggede slutresultat (beregn a) eller opfinde en ny trin-for-trin-widget, isolerer denne familie det ÉN algebraiske manipulation, der er specifik for selve beviset: at b forsvinder ved subtraktion, og at koefficienten (x2-x1) kan sættes uden for en parentes — FØR division. Svaret er et udtryk i det symbolske 'a' (ExpressionField), aldrig et tal, hvilket holder det adskilt fra 10-06's egen numeriske øvelse."
+    },
+    { "criterion": "dansk sprogkvalitet", "severity": "ok", "note": "Klart dansk; bruger lektionens eget 'konkret eksempel først'-mønster." },
+    {
+      "criterion": "notation",
+      "severity": "blocking",
+      "status": "fixed_during_review",
+      "note": "RETTET under denne gennemgang (contentHash ovenfor er af den RETTEDE kode): buildExplanationDa viste '0·a − -4·a' for en negativ x1 (tre fortegnstegn i rap) — samme klasse fejl som tidligere fundet og rettet i function-graph-construct.ts/linear-function-slope.ts. Rettet med samme parentes-om-negativt-tal-konvention."
+    },
+    { "criterion": "hint-kvalitet", "severity": "ok", "note": "Forklarer selve metoden (b forsvinder, a sættes uden for en parentes) uden at afsløre det færdige udtryk." },
+    {
+      "criterion": "generel pædagogisk værdi",
+      "severity": "ok",
+      "note": "referenceCheck genbruger verifyExpressionEquivalence (samme symbolske motor som selve gradingen) til at bekræfte, at den påståede faktoriserede form virkelig er lig den direkte, ufaktoriserede subtraktion — en ægte uafhængig anden kilde for denne algebraiske identitet, ikke kun en gentagelse af generatorens egen logik. buildMisconceptionFeedbackDa fanger specifikt at svare med den blotte koefficient (fx '3') i stedet for '3*a' — en plausibel, specifik fejl (at forveksle beviset mellemtrin med facit for a selv)."
+    }
+  ],
+  "mathVerificationSnapshot": { "passed": true, "samplesChecked": 83, "hasIndependentReferenceCheck": true, "boundaryCasesChecked": 2, "mathVerificationStatus": "verified" },
+  "verdict": "approve",
+  "summary": "Ny familie, med ét reelt notationsfund rettet under denne gennemgang. Dette er den mest designmæssigt utraditionelle af de 11 nye chapter-10-familier (symbolsk udtryk i 'a', ikke et tal), men bruger udelukkende allerede eksisterende, afprøvede primitiver (ExpressionField, verifyExpressionEquivalence) — ingen ny UI, intet nyt svarkoncept.",
+  "knownLimitations": [
+    "Tester kun ÉT trin af beviset (subtraktion + faktorisering), ikke hele den sammenhængende argumentation (inkl. hvorfor x1≠x2 er en forudsætning) i ét svar — det fulde bevis gennemgås i buildExplanationDa, men kan ikke gradres automatisk som ét samlet 'bevis'."
+  ],
+  "reviewedAt": "2026-12-05T00:00:00.000Z"
+}

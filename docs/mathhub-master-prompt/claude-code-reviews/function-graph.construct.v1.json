@@ -4,7 +4,7 @@
   "generatorVersion": "function-graph-construct-v1",
   "contentHash": "0eb3619ade8f9cf7dc8a2f77fa3befa3af0d7ab72446d6cb2c78dc352e81fbf6",
   "reviewPolicyVersion": "claude-code-review-v2",
-  "reviewedLessonCodes": ["HF-MAT-C-09-07"],
+  "reviewedLessonCodes": ["HF-MAT-C-09-07", "HF-MAT-C-10-11"],
   "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
   "reviewer": {
     "kind": "claude_code_session",
@@ -23,6 +23,11 @@
       "note": "Matcher manuskriptets f(x)=x+2-eksempel (beregn, placér punkt) nøjagtigt; den lineære afgrænsning (ingen g(x)=x²-sag her) er korrekt og bevidst, per familiens egen dokumentation."
     },
     {
+      "criterion": "manuskript-sammenhæng",
+      "severity": "ok",
+      "note": "'CONTINUED IMPLEMENTATION'-direktiv: udvidet til HF-MAT-C-10-11 ('Tegning af lineære funktioner'), som er uændret i generatorlogikken (kun supportedLessonCodes udvidet — contentHash er derfor uberørt; denne gennemgang dækker specifikt lektionskode-passet, ikke matematikken igen). Prompten ('Beregn f(x), og placér derefter punktet...') er allerede lektions-agnostisk og matcher 10-11's egen 'metode 2' (beregn to punkter, tegn linjen) som forudsætningstrin præcist — eneste reelle begrænsning: familien tester IKKE selve tegningen af hele linjen (kun ét beregnet punkt), hvilket er logget i knownLimitations."
+    },
+    {
       "criterion": "dansk sprogkvalitet",
       "severity": "ok",
       "note": "Klar formulering."
@@ -35,13 +40,13 @@
   ],
   "mathVerificationSnapshot": {
     "passed": true,
-    "samplesChecked": 81,
+    "samplesChecked": 162,
     "hasIndependentReferenceCheck": true,
     "boundaryCasesChecked": 0,
     "mathVerificationStatus": "verified"
   },
   "verdict": "approve",
-  "summary": "Et reelt notationsfund (tre sammenhængende fortegnstegn i en substitutionsvisning) er rettet under denne gennemgang. Matematikken var allerede korrekt.",
-  "knownLimitations": [],
-  "reviewedAt": "2026-12-03T06:38:06.052Z"
+  "summary": "Et reelt notationsfund (tre sammenhængende fortegnstegn i en substitutionsvisning) er rettet under denne gennemgang. Matematikken var allerede korrekt. Gengennemgået samme session for at tilføje HF-MAT-C-10-11 til reviewedLessonCodes (generatorlogik og contentHash uændret af selve udvidelsen).",
+  "knownLimitations": ["For HF-MAT-C-10-11 tester familien kun beregning+placering af ÉT punkt — ikke at eleven rent faktisk tegner hele linjen igennem to punkter."],
+  "reviewedAt": "2026-12-05T00:00:00.000Z"
 }
