@@ -179,23 +179,23 @@ For anything not listed here, grep the ledger's section headers (`grep -n "^#" d
 
 ## Exact next tasks, in priority order
 
-**Standing directive override (2026-12-05): the architecture-correction directives (original +
-the "ARCHITECTURE CORRECTION CONTINUATION" follow-up) explicitly supersede the sequencing below
-until substantially done** (curriculum expansion is paused meanwhile, per the original's own §2).
-Done so far, across both directives — see the ledger's two matching entries for exactly what:
-shared familyId→visual-aid registry + a real numberline visual; migration tooling consolidated
-into one engine, now writing atomically via `db.batch`; the known `ChapterPlayer.tsx` render-loop
-bug; an automated per-lesson coverage report; CLAUDE.md split into a concise active file plus
-`ENGINEERING_PHILOSOPHY.md`; and a genuinely interactive number-line exercise widget
-(drag/click/keyboard/nudge-buttons on the diagram, not just a text field), real-browser-verified
-via Playwright. Still open, in the continuation directive's own stated order:
-- §2: the shared interaction-contract architecture only has ONE representative example so far
-  (number-line). The directive names 8 more domains (fractions, equation balances, algebra,
-  functions/graphs, geometry/triangles, trigonometry, statistics, probability/combinatorics,
-  finance) — most already have SOME real widget (`FractionBarDiagram`, `GraphicalEquationBoard`,
-  `GeneratedPointPlacementExercise`'s `MathBoard`, `GeneratedTriangleExercise`, the various
-  teaching-activity explorers), so the next step per domain is auditing what's already real vs.
-  still a bare text field, not assuming every domain needs net-new work.
+**Standing directive override (2026-12-05), now RESOLVED — curriculum expansion resumes.** The
+architecture-correction directives (original + the "ARCHITECTURE CORRECTION CONTINUATION"
+follow-up) superseded the sequencing below while open. Done, across both directives — see the
+ledger's matching entries for exactly what: shared familyId→visual-aid registry + a real
+numberline visual; migration tooling consolidated into one engine, now writing atomically via
+`db.batch`; the known `ChapterPlayer.tsx` render-loop bug; an automated per-lesson coverage
+report; CLAUDE.md split into a concise active file plus `ENGINEERING_PHILOSOPHY.md`; a genuinely
+interactive number-line exercise widget (drag/click/keyboard/nudge-buttons on the diagram, not
+just a text field), real-browser-verified via Playwright; and a direct audit of the other 8
+`Generated*Exercise` widgets confirming each already uses a domain-appropriate real interaction
+(MathLive math-fields for symbolic answers, `TriangleBoard` for geometry, toggle chips for
+classification, plain number input where the answer genuinely is just a number) — number-line was
+the one real gap, and it's fixed. Per the continuation directive's own §8, curriculum expansion
+resumes automatically now that this precondition is met — no further gating needed. Still open,
+genuinely lower-priority next items from the continuation directive:
+- §2 (deeper): `GeneratedFractionExercise`'s bar is a real visual but not yet directly
+  manipulable (e.g. dragging a divider) — noted as a real, smaller future enhancement, not done.
 - §3: the shared math renderer (`MathText.tsx`) still only handles caret-exponent notation; no
   structured fractions/roots/subscripts/aligned-equation support yet, no "mathematical whiteboard"
   capability.

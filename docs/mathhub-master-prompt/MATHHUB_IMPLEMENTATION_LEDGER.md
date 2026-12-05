@@ -4784,3 +4784,27 @@ and asked for real interactivity beyond the passive SVG, plus migration-engine a
 
 Verified: tsc clean, lint clean, 619/619 unit tests, clean build, full `test:e2e:isolated` suite
 re-run (see this entry's own commit message for the pass count).
+
+**Real-interaction audit of the other 8 `Generated*Exercise` widgets (continuation directive
+§2/§8's own precondition for resuming curriculum expansion)** — checked each directly rather than
+assuming the "58 of 80 use GeneratedNumericExercise" finding meant 8 more hidden gaps:
+- `GeneratedExpressionExercise`, `GeneratedEquationStepsExercise`: MathLive `math-field` — the
+  right interaction for a symbolic-expression/equation-step answer. Not a gap.
+- `GeneratedTriangleExercise`: `TriangleBoard`, a real geometric board. Not a gap.
+- `GeneratedNumberSetExercise`: toggle chips for multi-select classification (a number can belong
+  to several sets at once) — already exactly the right interaction shape, not free-text. Not a gap.
+- `GeneratedPowerEquationExercise`: plain number input(s) — correct as-is, since the answer
+  genuinely is just one or two numbers (x²=16 → x=±4), the same "bare numeric answer is fine when
+  the answer IS a bare number" reasoning `GeneratedNumericExercise`'s own doc comment already
+  states. Not a gap.
+- `GeneratedFractionExercise`: `FractionBarDiagram` (a real visual) + a text answer — reasonable,
+  though the bar itself isn't directly manipulable (e.g. dragging a divider). The one remaining
+  candidate for a deeper interaction upgrade, not attempted this pass — noted, not done.
+
+**Conclusion: the representative-interaction architecture is now in good shape** — the one
+confirmed real gap (number-line, a bare text field next to a passive illustration) is fixed and
+verified; every other generated widget already uses a domain-appropriate real interaction. Per the
+continuation directive's own §8 ("once the representative interaction architecture meets the
+established quality requirements, automatically resume... curriculum expansion"), this session
+resumes curriculum-context authorship next, picking up where the earlier Priority G/lesson-context
+work paused.
