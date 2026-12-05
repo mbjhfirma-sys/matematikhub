@@ -1,0 +1,5257 @@
+{
+  "generatedAt": "2026-12-05T14:19:25.467Z",
+  "notCoveredByThisReport": [
+    "Danish text/notation quality (requires human or Claude-Code-review reading of the actual prompts/explanations)",
+    "Whether the real interactive visual is genuinely pedagogically appropriate, not just present (requires an actual browser check)",
+    "Whether a published lesson's content is actually GOOD (correct per math-verification is covered elsewhere; 'good teaching' is not a boolean this script can produce)"
+  ],
+  "lessons": [
+    {
+      "catalogueCode": "HF-MAT-C-01-01",
+      "hovedemneNr": 1,
+      "hovedemne": "Tal og grundlæggende regning",
+      "underemne": "Talmængder",
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "number-sets.classify.v1"
+      ],
+      "approvedFamilyId": "number-sets.classify.v1",
+      "hasMisconceptionHook": false,
+      "pipelineStage": "published",
+      "blockTypesPresent": [
+        "interactive_exercise",
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 20
+    },
+    {
+      "catalogueCode": "HF-MAT-C-01-02",
+      "hovedemneNr": 1,
+      "hovedemne": "Tal og grundlæggende regning",
+      "underemne": "Tallinjen og negative tal",
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "number-line.integer-arithmetic.v1"
+      ],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "published",
+      "blockTypesPresent": [
+        "interactive_exercise",
+        "knowledge_check",
+        "video",
+        "worked_example"
+      ],
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
+      "studentCompletionCount": 4
+    },
+    {
+      "catalogueCode": "HF-MAT-C-01-03",
+      "hovedemneNr": 1,
+      "hovedemne": "Tal og grundlæggende regning",
+      "underemne": "De fire regningsarter",
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "basic-arithmetic.four-operations.v1"
+      ],
+      "approvedFamilyId": "basic-arithmetic.four-operations.v1",
+      "hasMisconceptionHook": false,
+      "pipelineStage": "published",
+      "blockTypesPresent": [
+        "interactive_exercise",
+        "knowledge_check",
+        "video",
+        "worked_example"
+      ],
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
+      "studentCompletionCount": 3
+    },
+    {
+      "catalogueCode": "HF-MAT-C-01-04",
+      "hovedemneNr": 1,
+      "hovedemne": "Tal og grundlæggende regning",
+      "underemne": "Regning med negative tal",
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "negative-numbers.sign-rules.v1"
+      ],
+      "approvedFamilyId": "negative-numbers.sign-rules.v1",
+      "hasMisconceptionHook": false,
+      "pipelineStage": "published",
+      "blockTypesPresent": [
+        "interactive_exercise",
+        "knowledge_check",
+        "video",
+        "worked_example"
+      ],
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
+      "studentCompletionCount": 3
+    },
+    {
+      "catalogueCode": "HF-MAT-C-01-05",
+      "hovedemneNr": 1,
+      "hovedemne": "Tal og grundlæggende regning",
+      "underemne": "Regningsarternes hierarki",
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "order-of-operations.evaluate.v1"
+      ],
+      "approvedFamilyId": "order-of-operations.evaluate.v1",
+      "hasMisconceptionHook": true,
+      "pipelineStage": "published",
+      "blockTypesPresent": [
+        "interactive_exercise",
+        "knowledge_check",
+        "video",
+        "worked_example"
+      ],
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
+      "studentCompletionCount": 3
+    },
+    {
+      "catalogueCode": "HF-MAT-C-01-06",
+      "hovedemneNr": 1,
+      "hovedemne": "Tal og grundlæggende regning",
+      "underemne": "Decimaltal og forskellige repræsentationer af tal",
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "number-representations.convert.v1"
+      ],
+      "approvedFamilyId": "number-representations.convert.v1",
+      "hasMisconceptionHook": false,
+      "pipelineStage": "published",
+      "blockTypesPresent": [
+        "interactive_exercise",
+        "knowledge_check",
+        "video",
+        "worked_example"
+      ],
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-01-07",
+      "hovedemneNr": 1,
+      "hovedemne": "Tal og grundlæggende regning",
+      "underemne": "Afrunding og præcision",
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "rounding.precision.v1"
+      ],
+      "approvedFamilyId": "rounding.precision.v1",
+      "hasMisconceptionHook": false,
+      "pipelineStage": "published",
+      "blockTypesPresent": [
+        "interactive_exercise",
+        "knowledge_check",
+        "video",
+        "worked_example"
+      ],
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-02-01",
+      "hovedemneNr": 2,
+      "hovedemne": "Brøkregning",
+      "underemne": "Hvad er en brøk?",
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "fraction-meaning.visualize.v1"
+      ],
+      "approvedFamilyId": "fraction-meaning.visualize.v1",
+      "hasMisconceptionHook": false,
+      "pipelineStage": "published",
+      "blockTypesPresent": [
+        "interactive_exercise",
+        "knowledge_check",
+        "video",
+        "worked_example"
+      ],
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
+      "studentCompletionCount": 3
+    },
+    {
+      "catalogueCode": "HF-MAT-C-02-02",
+      "hovedemneNr": 2,
+      "hovedemne": "Brøkregning",
+      "underemne": "Forkortelse og forlængelse af brøker",
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "fraction-simplify.reduce.v1"
+      ],
+      "approvedFamilyId": "fraction-simplify.reduce.v1",
+      "hasMisconceptionHook": false,
+      "pipelineStage": "published",
+      "blockTypesPresent": [
+        "interactive_exercise",
+        "knowledge_check",
+        "video",
+        "worked_example"
+      ],
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-02-03",
+      "hovedemneNr": 2,
+      "hovedemne": "Brøkregning",
+      "underemne": "Addition af brøker",
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "fraction-arithmetic.addition.v1"
+      ],
+      "approvedFamilyId": "fraction-arithmetic.addition.v1",
+      "hasMisconceptionHook": true,
+      "pipelineStage": "published",
+      "blockTypesPresent": [
+        "interactive_exercise",
+        "knowledge_check",
+        "video",
+        "worked_example"
+      ],
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
+      "studentCompletionCount": 1
+    },
+    {
+      "catalogueCode": "HF-MAT-C-02-04",
+      "hovedemneNr": 2,
+      "hovedemne": "Brøkregning",
+      "underemne": "Subtraktion af brøker",
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "fraction-arithmetic.subtraction.v1"
+      ],
+      "approvedFamilyId": "fraction-arithmetic.subtraction.v1",
+      "hasMisconceptionHook": true,
+      "pipelineStage": "published",
+      "blockTypesPresent": [
+        "interactive_exercise",
+        "knowledge_check",
+        "video",
+        "worked_example"
+      ],
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
+      "studentCompletionCount": 1
+    },
+    {
+      "catalogueCode": "HF-MAT-C-02-05",
+      "hovedemneNr": 2,
+      "hovedemne": "Brøkregning",
+      "underemne": "Multiplikation af brøker",
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "fraction-arithmetic.multiplication.v1"
+      ],
+      "approvedFamilyId": "fraction-arithmetic.multiplication.v1",
+      "hasMisconceptionHook": true,
+      "pipelineStage": "published",
+      "blockTypesPresent": [
+        "interactive_exercise",
+        "knowledge_check",
+        "video",
+        "worked_example"
+      ],
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-02-06",
+      "hovedemneNr": 2,
+      "hovedemne": "Brøkregning",
+      "underemne": "Division af brøker",
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "fraction-arithmetic.division.v1"
+      ],
+      "approvedFamilyId": "fraction-arithmetic.division.v1",
+      "hasMisconceptionHook": true,
+      "pipelineStage": "published",
+      "blockTypesPresent": [
+        "interactive_exercise",
+        "knowledge_check",
+        "video",
+        "worked_example"
+      ],
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-02-07",
+      "hovedemneNr": 2,
+      "hovedemne": "Brøkregning",
+      "underemne": "Brøker med bogstaver",
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "fraction-algebra.simplify.v1"
+      ],
+      "approvedFamilyId": "fraction-algebra.simplify.v1",
+      "hasMisconceptionHook": false,
+      "pipelineStage": "published",
+      "blockTypesPresent": [
+        "interactive_exercise",
+        "knowledge_check",
+        "video",
+        "worked_example"
+      ],
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-03-01",
+      "hovedemneNr": 3,
+      "hovedemne": "Potenser og rødder",
+      "underemne": "Hvad er en potens?",
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "power-meaning.evaluate.v1"
+      ],
+      "approvedFamilyId": "power-meaning.evaluate.v1",
+      "hasMisconceptionHook": true,
+      "pipelineStage": "published",
+      "blockTypesPresent": [
+        "interactive_exercise",
+        "knowledge_check",
+        "video",
+        "worked_example"
+      ],
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-03-02",
+      "hovedemneNr": 3,
+      "hovedemne": "Potenser og rødder",
+      "underemne": "Potensregneregler",
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "power-rules.simplify.v1"
+      ],
+      "approvedFamilyId": "power-rules.simplify.v1",
+      "hasMisconceptionHook": false,
+      "pipelineStage": "published",
+      "blockTypesPresent": [
+        "interactive_exercise",
+        "knowledge_check",
+        "video",
+        "worked_example"
+      ],
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-03-03",
+      "hovedemneNr": 3,
+      "hovedemne": "Potenser og rødder",
+      "underemne": "Nulte og negative eksponenter",
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "power-exponents.zero-negative.v1"
+      ],
+      "approvedFamilyId": "power-exponents.zero-negative.v1",
+      "hasMisconceptionHook": false,
+      "pipelineStage": "published",
+      "blockTypesPresent": [
+        "interactive_exercise",
+        "knowledge_check",
+        "video",
+        "worked_example"
+      ],
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-03-04",
+      "hovedemneNr": 3,
+      "hovedemne": "Potenser og rødder",
+      "underemne": "Kvadratrødder",
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "root-meaning.square-root.v1"
+      ],
+      "approvedFamilyId": "root-meaning.square-root.v1",
+      "hasMisconceptionHook": false,
+      "pipelineStage": "published",
+      "blockTypesPresent": [
+        "interactive_exercise",
+        "knowledge_check",
+        "video",
+        "worked_example"
+      ],
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-03-05",
+      "hovedemneNr": 3,
+      "hovedemne": "Potenser og rødder",
+      "underemne": "Kubikrødder og n-te rødder",
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "root-meaning.nth-root.v1"
+      ],
+      "approvedFamilyId": "root-meaning.nth-root.v1",
+      "hasMisconceptionHook": false,
+      "pipelineStage": "published",
+      "blockTypesPresent": [
+        "interactive_exercise",
+        "knowledge_check",
+        "video",
+        "worked_example"
+      ],
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-03-06",
+      "hovedemneNr": 3,
+      "hovedemne": "Potenser og rødder",
+      "underemne": "Potensligninger",
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "power-equations.isolate-root.v1"
+      ],
+      "approvedFamilyId": "power-equations.isolate-root.v1",
+      "hasMisconceptionHook": false,
+      "pipelineStage": "published",
+      "blockTypesPresent": [
+        "interactive_exercise",
+        "knowledge_check",
+        "video",
+        "worked_example"
+      ],
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-03-07",
+      "hovedemneNr": 3,
+      "hovedemne": "Potenser og rødder",
+      "underemne": "Videnskabelig notation",
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "scientific-notation.convert.v1"
+      ],
+      "approvedFamilyId": "scientific-notation.convert.v1",
+      "hasMisconceptionHook": false,
+      "pipelineStage": "published",
+      "blockTypesPresent": [
+        "interactive_exercise",
+        "knowledge_check",
+        "video",
+        "worked_example"
+      ],
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-04-01",
+      "hovedemneNr": 4,
+      "hovedemne": "Algebra og bogstavregning",
+      "underemne": "Hvad er en variabel?",
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "algebra-basics.variable-meaning.v1"
+      ],
+      "approvedFamilyId": "algebra-basics.variable-meaning.v1",
+      "hasMisconceptionHook": false,
+      "pipelineStage": "published",
+      "blockTypesPresent": [
+        "interactive_exercise",
+        "knowledge_check",
+        "video",
+        "worked_example"
+      ],
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
+      "studentCompletionCount": 1
+    },
+    {
+      "catalogueCode": "HF-MAT-C-04-02",
+      "hovedemneNr": 4,
+      "hovedemne": "Algebra og bogstavregning",
+      "underemne": "Algebraiske udtryk",
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "algebra-basics.identify-terms.v1"
+      ],
+      "approvedFamilyId": "algebra-basics.identify-terms.v1",
+      "hasMisconceptionHook": false,
+      "pipelineStage": "published",
+      "blockTypesPresent": [
+        "interactive_exercise",
+        "knowledge_check",
+        "video",
+        "worked_example"
+      ],
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-04-03",
+      "hovedemneNr": 4,
+      "hovedemne": "Algebra og bogstavregning",
+      "underemne": "Reduktion af algebraiske udtryk",
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "algebra-basics.combine-like-terms.v1"
+      ],
+      "approvedFamilyId": "algebra-basics.combine-like-terms.v1",
+      "hasMisconceptionHook": false,
+      "pipelineStage": "published",
+      "blockTypesPresent": [
+        "interactive_exercise",
+        "knowledge_check",
+        "video",
+        "worked_example"
+      ],
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-04-04",
+      "hovedemneNr": 4,
+      "hovedemne": "Algebra og bogstavregning",
+      "underemne": "Multiplikation ind i parenteser",
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "algebra-expand.distribute.v1"
+      ],
+      "approvedFamilyId": "algebra-expand.distribute.v1",
+      "hasMisconceptionHook": false,
+      "pipelineStage": "published",
+      "blockTypesPresent": [
+        "interactive_exercise",
+        "knowledge_check",
+        "video",
+        "worked_example"
+      ],
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-04-05",
+      "hovedemneNr": 4,
+      "hovedemne": "Algebra og bogstavregning",
+      "underemne": "Minus foran parenteser",
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "algebra-expand.negative-sign.v1"
+      ],
+      "approvedFamilyId": "algebra-expand.negative-sign.v1",
+      "hasMisconceptionHook": false,
+      "pipelineStage": "published",
+      "blockTypesPresent": [
+        "interactive_exercise",
+        "knowledge_check",
+        "video",
+        "worked_example"
+      ],
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-04-06",
+      "hovedemneNr": 4,
+      "hovedemne": "Algebra og bogstavregning",
+      "underemne": "Multiplikation af to parenteser",
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "algebra-expand.binomial-product.v1"
+      ],
+      "approvedFamilyId": "algebra-expand.binomial-product.v1",
+      "hasMisconceptionHook": false,
+      "pipelineStage": "published",
+      "blockTypesPresent": [
+        "interactive_exercise",
+        "knowledge_check",
+        "video",
+        "worked_example"
+      ],
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-04-07",
+      "hovedemneNr": 4,
+      "hovedemne": "Algebra og bogstavregning",
+      "underemne": "Indsættelse af tal i algebraiske udtryk",
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "algebra-basics.substitute-value.v1"
+      ],
+      "approvedFamilyId": "algebra-basics.substitute-value.v1",
+      "hasMisconceptionHook": false,
+      "pipelineStage": "published",
+      "blockTypesPresent": [
+        "interactive_exercise",
+        "knowledge_check",
+        "video",
+        "worked_example"
+      ],
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-05-01",
+      "hovedemneNr": 5,
+      "hovedemne": "Lineære ligninger",
+      "underemne": "Hvad er en ligning?",
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "linear-equation.identify-solution.v1"
+      ],
+      "approvedFamilyId": "linear-equation.identify-solution.v1",
+      "hasMisconceptionHook": false,
+      "pipelineStage": "published",
+      "blockTypesPresent": [
+        "interactive_exercise",
+        "knowledge_check",
+        "video",
+        "worked_example"
+      ],
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
+      "studentCompletionCount": 1
+    },
+    {
+      "catalogueCode": "HF-MAT-C-05-02",
+      "hovedemneNr": 5,
+      "hovedemne": "Lineære ligninger",
+      "underemne": "Hvad er en førstegradsligning?",
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "linear-equation.recognize-form.v1"
+      ],
+      "approvedFamilyId": "linear-equation.recognize-form.v1",
+      "hasMisconceptionHook": false,
+      "pipelineStage": "published",
+      "blockTypesPresent": [
+        "interactive_exercise",
+        "knowledge_check",
+        "video",
+        "worked_example"
+      ],
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-05-03",
+      "hovedemneNr": 5,
+      "hovedemne": "Lineære ligninger",
+      "underemne": "Ligningsregler og balanceprincippet",
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "linear-equation.balance-principle.v1"
+      ],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "published",
+      "blockTypesPresent": [
+        "interactive_exercise",
+        "knowledge_check",
+        "video",
+        "worked_example"
+      ],
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-05-04",
+      "hovedemneNr": 5,
+      "hovedemne": "Lineære ligninger",
+      "underemne": "Ligninger med addition og subtraktion",
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "linear-equation.one-step-additive.v1"
+      ],
+      "approvedFamilyId": "linear-equation.one-step-additive.v1",
+      "hasMisconceptionHook": false,
+      "pipelineStage": "published",
+      "blockTypesPresent": [
+        "interactive_exercise",
+        "knowledge_check",
+        "video",
+        "worked_example"
+      ],
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-05-05",
+      "hovedemneNr": 5,
+      "hovedemne": "Lineære ligninger",
+      "underemne": "Ligninger med multiplikation og division",
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "linear-equation.one-step-multiplicative.v1"
+      ],
+      "approvedFamilyId": "linear-equation.one-step-multiplicative.v1",
+      "hasMisconceptionHook": false,
+      "pipelineStage": "published",
+      "blockTypesPresent": [
+        "interactive_exercise",
+        "knowledge_check",
+        "video",
+        "worked_example"
+      ],
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-05-06",
+      "hovedemneNr": 5,
+      "hovedemne": "Lineære ligninger",
+      "underemne": "Ligninger med flere regnetrin",
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "linear-equation.two-step.v1"
+      ],
+      "approvedFamilyId": "linear-equation.two-step.v1",
+      "hasMisconceptionHook": false,
+      "pipelineStage": "published",
+      "blockTypesPresent": [
+        "interactive_exercise",
+        "knowledge_check",
+        "video",
+        "worked_example"
+      ],
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
+      "studentCompletionCount": 11
+    },
+    {
+      "catalogueCode": "HF-MAT-C-05-07",
+      "hovedemneNr": 5,
+      "hovedemne": "Lineære ligninger",
+      "underemne": "Ligninger med x på begge sider",
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "linear-equation.both-sides.v1"
+      ],
+      "approvedFamilyId": "linear-equation.both-sides.v1",
+      "hasMisconceptionHook": false,
+      "pipelineStage": "published",
+      "blockTypesPresent": [
+        "interactive_exercise",
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-05-08",
+      "hovedemneNr": 5,
+      "hovedemne": "Lineære ligninger",
+      "underemne": "Ligninger med parenteser",
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "linear-equation.parentheses.v1"
+      ],
+      "approvedFamilyId": "linear-equation.parentheses.v1",
+      "hasMisconceptionHook": false,
+      "pipelineStage": "published",
+      "blockTypesPresent": [
+        "interactive_exercise",
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-05-09",
+      "hovedemneNr": 5,
+      "hovedemne": "Lineære ligninger",
+      "underemne": "Ligninger med brøker",
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "linear-equation.fractions.v1"
+      ],
+      "approvedFamilyId": "linear-equation.fractions.v1",
+      "hasMisconceptionHook": false,
+      "pipelineStage": "published",
+      "blockTypesPresent": [
+        "interactive_exercise",
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-05-10",
+      "hovedemneNr": 5,
+      "hovedemne": "Lineære ligninger",
+      "underemne": "Kontrol af ligningens løsning",
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "linear-equation.verify-solution.v1"
+      ],
+      "approvedFamilyId": "linear-equation.verify-solution.v1",
+      "hasMisconceptionHook": false,
+      "pipelineStage": "published",
+      "blockTypesPresent": [
+        "interactive_exercise",
+        "knowledge_check",
+        "video",
+        "worked_example"
+      ],
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-05-11",
+      "hovedemneNr": 5,
+      "hovedemne": "Lineære ligninger",
+      "underemne": "Grafisk ligningsløsning",
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "linear-equation.graphical-solve.v1"
+      ],
+      "approvedFamilyId": "linear-equation.graphical-solve.v1",
+      "hasMisconceptionHook": true,
+      "pipelineStage": "published",
+      "blockTypesPresent": [
+        "interactive_exercise",
+        "knowledge_check",
+        "video",
+        "worked_example"
+      ],
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-05-12",
+      "hovedemneNr": 5,
+      "hovedemne": "Lineære ligninger",
+      "underemne": "Ligningsløsning med CAS",
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "linear-equation.cas-workflow.v1"
+      ],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "published",
+      "blockTypesPresent": [
+        "interactive_exercise",
+        "video"
+      ],
+      "hasWorkedExample": true,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-05-13",
+      "hovedemneNr": 5,
+      "hovedemne": "Lineære ligninger",
+      "underemne": "Opstilling af ligninger ud fra tekst",
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "linear-equation.word-problem.v1"
+      ],
+      "approvedFamilyId": "linear-equation.word-problem.v1",
+      "hasMisconceptionHook": false,
+      "pipelineStage": "published",
+      "blockTypesPresent": [
+        "interactive_exercise",
+        "knowledge_check",
+        "video",
+        "worked_example"
+      ],
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-06-01",
+      "hovedemneNr": 6,
+      "hovedemne": "Formler og formelomskrivning",
+      "underemne": "Hvad er en formel?",
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "formula-basics.identify-components.v1"
+      ],
+      "approvedFamilyId": "formula-basics.identify-components.v1",
+      "hasMisconceptionHook": false,
+      "pipelineStage": "published",
+      "blockTypesPresent": [
+        "interactive_exercise",
+        "knowledge_check",
+        "video",
+        "worked_example"
+      ],
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
+      "studentCompletionCount": 1
+    },
+    {
+      "catalogueCode": "HF-MAT-C-06-02",
+      "hovedemneNr": 6,
+      "hovedemne": "Formler og formelomskrivning",
+      "underemne": "Indsættelse i formler",
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "formula-basics.substitute.v1"
+      ],
+      "approvedFamilyId": "formula-basics.substitute.v1",
+      "hasMisconceptionHook": false,
+      "pipelineStage": "published",
+      "blockTypesPresent": [
+        "interactive_exercise",
+        "knowledge_check",
+        "video",
+        "worked_example"
+      ],
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-06-03",
+      "hovedemneNr": 6,
+      "hovedemne": "Formler og formelomskrivning",
+      "underemne": "Isolering af en variabel",
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "formula-rearrange.isolate-linear.v1"
+      ],
+      "approvedFamilyId": "formula-rearrange.isolate-linear.v1",
+      "hasMisconceptionHook": false,
+      "pipelineStage": "published",
+      "blockTypesPresent": [
+        "interactive_exercise",
+        "knowledge_check",
+        "video",
+        "worked_example"
+      ],
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-06-04",
+      "hovedemneNr": 6,
+      "hovedemne": "Formler og formelomskrivning",
+      "underemne": "Formler med brøker",
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "formula-rearrange.isolate-fraction.v1"
+      ],
+      "approvedFamilyId": "formula-rearrange.isolate-fraction.v1",
+      "hasMisconceptionHook": false,
+      "pipelineStage": "published",
+      "blockTypesPresent": [
+        "interactive_exercise",
+        "knowledge_check",
+        "video",
+        "worked_example"
+      ],
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-06-05",
+      "hovedemneNr": 6,
+      "hovedemne": "Formler og formelomskrivning",
+      "underemne": "Formler med potenser og rødder",
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "formula-rearrange.isolate-power-root.v1"
+      ],
+      "approvedFamilyId": "formula-rearrange.isolate-power-root.v1",
+      "hasMisconceptionHook": false,
+      "pipelineStage": "published",
+      "blockTypesPresent": [
+        "interactive_exercise",
+        "knowledge_check",
+        "video",
+        "worked_example"
+      ],
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-06-06",
+      "hovedemneNr": 6,
+      "hovedemne": "Formler og formelomskrivning",
+      "underemne": "Opstilling af formler fra virkeligheden",
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "formula-model.from-text.v1"
+      ],
+      "approvedFamilyId": "formula-model.from-text.v1",
+      "hasMisconceptionHook": false,
+      "pipelineStage": "published",
+      "blockTypesPresent": [
+        "interactive_exercise",
+        "knowledge_check",
+        "video",
+        "worked_example"
+      ],
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-07-01",
+      "hovedemneNr": 7,
+      "hovedemne": "Procentregning",
+      "underemne": "Hvad betyder procent?",
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "percentage-basics.convert.v1"
+      ],
+      "approvedFamilyId": "percentage-basics.convert.v1",
+      "hasMisconceptionHook": true,
+      "pipelineStage": "published",
+      "blockTypesPresent": [
+        "interactive_exercise",
+        "knowledge_check",
+        "video",
+        "worked_example"
+      ],
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
+      "studentCompletionCount": 1
+    },
+    {
+      "catalogueCode": "HF-MAT-C-07-02",
+      "hovedemneNr": 7,
+      "hovedemne": "Procentregning",
+      "underemne": "Beregning af en procentdel",
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "percentage-calculate.of-quantity.v1"
+      ],
+      "approvedFamilyId": "percentage-calculate.of-quantity.v1",
+      "hasMisconceptionHook": true,
+      "pipelineStage": "published",
+      "blockTypesPresent": [
+        "interactive_exercise",
+        "knowledge_check",
+        "video",
+        "worked_example"
+      ],
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
+      "studentCompletionCount": 1
+    },
+    {
+      "catalogueCode": "HF-MAT-C-07-03",
+      "hovedemneNr": 7,
+      "hovedemne": "Procentregning",
+      "underemne": "Beregning af procentandelen",
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "percentage-calculate.share.v1"
+      ],
+      "approvedFamilyId": "percentage-calculate.share.v1",
+      "hasMisconceptionHook": true,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-07-04",
+      "hovedemneNr": 7,
+      "hovedemne": "Procentregning",
+      "underemne": "Beregning af den oprindelige størrelse",
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "percentage-calculate.find-original.v1"
+      ],
+      "approvedFamilyId": "percentage-calculate.find-original.v1",
+      "hasMisconceptionHook": true,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-07-05",
+      "hovedemneNr": 7,
+      "hovedemne": "Procentregning",
+      "underemne": "Vækstrate",
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "percentage-rate.growth-rate.v1"
+      ],
+      "approvedFamilyId": "percentage-rate.growth-rate.v1",
+      "hasMisconceptionHook": true,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-07-06",
+      "hovedemneNr": 7,
+      "hovedemne": "Procentregning",
+      "underemne": "Fremskrivningsfaktor",
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "percentage-rate.growth-factor.v1"
+      ],
+      "approvedFamilyId": "percentage-rate.growth-factor.v1",
+      "hasMisconceptionHook": true,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-07-07",
+      "hovedemneNr": 7,
+      "hovedemne": "Procentregning",
+      "underemne": "Procentvis stigning og fald",
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "percentage-change.apply-factor.v1"
+      ],
+      "approvedFamilyId": "percentage-change.apply-factor.v1",
+      "hasMisconceptionHook": true,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-07-08",
+      "hovedemneNr": 7,
+      "hovedemne": "Procentregning",
+      "underemne": "Beregning af procentvis ændring",
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "percentage-change.find-rate.v1"
+      ],
+      "approvedFamilyId": "percentage-change.find-rate.v1",
+      "hasMisconceptionHook": true,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-07-09",
+      "hovedemneNr": 7,
+      "hovedemne": "Procentregning",
+      "underemne": "Gentagne procentvise ændringer",
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "percentage-change.repeated.v1"
+      ],
+      "approvedFamilyId": "percentage-change.repeated.v1",
+      "hasMisconceptionHook": true,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-07-10",
+      "hovedemneNr": 7,
+      "hovedemne": "Procentregning",
+      "underemne": "Procent og procentpoint",
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "percentage-points.vs-relative.v1"
+      ],
+      "approvedFamilyId": "percentage-points.vs-relative.v1",
+      "hasMisconceptionHook": true,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-08-01",
+      "hovedemneNr": 8,
+      "hovedemne": "Rentesregning",
+      "underemne": "Hvad er rente?",
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "interest-basics.compute-interest.v1"
+      ],
+      "approvedFamilyId": "interest-basics.compute-interest.v1",
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-08-02",
+      "hovedemneNr": 8,
+      "hovedemne": "Rentesregning",
+      "underemne": "Rentes rente",
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "interest-compound.year-by-year.v1"
+      ],
+      "approvedFamilyId": "interest-compound.year-by-year.v1",
+      "hasMisconceptionHook": true,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "knowledge_check",
+        "video",
+        "worked_example"
+      ],
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-08-03",
+      "hovedemneNr": 8,
+      "hovedemne": "Rentesregning",
+      "underemne": "Kapitalfremskrivningsformlen",
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "interest-formula.capital-growth.v1"
+      ],
+      "approvedFamilyId": "interest-formula.capital-growth.v1",
+      "hasMisconceptionHook": true,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-08-04",
+      "hovedemneNr": 8,
+      "hovedemne": "Rentesregning",
+      "underemne": "Udledning af renteformlen",
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "interest-formula.one-step-rollforward.v1"
+      ],
+      "approvedFamilyId": "interest-formula.one-step-rollforward.v1",
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-08-05",
+      "hovedemneNr": 8,
+      "hovedemne": "Rentesregning",
+      "underemne": "Beregning af startkapital",
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "interest-formula.find-starting-capital.v1"
+      ],
+      "approvedFamilyId": "interest-formula.find-starting-capital.v1",
+      "hasMisconceptionHook": true,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-08-06",
+      "hovedemneNr": 8,
+      "hovedemne": "Rentesregning",
+      "underemne": "Beregning af renten",
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "interest-formula.find-rate.v1"
+      ],
+      "approvedFamilyId": "interest-formula.find-rate.v1",
+      "hasMisconceptionHook": true,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-08-07",
+      "hovedemneNr": 8,
+      "hovedemne": "Rentesregning",
+      "underemne": "Beregning af antal terminer",
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "interest-formula.find-periods.v1"
+      ],
+      "approvedFamilyId": "interest-formula.find-periods.v1",
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-08-08",
+      "hovedemneNr": 8,
+      "hovedemne": "Rentesregning",
+      "underemne": "Omregning mellem månedlig og årlig rente",
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "interest-rate.convert-periods.v1"
+      ],
+      "approvedFamilyId": "interest-rate.convert-periods.v1",
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-08-09",
+      "hovedemneNr": 8,
+      "hovedemne": "Rentesregning",
+      "underemne": "Negativ rente",
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "interest-rate.negative-rate.v1"
+      ],
+      "approvedFamilyId": "interest-rate.negative-rate.v1",
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-08-10",
+      "hovedemneNr": 8,
+      "hovedemne": "Rentesregning",
+      "underemne": "Sammenligning af to opsparinger",
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "interest-compare.two-accounts.v1"
+      ],
+      "approvedFamilyId": "interest-compare.two-accounts.v1",
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-09-01",
+      "hovedemneNr": 9,
+      "hovedemne": "Funktionsforståelse",
+      "underemne": "Hvad er en funktion?",
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "function-machine.explore.v1"
+      ],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "published",
+      "blockTypesPresent": [
+        "interactive_exercise",
+        "knowledge_check",
+        "video",
+        "worked_example"
+      ],
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-09-02",
+      "hovedemneNr": 9,
+      "hovedemne": "Funktionsforståelse",
+      "underemne": "Uafhængig og afhængig variabel",
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "function-machine.explore.v1"
+      ],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-09-03",
+      "hovedemneNr": 9,
+      "hovedemne": "Funktionsforståelse",
+      "underemne": "Funktionsnotation og forskrifter",
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "function-notation.evaluate.v1"
+      ],
+      "approvedFamilyId": "function-notation.evaluate.v1",
+      "hasMisconceptionHook": true,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-09-04",
+      "hovedemneNr": 9,
+      "hovedemne": "Funktionsforståelse",
+      "underemne": "Koordinatsystemet",
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "coordinate-system.plot-point.v1"
+      ],
+      "approvedFamilyId": "coordinate-system.plot-point.v1",
+      "hasMisconceptionHook": true,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-09-05",
+      "hovedemneNr": 9,
+      "hovedemne": "Funktionsforståelse",
+      "underemne": "Beregning af funktionsværdier",
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "function-values.evaluate.v1"
+      ],
+      "approvedFamilyId": "function-values.evaluate.v1",
+      "hasMisconceptionHook": true,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-09-06",
+      "hovedemneNr": 9,
+      "hovedemne": "Funktionsforståelse",
+      "underemne": "Værditabeller",
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "function-table.complete.v1"
+      ],
+      "approvedFamilyId": "function-table.complete.v1",
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-09-07",
+      "hovedemneNr": 9,
+      "hovedemne": "Funktionsforståelse",
+      "underemne": "Fra funktionsforskrift til graf",
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "function-graph.construct.v1"
+      ],
+      "approvedFamilyId": "function-graph.construct.v1",
+      "hasMisconceptionHook": true,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-09-08",
+      "hovedemneNr": 9,
+      "hovedemne": "Funktionsforståelse",
+      "underemne": "Aflæsning af funktionsværdier",
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "function-graph.read-value.v1"
+      ],
+      "approvedFamilyId": "function-graph.read-value.v1",
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-09-09",
+      "hovedemneNr": 9,
+      "hovedemne": "Funktionsforståelse",
+      "underemne": "Bestemmelse af x ud fra en funktionsværdi",
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "function-graph.find-input.v1"
+      ],
+      "approvedFamilyId": "function-graph.find-input.v1",
+      "hasMisconceptionHook": true,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-09-10",
+      "hovedemneNr": 9,
+      "hovedemne": "Funktionsforståelse",
+      "underemne": "Repræsentationsformer",
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "function-values.evaluate.v1"
+      ],
+      "approvedFamilyId": "function-values.evaluate.v1",
+      "hasMisconceptionHook": true,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-09-11",
+      "hovedemneNr": 9,
+      "hovedemne": "Funktionsforståelse",
+      "underemne": "Relevante intervaller og grafvinduer",
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "function-model.domain-boundary.v1"
+      ],
+      "approvedFamilyId": "function-model.domain-boundary.v1",
+      "hasMisconceptionHook": true,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-09-12",
+      "hovedemneNr": 9,
+      "hovedemne": "Funktionsforståelse",
+      "underemne": "Nulpunkter og skæring med akserne",
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "function-graph.intercepts.v1"
+      ],
+      "approvedFamilyId": "function-graph.intercepts.v1",
+      "hasMisconceptionHook": true,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-09-13",
+      "hovedemneNr": 9,
+      "hovedemne": "Funktionsforståelse",
+      "underemne": "Skæring mellem to funktioner",
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "function-intersection.find-point.v1"
+      ],
+      "approvedFamilyId": "function-intersection.find-point.v1",
+      "hasMisconceptionHook": true,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-10-01",
+      "hovedemneNr": 10,
+      "hovedemne": "Lineære funktioner",
+      "underemne": "Hvad er en lineær funktion?",
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "linear-function.define-from-context.v1"
+      ],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "published",
+      "blockTypesPresent": [
+        "interactive_exercise",
+        "video"
+      ],
+      "hasWorkedExample": true,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 2
+    },
+    {
+      "catalogueCode": "HF-MAT-C-10-02",
+      "hovedemneNr": 10,
+      "hovedemne": "Lineære funktioner",
+      "underemne": "Hældningskoefficienten a",
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "linear-function.slope-from-points.v1"
+      ],
+      "approvedFamilyId": "linear-function.slope-from-points.v1",
+      "hasMisconceptionHook": true,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-10-03",
+      "hovedemneNr": 10,
+      "hovedemne": "Lineære funktioner",
+      "underemne": "Begyndelsesværdien b",
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "linear-function.intercept-from-point.v1"
+      ],
+      "approvedFamilyId": "linear-function.intercept-from-point.v1",
+      "hasMisconceptionHook": true,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-10-04",
+      "hovedemneNr": 10,
+      "hovedemne": "Lineære funktioner",
+      "underemne": "Voksende, aftagende og konstante funktioner",
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "linear-function.classify-monotonicity.v1"
+      ],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-10-05",
+      "hovedemneNr": 10,
+      "hovedemne": "Lineære funktioner",
+      "underemne": "Aflæsning af a og b på grafen",
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "linear-function.read-graph.v1"
+      ],
+      "approvedFamilyId": "linear-function.read-graph.v1",
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-10-06",
+      "hovedemneNr": 10,
+      "hovedemne": "Lineære funktioner",
+      "underemne": "Beregning af hældningskoefficient ud fra to punkter",
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "linear-function.slope-from-points.v1"
+      ],
+      "approvedFamilyId": "linear-function.slope-from-points.v1",
+      "hasMisconceptionHook": true,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-10-07",
+      "hovedemneNr": 10,
+      "hovedemne": "Lineære funktioner",
+      "underemne": "Bevis for topunktsformlen",
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "linear-function.two-point-formula-proof.v1"
+      ],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-10-08",
+      "hovedemneNr": 10,
+      "hovedemne": "Lineære funktioner",
+      "underemne": "Beregning af begyndelsesværdien",
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "linear-function.intercept-from-point.v1"
+      ],
+      "approvedFamilyId": "linear-function.intercept-from-point.v1",
+      "hasMisconceptionHook": true,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-10-09",
+      "hovedemneNr": 10,
+      "hovedemne": "Lineære funktioner",
+      "underemne": "Bestemmelse af forskrift ud fra to punkter",
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "linear-function.equation-from-two-points.v1"
+      ],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "published",
+      "blockTypesPresent": [
+        "interactive_exercise",
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 2
+    },
+    {
+      "catalogueCode": "HF-MAT-C-10-10",
+      "hovedemneNr": 10,
+      "hovedemne": "Lineære funktioner",
+      "underemne": "Bestemmelse af forskrift ud fra hældning og ét punkt",
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "linear-function.equation-from-slope-point.v1"
+      ],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-10-11",
+      "hovedemneNr": 10,
+      "hovedemne": "Lineære funktioner",
+      "underemne": "Tegning af lineære funktioner",
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "linear-function.graph-from-equation.v1"
+      ],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-10-12",
+      "hovedemneNr": 10,
+      "hovedemne": "Lineære funktioner",
+      "underemne": "Lineær vækst og tilvækster",
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "linear-function.rate-of-change.v1"
+      ],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-10-13",
+      "hovedemneNr": 10,
+      "hovedemne": "Lineære funktioner",
+      "underemne": "Nulpunkt for en lineær funktion",
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "linear-function.zero.v1"
+      ],
+      "approvedFamilyId": "linear-function.zero.v1",
+      "hasMisconceptionHook": true,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-10-14",
+      "hovedemneNr": 10,
+      "hovedemne": "Lineære funktioner",
+      "underemne": "Parallelle linjer",
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "linear-function.parallel-line.v1"
+      ],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-10-15",
+      "hovedemneNr": 10,
+      "hovedemne": "Lineære funktioner",
+      "underemne": "Undersøgelse af et punkt på en graf",
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "linear-function.point-on-graph-check.v1"
+      ],
+      "approvedFamilyId": "linear-function.point-on-graph-check.v1",
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-10-16",
+      "hovedemneNr": 10,
+      "hovedemne": "Lineære funktioner",
+      "underemne": "Skæringspunkt mellem to lineære funktioner",
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "linear-function.intersection-point.v1"
+      ],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-10-17",
+      "hovedemneNr": 10,
+      "hovedemne": "Lineære funktioner",
+      "underemne": "Opstilling af lineære modeller",
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "linear-function.model-from-context.v1"
+      ],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-10-18",
+      "hovedemneNr": 10,
+      "hovedemne": "Lineære funktioner",
+      "underemne": "Sammenligning af lineære modeller",
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "linear-function.compare-models.v1"
+      ],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-11-01",
+      "hovedemneNr": 11,
+      "hovedemne": "Eksponentielle funktioner",
+      "underemne": "Hvad er en eksponentiel funktion?",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-11-02",
+      "hovedemneNr": 11,
+      "hovedemne": "Eksponentielle funktioner",
+      "underemne": "Fremskrivningsfaktoren a",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-11-03",
+      "hovedemneNr": 11,
+      "hovedemne": "Eksponentielle funktioner",
+      "underemne": "Begyndelsesværdien b",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-11-04",
+      "hovedemneNr": 11,
+      "hovedemne": "Eksponentielle funktioner",
+      "underemne": "Voksende og aftagende eksponentielle funktioner",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-11-05",
+      "hovedemneNr": 11,
+      "hovedemne": "Eksponentielle funktioner",
+      "underemne": "Sammenhæng mellem fremskrivningsfaktor og vækstrate",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-11-06",
+      "hovedemneNr": 11,
+      "hovedemne": "Eksponentielle funktioner",
+      "underemne": "Beregning af funktionsværdier",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-11-07",
+      "hovedemneNr": 11,
+      "hovedemne": "Eksponentielle funktioner",
+      "underemne": "Eksponentielle værditabeller",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-11-08",
+      "hovedemneNr": 11,
+      "hovedemne": "Eksponentielle funktioner",
+      "underemne": "Grafen for en eksponentiel funktion",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-11-09",
+      "hovedemneNr": 11,
+      "hovedemne": "Eksponentielle funktioner",
+      "underemne": "Beregning af fremskrivningsfaktor ud fra to punkter",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-11-10",
+      "hovedemneNr": 11,
+      "hovedemne": "Eksponentielle funktioner",
+      "underemne": "Beregning af begyndelsesværdien",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-11-11",
+      "hovedemneNr": 11,
+      "hovedemne": "Eksponentielle funktioner",
+      "underemne": "Bestemmelse af forskrift ud fra to punkter",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-11-12",
+      "hovedemneNr": 11,
+      "hovedemne": "Eksponentielle funktioner",
+      "underemne": "Eksponentiel vækst over flere enheder",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-11-13",
+      "hovedemneNr": 11,
+      "hovedemne": "Eksponentielle funktioner",
+      "underemne": "Hvad er en fordoblingskonstant?",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-11-14",
+      "hovedemneNr": 11,
+      "hovedemne": "Eksponentielle funktioner",
+      "underemne": "Grafisk bestemmelse af fordoblingskonstanten",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-11-15",
+      "hovedemneNr": 11,
+      "hovedemne": "Eksponentielle funktioner",
+      "underemne": "Beregning af fordoblingskonstanten",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-11-16",
+      "hovedemneNr": 11,
+      "hovedemne": "Eksponentielle funktioner",
+      "underemne": "Hvad er en halveringskonstant?",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-11-17",
+      "hovedemneNr": 11,
+      "hovedemne": "Eksponentielle funktioner",
+      "underemne": "Grafisk bestemmelse af halveringskonstanten",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-11-18",
+      "hovedemneNr": 11,
+      "hovedemne": "Eksponentielle funktioner",
+      "underemne": "Beregning af halveringskonstanten",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-11-19",
+      "hovedemneNr": 11,
+      "hovedemne": "Eksponentielle funktioner",
+      "underemne": "Udledning af fordoblings- og halveringsformler",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-11-20",
+      "hovedemneNr": 11,
+      "hovedemne": "Eksponentielle funktioner",
+      "underemne": "Opstilling af eksponentielle modeller",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-11-21",
+      "hovedemneNr": 11,
+      "hovedemne": "Eksponentielle funktioner",
+      "underemne": "Sammenligning af lineær og eksponentiel vækst",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-12-01",
+      "hovedemneNr": 12,
+      "hovedemne": "Logaritmer",
+      "underemne": "Hvad er en logaritme?",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-12-02",
+      "hovedemneNr": 12,
+      "hovedemne": "Logaritmer",
+      "underemne": "Sammenhæng mellem potenser og logaritmer",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-12-03",
+      "hovedemneNr": 12,
+      "hovedemne": "Logaritmer",
+      "underemne": "Logaritmereglen for potenser",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-12-04",
+      "hovedemneNr": 12,
+      "hovedemne": "Logaritmer",
+      "underemne": "Løsning af eksponentialligninger",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-12-05",
+      "hovedemneNr": 12,
+      "hovedemne": "Logaritmer",
+      "underemne": "Eksponentialligninger med begyndelsesværdi",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-12-06",
+      "hovedemneNr": 12,
+      "hovedemne": "Logaritmer",
+      "underemne": "Logaritmer i praktiske modeller",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-13-01",
+      "hovedemneNr": 13,
+      "hovedemne": "Regression og matematisk modellering",
+      "underemne": "Hvad er en matematisk model?",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-13-02",
+      "hovedemneNr": 13,
+      "hovedemne": "Regression og matematisk modellering",
+      "underemne": "Data og punktplot",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-13-03",
+      "hovedemneNr": 13,
+      "hovedemne": "Regression og matematisk modellering",
+      "underemne": "Hvad er regression?",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-13-04",
+      "hovedemneNr": 13,
+      "hovedemne": "Regression og matematisk modellering",
+      "underemne": "Lineær regression",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-13-05",
+      "hovedemneNr": 13,
+      "hovedemne": "Regression og matematisk modellering",
+      "underemne": "Eksponentiel regression",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-13-06",
+      "hovedemneNr": 13,
+      "hovedemne": "Regression og matematisk modellering",
+      "underemne": "Valg mellem lineær og eksponentiel model",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-13-07",
+      "hovedemneNr": 13,
+      "hovedemne": "Regression og matematisk modellering",
+      "underemne": "Observeret værdi og modelværdi",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-13-08",
+      "hovedemneNr": 13,
+      "hovedemne": "Regression og matematisk modellering",
+      "underemne": "Absolut afvigelse",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-13-09",
+      "hovedemneNr": 13,
+      "hovedemne": "Regression og matematisk modellering",
+      "underemne": "Relativ afvigelse",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-13-10",
+      "hovedemneNr": 13,
+      "hovedemne": "Regression og matematisk modellering",
+      "underemne": "Vurdering af modellens kvalitet",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-13-11",
+      "hovedemneNr": 13,
+      "hovedemne": "Regression og matematisk modellering",
+      "underemne": "Interpolation og ekstrapolation",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-13-12",
+      "hovedemneNr": 13,
+      "hovedemne": "Regression og matematisk modellering",
+      "underemne": "Prognoser og fremskrivninger",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-13-13",
+      "hovedemneNr": 13,
+      "hovedemne": "Regression og matematisk modellering",
+      "underemne": "Modellens anvendelighed og rækkevidde",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-14-01",
+      "hovedemneNr": 14,
+      "hovedemne": "Grundlæggende geometri",
+      "underemne": "Geometriske grundbegreber",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "published",
+      "blockTypesPresent": [
+        "interactive_exercise",
+        "video"
+      ],
+      "hasWorkedExample": true,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 1
+    },
+    {
+      "catalogueCode": "HF-MAT-C-14-02",
+      "hovedemneNr": 14,
+      "hovedemne": "Grundlæggende geometri",
+      "underemne": "Vinkler",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-14-03",
+      "hovedemneNr": 14,
+      "hovedemne": "Grundlæggende geometri",
+      "underemne": "Trekantens opbygning og notation",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-14-04",
+      "hovedemneNr": 14,
+      "hovedemne": "Grundlæggende geometri",
+      "underemne": "Forskellige typer trekanter",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-14-05",
+      "hovedemneNr": 14,
+      "hovedemne": "Grundlæggende geometri",
+      "underemne": "Vinkelsummen i en trekant",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-14-06",
+      "hovedemneNr": 14,
+      "hovedemne": "Grundlæggende geometri",
+      "underemne": "Bevis for trekantens vinkelsum",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-14-07",
+      "hovedemneNr": 14,
+      "hovedemne": "Grundlæggende geometri",
+      "underemne": "Trekantens omkreds",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-14-08",
+      "hovedemneNr": 14,
+      "hovedemne": "Grundlæggende geometri",
+      "underemne": "Trekantens areal",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-14-09",
+      "hovedemneNr": 14,
+      "hovedemne": "Grundlæggende geometri",
+      "underemne": "Trekantens højde",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-14-10",
+      "hovedemneNr": 14,
+      "hovedemne": "Grundlæggende geometri",
+      "underemne": "Medianen i en trekant",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-14-11",
+      "hovedemneNr": 14,
+      "hovedemne": "Grundlæggende geometri",
+      "underemne": "Vinkelhalveringslinjen",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-14-12",
+      "hovedemneNr": 14,
+      "hovedemne": "Grundlæggende geometri",
+      "underemne": "Midtnormalen",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-14-13",
+      "hovedemneNr": 14,
+      "hovedemne": "Grundlæggende geometri",
+      "underemne": "Cirklens areal og omkreds",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "published",
+      "blockTypesPresent": [
+        "interactive_exercise",
+        "video"
+      ],
+      "hasWorkedExample": true,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-14-14",
+      "hovedemneNr": 14,
+      "hovedemne": "Grundlæggende geometri",
+      "underemne": "Areal af parallelogram og trapez",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-14-15",
+      "hovedemneNr": 14,
+      "hovedemne": "Grundlæggende geometri",
+      "underemne": "Rumfang og overfladeareal",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-15-01",
+      "hovedemneNr": 15,
+      "hovedemne": "Ensvinklede trekanter",
+      "underemne": "Hvad er ensvinklede trekanter?",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-15-02",
+      "hovedemneNr": 15,
+      "hovedemne": "Ensvinklede trekanter",
+      "underemne": "Tilsvarende sider",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-15-03",
+      "hovedemneNr": 15,
+      "hovedemne": "Ensvinklede trekanter",
+      "underemne": "Skalafaktor",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-15-04",
+      "hovedemneNr": 15,
+      "hovedemne": "Ensvinklede trekanter",
+      "underemne": "Beregning af ukendte sidelængder",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-15-05",
+      "hovedemneNr": 15,
+      "hovedemne": "Ensvinklede trekanter",
+      "underemne": "Ensvinklede trekanter i virkeligheden",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-15-06",
+      "hovedemneNr": 15,
+      "hovedemne": "Ensvinklede trekanter",
+      "underemne": "Skalafaktor, omkreds og areal",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-16-01",
+      "hovedemneNr": 16,
+      "hovedemne": "Retvinklede trekanter og Pythagoras",
+      "underemne": "Den retvinklede trekant",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-16-02",
+      "hovedemneNr": 16,
+      "hovedemne": "Retvinklede trekanter og Pythagoras",
+      "underemne": "Pythagoras' sætning",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "published",
+      "blockTypesPresent": [
+        "interactive_explore",
+        "quiz_set",
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-16-03",
+      "hovedemneNr": 16,
+      "hovedemne": "Retvinklede trekanter og Pythagoras",
+      "underemne": "Bevis for Pythagoras' sætning",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-16-04",
+      "hovedemneNr": 16,
+      "hovedemne": "Retvinklede trekanter og Pythagoras",
+      "underemne": "Beregning af hypotenusen",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-16-05",
+      "hovedemneNr": 16,
+      "hovedemne": "Retvinklede trekanter og Pythagoras",
+      "underemne": "Beregning af en katete",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-16-06",
+      "hovedemneNr": 16,
+      "hovedemne": "Retvinklede trekanter og Pythagoras",
+      "underemne": "Pythagoras i sammensatte figurer",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-16-07",
+      "hovedemneNr": 16,
+      "hovedemne": "Retvinklede trekanter og Pythagoras",
+      "underemne": "Praktiske anvendelser af Pythagoras",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-17-01",
+      "hovedemneNr": 17,
+      "hovedemne": "Trigonometri",
+      "underemne": "Hvad er trigonometri?",
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "trigonometry.similar-triangles-ratio.v1"
+      ],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-17-02",
+      "hovedemneNr": 17,
+      "hovedemne": "Trigonometri",
+      "underemne": "Hosliggende og modstående katete",
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "trigonometry.identify-sides.v1"
+      ],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-17-03",
+      "hovedemneNr": 17,
+      "hovedemne": "Trigonometri",
+      "underemne": "Hvad er enhedscirklen?",
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "unit-circle.point-coordinates.v1"
+      ],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-17-04",
+      "hovedemneNr": 17,
+      "hovedemne": "Trigonometri",
+      "underemne": "Cosinus i enhedscirklen",
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "unit-circle.read-cosine.v1"
+      ],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-17-05",
+      "hovedemneNr": 17,
+      "hovedemne": "Trigonometri",
+      "underemne": "Sinus i enhedscirklen",
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "unit-circle.read-sine.v1"
+      ],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-17-06",
+      "hovedemneNr": 17,
+      "hovedemne": "Trigonometri",
+      "underemne": "Tangens i enhedscirklen",
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "unit-circle.tangent-ratio.v1"
+      ],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-17-07",
+      "hovedemneNr": 17,
+      "hovedemne": "Trigonometri",
+      "underemne": "Sinus i en retvinklet trekant",
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "triangle-task.sin.right-triangle.v1"
+      ],
+      "approvedFamilyId": "triangle-task.sin.right-triangle.v1",
+      "hasMisconceptionHook": false,
+      "pipelineStage": "awaiting_review",
+      "blockTypesPresent": [
+        "interactive_exercise",
+        "knowledge_check",
+        "video",
+        "worked_example"
+      ],
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
+      "studentCompletionCount": 9
+    },
+    {
+      "catalogueCode": "HF-MAT-C-17-08",
+      "hovedemneNr": 17,
+      "hovedemne": "Trigonometri",
+      "underemne": "Cosinus i en retvinklet trekant",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-17-09",
+      "hovedemneNr": 17,
+      "hovedemne": "Trigonometri",
+      "underemne": "Tangens i en retvinklet trekant",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-17-10",
+      "hovedemneNr": 17,
+      "hovedemne": "Trigonometri",
+      "underemne": "Hvorfor virker sinus, cosinus og tangens?",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-17-11",
+      "hovedemneNr": 17,
+      "hovedemne": "Trigonometri",
+      "underemne": "Valg mellem sinus, cosinus og tangens",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-17-12",
+      "hovedemneNr": 17,
+      "hovedemne": "Trigonometri",
+      "underemne": "Beregning af sidelængder med sinus",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-17-13",
+      "hovedemneNr": 17,
+      "hovedemne": "Trigonometri",
+      "underemne": "Beregning af sidelængder med cosinus",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-17-14",
+      "hovedemneNr": 17,
+      "hovedemne": "Trigonometri",
+      "underemne": "Beregning af sidelængder med tangens",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-17-15",
+      "hovedemneNr": 17,
+      "hovedemne": "Trigonometri",
+      "underemne": "Beregning af vinkler med invers sinus",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-17-16",
+      "hovedemneNr": 17,
+      "hovedemne": "Trigonometri",
+      "underemne": "Beregning af vinkler med invers cosinus",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-17-17",
+      "hovedemneNr": 17,
+      "hovedemne": "Trigonometri",
+      "underemne": "Beregning af vinkler med invers tangens",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-17-18",
+      "hovedemneNr": 17,
+      "hovedemne": "Trigonometri",
+      "underemne": "Aflæsning af trigonometriske tabelværdier",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-17-19",
+      "hovedemneNr": 17,
+      "hovedemne": "Trigonometri",
+      "underemne": "Løsning af en retvinklet trekant",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-17-20",
+      "hovedemneNr": 17,
+      "hovedemne": "Trigonometri",
+      "underemne": "Trigonometri i praktiske situationer",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-18-01",
+      "hovedemneNr": 18,
+      "hovedemne": "Konstruktion af vilkårlige trekanter",
+      "underemne": "Skitsetegning af trekanter",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-18-02",
+      "hovedemneNr": 18,
+      "hovedemne": "Konstruktion af vilkårlige trekanter",
+      "underemne": "Dynamiske geometriske konstruktioner",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-18-03",
+      "hovedemneNr": 18,
+      "hovedemne": "Konstruktion af vilkårlige trekanter",
+      "underemne": "Tre kendte sider – SSS",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-18-04",
+      "hovedemneNr": 18,
+      "hovedemne": "Konstruktion af vilkårlige trekanter",
+      "underemne": "To sider og den mellemliggende vinkel – SVS",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-18-05",
+      "hovedemneNr": 18,
+      "hovedemne": "Konstruktion af vilkårlige trekanter",
+      "underemne": "En side og to hosliggende vinkler – VSV",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-18-06",
+      "hovedemneNr": 18,
+      "hovedemne": "Konstruktion af vilkårlige trekanter",
+      "underemne": "To vinkler og en ikke-mellemliggende side – VVS",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-18-07",
+      "hovedemneNr": 18,
+      "hovedemne": "Konstruktion af vilkårlige trekanter",
+      "underemne": "To sider og en ikke-mellemliggende vinkel – SSV",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-18-08",
+      "hovedemneNr": 18,
+      "hovedemne": "Konstruktion af vilkårlige trekanter",
+      "underemne": "Måling af sider og vinkler",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-18-09",
+      "hovedemneNr": 18,
+      "hovedemne": "Konstruktion af vilkårlige trekanter",
+      "underemne": "Måling af areal, højde og median",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-18-10",
+      "hovedemneNr": 18,
+      "hovedemne": "Konstruktion af vilkårlige trekanter",
+      "underemne": "Sammensatte geometriske konstruktioner",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-18-11",
+      "hovedemneNr": 18,
+      "hovedemne": "Konstruktion af vilkårlige trekanter",
+      "underemne": "Dokumentation af en geometrisk konstruktion",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-19-01",
+      "hovedemneNr": 19,
+      "hovedemne": "Ugrupperet statistik",
+      "underemne": "Hvad er statistik?",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "published",
+      "blockTypesPresent": [
+        "interactive_exercise",
+        "knowledge_check",
+        "video",
+        "worked_example"
+      ],
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
+      "studentCompletionCount": 1
+    },
+    {
+      "catalogueCode": "HF-MAT-C-19-02",
+      "hovedemneNr": 19,
+      "hovedemne": "Ugrupperet statistik",
+      "underemne": "Ugrupperede observationer",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-19-03",
+      "hovedemneNr": 19,
+      "hovedemne": "Ugrupperet statistik",
+      "underemne": "Hyppighed",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-19-04",
+      "hovedemneNr": 19,
+      "hovedemne": "Ugrupperet statistik",
+      "underemne": "Frekvens",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-19-05",
+      "hovedemneNr": 19,
+      "hovedemne": "Ugrupperet statistik",
+      "underemne": "Kumuleret frekvens",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-19-06",
+      "hovedemneNr": 19,
+      "hovedemne": "Ugrupperet statistik",
+      "underemne": "Søjlediagram",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-19-07",
+      "hovedemneNr": 19,
+      "hovedemne": "Ugrupperet statistik",
+      "underemne": "Middelværdi og gennemsnit",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-19-08",
+      "hovedemneNr": 19,
+      "hovedemne": "Ugrupperet statistik",
+      "underemne": "Middelværdi ud fra en hyppighedstabel",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-19-09",
+      "hovedemneNr": 19,
+      "hovedemne": "Ugrupperet statistik",
+      "underemne": "Median",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-19-10",
+      "hovedemneNr": 19,
+      "hovedemne": "Ugrupperet statistik",
+      "underemne": "Forskellen mellem median og middelværdi",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-19-11",
+      "hovedemneNr": 19,
+      "hovedemne": "Ugrupperet statistik",
+      "underemne": "Nedre og øvre kvartil",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "published",
+      "blockTypesPresent": [
+        "interactive_exercise",
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 4
+    },
+    {
+      "catalogueCode": "HF-MAT-C-19-12",
+      "hovedemneNr": 19,
+      "hovedemne": "Ugrupperet statistik",
+      "underemne": "Kvartilsæt",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-19-13",
+      "hovedemneNr": 19,
+      "hovedemne": "Ugrupperet statistik",
+      "underemne": "Udvidet kvartilsæt",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-19-14",
+      "hovedemneNr": 19,
+      "hovedemne": "Ugrupperet statistik",
+      "underemne": "Variationsbredde",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-19-15",
+      "hovedemneNr": 19,
+      "hovedemne": "Ugrupperet statistik",
+      "underemne": "Kvartilbredde",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-19-16",
+      "hovedemneNr": 19,
+      "hovedemne": "Ugrupperet statistik",
+      "underemne": "Outliers",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-19-17",
+      "hovedemneNr": 19,
+      "hovedemne": "Ugrupperet statistik",
+      "underemne": "Hvad er et boksplot?",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-19-18",
+      "hovedemneNr": 19,
+      "hovedemne": "Ugrupperet statistik",
+      "underemne": "Tegning af boksplot",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-19-19",
+      "hovedemneNr": 19,
+      "hovedemne": "Ugrupperet statistik",
+      "underemne": "Aflæsning og fortolkning af boksplot",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-19-20",
+      "hovedemneNr": 19,
+      "hovedemne": "Ugrupperet statistik",
+      "underemne": "Sammenligning af to boksplot",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-19-21",
+      "hovedemneNr": 19,
+      "hovedemne": "Ugrupperet statistik",
+      "underemne": "Statistik med digitale værktøjer",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-20-01",
+      "hovedemneNr": 20,
+      "hovedemne": "Grupperet statistik",
+      "underemne": "Hvad er grupperede observationer?",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-20-02",
+      "hovedemneNr": 20,
+      "hovedemne": "Grupperet statistik",
+      "underemne": "Intervaller og intervalbredde",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-20-03",
+      "hovedemneNr": 20,
+      "hovedemne": "Grupperet statistik",
+      "underemne": "Intervalhyppighed",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-20-04",
+      "hovedemneNr": 20,
+      "hovedemne": "Grupperet statistik",
+      "underemne": "Intervalfrekvens",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-20-05",
+      "hovedemneNr": 20,
+      "hovedemne": "Grupperet statistik",
+      "underemne": "Kumuleret frekvens for grupperede observationer",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-20-06",
+      "hovedemneNr": 20,
+      "hovedemne": "Grupperet statistik",
+      "underemne": "Intervalmidtpunkt",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-20-07",
+      "hovedemneNr": 20,
+      "hovedemne": "Grupperet statistik",
+      "underemne": "Middelværdi for grupperede observationer",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-20-08",
+      "hovedemneNr": 20,
+      "hovedemne": "Grupperet statistik",
+      "underemne": "Histogram",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-20-09",
+      "hovedemneNr": 20,
+      "hovedemne": "Grupperet statistik",
+      "underemne": "Forskellen mellem histogram og søjlediagram",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-20-10",
+      "hovedemneNr": 20,
+      "hovedemne": "Grupperet statistik",
+      "underemne": "Hvad er en sumkurve?",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-20-11",
+      "hovedemneNr": 20,
+      "hovedemne": "Grupperet statistik",
+      "underemne": "Aflæsning af median på en sumkurve",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-20-12",
+      "hovedemneNr": 20,
+      "hovedemne": "Grupperet statistik",
+      "underemne": "Aflæsning af kvartiler på en sumkurve",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-20-13",
+      "hovedemneNr": 20,
+      "hovedemne": "Grupperet statistik",
+      "underemne": "Fraktiler",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-20-14",
+      "hovedemneNr": 20,
+      "hovedemne": "Grupperet statistik",
+      "underemne": "Bestemmelse af procentandele fra en sumkurve",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-20-15",
+      "hovedemneNr": 20,
+      "hovedemne": "Grupperet statistik",
+      "underemne": "Procentandel mellem to værdier",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-20-16",
+      "hovedemneNr": 20,
+      "hovedemne": "Grupperet statistik",
+      "underemne": "Undersøgelse af statistiske påstande",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-21-01",
+      "hovedemneNr": 21,
+      "hovedemne": "Kombinatorik",
+      "underemne": "Hvad er kombinatorik?",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "published",
+      "blockTypesPresent": [
+        "interactive_exercise",
+        "video"
+      ],
+      "hasWorkedExample": true,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-21-02",
+      "hovedemneNr": 21,
+      "hovedemne": "Kombinatorik",
+      "underemne": "Systematisk optælling",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-21-03",
+      "hovedemneNr": 21,
+      "hovedemne": "Kombinatorik",
+      "underemne": "Additionsprincippet",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-21-04",
+      "hovedemneNr": 21,
+      "hovedemne": "Kombinatorik",
+      "underemne": "Multiplikationsprincippet",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-21-05",
+      "hovedemneNr": 21,
+      "hovedemne": "Kombinatorik",
+      "underemne": "Kombination af additions- og multiplikationsprincippet",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-21-06",
+      "hovedemneNr": 21,
+      "hovedemne": "Kombinatorik",
+      "underemne": "Fakultet",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-21-07",
+      "hovedemneNr": 21,
+      "hovedemne": "Kombinatorik",
+      "underemne": "Rækkefølgens betydning",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-21-08",
+      "hovedemneNr": 21,
+      "hovedemne": "Kombinatorik",
+      "underemne": "Hvad er en kombination?",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-21-09",
+      "hovedemneNr": 21,
+      "hovedemne": "Kombinatorik",
+      "underemne": "Kombinationsformlen",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-21-10",
+      "hovedemneNr": 21,
+      "hovedemne": "Kombinatorik",
+      "underemne": "Argumentation for kombinationsformlen",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-21-11",
+      "hovedemneNr": 21,
+      "hovedemne": "Kombinatorik",
+      "underemne": "Pascals trekant",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-21-12",
+      "hovedemneNr": 21,
+      "hovedemne": "Kombinatorik",
+      "underemne": "Kombinatoriske problemer i virkeligheden",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-22-01",
+      "hovedemneNr": 22,
+      "hovedemne": "Sandsynlighedsregning",
+      "underemne": "Hvad er sandsynlighed?",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "published",
+      "blockTypesPresent": [
+        "interactive_exercise",
+        "video"
+      ],
+      "hasWorkedExample": true,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-22-02",
+      "hovedemneNr": 22,
+      "hovedemne": "Sandsynlighedsregning",
+      "underemne": "Tilfældige eksperimenter",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-22-03",
+      "hovedemneNr": 22,
+      "hovedemne": "Sandsynlighedsregning",
+      "underemne": "Udfald og udfaldsrum",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-22-04",
+      "hovedemneNr": 22,
+      "hovedemne": "Sandsynlighedsregning",
+      "underemne": "Hændelser",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-22-05",
+      "hovedemneNr": 22,
+      "hovedemne": "Sandsynlighedsregning",
+      "underemne": "Sandsynlighedsfelt",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-22-06",
+      "hovedemneNr": 22,
+      "hovedemne": "Sandsynlighedsregning",
+      "underemne": "Sandsynlighedstabeller",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-22-07",
+      "hovedemneNr": 22,
+      "hovedemne": "Sandsynlighedsregning",
+      "underemne": "Beregning af en manglende sandsynlighed",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-22-08",
+      "hovedemneNr": 22,
+      "hovedemne": "Sandsynlighedsregning",
+      "underemne": "Symmetrisk sandsynlighedsfelt",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-22-09",
+      "hovedemneNr": 22,
+      "hovedemne": "Sandsynlighedsregning",
+      "underemne": "Gunstige og mulige udfald",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-22-10",
+      "hovedemneNr": 22,
+      "hovedemne": "Sandsynlighedsregning",
+      "underemne": "Teoretisk og frekventiel sandsynlighed",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "published",
+      "blockTypesPresent": [
+        "interactive_exercise",
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 2
+    },
+    {
+      "catalogueCode": "HF-MAT-C-22-11",
+      "hovedemneNr": 22,
+      "hovedemne": "Sandsynlighedsregning",
+      "underemne": "Sandsynligheden for enten det ene eller det andet udfald",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-22-12",
+      "hovedemneNr": 22,
+      "hovedemne": "Sandsynlighedsregning",
+      "underemne": "Den modsatte hændelse",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-22-13",
+      "hovedemneNr": 22,
+      "hovedemne": "Sandsynlighedsregning",
+      "underemne": "Sandsynligheden for både det ene og det andet udfald",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-22-14",
+      "hovedemneNr": 22,
+      "hovedemne": "Sandsynlighedsregning",
+      "underemne": "Gentagne tilfældige forsøg",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-22-15",
+      "hovedemneNr": 22,
+      "hovedemne": "Sandsynlighedsregning",
+      "underemne": "Udfaldstabeller og sandsynlighedstræer",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-22-16",
+      "hovedemneNr": 22,
+      "hovedemne": "Sandsynlighedsregning",
+      "underemne": "Kombinatorik i sandsynlighedsregning",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-22-17",
+      "hovedemneNr": 22,
+      "hovedemne": "Sandsynlighedsregning",
+      "underemne": "Gennemsnitlig gevinst i et spil",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-23-01",
+      "hovedemneNr": 23,
+      "hovedemne": "Matematiske metoder og eksamensforberedelse",
+      "underemne": "Matematisk symbolsprog",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-23-02",
+      "hovedemneNr": 23,
+      "hovedemne": "Matematiske metoder og eksamensforberedelse",
+      "underemne": "Brug af formelsamlingen",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-23-03",
+      "hovedemneNr": 23,
+      "hovedemne": "Matematiske metoder og eksamensforberedelse",
+      "underemne": "Matematisk problemløsning",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-23-04",
+      "hovedemneNr": 23,
+      "hovedemne": "Matematiske metoder og eksamensforberedelse",
+      "underemne": "Matematiske ræsonnementer",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-23-05",
+      "hovedemneNr": 23,
+      "hovedemne": "Matematiske metoder og eksamensforberedelse",
+      "underemne": "Hvad er et matematisk bevis?",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-23-06",
+      "hovedemneNr": 23,
+      "hovedemne": "Matematiske metoder og eksamensforberedelse",
+      "underemne": "Undersøgende matematik",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-23-07",
+      "hovedemneNr": 23,
+      "hovedemne": "Matematiske metoder og eksamensforberedelse",
+      "underemne": "Matematisk modellering trin for trin",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-23-08",
+      "hovedemneNr": 23,
+      "hovedemne": "Matematiske metoder og eksamensforberedelse",
+      "underemne": "Brug af CAS-værktøjer",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-23-09",
+      "hovedemneNr": 23,
+      "hovedemne": "Matematiske metoder og eksamensforberedelse",
+      "underemne": "Brug af regneark",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-23-10",
+      "hovedemneNr": 23,
+      "hovedemne": "Matematiske metoder og eksamensforberedelse",
+      "underemne": "Korrekt skriftlig matematikbesvarelse",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-23-11",
+      "hovedemneNr": 23,
+      "hovedemne": "Matematiske metoder og eksamensforberedelse",
+      "underemne": "Skriftlig eksamen – delprøve 1",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-23-12",
+      "hovedemneNr": 23,
+      "hovedemne": "Matematiske metoder og eksamensforberedelse",
+      "underemne": "Skriftlig eksamen – delprøve 2",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-23-13",
+      "hovedemneNr": 23,
+      "hovedemne": "Matematiske metoder og eksamensforberedelse",
+      "underemne": "Mundtlig eksamen",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-23-14",
+      "hovedemneNr": 23,
+      "hovedemne": "Matematiske metoder og eksamensforberedelse",
+      "underemne": "Forståelse af matematiske opgaveformuleringer",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-23-15",
+      "hovedemneNr": 23,
+      "hovedemne": "Matematiske metoder og eksamensforberedelse",
+      "underemne": "Typiske matematiske fejl",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-23-16",
+      "hovedemneNr": 23,
+      "hovedemne": "Matematiske metoder og eksamensforberedelse",
+      "underemne": "Matematikkens anvendelse i andre fag og professioner",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-24-01",
+      "hovedemneNr": 24,
+      "hovedemne": "Supplerende stof",
+      "underemne": "Budget og privatøkonomi",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-24-02",
+      "hovedemneNr": 24,
+      "hovedemne": "Supplerende stof",
+      "underemne": "Lån, renter og afdrag",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-24-03",
+      "hovedemneNr": 24,
+      "hovedemne": "Supplerende stof",
+      "underemne": "Annuitetsopsparing",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-24-04",
+      "hovedemneNr": 24,
+      "hovedemne": "Supplerende stof",
+      "underemne": "Annuitetslån",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-24-05",
+      "hovedemneNr": 24,
+      "hovedemne": "Supplerende stof",
+      "underemne": "Det gyldne snit",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-24-06",
+      "hovedemneNr": 24,
+      "hovedemne": "Supplerende stof",
+      "underemne": "Indsamling og analyse af egne data",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-24-07",
+      "hovedemneNr": 24,
+      "hovedemne": "Supplerende stof",
+      "underemne": "Befolkningsvækst og samfundsudvikling",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    },
+    {
+      "catalogueCode": "HF-MAT-C-24-08",
+      "hovedemneNr": 24,
+      "hovedemne": "Supplerende stof",
+      "underemne": "Matematik i naturvidenskaben",
+      "hasLessonContext": false,
+      "compatibleFamilyIds": [],
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
+      "pipelineStage": "unprocessed",
+      "blockTypesPresent": [
+        "video"
+      ],
+      "hasWorkedExample": false,
+      "hasReasoningCheck": false,
+      "studentCompletionCount": 0
+    }
+  ]
+}
