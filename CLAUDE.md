@@ -1812,6 +1812,15 @@ a series of further directives layered on top of it over many sessions — each 
 - Student evidence data (exercise instances, misconception occurrences, mastery/readiness
   records) is real product data the moment a real student account produces it — never truncate,
   regenerate, or treat as disposable test fixtures outside the isolated test branch.
+- **Standing authorization to commit and push verified implementation work to `main` without
+  asking first (granted 2026-12-05).** This overrides the generic "never commit unless explicitly
+  asked" rule for this repository only. It covers ordinary forward-moving commits — curriculum
+  migrations, lesson-context authorship, exercise families, bug fixes, documentation updates —
+  once the change has passed the verification commands in this file (typecheck, lint, unit tests,
+  build, and `test:e2e:isolated` when the change could affect a tested flow). It does **not**
+  cover anything already requiring explicit in-the-moment instruction above (production DB
+  migrations), nor force pushes, history rewrites, or any other destructive Git operation — those
+  still require the user's explicit go-ahead every time, per the general Git Safety rules.
 
 ## Where the live status lives (don't duplicate it here)
 

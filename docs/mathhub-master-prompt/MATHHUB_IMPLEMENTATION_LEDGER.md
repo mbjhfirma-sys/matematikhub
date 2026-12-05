@@ -4130,15 +4130,22 @@ genuinely different kind of effort than "fix one more representative lesson":
    covering conceptual/visual/equivalence/comparison/simplification/application/remediation/
    assessment activity types within one subject, not random cross-topic navigation) — untouched
    this batch.
-5. **Priority G — progressive curriculum migration**: four batches done (23 lessons total — see
-   the "Priority G, first/second/third/fourth batch" entries above this section); chapters 01
-   ("Tal og grundlæggende regning"), 02 ("Brøkregning"), 03 ("Potenser og rødder"), and 04
-   ("Algebra og bogstavregning") are now fully converted. Extend the now-proven representative-
-   lesson pattern to the other ~249 lessons. 21 further candidates already share the exact same
-   safe shape (approved family, no teaching activity) across chapter 05 (equations, beyond the one
-   representative), chapter 06 (formulas), and HF-MAT-C-07-01 — the next most direct continuation
-   before the lessons needing lesson-context authorship from scratch (HF-MAT-C-10-01, 14-01,
-   14-13, 21-01, 22-01).
+5. **Priority G — progressive curriculum migration**: six batches done (38 lessons total — see
+   the "Priority G, first/second/third/fourth/fifth-and-sixth batch" entries in this ledger);
+   chapters 01 ("Tal og grundlæggende regning"), 02 ("Brøkregning"), 03 ("Potenser og rødder"), 04
+   ("Algebra og bogstavregning"), 05 ("Lineære ligninger"), and 06 ("Formler og
+   formelomskrivning") are now fully converted wherever a real family exists, plus HF-MAT-C-07-01.
+   Chapter 05's HF-MAT-C-05-07/08/09 were checked directly and confirmed to already have real,
+   hand-built `interactive_exercise` content (not the generic template) — correctly out of scope,
+   not an oversight. HF-MAT-C-05-12 ("Ligningsløsning med CAS") is the one chapter 05/06 lesson
+   still NOT converted: its own lesson context's `compatibleFamilyIds`
+   (`linear-equation.cas-workflow.v1`) names a family that was never actually built — see the
+   Known Limitations Backlog's new entry below. Extend the now-proven representative-lesson
+   pattern to the other ~245 lessons — the next most direct continuations are the lessons needing
+   lesson-context authorship from scratch (HF-MAT-C-10-01, 14-01, 14-13, 21-01, 22-01), or a fresh
+   survey of chapters 08–24 for more lessons sharing the exact same safe generic-template shape
+   this batch's own discovery script checked for (approved family, 1 "Løst eksempel" + 6
+   "Selvstændig opgave N" blocks, zero completions on either).
 6. **Priority H — Visualization Studio improvements**: the admin workbench exists (editable
    seeds, animation playback, misconception simulation, coverage reporting already present per
    its own earlier ledger entry) — editable difficulty/subject/visualization-type filters and
@@ -4228,6 +4235,16 @@ list is the actual backlog, not the individual JSON reports.
     `ChapterPlayer.tsx` (e.g. `useCallback` keyed on `selectedStep.id`), or drop `onGraded` from
     the effect's dependency array with a justifying comment. Not fixed in this pass — unrelated
     to the feature being verified when it was found.
+12. **`HF-MAT-C-05-12` ("Ligningsløsning med CAS") has no real exercise family behind it** — found
+    while surveying Priority G candidates in chapter 05. Its own lesson context's
+    `compatibleFamilyIds` names `linear-equation.cas-workflow.v1`, but that family was never
+    actually implemented or registered (`getFamily` throws `"unknown exercise family"` for it).
+    The lesson's 6 "Selvstændig opgave" blocks are therefore still the generic, unapproved
+    template — there is no dynamic family to replace them with, so (consistent with every earlier
+    representative lesson that hit this exact situation, e.g. HF-MAT-C-05-03's own "Guidet øvelse"
+    history above) they were left untouched rather than deleted without a real replacement. Needs
+    either a real `linear-equation.cas-workflow.v1` family built from scratch, or the lesson
+    context corrected to name whichever family actually covers this content, if one already does.
 
 ### Real defects found and fixed during the chapter 04 ("Algebra og bogstavregning") batch
 
@@ -4437,3 +4454,57 @@ checkpoint:
 
 **Safe to clear.** The next session should read `SESSION_HANDOVER.md` first, then resume at
 `## Exact next development action` above.
+
+## Priority G, fifth and sixth batch (migrate-batch-g5.ts, migrate-batch-g6.ts) — chapters
+## "Lineære ligninger" (05) and "Formler og formelomskrivning" (06) completed, plus HF-MAT-C-07-01
+
+Resumed from `SESSION_HANDOVER.md` per its own "Exact next tasks" ordering — Priority G was the
+named highest-leverage, proven-pattern item. Surveyed chapters 05, 06, and HF-MAT-C-07-01 directly
+against the live database (not from this ledger's own prior "21 further candidates" estimate) and
+found the real number to be **15**, for two confirmed reasons that resolve the discrepancy
+honestly rather than silently matching the old estimate:
+
+- HF-MAT-C-05-07/08/09 were inspected directly and already have real, hand-built
+  `interactive_exercise` content (`"Øvelse 1: ..."`, `"Øvelse 2: ..."`) — not the generic
+  worked-example/6-filler-block template Priority G targets. Correctly out of scope, not missed.
+- HF-MAT-C-05-12's own lesson context names `compatibleFamilyIds: ["linear-equation.cas-workflow.v1"]`,
+  but that family does not exist in the registry at all (`getFamily` throws). There is no dynamic
+  family to replace its 6 "Selvstændig opgave" blocks with, so — consistent with HF-MAT-C-05-03's
+  own precedent earlier in this ledger — it was left untouched rather than stripped without a real
+  replacement. Recorded as a new Known Limitations Backlog entry (item 12) rather than silently
+  dropped from the count.
+
+The other 15 lessons (chapter 05: HF-MAT-C-05-01, 02, 04, 05, 06, 10, 11, 13; chapter 06: all six,
+06-01 through 06-06; and HF-MAT-C-07-01) matched the exact proven shape — approved family, no
+teaching activity, 1 "Løst eksempel" + 6 "Selvstændig opgave N" blocks, zero completions on any
+touched block — confirmed per-lesson by a dry-run of both scripts before any row was written.
+
+Each lesson got a genuine, lesson-specific worked example and "Forstå hvorfor" reasoning check
+targeting a real, specific misconception named in that lesson's own manuscript-derived context —
+not a templated restatement. Examples: HF-MAT-C-05-05 contrasts dividing `−3x=18` by `−3` (correct,
+`x=−6`) against the common slip of dividing by `3` and losing the sign (`x=6`, which fails the
+check `−3·6=−18≠18`); HF-MAT-C-06-04 explains why removing the `½` factor in `A=½hg` means
+multiplying both sides by 2 (the reciprocal), not dividing by 2; HF-MAT-C-06-05 explains why only
+the positive root of `r²=A/π` is kept when `r` is a physical radius; HF-MAT-C-07-01 addresses the
+classic `0,08` vs `0,8` factor-of-10 confusion directly. Every worked example reuses numbers
+already present in that lesson's own `src/lib/exercise-generation/lesson-contexts/` file
+(manuscript-derived `workedExamples`) rather than inventing new ones, so the content stays
+traceable to the same source every other lesson's worked example in this curriculum was drawn
+from.
+
+No family code was changed in this batch (same discipline as every earlier Priority G batch) — no
+new bugs were found or fixed; this was purely a structural content-quality pass.
+
+Verification performed, in the order this project's own `SESSION_HANDOVER.md` specifies: dry-run
+of both scripts (all 15 lessons passed the safety gate) before the real run; `npx tsc --noEmit`
+clean; `npm run lint` clean (the only hits were in pre-existing, gitignored `.tmp/` scratch files
+from earlier sessions, untouched by this change); `npm test` 614/614 passing; `npm run build`
+clean; and — because this changes lesson content blocks rendered through the real student-facing
+chapter player — the full `npm run test:e2e:isolated` suite, **91/91 passing**, confirming no
+regression in any already-migrated lesson (including the chapter 05/06 lessons this batch did not
+touch, e.g. HF-MAT-C-05-03, 05-06, 05-12, 07-02) and no new failure from this batch's own changes.
+
+**`## Exact next development action`'s own Priority G item (above) was updated in place** to
+reflect six batches done (38 lessons total) and the new next-continuation options, per this
+ledger's own established convention of keeping that section current regardless of its physical
+position in the file.

@@ -5,7 +5,9 @@ else in `docs/mathhub-master-prompt/` is historical detail — reuse it, don't r
 don't trust its headline numbers over this file or `MATHHUB_IMPLEMENTATION_LEDGER.md`'s own
 latest entries, which are the two living documents updated every session.
 
-Last verified: **2026-12-05**, commit `27a4d09`, working tree clean.
+Last verified: **2026-12-05**, after commit `5183970` — Priority G batches 5–6 (chapters 05–06 +
+HF-MAT-C-07-01) applied directly to the database; the two new migration scripts
+(`tools/curriculum-pipeline/migrate-batch-g5.ts`, `migrate-batch-g6.ts`) are not yet committed.
 
 ## What this is
 
@@ -33,9 +35,10 @@ resume safely. Go deeper only when investigating something a tail section refere
 
 ## Current verified state
 
-- **Tests**: 613/613 unit tests (`npm test`), clean `npx tsc --noEmit`, clean `npm run lint`,
+- **Tests**: 614/614 unit tests (`npm test`), clean `npx tsc --noEmit`, clean `npm run lint`,
   clean `npm run build`, 91/91 passing on the full isolated-branch e2e suite
-  (`npm run test:e2e:isolated`) — all as of commit `27a4d09`. No code has changed since.
+  (`npm run test:e2e:isolated`) — all re-verified after the Priority G batch 5–6 content changes
+  described below (database content only; no family/application code changed).
 - **Database migrations**: `0030_swift_loners.sql` is the latest, applied to **both** production
   and the isolated test branch. Purely additive (one new table, two FK constraints).
 - **Curriculum coverage** (real pipeline stage, not the `lessons.status` visibility flag — see
@@ -63,10 +66,11 @@ resume safely. Go deeper only when investigating something a tail section refere
   because their exercise families were generated and approved in an earlier effort ("Batch B",
   ledger). "Priority G" is a separate, later, narrower quality pass that removes duplicated
   generic `structured_task` blocks and adds a real worked-example + reasoning-check step —
-  per the ledger's own "Exact next development action", chapters 01–04 have had this Priority G
-  pass applied; chapters 05–06 and HF-MAT-C-07-01 have real published content but **have not yet**
-  had the Priority G structural pass (21 known candidate lessons there). Don't assume "published"
-  in this table means "Priority G done" — check the ledger's Priority G batch history for that.
+  per the ledger's own "Exact next development action", chapters 01–06 (except HF-MAT-C-05-12,
+  blocked on a never-built family — Known Limitations Backlog item 12) and HF-MAT-C-07-01 have now
+  had this Priority G structural pass applied (six batches, 38 lessons total). Don't assume
+  "published" in this table means "Priority G done" for chapters beyond 06 — check the ledger's
+  Priority G batch history for that.
   The scattered 1–2-lesson counts in chapters 07–24 are the "representative lesson per domain"
   work (Priority B) — one proof-of-pattern lesson per mathematical domain, not a started-and-
   abandoned sweep of that chapter.
@@ -126,10 +130,11 @@ For anything not listed here, grep the ledger's section headers (`grep -n "^#" d
    contention, 0/3 standalone reproductions each) — not real regressions: `number-line-
    representative-lesson.spec.ts`, `student-facing-integration.spec.ts`, and one test inside
    `generated-remediation.spec.ts` (`interest-formula.capital-growth.v1`).
-3. The full "Known Limitations Backlog" in the ledger (search that heading) lists ~9 further
-   narrower-than-full-breadth exercise families (e.g. `linear-equation.both-sides.v1` never
-   generates "no solution"/"infinite solutions" cases) — none block publication, each is a
-   genuine but partial gap.
+3. The full "Known Limitations Backlog" in the ledger (search that heading) lists 12 items total
+   — narrower-than-full-breadth exercise families (e.g. `linear-equation.both-sides.v1` never
+   generates "no solution"/"infinite solutions" cases), the two e2e flakes and render-loop bug
+   above, and (new, item 12) HF-MAT-C-05-12's missing `linear-equation.cas-workflow.v1` family.
+   None block publication, each is a genuine but partial gap.
 4. Fractions are deliberately still rendered as plain `"n/d"` ASCII text everywhere — a bare
    `"1/2"` in Danish prose is genuinely ambiguous with the short-form date "1. februar", so no
    free-text parsing was attempted. A real fix needs a family-level structured-data primitive
@@ -141,13 +146,20 @@ For anything not listed here, grep the ledger's section headers (`grep -n "^#" d
 This mirrors the ledger's own `## Exact next development action` section (kept current there;
 re-check it before starting in case a later session already updated it):
 
-1. **Priority G curriculum migration** (highest-leverage, proven pattern): 21 further candidates
-   already surveyed share the exact safe shape (approved family, no teaching activity yet) across
-   chapter 05 (equations, beyond the one representative lesson already migrated), chapter 06
-   (formulas), and HF-MAT-C-07-01. These chapters already show as "published" in the table above
-   — that's a different axis (see the note there); the Priority G structural pass is what's
-   actually still open for them. Use `tools/curriculum-pipeline/migrate-batch-g*.ts` as the
-   template.
+1. **Priority G curriculum migration** (highest-leverage, proven pattern) — **chapters 05 and 06
+   plus HF-MAT-C-07-01 are now done** (batches 5–6, `migrate-batch-g5.ts`/`migrate-batch-g6.ts`,
+   15 lessons; see the ledger's own "Priority G, fifth and sixth batch" entry for the full
+   honest breakdown of why this was 15, not the previously-estimated 21: HF-MAT-C-05-07/08/09
+   already had real hand-built content, and HF-MAT-C-05-12 is blocked on a never-built family —
+   now tracked as Known Limitations Backlog item 12). Six batches done, 38 lessons total. Next
+   continuation: the lessons needing lesson-context authorship from scratch (HF-MAT-C-10-01,
+   14-01, 14-13, 21-01, 22-01), or a fresh database survey of chapters 08–24 for more lessons
+   sharing the exact same safe generic-template shape (approved family, 1 "Løst eksempel" + 6
+   "Selvstændig opgave N" blocks, zero completions on either — write a discovery script the same
+   way this batch did rather than trusting an old estimate). Use
+   `tools/curriculum-pipeline/migrate-batch-g*.ts` as the template. The two new scripts from this
+   batch are gitignored nowhere but are not yet committed — commit them (and this documentation
+   update) together if/when asked to.
 2. **Mathematical rendering optimization directive** — remaining surfaces not yet covered:
    Formelsamling, Exercise Studio, Visualization Studio, mock-exam/round/oral-exam/placement
    runners, Udforsk's teaching-mode widgets. Also still open: the family-level fraction primitive,
