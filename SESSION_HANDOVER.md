@@ -15,10 +15,15 @@ familyId→visual-aid registry, the 6 Priority-G scripts consolidated into one m
 automated per-lesson coverage report, and the long-known `ChapterPlayer.tsx` render-loop bug
 fixed; then, per a follow-up "ARCHITECTURE CORRECTION CONTINUATION" directive — migration-engine
 writes now atomic (`db.batch`, since `neon-http`'s `db.transaction()` doesn't exist), CLAUDE.md
-split into a concise active file plus `ENGINEERING_PHILOSOPHY.md`, and the number-line exercise
-widget is now genuinely interactive (drag/click/keyboard/nudge-buttons on the diagram itself, not
-just a text field), real-browser-verified via Playwright against the isolated database. See the
-ledger's own matching entries for detail; this file stays the short version.
+split into a concise active file plus `ENGINEERING_PHILOSOPHY.md`, the number-line exercise widget
+made genuinely interactive (drag/click/keyboard/nudge-buttons, real-browser-verified via
+Playwright), then an audit confirming the other 8 generated widgets already use domain-appropriate
+real interactions (resuming curriculum expansion per that directive's own §8); resumed by seeding
+real worked-example+reasoning-check content for the 4 lessons that were already family-ready
+(HF-MAT-C-10-06/08/13/15 — a new, more direct `runFreshLessonSeedBatch` pattern in
+migration-engine.ts) and teaching the coverage report to recognize the dynamic-family completion
+path it previously couldn't see. See the ledger's own matching entries for detail; this file stays
+the short version.
 
 ## What this is
 
@@ -99,20 +104,21 @@ resume safely. Go deeper only when investigating something a tail section refere
   for the 226 "unprocessed" lessons platform-wide is lesson-context authorship + new families +
   first-time content generation, not filler conversion.
 - **Lesson-context coverage** (a separate, code-only axis from the table above —
-  `tools/curriculum-pipeline/check-lesson-contexts.ts`): **105/287** lessons now have an authored
-  `ExerciseLessonContext` record (up from 84). Chapters 01-10 are each fully covered. Chapter 17
-  ("Trigonometri") is now 7/20 (HF-MAT-C-17-01 through 17-06 newly authored this session, plus the
-  pre-existing 17-07 — the intro+unit-circle sub-unit done; 17-08 through 17-20 remain). **Per the
-  "ENGINEERING EFFICIENCY AND ARCHITECTURE CORRECTION DIRECTIVE" (2026-12-05), further curriculum/
-  lesson-context expansion is paused** until the shared exercise-interaction architecture and
-  representative high-quality experiences meet that directive's own bar — see the ledger's newest
-  entry. Having a lesson context does NOT mean a lesson is "published"
-  above — a context only becomes useful once a real, approved family is actually wired to it and
-  real content is generated; two of chapter 10's 15 new contexts (HF-MAT-C-10-06, 10-08) reuse an
-  already-approved existing family and are therefore immediately eligible for that next step with
-  zero further family work, the other 13 each still need a new family built first (see the
-  ledger's own chapter-10 entry for exactly which family id maps to which lesson, and why each was
-  not folded into an existing one).
+  `tools/curriculum-pipeline/check-lesson-contexts.ts`): **105/287** lessons have an authored
+  `ExerciseLessonContext` record. Chapters 01-10 fully covered; chapter 17 at 7/20 (intro +
+  unit-circle sub-unit); 17-08 through 17-20 and chapters 11-16/18-24 remain. Curriculum expansion
+  (paused during the architecture-correction work) **resumed this session** once that work's own
+  quality gate was met — see the ledger's "ARCHITECTURE CORRECTION CONTINUATION" entry.
+  **Regenerate `tools/curriculum-pipeline/coverage-report.ts` for the real, current numbers rather
+  than trusting any of these — it now reports `hasDynamicWidgetWired` and a derived
+  `isFunctionallyReady` per lesson (worked example + reasoning check + real practice, via either
+  the legacy "published" pipeline stage or a live dynamic-family widget) alongside the legacy
+  `pipelineStage`, since the two can legitimately disagree** (confirmed: `getLessonPipelineStage`
+  never recognizes a dynamic-family-only lesson as "published" — no DB row backs that synthesized
+  step). Last run this session: 83/287 approved family, 60/287 published (legacy), **52/287
+  functionally ready**. HF-MAT-C-10-06/10-08/10-13/10-15 are now seeded+wired and functionally
+  ready (see the ledger); the other 11 chapter-10 lessons still need a family built first (see
+  "Exact next tasks" below for exactly which).
 
 ## Safety requirements (do not relearn these the hard way)
 
@@ -215,30 +221,30 @@ re-check it before starting in case a later session already updated it).
 the architecture directive's own open items above are addressed, or if the user explicitly asks
 for curriculum content work specifically:
 
-1. **Priority G curriculum migration — the filler-conversion pattern is now exhausted for
-   chapters 01–09.** Six batches done, 38 lessons total (chapters 01–06 + HF-MAT-C-07-01). A
-   direct discovery pass across chapters 07/08/09 found **zero further candidates**: every
-   lesson there besides the four already-migrated representative ones has only a `video` block,
-   never seeded with the generic template Priority G converts — there is nothing left to survey
-   for in that chapter range under this pattern. Don't re-run the chapters-08–24 filler survey
-   without first checking a chapter's own lesson-context coverage and block shape directly; most
-   of the 226 "unprocessed" lessons were never seeded with filler in the first place.
-   **New, more productive next steps, in order:**
-   - Seed real content for **HF-MAT-C-10-06 and HF-MAT-C-10-08** — both now have an approved,
-     already-built family wired to them (`linear-function.slope-from-points.v1` and
-     `linear-function.intercept-from-point.v1` respectively, extended this session) and a real
-     lesson context; no further family work is needed, only the generation+review+publish step
-     itself (see how the `seed-*.ts`/representative-lesson scripts did this for other lessons).
-   - Build the 13 new, currently-unbuilt exercise families chapter 10's lesson contexts now name
-     (`linear-function.zero.v1` and `.point-on-graph-check.v1` are the simplest, single-concept
-     starting points; `.two-point-formula-proof.v1` for HF-MAT-C-10-07 needs a step-justification
-     design, not a numeric generator — see that lesson's own context file for why).
-   - Continue lesson-context authorship into chapter 17 ("Trigonometri", 1/20) or chapters
-     11–16/18–24 (zero coverage), the same way chapter 10 was just done — read each lesson's real
-     `manuskrift`/`laeringsmaal` in `tools/data/hf-matematik-c-287.json` directly, don't invent
-     content.
-   `tools/curriculum-pipeline/migrate-batch-g*.ts` remains the template for converting filler
-   WHERE it genuinely still exists (confirmed, not assumed, via a direct discovery script first).
+1. **Priority G filler-conversion is exhausted for chapters 01–09** (38 lessons, six batches) —
+   don't re-survey that range. **The newer, more productive pattern (proven this session on 4
+   lessons) is now the main path: lesson context → approved family (reuse or build) → seed a real
+   worked example + reasoning check with `runFreshLessonSeedBatch` (migration-engine.ts) → wire
+   the widget in `dynamic-lesson-widgets.ts`.** HF-MAT-C-10-06, 10-08, 10-13, 10-15 are done this
+   way (see the ledger's own matching entry) — regenerate `coverage-report.ts` to see them as
+   `functionallyReady: true`, not `pipelineStage: "published"` (that field is legacy-only; see the
+   report's own doc comment on `hasDynamicWidgetWired`/`isFunctionallyReady` for why the two can
+   legitimately disagree).
+   **Next, in order:**
+   - Build the 11 still-unbuilt chapter-10 families (13 named minus the 2 built this session) —
+     `linear-function.equation-from-two-points.v1`/`.equation-from-slope-point.v1` (10-09/10-10,
+     composite "full forskrift" answer shape), `.graph-from-equation.v1` (10-11),
+     `.rate-of-change.v1` (10-12), `.parallel-line.v1` (10-14), `.intersection-point.v1` (10-16,
+     reuse `intersectLines` from `graph-math.ts`), `.model-from-context.v1` (10-17),
+     `.compare-models.v1` (10-18); `.two-point-formula-proof.v1` (10-07) needs a step-
+     justification design, not a numeric generator — see that lesson's own context file.
+   - Then seed+wire each as its family lands, same `runFreshLessonSeedBatch` pattern.
+   - Continue lesson-context authorship into chapter 17 ("Trigonometri", 7/20) or chapters
+     11–16/18–24 (zero coverage) — read each lesson's real `manuskrift`/`laeringsmaal` in
+     `tools/data/hf-matematik-c-287.json` directly, don't invent content.
+   `tools/curriculum-pipeline/migrate-batch-g*.ts` (the OLDER convert-existing-filler mode) only
+   applies where generic filler genuinely still exists — confirmed none does outside chapters
+   01–09 without a direct check first.
 2. **Mathematical rendering optimization directive** — remaining surfaces not yet covered:
    Formelsamling, Exercise Studio, Visualization Studio, mock-exam/round/oral-exam/placement
    runners, Udforsk's teaching-mode widgets. Also still open: the family-level fraction primitive,
