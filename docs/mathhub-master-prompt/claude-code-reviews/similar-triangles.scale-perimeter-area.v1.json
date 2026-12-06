@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "familyId": "similar-triangles.scale-perimeter-area.v1",
+  "generatorVersion": "similar-triangles-scale-perimeter-area-v1",
+  "contentHash": "249a480ed3847ab5e58d87cfb7db3b4f6c2072386e04c6585362434d513f7657",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": ["HF-MAT-C-15-06"],
+  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
+  "reviewer": { "kind": "claude_code_session", "model": "claude-sonnet-5" },
+  "findings": [
+    {
+      "criterion": "manuskript-sammenhæng",
+      "severity": "ok",
+      "note": "To uafhængige dimensioner (omkreds skaleres med k, areal med k²; forward/backward), alle fire kombinationer direkte fra manuskriptets egen generelle regel. k trækkes fra en kurateret liste af 'pæne' faktorer (0,5/1,5/2/2,5/3/4, matchende manuskriptets egne k=2 og k=0,5 eksempler) — aldrig en generisk, potentielt grimt-afrundende brøk."
+    },
+    {
+      "criterion": "dansk sprogkvalitet",
+      "severity": "ok",
+      "note": "Fundet og rettet under review (ikke af den automatiske textQuality-gate): buildPromptDa brugte altid artiklen 'den' uanset størrelse — korrekt for 'omkreds' (fælleskøn: den omkreds), men en ægte grammatisk fejl for 'areal' (intetkøn: DET areal, ikke DEN areal). Rettet til at vælge artiklen (den/det) efter størrelsen, bekræftet i al 5 gentestede eksempler ('Det NYE areal'/'det oprindelige areal' vs. 'Den NYE omkreds'/'den oprindelige omkreds').",
+      "status": "fixed_during_review"
+    },
+    { "criterion": "notation", "severity": "ok", "note": "Ingen LaTeX-udtryk; referenceCheck genudregner givenValue·k^potens (eller division) uafhængigt. k trækkes fra en eksakt liste, så k² altid er eksakt til 2 decimaler — ingen sammensat afrundingsfejl mulig her, i modsætning til de to øvrige familier, hvor k er en generisk brøk." },
+    { "criterion": "hint-kvalitet", "severity": "ok", "note": "Hintet forklarer HVORFOR arealet skaleres med k² (to dimensioner), ikke kun at det gør." },
+    { "criterion": "generel pædagogisk værdi", "severity": "ok", "note": "boundaryParams reproducerer manuskriptets egne tre taleksempler (12→24, 6→24, 40→10)." }
+  ],
+  "mathVerificationSnapshot": { "passed": true, "samplesChecked": 84, "hasIndependentReferenceCheck": true, "boundaryCasesChecked": 3, "mathVerificationStatus": "verified" },
+  "verdict": "approve",
+  "summary": "Én dansk grammatikfejl fundet og rettet under review (forkert køn på artiklen for 'areal' i promptDa) — ingen matematiske fejl.",
+  "knownLimitations": [],
+  "reviewedAt": "2026-12-06T00:00:00.000Z"
+}

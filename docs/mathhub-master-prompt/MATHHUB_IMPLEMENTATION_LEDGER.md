@@ -5575,3 +5575,48 @@ lesson-context.
 
 Next: chapter 15 (Ensvinklede trekanter, 0/6), then the remaining chapters (16-24, and 17-08
 through 17-20), per the standing curriculum-development directive.
+
+## Chapter 15 (Ensvinklede trekanter) complete — 6/6 context, 6/6 approved family, 6/6
+## functionally ready
+
+A clean, fully-computational chapter — no content-only exception this time (unlike chapters 09/13/
+14's own one lesson each). Reuse checked first: nothing from chapter 14 is directly reusable (its
+`triangle-basics.angle-sum.v1` finds a third angle but never compares two triangles' full angle
+SETS, this chapter's own new skill), so all 6 are new families, one per lesson. By lesson:
+`similar-triangles.recognize.v1` (15-01, `CategoricalField` ja/nej, reproduces the manuscript's own
+40-60-80-vs-60-80-40 and 30-60-90-vs-45-45-90 counter-example), `.corresponding-side.v1` (15-02,
+uses D/E/F for triangle 2 with a shuffled, explicitly-stated angle correspondence — the answer can
+only be found by following it, never by guessing from matching letters/position), `.scale-
+factor.v1` (15-03, k=valueTo/valueFrom), `.unknown-side.v1` (15-04, mirrors the manuscript's own
+two-step method: find k from a fully-known pair, then multiply or divide depending on direction),
+`.shadow-height.v1` (15-05, reproduces the manuscript's own person/shadow/building example exactly,
+height=9), `.scale-perimeter-area.v1` (15-06, perimeter scales by k, area by k², k drawn from a
+curated exact set so k² never needs rounding).
+
+**Two real findings during review, both fixed, neither caught by the automated gates**: (1)
+`unknown-side.v1`'s explanation rounded k to 2 decimals and then reused that ROUNDED value in a
+second arithmetic step shown to the student — the displayed calculation (e.g. "35/2,67") didn't
+actually reproduce the displayed answer (13,13); a student checking by hand would get 13,11.
+`mathVerificationSnapshot` still passed (the stored answer itself is correct to tolerance,
+independent of how the explanation narrates getting there) — this is a genuinely new bug shape for
+this session, distinct from both the chapter-11 LaTeX-syntax class and the "+-" text-leak class:
+rounding a value for display and then REUSING that same rounded value in a further calculation
+shown to the student, rather than using the exact value throughout and rounding only the final
+result. Fixed by showing the exact ratio (e.g. "8/3") in the final step instead of the rounded
+decimal. (2) `scale-perimeter-area.v1`'s prompt used the article "den" for both "omkreds" (correct,
+common gender) and "areal" (wrong — "areal" is neuter, takes "det") — a genuine Danish grammatical-
+gender error, not a stylistic choice. Fixed with a gender-aware article helper. Worth checking for
+on any future family whose prompt names a Danish noun directly.
+
+All 6 families reviewed/approved, all 6 lessons' widgets wired as `"numeric"`, real worked-example +
+reasoning-check content seeded for all 6 (confirmed via dry-run that none carried chapter 14's own
+legacy-template surprise). New tests: `tests/chapter15-similar-triangles.test.ts` (22 tests).
+
+**Verified**: tsc clean, lint clean (2 pre-existing, unrelated `.tmp/` errors), 839/839 unit tests,
+clean build, full `test:e2e:isolated` — **91/91 passed, zero flakes** (14.6 min), a fully clean run
+with none of the previously-documented load-dependent flakes recurring this time. Coverage:
+platform 153/287 functionally ready (up from 147/287), 155/287 approved family, 166/287
+lesson-context.
+
+Next: chapter 16 (Retvinklede trekanter og Pythagoras, 0/7), then the remaining chapters (17-24,
+and 17-08 through 17-20), per the standing curriculum-development directive.

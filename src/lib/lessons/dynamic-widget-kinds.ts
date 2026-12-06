@@ -178,6 +178,12 @@ export const DYNAMIC_WIDGET_KIND_BY_LESSON: Record<string, DynamicWidgetKind> = 
   "HF-MAT-C-14-13": "numeric",
   "HF-MAT-C-14-14": "numeric",
   "HF-MAT-C-14-15": "numeric",
+  "HF-MAT-C-15-01": "numeric",
+  "HF-MAT-C-15-02": "numeric",
+  "HF-MAT-C-15-03": "numeric",
+  "HF-MAT-C-15-04": "numeric",
+  "HF-MAT-C-15-05": "numeric",
+  "HF-MAT-C-15-06": "numeric",
 };
 
 export const DYNAMIC_WIDGET_LESSON_CODES: readonly string[] = Object.keys(DYNAMIC_WIDGET_KIND_BY_LESSON);

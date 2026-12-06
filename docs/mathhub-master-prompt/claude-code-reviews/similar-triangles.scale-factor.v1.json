@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "familyId": "similar-triangles.scale-factor.v1",
+  "generatorVersion": "similar-triangles-scale-factor-v1",
+  "contentHash": "48085b1927b105e98397e6a0f818d1c1340016752c6b1bddccd169d22e2850fa",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": ["HF-MAT-C-15-03"],
+  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
+  "reviewer": { "kind": "claude_code_session", "model": "claude-sonnet-5" },
+  "findings": [
+    { "criterion": "manuskript-sammenhæng", "severity": "ok", "note": "k=valueTo/valueFrom er manuskriptets egen formel ordret, med samme retningsbevidsthed (10/4=2,5 én vej, 4/10=0,4 den anden)." },
+    { "criterion": "dansk sprogkvalitet", "severity": "ok", "note": "Klar dansk i alle 5 kontrollerede eksempler; korrekt komma-decimal-afrunding." },
+    { "criterion": "notation", "severity": "ok", "note": "Ingen LaTeX-udtryk; referenceCheck genudregner valueTo/valueFrom uafhængigt." },
+    { "criterion": "hint-kvalitet", "severity": "ok", "note": "Hintet gengiver formlens rækkefølge (til/fra) uden selv at udregne k." },
+    {
+      "criterion": "generel pædagogisk værdi",
+      "severity": "ok",
+      "note": "Et enkelt-trins udtryk (k=valueTo/valueFrom vist og udregnet direkte) — ingen sammensat afrundingsfejl mulig, da det udregnede og det viste tal er samme division. boundaryParams dækker manuskriptets egne tre taleksempler (4→10, 10→4, 8→12)."
+    }
+  ],
+  "mathVerificationSnapshot": { "passed": true, "samplesChecked": 84, "hasIndependentReferenceCheck": true, "boundaryCasesChecked": 3, "mathVerificationStatus": "verified" },
+  "verdict": "approve",
+  "summary": "Ren familie uden fund, der krævede rettelse.",
+  "knownLimitations": [],
+  "reviewedAt": "2026-12-06T00:00:00.000Z"
+}

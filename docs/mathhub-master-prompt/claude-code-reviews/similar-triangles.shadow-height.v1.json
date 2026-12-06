@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "familyId": "similar-triangles.shadow-height.v1",
+  "generatorVersion": "similar-triangles-shadow-height-v1",
+  "contentHash": "2017ff72a091c35494d159af2894de00cc8b06e86484be4b20d28becdd9f9c48",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": ["HF-MAT-C-15-05"],
+  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
+  "reviewer": { "kind": "claude_code_session", "model": "claude-sonnet-5" },
+  "findings": [
+    {
+      "criterion": "manuskript-sammenhæng",
+      "severity": "ok",
+      "note": "Reproducerer manuskriptets eget worked-example struktur (person-højde/skygge, genstands-skygge, parallelle solstråler → ensvinklede trekanter) og dets egen formel h_objekt = h_person · (skygge_objekt/skygge_person). boundaryParams reproducerer manuskriptets eget 1,8/1,2/6→9 eksempel og dets eget 8→12-opfølgning eksakt."
+    },
+    { "criterion": "dansk sprogkvalitet", "severity": "ok", "note": "Klar dansk i alle 5 kontrollerede eksempler." },
+    {
+      "criterion": "notation",
+      "severity": "ok",
+      "note": "buildExplanationDa runder k til 2 decimaler og bruger den afrundede værdi i endnu et udregningstrin — samme mønster som den rettede fejl i similar-triangles.unknown-side.v1 — men her er den 1-decimals, 0,1-tolerance afrunding på det endelige facit bred nok til, at den indbyggede afrundingsfejl (højst ca. 0,01) aldrig bliver synlig i det viste facit; kontrolleret direkte, ikke antaget."
+    },
+    { "criterion": "hint-kvalitet", "severity": "ok", "note": "To-trins hint (find skalafaktoren fra skyggerne, gang personens højde med den) matcher metoden." },
+    { "criterion": "generel pædagogisk værdi", "severity": "ok", "note": "Realistiske måleenheder og størrelsesordner (personhøjde 1,4-2,0 m, skygger 0,8-2,0 m og 2-20 m)." }
+  ],
+  "mathVerificationSnapshot": { "passed": true, "samplesChecked": 83, "hasIndependentReferenceCheck": true, "boundaryCasesChecked": 2, "mathVerificationStatus": "verified" },
+  "verdict": "approve",
+  "summary": "Ren familie uden fund, der krævede rettelse. Reproducerer manuskriptets eget skyggeeksempel (højde 9 m) eksakt i boundaryParams.",
+  "knownLimitations": [],
+  "reviewedAt": "2026-12-06T00:00:00.000Z"
+}

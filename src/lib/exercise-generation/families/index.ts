@@ -112,6 +112,12 @@ import { triangleBasicsPerpendicularBisectorDistanceFamily } from "./triangle-ba
 import { circleBasicsAreaAndCircumferenceFamily } from "./circle-basics-area-and-circumference";
 import { quadrilateralBasicsAreaFamily } from "./quadrilateral-basics-area";
 import { solidBasicsVolumeAndSurfaceAreaFamily } from "./solid-basics-volume-and-surface-area";
+import { similarTrianglesRecognizeFamily } from "./similar-triangles-recognize";
+import { similarTrianglesCorrespondingSideFamily } from "./similar-triangles-corresponding-side";
+import { similarTrianglesScaleFactorFamily } from "./similar-triangles-scale-factor";
+import { similarTrianglesUnknownSideFamily } from "./similar-triangles-unknown-side";
+import { similarTrianglesShadowHeightFamily } from "./similar-triangles-shadow-height";
+import { similarTrianglesScalePerimeterAreaFamily } from "./similar-triangles-scale-perimeter-area";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- heterogeneous over each family's own TParams/TAnswerKey, same necessity as registry.ts's own map.
 const ALL_FAMILIES: ExerciseFamilyDefinition<any, any>[] = [
@@ -244,6 +250,12 @@ const ALL_FAMILIES: ExerciseFamilyDefinition<any, any>[] = [
   circleBasicsAreaAndCircumferenceFamily,
   quadrilateralBasicsAreaFamily,
   solidBasicsVolumeAndSurfaceAreaFamily,
+  similarTrianglesRecognizeFamily,
+  similarTrianglesCorrespondingSideFamily,
+  similarTrianglesScaleFactorFamily,
+  similarTrianglesUnknownSideFamily,
+  similarTrianglesShadowHeightFamily,
+  similarTrianglesScalePerimeterAreaFamily,
 ];
 
 /** Side-effect import point — every registered family is wired in here,

@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "familyId": "similar-triangles.unknown-side.v1",
+  "generatorVersion": "similar-triangles-unknown-side-v1",
+  "contentHash": "9c054b036d615da6d8b79799f9683aa16d241821cb72b1e3f7c38e4585ae6d77",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": ["HF-MAT-C-15-04"],
+  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
+  "reviewer": { "kind": "claude_code_session", "model": "claude-sonnet-5" },
+  "findings": [
+    {
+      "criterion": "manuskript-sammenhæng",
+      "severity": "ok",
+      "note": "Mirrorer manuskriptets eget to-trins metode ordret (find k fra ET fuldt kendt par, brug den derefter på et andet par) — ikke en forenklet 'k er givet'-genvej. Begge retninger (gang for at finde siden i trekanten man går til; divider for den man går fra) er egne templates, som manuskriptet selv bruger."
+    },
+    {
+      "criterion": "dansk sprogkvalitet",
+      "severity": "ok",
+      "note": "Fundet og rettet under review (ikke af den automatiske textQuality-gate): buildExplanationDa rundede k til 2 decimaler og brugte DEN rundede værdi i et andet udregningstrin, så den viste udregning (fx '35/2,67') ikke selv gav det viste facit (13,13) — en elev, der efterregnede i hånden, ville få 13,11. Rettet til at vise k som en tydeligt markeret tilnærmelse (≈) og udregne det sidste trin fra den EKSAKTE brøk (knownPairTo/knownPairFrom) i stedet for den afrundede decimal, så den viste udregning nu nøjagtigt giver det viste facit i alle 5 gentestede eksempler.",
+      "status": "fixed_during_review"
+    },
+    { "criterion": "notation", "severity": "ok", "note": "Ingen LaTeX-udtryk; referenceCheck genudregner uafhængigt af den (nu korrigerede) forklaringstekst." },
+    { "criterion": "hint-kvalitet", "severity": "ok", "note": "To-trins hint (find k først, så gang/divider efter retning) matcher metoden." },
+    { "criterion": "generel pædagogisk værdi", "severity": "ok", "note": "boundaryParams reproducerer alle tre af manuskriptets egne taleksempler (b1=17,5; c=7; svar=16)." }
+  ],
+  "mathVerificationSnapshot": { "passed": true, "samplesChecked": 84, "hasIndependentReferenceCheck": true, "boundaryCasesChecked": 3, "mathVerificationStatus": "verified" },
+  "verdict": "approve",
+  "summary": "Én tekstkvalitetsfejl fundet og rettet under review (en afrundet mellemværdi genbrugt i et andet udregningstrin, så den viste udregning ikke selv gav det viste facit) — ingen matematiske fejl i selve svaret, kun i forklaringens egen gengivelse af udregningen.",
+  "knownLimitations": [],
+  "reviewedAt": "2026-12-06T00:00:00.000Z"
+}
