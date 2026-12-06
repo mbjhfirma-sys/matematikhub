@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "familyId": "statistics-quartiles.outlier-classification.v1",
+  "generatorVersion": "statistics-quartiles-outlier-classification-v1",
+  "contentHash": "725ce88f729e6885fe7f2f932f7437577a11c81050f62b45b5ec2c756d12d00b",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": ["HF-MAT-C-19-16"],
+  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
+  "reviewer": { "kind": "claude_code_session", "model": "claude-sonnet-5" },
+  "findings": [
+    { "criterion": "manuskript-sammenhæng", "severity": "ok", "note": "Reproducerer manuskriptets eget eksempel eksakt (1,2,2,3,4,5,6,7,30 → Q1=2,Q3=6,5,KB=4,5,grænser=−4,75/13,25 → 30 er en outlier) som boundaryParams." },
+    {
+      "criterion": "notation",
+      "severity": "ok",
+      "note": "Fundet under review (platform-bred, ikke familie-specifik): en negativ grænseværdi blev vist med et almindeligt ASCII-bindestreg ('-15') af JavaScripts egen talkonvertering, mens resten af teksten bruger det rigtige minustegn ('−') for subtraktion. Rettet ÉN gang i den delte formatNumberDa (src/lib/math/format-da.ts), ikke kun i denne familie — den første familie i hele sessionen, der rent faktisk formaterer et negativt tal. Hele den eksisterende testsuite (946 tests) kørt igen og bekræftet uændret, da ingen tidligere familie nogensinde har produceret et negativt formateret tal.",
+      "status": "fixed_during_review"
+    },
+    { "criterion": "dansk sprogkvalitet", "severity": "ok", "note": "Klar dansk i alle kontrollerede eksempler, nu med korrekt minustegn for negative grænser." },
+    { "criterion": "hint-kvalitet", "severity": "ok", "note": "Hintet guider til rækkefølgen (Q1,Q3,KB,grænser) uden selv at afsløre klassifikationen." },
+    { "criterion": "generel pædagogisk værdi", "severity": "ok", "note": "Bevidst undgår den eksakte grænse-lighed (en observation PRÆCIS på en grænse) i tilfældig generation — det er manuskriptets eget navngivne specialtilfælde ('strengt mindre/større, ikke lig med') og dækkes i stedet af en fremtidig boundaryParams-udvidelse, hvis det bliver relevant." }
+  ],
+  "mathVerificationSnapshot": { "passed": true, "samplesChecked": 84, "hasIndependentReferenceCheck": true, "boundaryCasesChecked": 3, "mathVerificationStatus": "verified" },
+  "verdict": "approve",
+  "summary": "Et platform-bredt typografisk fund (ASCII-bindestreg i stedet for minustegn for negative tal), rettet i den delte formatNumberDa-funktion og verificeret mod hele testsuiten — ingen fejl i selve matematikken.",
+  "knownLimitations": [],
+  "reviewedAt": "2026-12-06T20:00:00.000Z"
+}

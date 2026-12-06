@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "familyId": "statistics-basics.mean-vs-median.v1",
+  "generatorVersion": "statistics-basics-mean-vs-median-v1",
+  "contentHash": "93b9c7ecaffb3fa505b81935efb1ae86b5c4e95774e5eadedd4bb156141e01df",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": ["HF-MAT-C-19-10"],
+  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
+  "reviewer": { "kind": "claude_code_session", "model": "claude-sonnet-5" },
+  "findings": [
+    { "criterion": "manuskript-sammenhæng", "severity": "ok", "note": "Reproducerer manuskriptets egen konstruktion (lønninger 20,22,24,26,28→108) som boundaryParams, inklusive den centrale pointe: middelværdien ændres (24→40), medianen gør ikke (forbliver 24)." },
+    {
+      "criterion": "notation",
+      "severity": "ok",
+      "note": "Fundet under review: 'mean'-grenens buildExplanationDa brugte altid '≈', men en middelværdi kan være eksakt. Rettet med samme generelle afrundings-tjek som søsterfamilien describe-dataset.v1.",
+      "status": "fixed_during_review"
+    },
+    { "criterion": "dansk sprogkvalitet", "severity": "ok", "note": "Klar dansk i alle kontrollerede eksempler." },
+    { "criterion": "hint-kvalitet", "severity": "ok", "note": "'unaffected'-grenens hint peger mod den rigtige distinktion (placering vs. størrelse) uden selv at afgøre svaret." },
+    {
+      "criterion": "generel pædagogisk værdi",
+      "severity": "ok",
+      "note": "Den tredje skabelon ('unaffected') er et genuint, altid-sandt matematisk faktum efter konstruktionen (kun den STØRSTE værdi gøres større, så medianens position i den sorterede række er ubetinget uændret) — ikke en tilfældighed, der kun gælder for manuskriptets eget eksempel."
+    }
+  ],
+  "mathVerificationSnapshot": { "passed": true, "samplesChecked": 84, "hasIndependentReferenceCheck": true, "boundaryCasesChecked": 3, "mathVerificationStatus": "verified" },
+  "verdict": "approve",
+  "summary": "Et notationsfund (tilnærmelsestegn for en eksakt middelværdi), fundet og rettet under review — ingen fejl i selve matematikken.",
+  "knownLimitations": [],
+  "reviewedAt": "2026-12-06T20:00:00.000Z"
+}

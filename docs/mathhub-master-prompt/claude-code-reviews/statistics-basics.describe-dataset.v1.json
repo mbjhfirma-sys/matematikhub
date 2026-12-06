@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "familyId": "statistics-basics.describe-dataset.v1",
+  "generatorVersion": "statistics-basics-describe-dataset-v1",
+  "contentHash": "d16965458ec5a2a2520408fb31f40e5c5b224d3219aa614c18b5d8b008af9dfe",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": ["HF-MAT-C-19-02", "HF-MAT-C-19-07", "HF-MAT-C-19-09", "HF-MAT-C-19-14"],
+  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
+  "reviewer": { "kind": "claude_code_session", "model": "claude-sonnet-5" },
+  "findings": [
+    { "criterion": "manuskript-sammenhæng", "severity": "ok", "note": "Reuses the ALREADY validated computeMean/computeMedian/computeRange/toSorted from statistics-task.ts (shared with HF-MAT-C-19-01/19-11's own static exercises) rather than reimplementing this arithmetic. Reproduces each lesson's own worked numbers as boundaryParams (19-02 min/max=0/5; 19-07 mean=6; 19-09 median=7; 19-14 VB=9)." },
+    {
+      "criterion": "notation",
+      "severity": "ok",
+      "note": "Fundet under review: buildExplanationDa's 'mean' gren brugte altid '≈', men en middelværdi kan være eksakt (sum deleligt med antal). Rettet med en generel afrundings-tjek (sammenligner den rå værdi med dens afrunding), samme løsning som chapter 17/18's egen '≈ vs =' rettelse.",
+      "status": "fixed_during_review"
+    },
+    { "criterion": "dansk sprogkvalitet", "severity": "ok", "note": "Klar dansk i alle kontrollerede eksempler." },
+    { "criterion": "hint-kvalitet", "severity": "ok", "note": "Hvert askFor-gren har sit eget relevante hint." },
+    { "criterion": "generel pædagogisk værdi", "severity": "ok", "note": "Én familie, fire lektioner — context.catalogueCode-vægtet generation (samme precedent som triangle-basics.area-and-height.v1) lader hver lektion øve sin egen hovedfærdighed, mens alle seks mål forbliver nåelige for variation." }
+  ],
+  "mathVerificationSnapshot": { "passed": true, "samplesChecked": 329, "hasIndependentReferenceCheck": true, "boundaryCasesChecked": 5, "mathVerificationStatus": "verified" },
+  "verdict": "approve",
+  "summary": "Et notationsfund (tilnærmelsestegn for en eksakt middelværdi), fundet og rettet under review — ingen fejl i selve matematikken.",
+  "knownLimitations": [],
+  "reviewedAt": "2026-12-06T20:00:00.000Z"
+}

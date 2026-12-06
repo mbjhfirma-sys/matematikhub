@@ -5869,3 +5869,73 @@ from 171/287), 186/287 approved family, 197/287 lesson-context.
 Next: chapter 19 (Ugrupperet statistik), then the remaining chapters (20-24), per the standing
 curriculum-development directive — continuing to benchmark `capability-index.ts` at each new
 chapter's start.
+
+## Chapter 19 (Ugrupperet statistik) complete — 21/21 context, 17/21 approved family, 17/21
+## functionally ready
+
+The largest chapter this session (21 lessons, vs. 6-13 for prior chapters) and the first to find a
+real, already-built reuse candidate OUTSIDE the dynamic-family registry: `src/lib/validation/
+statistics-task.ts` (mean/median/quartiles/range/IQR, shared with the pre-existing hand-authored
+`statistics_task` component) already covered most of the chapter's core arithmetic — confirmed by
+reading it directly before writing anything new, and reused via direct import rather than
+reimplemented. Note for next time `capability-index.ts` is used: it only indexes the DYNAMIC family
+registry, so it would have missed this older, still-live `statistics_task`/`structured_task`-style
+content entirely — worth remembering as a known blind spot, not a defect to fix speculatively now.
+
+7 new families (consolidated from an initial 15-lesson-by-lesson plan, to avoid one file per nearly
+identical skill): `statistics-basics.describe-dataset.v1` (19-02/07/09/14: min/max/count/mean/
+median/range from raw data), `.frequency-table.v1` (19-03/04/05/08: hyppighed/frekvens/kumuleret
+frekvens/vægtet middelværdi from one shared frequency-table shape), `.mean-vs-median.v1` (19-10,
+including a genuinely always-true "which statistic is unaffected" classification, not a coincidence
+of the example), `statistics-quartiles.quartile-set.v1` (19-12/13/15: Q1/median/Q3/min/max/
+kvartilbredde, reusing `computeQuartiles` directly), `.outlier-classification.v1` (19-16: the
+formelsamling's 1,5·KB rule), `statistics-boxplot.read-and-interpret.v1` (19-19) and `.compare-
+two.v1` (19-20). HF-MAT-C-19-01 and 19-11 needed no new family at all — both already had real,
+hand-authored content (19-01 fully done from an earlier session; 19-11's own two `statistics_task`
+exercises, including 4 real student completions, confirmed to sit entirely on a block this
+session's insert never touches) and only needed the missing worked_example/reasoning_check pair,
+same "16-02 precedent" as chapter 16. Four lessons are content-only (19-06 søjlediagram, 19-17
+boksplot-anatomi, 19-18 tegning af boksplot, 19-21 digitale værktøjer) — genuine, newly-confirmed
+gaps: **the platform has no bar-chart or box-plot rendering widget yet**, so visual-reading/drawing
+skills are taught via worked examples and reasoning checks instead of a graded widget. 19-19/19-20
+still get real dynamic families despite this gap, by presenting a box plot's five values as TEXT
+("Et boksplot viser: min=X, Q1=Y, ...") rather than a rendered figure — the same underlying
+interpretation/comparison skill, just without the visual-reading step itself.
+
+**Four bug classes found and fixed, one platform-wide**: (1) a tolerance too tight for 1-decimal-
+rounded percentages in `frequency-table.v1` (0,02 vs. a real rounding gap up to 0,05 — caught by the
+gate), fixed to 0,06. (2) the familiar "≈ vs =" bug, now appearing in THREE sibling families
+(`describe-dataset.v1`'s mean, `frequency-table.v1`'s frekvens/kumuleret-frekvens/middelværdi,
+`mean-vs-median.v1`'s mean) — all fixed with the same general "does rounding actually change the
+value" test. (3) `quartile-set.v1`'s own `validateParams` rejected tied/repeated observation values,
+which the gate caught directly via chapter 19-12's own manuscript example (4,4 appears twice) —
+fixed to allow non-decreasing (not strictly increasing) datasets, since repeated values are normal,
+expected statistics data, not an edge case to exclude. (4) **platform-wide, not family-specific**:
+`formatNumberDa` (`src/lib/math/format-da.ts`) rendered a negative number with JavaScript's own
+ASCII hyphen ("-15") instead of the proper Unicode minus sign ("−") used everywhere else in this
+session's own explanation text — invisible until `outlier-classification.v1` became the FIRST family
+in the entire codebase to genuinely format a negative number (an outlier's lower bound). Fixed once
+in the shared utility; all 966 unit tests re-run and confirmed unaffected (no earlier family had
+ever produced a negative formatted value, so the fix is purely additive).
+
+All 7 new families reviewed/approved and applied to production. 15 lessons' widgets wired as
+`"numeric"` (the 4 content-only lessons, plus 19-01/19-11, correctly left without one). Real
+worked-example + reasoning-check content seeded for 20 of 21 lessons this session (19-01 already
+complete; 15 fresh inserts; 5 manual inserts for 19-06/19-11/19-17/19-18/19-21, including the
+one narrow, explicitly-verified exception to the manual-script completions guard for 19-11). New
+tests: `tests/chapter19-statistics.test.ts` (20 tests) — introduces dedicated tests for families
+whose answer-field KIND varies per generated instance (sometimes `DecimalField`, sometimes
+`CategoricalField`), confirmed safe beforehand by reading `GeneratedNumericExercise.tsx` directly
+(a plain text input with server-side grading, no client-side branching on answer kind).
+
+**Verified**: tsc clean, lint clean (2 pre-existing, unrelated `.tmp/` errors), 966/966 unit tests,
+clean build, full `test:e2e:isolated` — **91/91 passed, zero flakes** (14.8 min, including the
+pre-existing HF-MAT-C-19-11 `statistics_task` e2e spec, confirming the additive insert didn't
+disturb its real student history). Full suite run once for this entire 21-lesson batch. Coverage:
+platform 193/287 functionally ready (up from 180/287), 204/287 approved family, 218/287
+lesson-context.
+
+Next: chapter 20 (Grupperet statistik), then the remaining chapters (21-24), per the standing
+curriculum-development directive. A bar-chart/box-plot rendering widget remains a documented,
+not-yet-built gap — worth picking up as dedicated infrastructure work if a future chapter's own
+content would benefit more from it than from the text-based workaround used here.

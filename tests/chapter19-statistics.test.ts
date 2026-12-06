@@ -1,0 +1,258 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import fc from "fast-check";
+import { createRng } from "../src/lib/exercise-generation/rng";
+import { getLessonContext } from "../src/lib/exercise-generation/lesson-contexts";
+import { gradeAnswerField } from "../src/lib/curriculum-pipeline/answer-kinds";
+import { statisticsBasicsDescribeDatasetFamily } from "../src/lib/exercise-generation/families/statistics-basics-describe-dataset";
+import { statisticsBasicsFrequencyTableFamily } from "../src/lib/exercise-generation/families/statistics-basics-frequency-table";
+import { statisticsBasicsMeanVsMedianFamily } from "../src/lib/exercise-generation/families/statistics-basics-mean-vs-median";
+import { statisticsQuartilesQuartileSetFamily } from "../src/lib/exercise-generation/families/statistics-quartiles-quartile-set";
+import { statisticsQuartilesOutlierClassificationFamily } from "../src/lib/exercise-generation/families/statistics-quartiles-outlier-classification";
+import { statisticsBoxplotReadAndInterpretFamily } from "../src/lib/exercise-generation/families/statistics-boxplot-read-and-interpret";
+import { statisticsBoxplotCompareTwoFamily } from "../src/lib/exercise-generation/families/statistics-boxplot-compare-two";
+
+/**
+ * Chapter 19 (Ugrupperet statistik) — all 7 new families. Same
+ * `checkFamily` harness as the other chapterNN test files (duplicated
+ * locally, this repo's own established convention) for the 3 pure
+ * `DecimalField` families, plus dedicated tests for the 4 families
+ * whose answer kind varies per generated instance (sometimes
+ * `DecimalField`, sometimes `CategoricalField`, via a shared
+ * `AnswerField` type) — a new pattern this chapter introduces,
+ * confirmed safe by direct reading of `GeneratedNumericExercise.tsx`
+ * (a plain text input + server-side `gradeAnswerField`, no client-side
+ * branching on answer kind) before relying on it.
+ */
+
+function checkFamily<TParams>(
+  family: {
+    familyId: string;
+    generatorVersion: string;
+    supportedLessonCodes: readonly string[];
+    generateParams: (rng: () => number, ctx: ReturnType<typeof getLessonContext>) => TParams;
+    validateParams: (params: TParams) => string[];
+    buildPromptDa: (params: TParams) => string;
+    buildExplanationDa: (params: TParams) => string;
+    buildHintsDa: (params: TParams) => string[];
+    buildAnswerKey: (params: TParams) => { kind: "decimal"; expected: number; decimalPlaces: number; absoluteTolerance: number };
+  },
+  independentValue: (params: TParams) => number,
+  minDiversity: number,
+) {
+  const catalogueCode = family.supportedLessonCodes[0];
+  const context = getLessonContext(catalogueCode);
+
+  void test(`${family.familyId}: same seed reproduces an identical generated instance`, () => {
+    for (const seed of ["1", "2", "42", "hello-world", "åøæ"]) {
+      const rngA = createRng(`${family.familyId}:${family.generatorVersion}:${catalogueCode}:${seed}`);
+      const rngB = createRng(`${family.familyId}:${family.generatorVersion}:${catalogueCode}:${seed}`);
+      assert.deepEqual(family.generateParams(rngA, context), family.generateParams(rngB, context));
+    }
+  });
+
+  void test(`${family.familyId}: distinct seeds produce real diversity`, () => {
+    const seen = new Set<string>();
+    for (let i = 0; i < 100; i++) {
+      const rng = createRng(`${family.familyId}:${family.generatorVersion}:${catalogueCode}:${i}`);
+      seen.add(JSON.stringify(family.generateParams(rng, context)));
+    }
+    assert.ok(seen.size >= minDiversity, `expected at least ${minDiversity} distinct instances, got ${seen.size}`);
+  });
+
+  void test(`${family.familyId}: property — generateParams's own output always passes validateParams`, () => {
+    fc.assert(
+      fc.property(fc.string(), (seed) => {
+        const rng = createRng(`property:${family.familyId}:${seed}`);
+        const params = family.generateParams(rng, context);
+        assert.deepEqual(family.validateParams(params), []);
+      }),
+      { numRuns: 200 },
+    );
+  });
+
+  void test(`${family.familyId}: answer key matches an independently recomputed value`, () => {
+    for (let i = 0; i < 50; i++) {
+      const rng = createRng(`independent-check:${family.familyId}:${i}`);
+      const params = family.generateParams(rng, context);
+      const answerKey = family.buildAnswerKey(params);
+      const expected = independentValue(params);
+      const outcome = gradeAnswerField(answerKey as never, expected as never);
+      assert.ok(outcome.correct, `seed ${i}: independent value ${expected} was graded incorrect against ${JSON.stringify(answerKey)}`);
+    }
+  });
+
+  void test(`${family.familyId}: promptDa, explanationDa and hintsDa are all non-empty and in sync`, () => {
+    const rng = createRng(`sync-check:${family.familyId}`);
+    const params = family.generateParams(rng, context);
+    assert.ok(family.buildPromptDa(params).length > 0);
+    assert.ok(family.buildExplanationDa(params).length > 0);
+    const hints = family.buildHintsDa(params);
+    assert.ok(hints.length >= 1 && hints.every((h) => h.length > 0));
+  });
+}
+
+function sortedMedian(sorted: number[]): number {
+  const n = sorted.length;
+  const mid = Math.floor(n / 2);
+  return n % 2 === 0 ? (sorted[mid - 1] + sorted[mid]) / 2 : sorted[mid];
+}
+
+checkFamily(
+  statisticsBasicsDescribeDatasetFamily,
+  (p) => {
+    const sorted = [...p.dataset].sort((a, b) => a - b);
+    const raw =
+      p.askFor === "min" ? sorted[0] : p.askFor === "max" ? sorted[sorted.length - 1] : p.askFor === "count" ? p.dataset.length : p.askFor === "mean" ? p.dataset.reduce((s, v) => s + v, 0) / p.dataset.length : p.askFor === "median" ? sortedMedian(sorted) : sorted[sorted.length - 1] - sorted[0];
+    const decimalPlaces = p.askFor === "mean" || p.askFor === "median" ? 2 : 0;
+    return Math.round(raw * 10 ** decimalPlaces) / 10 ** decimalPlaces;
+  },
+  10,
+);
+
+checkFamily(
+  statisticsBasicsFrequencyTableFamily,
+  (p) => {
+    const total = p.frequencies.reduce((s, f) => s + f, 0);
+    let raw: number;
+    if (p.askFor === "hyppighed") raw = p.frequencies[p.targetIndex];
+    else if (p.askFor === "frekvens") raw = (p.frequencies[p.targetIndex] / total) * 100;
+    else if (p.askFor === "kumuleret-frekvens") {
+      let running = 0;
+      for (let i = 0; i <= p.targetIndex; i++) running += p.frequencies[i];
+      raw = (running / total) * 100;
+    } else {
+      let sumProducts = 0;
+      for (let i = 0; i < p.values.length; i++) sumProducts += p.values[i] * p.frequencies[i];
+      raw = sumProducts / total;
+    }
+    const decimalPlaces = p.askFor === "hyppighed" ? 0 : p.askFor === "middelvaerdi" ? 2 : 1;
+    return Math.round(raw * 10 ** decimalPlaces) / 10 ** decimalPlaces;
+  },
+  10,
+);
+
+checkFamily(
+  statisticsQuartilesQuartileSetFamily,
+  (p) => {
+    const sorted = [...p.dataset].sort((a, b) => a - b);
+    const n = sorted.length;
+    const mid = Math.floor(n / 2);
+    const lowerHalf = sorted.slice(0, mid);
+    const upperHalf = n % 2 === 0 ? sorted.slice(mid) : sorted.slice(mid + 1);
+    const q1 = sortedMedian(lowerHalf);
+    const q3 = sortedMedian(upperHalf);
+    const raw = p.askFor === "q1" ? q1 : p.askFor === "q3" ? q3 : p.askFor === "median" ? sortedMedian(sorted) : p.askFor === "min" ? sorted[0] : p.askFor === "max" ? sorted[n - 1] : q3 - q1;
+    return Math.round(raw * 100) / 100;
+  },
+  10,
+);
+
+// statistics-basics.mean-vs-median.v1 — mixed AnswerField (decimal for
+// mean/median, categorical "median" for the "unaffected" template).
+void test("statistics-basics.mean-vs-median.v1: every template matches an independently recomputed value", () => {
+  const context = getLessonContext("HF-MAT-C-19-10");
+  const seenAskFor = new Set<string>();
+  for (let i = 0; i < 100; i++) {
+    const rng = createRng(`mean-vs-median-check:${i}`);
+    const params = statisticsBasicsMeanVsMedianFamily.generateParams(rng, context);
+    seenAskFor.add(params.askFor);
+    const dataset = [...params.baseDataset];
+    dataset[dataset.length - 1] = params.outlierValue;
+    const answerKey = statisticsBasicsMeanVsMedianFamily.buildAnswerKey(params);
+    if (params.askFor === "unaffected") {
+      const outcome = gradeAnswerField(answerKey, "median");
+      assert.ok(outcome.correct, `seed ${i}: expected "median" to be accepted`);
+    } else {
+      const sorted = [...dataset].sort((a, b) => a - b);
+      const expected = params.askFor === "mean" ? dataset.reduce((s, v) => s + v, 0) / dataset.length : sortedMedian(sorted);
+      const outcome = gradeAnswerField(answerKey, Math.round(expected * 100) / 100);
+      assert.ok(outcome.correct, `seed ${i}: independent value ${expected} was graded incorrect`);
+    }
+  }
+  assert.deepEqual(seenAskFor, new Set(["mean", "median", "unaffected"]));
+});
+
+// statistics-quartiles.outlier-classification.v1 — mixed AnswerField.
+void test("statistics-quartiles.outlier-classification.v1: every template matches an independently recomputed value", () => {
+  const context = getLessonContext("HF-MAT-C-19-16");
+  for (let i = 0; i < 100; i++) {
+    const rng = createRng(`outlier-check:${i}`);
+    const params = statisticsQuartilesOutlierClassificationFamily.generateParams(rng, context);
+    const sorted = [...params.dataset].sort((a, b) => a - b);
+    const n = sorted.length;
+    const mid = Math.floor(n / 2);
+    const lowerHalf = sorted.slice(0, mid);
+    const upperHalf = n % 2 === 0 ? sorted.slice(mid) : sorted.slice(mid + 1);
+    const q1 = sortedMedian(lowerHalf);
+    const q3 = sortedMedian(upperHalf);
+    const kb = q3 - q1;
+    const lower = q1 - 1.5 * kb;
+    const upper = q3 + 1.5 * kb;
+    const answerKey = statisticsQuartilesOutlierClassificationFamily.buildAnswerKey(params);
+    if (params.askFor === "er-outlier") {
+      const expected = params.targetValue < lower || params.targetValue > upper ? "ja" : "nej";
+      const outcome = gradeAnswerField(answerKey, expected);
+      assert.ok(outcome.correct, `seed ${i}: expected "${expected}"`);
+    } else {
+      const expected = params.askFor === "nedre-graense" ? lower : upper;
+      const outcome = gradeAnswerField(answerKey, Math.round(expected * 100) / 100);
+      assert.ok(outcome.correct, `seed ${i}: independent value ${expected} was graded incorrect`);
+    }
+  }
+});
+
+// statistics-boxplot.read-and-interpret.v1 — mixed AnswerField.
+void test("statistics-boxplot.read-and-interpret.v1: every template matches an independently recomputed value", () => {
+  const context = getLessonContext("HF-MAT-C-19-19");
+  for (let i = 0; i < 100; i++) {
+    const rng = createRng(`boxplot-read-check:${i}`);
+    const params = statisticsBoxplotReadAndInterpretFamily.generateParams(rng, context);
+    const answerKey = statisticsBoxplotReadAndInterpretFamily.buildAnswerKey(params);
+    if (params.askFor === "mindst-halvdelen-paastand") {
+      const outcome = gradeAnswerField(answerKey, "sand");
+      assert.ok(outcome.correct, `seed ${i}: expected "sand" to always be accepted`);
+    } else {
+      const expected = params.askFor === "kvartilbredde" ? params.q3 - params.q1 : params.max - params.min;
+      const outcome = gradeAnswerField(answerKey, expected);
+      assert.ok(outcome.correct, `seed ${i}: independent value ${expected} was graded incorrect`);
+    }
+  }
+});
+
+// statistics-boxplot.compare-two.v1 — mixed AnswerField.
+void test("statistics-boxplot.compare-two.v1: every template matches an independently recomputed value", () => {
+  const context = getLessonContext("HF-MAT-C-19-20");
+  for (let i = 0; i < 100; i++) {
+    const rng = createRng(`boxplot-compare-check:${i}`);
+    const params = statisticsBoxplotCompareTwoFamily.generateParams(rng, context);
+    const answerKey = statisticsBoxplotCompareTwoFamily.buildAnswerKey(params);
+    if (params.askFor === "median-forskel") {
+      const expected = params.b.median - params.a.median;
+      const outcome = gradeAnswerField(answerKey, expected);
+      assert.ok(outcome.correct, `seed ${i}: independent value ${expected} was graded incorrect`);
+    } else {
+      const expected =
+        params.askFor === "stoerst-kvartilbredde"
+          ? params.a.q3 - params.a.q1 > params.b.q3 - params.b.q1
+            ? "A"
+            : "B"
+          : params.a.max - params.a.min > params.b.max - params.b.min
+            ? "A"
+            : "B";
+      const outcome = gradeAnswerField(answerKey, expected);
+      assert.ok(outcome.correct, `seed ${i}: expected "${expected}"`);
+    }
+  }
+});
+
+void test("all four mixed-AnswerField statistics families: boundaryParams all pass validateParams", () => {
+  const families = [statisticsBasicsMeanVsMedianFamily, statisticsQuartilesOutlierClassificationFamily, statisticsBoxplotReadAndInterpretFamily, statisticsBoxplotCompareTwoFamily];
+  for (const family of families) {
+    const boundary = family.boundaryParams?.() ?? [];
+    assert.ok(boundary.length >= 2, `${family.familyId} should define at least 2 boundaryParams`);
+    for (const params of boundary) {
+      assert.deepEqual(family.validateParams(params as never), [], `${family.familyId}: boundary instance ${JSON.stringify(params)} must itself pass validateParams`);
+    }
+  }
+});

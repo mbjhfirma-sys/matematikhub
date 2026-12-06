@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "familyId": "statistics-basics.frequency-table.v1",
+  "generatorVersion": "statistics-basics-frequency-table-v1",
+  "contentHash": "10390ed03bd5a286d013e24911957e9556db18a68d9c9df068691e997c517daf",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": ["HF-MAT-C-19-03", "HF-MAT-C-19-04", "HF-MAT-C-19-05", "HF-MAT-C-19-08"],
+  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
+  "reviewer": { "kind": "claude_code_session", "model": "claude-sonnet-5" },
+  "findings": [
+    { "criterion": "manuskript-sammenhæng", "severity": "ok", "note": "Reproducerer alle fire lektioners egne taleksempler som boundaryParams (19-03 hyppighed(0)=2; 19-04 frekvens(0 dage)=25%; 19-05 kumuleret ≤1 film=40%; 19-08 vægtet middelværdi=1,7)." },
+    {
+      "criterion": "notation",
+      "severity": "ok",
+      "note": "To fund. (1) Fanget AF den automatiske gate: referenceCheck brugte en 0,02-tolerance på procenttal afrundet til 1 decimal — rundings-gab op til 0,05 fik gaten til at fejle på reelt korrekte svar; rettet til 0,06 (samme 'tolerance ≥ max rundingsgab'-regel som hele sessionen følger). (2) Fundet ved gennemlæsning: frekvens/kumuleret-frekvens/middelværdi-grenene brugte altid '≈', selvom resultatet kan være eksakt (fx 9/20=45% præcis); rettet med en generel afrundings-tjek.",
+      "status": "fixed_during_review"
+    },
+    { "criterion": "dansk sprogkvalitet", "severity": "ok", "note": "Klar dansk i alle kontrollerede eksempler." },
+    { "criterion": "hint-kvalitet", "severity": "ok", "note": "Hvert askFor-gren har sit eget relevante hint." },
+    { "criterion": "generel pædagogisk værdi", "severity": "ok", "note": "Én delt datastruktur (en hyppighedstabel) betjener fire nært beslægtede, men distinkte spørgsmål — matcher, hvordan manuskriptet selv bygger de fire lektioner oven på hinanden." }
+  ],
+  "mathVerificationSnapshot": { "passed": true, "samplesChecked": 328, "hasIndependentReferenceCheck": true, "boundaryCasesChecked": 4, "mathVerificationStatus": "verified" },
+  "verdict": "approve",
+  "summary": "Et tolerance-design-fund (fanget af gaten) og en notationsfejl (tilnærmelsestegn for eksakte procent-/middelværdiresultater), begge fundet og rettet — ingen fejl i selve matematikken.",
+  "knownLimitations": [],
+  "reviewedAt": "2026-12-06T20:00:00.000Z"
+}

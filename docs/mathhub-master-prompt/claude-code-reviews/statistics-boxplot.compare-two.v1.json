@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "familyId": "statistics-boxplot.compare-two.v1",
+  "generatorVersion": "statistics-boxplot-compare-two-v1",
+  "contentHash": "ab4ac93503afd803b042eba85c056133f043a446ab8e94ae0ad1241b355651ea",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": ["HF-MAT-C-19-20"],
+  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
+  "reviewer": { "kind": "claude_code_session", "model": "claude-sonnet-5" },
+  "findings": [
+    { "criterion": "manuskript-sammenhæng", "severity": "ok", "note": "Reproducerer manuskriptets eget to-klasse-eksempel eksakt (A: 5,10,15,20,30; B: 8,18,20,22,35 → median-forskel=+5; A størst KB (10 mod 4); B alligevel størst VB (27 mod 25)) som boundaryParams — den navngivne 'de to spredningsmål kan afvige'-pointe." },
+    { "criterion": "notation", "severity": "ok", "note": "Alle resultater er hele tal; ingen afrundingstegn nødvendige." },
+    { "criterion": "dansk sprogkvalitet", "severity": "ok", "note": "Klar dansk i alle kontrollerede eksempler; fortegn på median-forskellen vises eksplicit ('+' for en positiv forskel), matchende promptens egen anmodning." },
+    { "criterion": "hint-kvalitet", "severity": "ok", "note": "Hvert askFor-gren har sit eget relevante hint." },
+    {
+      "criterion": "generel pædagogisk værdi",
+      "severity": "ok",
+      "note": "De to boksplot genereres UAFHÆNGIGT af hinanden (bevidst, ikke konstrueret til altid at vise KB/VB-uenigheden) — validateParams afviser kun instanser, hvor sammenligningen ville være tvetydig (for tæt på uafgjort), så den reelle, nogle gange modstridende relation mellem KB og VB øves naturligt over mange instanser, samme dokumenterede gap som søsterfamilien read-and-interpret.v1 omkring manglende boksplot-rendering."
+    }
+  ],
+  "mathVerificationSnapshot": { "passed": true, "samplesChecked": 84, "hasIndependentReferenceCheck": true, "boundaryCasesChecked": 3, "mathVerificationStatus": "verified" },
+  "verdict": "approve",
+  "summary": "Ren familie uden fund, der krævede rettelse.",
+  "knownLimitations": ["Ingen boksplot-renderingwidget — begge klassers fem værdier vises som tekst, ikke tegnede figurer."],
+  "reviewedAt": "2026-12-06T20:00:00.000Z"
+}

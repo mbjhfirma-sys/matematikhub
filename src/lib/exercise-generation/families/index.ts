@@ -142,6 +142,13 @@ import { triangleConstructionSsvCountTrianglesFamily } from "./triangle-construc
 import { triangleConstructionRightTriangleRemainingPartsFamily } from "./triangle-construction-right-triangle-remaining-parts";
 import { triangleConstructionMeasureAreaHeightMedianFamily } from "./triangle-construction-measure-area-height-median";
 import { triangleConstructionCompositeQuadrilateralAreaFamily } from "./triangle-construction-composite-quadrilateral-area";
+import { statisticsBasicsDescribeDatasetFamily } from "./statistics-basics-describe-dataset";
+import { statisticsBasicsFrequencyTableFamily } from "./statistics-basics-frequency-table";
+import { statisticsBasicsMeanVsMedianFamily } from "./statistics-basics-mean-vs-median";
+import { statisticsQuartilesQuartileSetFamily } from "./statistics-quartiles-quartile-set";
+import { statisticsQuartilesOutlierClassificationFamily } from "./statistics-quartiles-outlier-classification";
+import { statisticsBoxplotReadAndInterpretFamily } from "./statistics-boxplot-read-and-interpret";
+import { statisticsBoxplotCompareTwoFamily } from "./statistics-boxplot-compare-two";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- heterogeneous over each family's own TParams/TAnswerKey, same necessity as registry.ts's own map.
 const ALL_FAMILIES: ExerciseFamilyDefinition<any, any>[] = [
@@ -304,6 +311,13 @@ const ALL_FAMILIES: ExerciseFamilyDefinition<any, any>[] = [
   triangleConstructionRightTriangleRemainingPartsFamily,
   triangleConstructionMeasureAreaHeightMedianFamily,
   triangleConstructionCompositeQuadrilateralAreaFamily,
+  statisticsBasicsDescribeDatasetFamily,
+  statisticsBasicsFrequencyTableFamily,
+  statisticsBasicsMeanVsMedianFamily,
+  statisticsQuartilesQuartileSetFamily,
+  statisticsQuartilesOutlierClassificationFamily,
+  statisticsBoxplotReadAndInterpretFamily,
+  statisticsBoxplotCompareTwoFamily,
 ];
 
 /** Side-effect import point — every registered family is wired in here,

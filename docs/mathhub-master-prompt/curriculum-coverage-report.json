@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-06T23:03:42.379Z",
+  "generatedAt": "2026-12-06T23:57:50.556Z",
   "notCoveredByThisReport": [
     "Danish text/notation quality (requires human or Claude-Code-review reading of the actual prompts/explanations)",
     "Whether the real interactive visual is genuinely pedagogically appropriate, not just present (requires an actual browser check)",
@@ -1264,8 +1264,8 @@
       "compatibleFamilyIds": [
         "percentage-change.repeated.v1"
       ],
-      "approvedFamilyId": "percentage-change.repeated.v1",
-      "hasMisconceptionHook": true,
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
       "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
@@ -3292,7 +3292,7 @@
       "compatibleFamilyIds": [
         "triangle-basics.median-length.v1"
       ],
-      "approvedFamilyId": "triangle-basics.median-length.v1",
+      "approvedFamilyId": null,
       "hasMisconceptionHook": false,
       "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
@@ -4318,7 +4318,7 @@
       "compatibleFamilyIds": [
         "triangle-construction.measure-area-height-median.v1"
       ],
-      "approvedFamilyId": "triangle-construction.measure-area-height-median.v1",
+      "approvedFamilyId": null,
       "hasMisconceptionHook": false,
       "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
@@ -4380,9 +4380,11 @@
       "hovedemneNr": 19,
       "hovedemne": "Ugrupperet statistik",
       "underemne": "Hvad er statistik?",
-      "hasLessonContext": false,
-      "compatibleFamilyIds": [],
-      "approvedFamilyId": null,
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "statistics-basics.describe-dataset.v1"
+      ],
+      "approvedFamilyId": "statistics-basics.describe-dataset.v1",
       "hasMisconceptionHook": false,
       "hasDynamicWidgetWired": false,
       "pipelineStage": "published",
@@ -4401,17 +4403,21 @@
       "hovedemneNr": 19,
       "hovedemne": "Ugrupperet statistik",
       "underemne": "Ugrupperede observationer",
-      "hasLessonContext": false,
-      "compatibleFamilyIds": [],
-      "approvedFamilyId": null,
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "statistics-basics.describe-dataset.v1"
+      ],
+      "approvedFamilyId": "statistics-basics.describe-dataset.v1",
       "hasMisconceptionHook": false,
-      "hasDynamicWidgetWired": false,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
-        "video"
+        "knowledge_check",
+        "video",
+        "worked_example"
       ],
-      "hasWorkedExample": false,
-      "hasReasoningCheck": false,
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
       "studentCompletionCount": 0
     },
     {
@@ -4419,17 +4425,21 @@
       "hovedemneNr": 19,
       "hovedemne": "Ugrupperet statistik",
       "underemne": "Hyppighed",
-      "hasLessonContext": false,
-      "compatibleFamilyIds": [],
-      "approvedFamilyId": null,
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "statistics-basics.frequency-table.v1"
+      ],
+      "approvedFamilyId": "statistics-basics.frequency-table.v1",
       "hasMisconceptionHook": false,
-      "hasDynamicWidgetWired": false,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
-        "video"
+        "knowledge_check",
+        "video",
+        "worked_example"
       ],
-      "hasWorkedExample": false,
-      "hasReasoningCheck": false,
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
       "studentCompletionCount": 0
     },
     {
@@ -4437,17 +4447,21 @@
       "hovedemneNr": 19,
       "hovedemne": "Ugrupperet statistik",
       "underemne": "Frekvens",
-      "hasLessonContext": false,
-      "compatibleFamilyIds": [],
-      "approvedFamilyId": null,
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "statistics-basics.frequency-table.v1"
+      ],
+      "approvedFamilyId": "statistics-basics.frequency-table.v1",
       "hasMisconceptionHook": false,
-      "hasDynamicWidgetWired": false,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
-        "video"
+        "knowledge_check",
+        "video",
+        "worked_example"
       ],
-      "hasWorkedExample": false,
-      "hasReasoningCheck": false,
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
       "studentCompletionCount": 0
     },
     {
@@ -4455,17 +4469,21 @@
       "hovedemneNr": 19,
       "hovedemne": "Ugrupperet statistik",
       "underemne": "Kumuleret frekvens",
-      "hasLessonContext": false,
-      "compatibleFamilyIds": [],
-      "approvedFamilyId": null,
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "statistics-basics.frequency-table.v1"
+      ],
+      "approvedFamilyId": "statistics-basics.frequency-table.v1",
       "hasMisconceptionHook": false,
-      "hasDynamicWidgetWired": false,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
-        "video"
+        "knowledge_check",
+        "video",
+        "worked_example"
       ],
-      "hasWorkedExample": false,
-      "hasReasoningCheck": false,
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
       "studentCompletionCount": 0
     },
     {
@@ -4473,17 +4491,21 @@
       "hovedemneNr": 19,
       "hovedemne": "Ugrupperet statistik",
       "underemne": "Søjlediagram",
-      "hasLessonContext": false,
-      "compatibleFamilyIds": [],
-      "approvedFamilyId": null,
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "statistics-basics.frequency-table.v1"
+      ],
+      "approvedFamilyId": "statistics-basics.frequency-table.v1",
       "hasMisconceptionHook": false,
       "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
-        "video"
+        "knowledge_check",
+        "video",
+        "worked_example"
       ],
-      "hasWorkedExample": false,
-      "hasReasoningCheck": false,
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
       "studentCompletionCount": 0
     },
     {
@@ -4491,17 +4513,21 @@
       "hovedemneNr": 19,
       "hovedemne": "Ugrupperet statistik",
       "underemne": "Middelværdi og gennemsnit",
-      "hasLessonContext": false,
-      "compatibleFamilyIds": [],
-      "approvedFamilyId": null,
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "statistics-basics.describe-dataset.v1"
+      ],
+      "approvedFamilyId": "statistics-basics.describe-dataset.v1",
       "hasMisconceptionHook": false,
-      "hasDynamicWidgetWired": false,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
-        "video"
+        "knowledge_check",
+        "video",
+        "worked_example"
       ],
-      "hasWorkedExample": false,
-      "hasReasoningCheck": false,
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
       "studentCompletionCount": 0
     },
     {
@@ -4509,17 +4535,21 @@
       "hovedemneNr": 19,
       "hovedemne": "Ugrupperet statistik",
       "underemne": "Middelværdi ud fra en hyppighedstabel",
-      "hasLessonContext": false,
-      "compatibleFamilyIds": [],
-      "approvedFamilyId": null,
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "statistics-basics.frequency-table.v1"
+      ],
+      "approvedFamilyId": "statistics-basics.frequency-table.v1",
       "hasMisconceptionHook": false,
-      "hasDynamicWidgetWired": false,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
-        "video"
+        "knowledge_check",
+        "video",
+        "worked_example"
       ],
-      "hasWorkedExample": false,
-      "hasReasoningCheck": false,
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
       "studentCompletionCount": 0
     },
     {
@@ -4527,17 +4557,21 @@
       "hovedemneNr": 19,
       "hovedemne": "Ugrupperet statistik",
       "underemne": "Median",
-      "hasLessonContext": false,
-      "compatibleFamilyIds": [],
-      "approvedFamilyId": null,
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "statistics-basics.describe-dataset.v1"
+      ],
+      "approvedFamilyId": "statistics-basics.describe-dataset.v1",
       "hasMisconceptionHook": false,
-      "hasDynamicWidgetWired": false,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
-        "video"
+        "knowledge_check",
+        "video",
+        "worked_example"
       ],
-      "hasWorkedExample": false,
-      "hasReasoningCheck": false,
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
       "studentCompletionCount": 0
     },
     {
@@ -4545,17 +4579,21 @@
       "hovedemneNr": 19,
       "hovedemne": "Ugrupperet statistik",
       "underemne": "Forskellen mellem median og middelværdi",
-      "hasLessonContext": false,
-      "compatibleFamilyIds": [],
-      "approvedFamilyId": null,
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "statistics-basics.mean-vs-median.v1"
+      ],
+      "approvedFamilyId": "statistics-basics.mean-vs-median.v1",
       "hasMisconceptionHook": false,
-      "hasDynamicWidgetWired": false,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
-        "video"
+        "knowledge_check",
+        "video",
+        "worked_example"
       ],
-      "hasWorkedExample": false,
-      "hasReasoningCheck": false,
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
       "studentCompletionCount": 0
     },
     {
@@ -4563,18 +4601,22 @@
       "hovedemneNr": 19,
       "hovedemne": "Ugrupperet statistik",
       "underemne": "Nedre og øvre kvartil",
-      "hasLessonContext": false,
-      "compatibleFamilyIds": [],
-      "approvedFamilyId": null,
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "statistics-quartiles.quartile-set.v1"
+      ],
+      "approvedFamilyId": "statistics-quartiles.quartile-set.v1",
       "hasMisconceptionHook": false,
       "hasDynamicWidgetWired": false,
       "pipelineStage": "published",
       "blockTypesPresent": [
         "interactive_exercise",
-        "video"
+        "knowledge_check",
+        "video",
+        "worked_example"
       ],
-      "hasWorkedExample": false,
-      "hasReasoningCheck": false,
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
       "studentCompletionCount": 4
     },
     {
@@ -4582,17 +4624,21 @@
       "hovedemneNr": 19,
       "hovedemne": "Ugrupperet statistik",
       "underemne": "Kvartilsæt",
-      "hasLessonContext": false,
-      "compatibleFamilyIds": [],
-      "approvedFamilyId": null,
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "statistics-quartiles.quartile-set.v1"
+      ],
+      "approvedFamilyId": "statistics-quartiles.quartile-set.v1",
       "hasMisconceptionHook": false,
-      "hasDynamicWidgetWired": false,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
-        "video"
+        "knowledge_check",
+        "video",
+        "worked_example"
       ],
-      "hasWorkedExample": false,
-      "hasReasoningCheck": false,
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
       "studentCompletionCount": 0
     },
     {
@@ -4600,17 +4646,21 @@
       "hovedemneNr": 19,
       "hovedemne": "Ugrupperet statistik",
       "underemne": "Udvidet kvartilsæt",
-      "hasLessonContext": false,
-      "compatibleFamilyIds": [],
-      "approvedFamilyId": null,
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "statistics-quartiles.quartile-set.v1"
+      ],
+      "approvedFamilyId": "statistics-quartiles.quartile-set.v1",
       "hasMisconceptionHook": false,
-      "hasDynamicWidgetWired": false,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
-        "video"
+        "knowledge_check",
+        "video",
+        "worked_example"
       ],
-      "hasWorkedExample": false,
-      "hasReasoningCheck": false,
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
       "studentCompletionCount": 0
     },
     {
@@ -4618,17 +4668,21 @@
       "hovedemneNr": 19,
       "hovedemne": "Ugrupperet statistik",
       "underemne": "Variationsbredde",
-      "hasLessonContext": false,
-      "compatibleFamilyIds": [],
-      "approvedFamilyId": null,
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "statistics-basics.describe-dataset.v1"
+      ],
+      "approvedFamilyId": "statistics-basics.describe-dataset.v1",
       "hasMisconceptionHook": false,
-      "hasDynamicWidgetWired": false,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
-        "video"
+        "knowledge_check",
+        "video",
+        "worked_example"
       ],
-      "hasWorkedExample": false,
-      "hasReasoningCheck": false,
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
       "studentCompletionCount": 0
     },
     {
@@ -4636,17 +4690,21 @@
       "hovedemneNr": 19,
       "hovedemne": "Ugrupperet statistik",
       "underemne": "Kvartilbredde",
-      "hasLessonContext": false,
-      "compatibleFamilyIds": [],
-      "approvedFamilyId": null,
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "statistics-quartiles.quartile-set.v1"
+      ],
+      "approvedFamilyId": "statistics-quartiles.quartile-set.v1",
       "hasMisconceptionHook": false,
-      "hasDynamicWidgetWired": false,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
-        "video"
+        "knowledge_check",
+        "video",
+        "worked_example"
       ],
-      "hasWorkedExample": false,
-      "hasReasoningCheck": false,
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
       "studentCompletionCount": 0
     },
     {
@@ -4654,17 +4712,21 @@
       "hovedemneNr": 19,
       "hovedemne": "Ugrupperet statistik",
       "underemne": "Outliers",
-      "hasLessonContext": false,
-      "compatibleFamilyIds": [],
-      "approvedFamilyId": null,
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "statistics-quartiles.outlier-classification.v1"
+      ],
+      "approvedFamilyId": "statistics-quartiles.outlier-classification.v1",
       "hasMisconceptionHook": false,
-      "hasDynamicWidgetWired": false,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
-        "video"
+        "knowledge_check",
+        "video",
+        "worked_example"
       ],
-      "hasWorkedExample": false,
-      "hasReasoningCheck": false,
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
       "studentCompletionCount": 0
     },
     {
@@ -4672,17 +4734,21 @@
       "hovedemneNr": 19,
       "hovedemne": "Ugrupperet statistik",
       "underemne": "Hvad er et boksplot?",
-      "hasLessonContext": false,
-      "compatibleFamilyIds": [],
-      "approvedFamilyId": null,
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "statistics-boxplot.read-and-interpret.v1"
+      ],
+      "approvedFamilyId": "statistics-boxplot.read-and-interpret.v1",
       "hasMisconceptionHook": false,
       "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
-        "video"
+        "knowledge_check",
+        "video",
+        "worked_example"
       ],
-      "hasWorkedExample": false,
-      "hasReasoningCheck": false,
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
       "studentCompletionCount": 0
     },
     {
@@ -4690,17 +4756,21 @@
       "hovedemneNr": 19,
       "hovedemne": "Ugrupperet statistik",
       "underemne": "Tegning af boksplot",
-      "hasLessonContext": false,
-      "compatibleFamilyIds": [],
-      "approvedFamilyId": null,
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "statistics-quartiles.quartile-set.v1"
+      ],
+      "approvedFamilyId": "statistics-quartiles.quartile-set.v1",
       "hasMisconceptionHook": false,
       "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
-        "video"
+        "knowledge_check",
+        "video",
+        "worked_example"
       ],
-      "hasWorkedExample": false,
-      "hasReasoningCheck": false,
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
       "studentCompletionCount": 0
     },
     {
@@ -4708,17 +4778,21 @@
       "hovedemneNr": 19,
       "hovedemne": "Ugrupperet statistik",
       "underemne": "Aflæsning og fortolkning af boksplot",
-      "hasLessonContext": false,
-      "compatibleFamilyIds": [],
-      "approvedFamilyId": null,
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "statistics-boxplot.read-and-interpret.v1"
+      ],
+      "approvedFamilyId": "statistics-boxplot.read-and-interpret.v1",
       "hasMisconceptionHook": false,
-      "hasDynamicWidgetWired": false,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
-        "video"
+        "knowledge_check",
+        "video",
+        "worked_example"
       ],
-      "hasWorkedExample": false,
-      "hasReasoningCheck": false,
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
       "studentCompletionCount": 0
     },
     {
@@ -4726,17 +4800,21 @@
       "hovedemneNr": 19,
       "hovedemne": "Ugrupperet statistik",
       "underemne": "Sammenligning af to boksplot",
-      "hasLessonContext": false,
-      "compatibleFamilyIds": [],
-      "approvedFamilyId": null,
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "statistics-boxplot.compare-two.v1"
+      ],
+      "approvedFamilyId": "statistics-boxplot.compare-two.v1",
       "hasMisconceptionHook": false,
-      "hasDynamicWidgetWired": false,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
-        "video"
+        "knowledge_check",
+        "video",
+        "worked_example"
       ],
-      "hasWorkedExample": false,
-      "hasReasoningCheck": false,
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
       "studentCompletionCount": 0
     },
     {
@@ -4744,17 +4822,21 @@
       "hovedemneNr": 19,
       "hovedemne": "Ugrupperet statistik",
       "underemne": "Statistik med digitale værktøjer",
-      "hasLessonContext": false,
-      "compatibleFamilyIds": [],
-      "approvedFamilyId": null,
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "statistics-quartiles.quartile-set.v1"
+      ],
+      "approvedFamilyId": "statistics-quartiles.quartile-set.v1",
       "hasMisconceptionHook": false,
       "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
-        "video"
+        "knowledge_check",
+        "video",
+        "worked_example"
       ],
-      "hasWorkedExample": false,
-      "hasReasoningCheck": false,
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
       "studentCompletionCount": 0
     },
     {

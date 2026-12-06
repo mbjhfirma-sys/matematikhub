@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "familyId": "statistics-boxplot.read-and-interpret.v1",
+  "generatorVersion": "statistics-boxplot-read-and-interpret-v1",
+  "contentHash": "b7af035dac08e62c75565c5592a99bfc8c0bb2ba07c6c6fb59408cd3efe9b3f3",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": ["HF-MAT-C-19-19"],
+  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
+  "reviewer": { "kind": "claude_code_session", "model": "claude-sonnet-5" },
+  "findings": [
+    { "criterion": "manuskript-sammenhæng", "severity": "ok", "note": "Reproducerer manuskriptets egne tal (min=2,Q1=4,m=6,Q3=9,max=14 → KB=5,VB=12) og 19-19's eget skostørrelse-eksempel (min=35,Q1=38,m=40,Q3=42,max=45) som boundaryParams." },
+    { "criterion": "notation", "severity": "ok", "note": "Alle resultater er hele tal (differencer af hele tal); ingen afrundingstegn nødvendige." },
+    { "criterion": "dansk sprogkvalitet", "severity": "ok", "note": "Klar dansk i alle kontrollerede eksempler." },
+    { "criterion": "hint-kvalitet", "severity": "ok", "note": "'mindst-halvdelen-paastand'-hintet peger mod den rigtige begrundelse (medianens egen definition) uden at afsløre, at svaret altid er 'sand'." },
+    {
+      "criterion": "generel pædagogisk værdi",
+      "severity": "ok",
+      "note": "Dokumenteret, bevidst gap: platformen har ingen boksplot-renderingwidget endnu (se ledger og denne lektions egen context-fil), så de fem værdier præsenteres som tekst i stedet for en tegnet figur — stadig den samme fortolknings-/beregningsfærdighed, blot uden selve den visuelle aflæsning. 'mindst-halvdelen-paastand'-skabelonen er et genuint, altid-sandt faktum efter medianens egen definition, ikke en tilfældighed afhængig af de konkrete tal."
+    }
+  ],
+  "mathVerificationSnapshot": { "passed": true, "samplesChecked": 84, "hasIndependentReferenceCheck": true, "boundaryCasesChecked": 3, "mathVerificationStatus": "verified" },
+  "verdict": "approve",
+  "summary": "Ren familie uden fund, der krævede rettelse.",
+  "knownLimitations": ["Ingen boksplot-renderingwidget — de fem værdier vises som tekst, ikke en tegnet figur."],
+  "reviewedAt": "2026-12-06T20:00:00.000Z"
+}

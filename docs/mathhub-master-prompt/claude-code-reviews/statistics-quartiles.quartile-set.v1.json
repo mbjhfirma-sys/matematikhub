@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "familyId": "statistics-quartiles.quartile-set.v1",
+  "generatorVersion": "statistics-quartiles-quartile-set-v1",
+  "contentHash": "fbbc29408f93985b987520bb46be82eebe461a5bcc004b210d097f72af63195c",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": ["HF-MAT-C-19-12", "HF-MAT-C-19-13", "HF-MAT-C-19-15"],
+  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
+  "reviewer": { "kind": "claude_code_session", "model": "claude-sonnet-5" },
+  "findings": [
+    { "criterion": "manuskript-sammenhæng", "severity": "ok", "note": "Reuses computeQuartiles/toSorted from statistics-task.ts directly (the SAME formelsamling-exact method HF-MAT-C-19-11's own static exercises already use). Reproduces 19-12's own 10-observation example (Q1=4,m=7,Q3=11) and 19-13's own 9-observation example (min=2,Q1=4,5,max=20) as boundaryParams." },
+    {
+      "criterion": "notation",
+      "severity": "ok",
+      "note": "Et designfund, fanget AF gaten: validateParams krævede oprindeligt strengt stigende værdier (ingen gentagelser), men 19-12's eget manuskripteksempel har en ægte gentagelse (4,4) — og generelt er gentagne observationsværdier en helt normal del af statistik (det er netop hyppigheds-lektionernes egen pointe). Rettet til at tillade ikke-aftagende (sorteret, gentagelser tilladt) i stedet for strengt stigende.",
+      "status": "fixed_during_review"
+    },
+    { "criterion": "dansk sprogkvalitet", "severity": "ok", "note": "Klar dansk i alle kontrollerede eksempler; alle resultater er eksakte (medianer af heltal er altid hele tal eller rene halve), så ingen '≈'-tegn er nødvendige nogen steder." },
+    { "criterion": "hint-kvalitet", "severity": "ok", "note": "Hvert askFor-gren har sit eget relevante hint." },
+    { "criterion": "generel pædagogisk værdi", "severity": "ok", "note": "Både lige og ulige observationsantal genereres bevidst (7 til 11), så 'udeluk den centrale observation ved ulige antal'-reglen øves lige så ofte som den lige-antal-regel, der ikke kræver denne undtagelse." }
+  ],
+  "mathVerificationSnapshot": { "passed": true, "samplesChecked": 250, "hasIndependentReferenceCheck": true, "boundaryCasesChecked": 7, "mathVerificationStatus": "verified" },
+  "verdict": "approve",
+  "summary": "Et designfund (validateParams afviste gyldige, gentagelsesholdige instanser, fanget af gaten via manuskriptets eget 4,4-eksempel), fundet og rettet — ingen fejl i selve kvartilberegningen.",
+  "knownLimitations": [],
+  "reviewedAt": "2026-12-06T20:00:00.000Z"
+}
