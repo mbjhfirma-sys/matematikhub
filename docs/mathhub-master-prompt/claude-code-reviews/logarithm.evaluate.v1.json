@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "familyId": "logarithm.evaluate.v1",
+  "generatorVersion": "logarithm-evaluate-v1",
+  "contentHash": "5ef432bec577c8cdba6333f9738584623bd18e0a9566ab71180dfb6971e5bfdb",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": ["HF-MAT-C-12-01", "HF-MAT-C-12-02"],
+  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
+  "reviewer": { "kind": "claude_code_session", "model": "claude-sonnet-5" },
+  "findings": [
+    {
+      "criterion": "manuskript-sammenhæng",
+      "severity": "ok",
+      "note": "Dækker begge lektioners egen ramme om samme computation (log(c)): direkte evaluering (12-01) og 10^x=c-ligningsomskrivning (12-02). boundaryParams dækker manuskriptets egne log(100)=2, log(0,1)=-1 og log(500)≈2,699, log(0,01)=-2-eksempler ordret."
+    },
+    { "criterion": "dansk sprogkvalitet", "severity": "ok", "note": "Klar dansk; konsekvent 'c' for argumentet." },
+    { "criterion": "notation", "severity": "ok", "note": "referenceCheck bruger \\log (LaTeX-formen) fra starten — lektionen om bar 'log' (fundet i kapitel 11) anvendt korrekt proaktivt her. Ingen rå float-lækager i 166 kontrollerede eksempler." },
+    { "criterion": "hint-kvalitet", "severity": "ok", "note": "Hintet adskiller tydeligt den eksakte (genkend eksponenten) og den digitale (brug værktøj) metode." },
+    {
+      "criterion": "generel pædagogisk værdi",
+      "severity": "ok",
+      "note": "Misconception-hook målretter specifikt fortegnsfejl ved negativ eksponent (argument mindre end 1) — en reel, manuskript-nævnt fejltype, ikke en generisk besked."
+    }
+  ],
+  "mathVerificationSnapshot": { "passed": true, "samplesChecked": 166, "hasIndependentReferenceCheck": true, "boundaryCasesChecked": 4, "mathVerificationStatus": "verified" },
+  "verdict": "approve",
+  "summary": "Ren familie uden fund, der krævede rettelse. God to-lektions-dækning af samme underliggende beregning, med manuskriptets egne nøgleeksempler dækket via boundaryParams.",
+  "knownLimitations": [
+    "Den 'ikke-runde' gren bruger altid et helt tal c (2-9999) — en decimal-c (fx 'log(3,5)') afprøves ikke, selvom metoden ville generalisere uproblematisk."
+  ],
+  "reviewedAt": "2026-12-06T00:00:00.000Z"
+}

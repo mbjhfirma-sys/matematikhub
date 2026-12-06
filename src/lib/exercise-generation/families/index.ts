@@ -86,6 +86,10 @@ import { exponentialFunctionDoublingConstantFamily } from "./exponential-functio
 import { exponentialFunctionHalvingConstantFamily } from "./exponential-function-halving-constant";
 import { exponentialFunctionDoublingHalvingProofFamily } from "./exponential-function-doubling-halving-proof";
 import { exponentialFunctionModelFromContextFamily } from "./exponential-function-model-from-context";
+import { logarithmEvaluateFamily } from "./logarithm-evaluate";
+import { logarithmPowerRuleFamily } from "./logarithm-power-rule";
+import { logarithmSolveExponentialEquationFamily } from "./logarithm-solve-exponential-equation";
+import { logarithmModelFamily } from "./logarithm-model";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- heterogeneous over each family's own TParams/TAnswerKey, same necessity as registry.ts's own map.
 const ALL_FAMILIES: ExerciseFamilyDefinition<any, any>[] = [
@@ -192,6 +196,10 @@ const ALL_FAMILIES: ExerciseFamilyDefinition<any, any>[] = [
   exponentialFunctionHalvingConstantFamily,
   exponentialFunctionDoublingHalvingProofFamily,
   exponentialFunctionModelFromContextFamily,
+  logarithmEvaluateFamily,
+  logarithmPowerRuleFamily,
+  logarithmSolveExponentialEquationFamily,
+  logarithmModelFamily,
 ];
 
 /** Side-effect import point — every registered family is wired in here,

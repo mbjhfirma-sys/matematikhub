@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "familyId": "logarithm.power-rule.v1",
+  "generatorVersion": "logarithm-power-rule-v1",
+  "contentHash": "e3a42afe9e7a04f67a3e919ee70d58641ad3f1fe0fe69df26d600678870f5f04",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": ["HF-MAT-C-12-03"],
+  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
+  "reviewer": { "kind": "claude_code_session", "model": "claude-sonnet-5" },
+  "findings": [
+    {
+      "criterion": "manuskript-sammenhæng",
+      "severity": "ok",
+      "note": "boundaryParams dækker manuskriptets eget log(10^3)=3-eksempel (operationerne ophæver hinanden) og 'prøv selv'-opgaven log(5^-2). explanationDa viser begge beregningsveje (direkte og via reglen) side om side, nøjagtig som manuskriptets eget 'regn to veje, se de stemmer'-mønster."
+    },
+    { "criterion": "dansk sprogkvalitet", "severity": "ok", "note": "Klar dansk." },
+    {
+      "criterion": "notation",
+      "severity": "blocking",
+      "status": "fixed_during_review",
+      "note": "RETTET under denne gennemgang (contentHash ovenfor er af den RETTEDE kode): buildExplanationDa viste a^x råt (fx '0.16666666666666666' for en negativ eksponent) i stedet for afrundet/komma-formateret — samme rå-float-lækage-mønster allerede fundet og rettet flere gange i kapitel 11, denne gang fanget direkte af math-verification-gatet ved første kørsel (ikke genopdaget fra bunden). Rettet med .toFixed(6).replace('.',',')."
+    },
+    { "criterion": "hint-kvalitet", "severity": "ok", "note": "Hintet beskriver selve metoden (flyt eksponenten ned som faktor) uden at afsløre facit." },
+    {
+      "criterion": "generel pædagogisk værdi",
+      "severity": "ok",
+      "note": "referenceCheck genbruger den DIREKTE beregningsvej (Math.log10(Math.pow(a,x))) som en ægte uafhængig anden kilde til reglens egen x·log(a) — ikke en gentagelse af generatorens egen logik. Misconception-hook målretter specifikt fortegnstab for negativ eksponent."
+    }
+  ],
+  "mathVerificationSnapshot": { "passed": true, "samplesChecked": 83, "hasIndependentReferenceCheck": true, "boundaryCasesChecked": 2, "mathVerificationStatus": "verified" },
+  "verdict": "approve",
+  "summary": "Ét reelt fund rettet under denne gennemgang: en rå-float-lækage i den direkte-beregningsvej-visning, fanget umiddelbart af det samme math-verification-gate, der fandt 9 lignende fund i kapitel 11 — denne gang rettet uden at skulle genopdage årsagen.",
+  "knownLimitations": [
+    "Grundtallet a er altid et helt tal 2-9 — en decimal-a (fx log(1,5^x)) afprøves ikke her, selvom reglen gælder for ethvert positivt grundtal."
+  ],
+  "reviewedAt": "2026-12-06T00:00:00.000Z"
+}

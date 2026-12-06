@@ -4384,6 +4384,13 @@ list is the actual backlog, not the individual JSON reports.
     decimal `a` (which would place the target at a non-integer coordinate) is out of scope for this
     family as built. Needs either a finer-grained nudge step or a tolerance-aware drag interaction
     to lift this restriction.
+22. **`algebra-substitute-batch-g4.spec.ts`**'s worked-example-visibility timeout (HF-MAT-C-04-07)
+    — a sixth confirmed, load-dependent-only e2e flake, same signature as items 2/10/17/18: failed
+    only on the chapter-12 ("Logaritmer") full-suite run (90/91), reproduced 0/1 on an immediate
+    isolated re-run of just this spec. Not caused by, or related to, this session's actual chapter-
+    12 changes (this spec exercises chapter 4 algebra content, untouched this session) — a third
+    member of the `algebra-*-batch-g4.spec.ts` family to show this pattern, alongside the
+    already-documented `algebra-binomial-batch-g4.spec.ts`/`algebra-distribute-batch-g4.spec.ts`.
 
 ### Real defects found and fixed during the chapter 04 ("Algebra og bogstavregning") batch
 
@@ -5282,4 +5289,93 @@ directive: chapters 12 (Logaritmer, 6 lessons — the direct inverse of this cha
 exponential-equation-solving, investigate reuse-via-extension of these 13 families before building
 new ones, and re-apply the exact `\log`/`^{...}` LaTeX-syntax lessons learned here before writing
 any new family's `referenceCheck`), then 13 (Regression og matematisk modellering), then the
+remaining chapters.
+
+## "CONTINUED CURRICULUM DEVELOPMENT" directive, Priority 1 (continued) — chapter 12 (Logaritmer)
+## fully complete (6/6 functionally ready), chapter-11 LaTeX-syntax lessons applied proactively
+## with zero recurrences
+
+Continuing immediately into the next item in "chapters 11, 12, 13, then the remaining chapters."
+All 6 lessons' real manuscripts were read directly from `tools/data/hf-matematik-c-287.json`
+before any family or context was written.
+
+**Reuse investigated first, and genuinely not viable for any of the 4 families needed** — the
+directive's own suggestion to extend chapter 11's exponential-function families or chapter 8's
+`interest-formula.find-periods.v1` was checked concretely, not assumed: `find-periods.v1` finds
+only the FIRST WHOLE year past a threshold (a discrete answer, plus its own prompt hardwired to
+"rente"/termin vocabulary this chapter's manuscript never uses), a genuinely different shape from
+this chapter's own exact continuous x=log(c)/log(a) ask; extending `exponential-function.
+doubling-constant.v1`/`.halving-constant.v1` with a third "general c" template would have blurred
+what those two families' own names specifically mean (c=2/c=0,5, not an arbitrary target). New,
+dedicated families were therefore the correct call, confirmed by inspection, not assumed by
+default — though the relationship IS real and noted in each family's own doc comment: this
+chapter's `logarithm.solve-exponential-equation.v1` is the mathematically general form of those
+two families' own special-case formula.
+
+**6 lesson contexts authored** (`hf-mat-c-12-01.ts` through `-06.ts`), **4 new families built**,
+grouped by shared mathematical capability: `logarithm.evaluate.v1` (12-01/02 — log(c) for
+grundtal 10 specifically, framed as direct evaluation in one lesson and as solving 10^x=c in the
+other, the same one-family-two-framings pattern `exponential-function.growth-factor.v1` already
+established for HF-MAT-C-11-02/05), `.power-rule.v1` (12-03 — log(a^x)=x·log(a) for a GENERAL
+positive grundtal, not just 10, genuinely distinct from `.evaluate.v1`'s own grundtal-10-only
+computation), `.solve-exponential-equation.v1` (12-04/05 — a^x=c and its direct generalization
+b·a^x=c, one family with two templates, the "with-b" one requiring the extra "isolate the power
+by dividing by b first" step the "pure" template never needs), and `.model-evaluate-and-solve.v1`
+(12-06 — evaluating AND inverse-solving a formula where x sits inside a logarithm; the real
+"vejledende eksamensopgave" decibel-vs-distance model f(x)=98−20·log(x) the manuscript explicitly
+names is kept at its own fixed constants, never genericized into an arbitrary parametrized
+template, since this lesson's own point is reading/using a GIVEN model, not constructing one).
+
+**The chapter-11 LaTeX-syntax lessons were applied proactively from the first draft of every
+referenceCheck this time, with zero recurrences** — every exponent passed to
+`evaluateNumericExpression`/`verifyNumericExpressionValue` used `^{...}` braces from the start,
+and every logarithm call used `\log` (confirmed directly against the parser beforehand: `\log(100)
+=2`, `\log(1000)=3`, `\log(0.1)=-1`, `\log(2^{3})=3·\log(2)` all match exactly, before writing a
+single family). This is a genuine confirmation that the earlier session's debugging actually
+generalized into working knowledge, not a coincidence — the exact bug class that caused 9 failures
+across 9 families last chapter caused ZERO this chapter.
+
+**2 smaller bugs still found and fixed during the mandatory `verifyFamilyMathematics` gate** —
+both the SAME raw-JS-decimal-point/unrounded-float textQuality leak already fixed twice in chapter
+11, this time in genuinely new code, caught immediately by the same automated gate rather than
+needing rediscovery:
+1. `logarithm.power-rule.v1`'s `buildExplanationDa` showed `a^x` råt when x was negative (e.g.
+   `"6^-1 = 0.16666666666666666"`) instead of rounded/comma-formatted — fixed with
+   `.toFixed(6).replace(".", ",")`.
+2. `logarithm.solve-exponential-equation.v1`'s "with-b" template showed the ratio c/b råt (e.g.
+   `"14000/37000 = 0.3783783783783784"`, a genuinely repeating decimal) in its explanation —
+   fixed the same way.
+
+**One proactive design tweak, not a bug, found and corrected before the first review**:
+`logarithm.model-evaluate-and-solve.v1`'s "solve" mode initially drew its target decibel value
+from the model's own full mathematically-valid range (40-95 dB), but the low end of that range
+implies a mathematically correct yet pedagogically unrealistic distance (target=44 dB → x≈501
+meters from a drilling machine) for the "stood near a loud machine" framing the manuscript itself
+uses. Narrowed to 60-95 dB (giving x roughly 1-80 m) before any review was written — a judgment
+call about instance realism, not a correctness fix.
+
+**All 4 families reviewed via the free Claude-Code-review path and approved against production**
+(`docs/mathhub-master-prompt/claude-code-reviews/logarithm.*.v1.json`). **All 6 lessons' widgets
+wired in `dynamic-widget-kinds.ts`** — all four families use a plain `DecimalField` answer, so
+every one is `"numeric"`, no new widget kind needed. **Real worked-example + reasoning-check
+content seeded for all 6 lessons** (`seed-chapter12-lessons.ts`, pure `runFreshLessonSeedBatch`
+inserts, confirmed via each lesson's own `checkFreshLesson` dry-run guard that all 6 were
+genuinely still video-only before writing), every worked-example number copied directly from that
+lesson's own `workedExamples` field.
+
+**New permanent regression coverage**: `tests/chapter12-logarithms.test.ts` (24 new tests) — all 4
+families use a plain `DecimalField` answer, so unlike chapter 11's mix of answer kinds, every one
+fits the shared `checkFamily` harness directly with no bespoke per-answer-kind test needed, plus 4
+targeted misconception-hook tests.
+
+Verified: tsc clean, lint clean (2 pre-existing errors remain, both in gitignored `.tmp/` scratch
+scripts unrelated to this change), 724/724 unit tests (+24), clean build, full `test:e2e:isolated`
+suite re-run (required per the risk-based verification policy, since `dynamic-widget-kinds.ts` is
+shared infrastructure) — 90/91 passed (15.6 min); the one failure
+(`algebra-substitute-batch-g4.spec.ts`, HF-MAT-C-04-07) reproduced 0/1 on an immediate isolated
+re-run and exercises chapter 4 algebra content untouched this session — a sixth confirmed,
+load-dependent-only flake, logged as Known Limitations Backlog item 22. Coverage report: chapter
+12 0/6→6/6 context, approved family, AND functionally ready; platform total 121/287 functionally
+ready (up from 115/287), 122/287 approved family, 132/287 lesson-context coverage. Next per the
+same standing directive: chapter 13 (Regression og matematisk modellering, 13 lessons), then the
 remaining chapters.

@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "familyId": "logarithm.model-evaluate-and-solve.v1",
+  "generatorVersion": "logarithm-model-v1",
+  "contentHash": "ae4a6e506f641eeb7494ea2336b11614bb7049fb3d0625b25b5265228d0a6c08",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": ["HF-MAT-C-12-06"],
+  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
+  "reviewer": { "kind": "claude_code_session", "model": "claude-sonnet-5" },
+  "findings": [
+    {
+      "criterion": "manuskript-sammenhæng",
+      "severity": "ok",
+      "note": "Modellens egne konstanter (98, 20) er bevaret uændrede, matchende manuskriptets eksplicitte henvisning til en 'vejledende eksamensopgave' — kun afstanden (evaluate) eller mål-decibellen (solve) varierer, aldrig modellen selv. boundaryParams dækker manuskriptets egne f(4)≈85,96 dB, f(x)=80→x≈7,94 m og f(10)=78 dB-eksempler ordret."
+    },
+    { "criterion": "dansk sprogkvalitet", "severity": "ok", "note": "Klar dansk, konsekvent 'dB'/'meter'-enheder." },
+    {
+      "criterion": "notation",
+      "severity": "ok",
+      "note": "referenceCheck bruger \\log fra starten. 'solve'-tilstandens kontrol er et ægte rundtur-tjek (indsæt den FUNDNE x tilbage i modellen og bekræft, at den reproducerer mål-decibellen) — stærkere end bare at genbruge samme lukkede invers-formel som buildAnswerKey."
+    },
+    { "criterion": "hint-kvalitet", "severity": "ok", "note": "'solve'-hintet beskriver den algebraiske isoleringsmetode trin for trin uden at afsløre facit." },
+    {
+      "criterion": "generel pædagogisk værdi",
+      "severity": "ok",
+      "note": "Misconception-hook målretter specifikt fortegnstab ved isolering af log(x) i 'solve'-tilstanden — en reel, specifik fejltype."
+    }
+  ],
+  "mathVerificationSnapshot": { "passed": true, "samplesChecked": 84, "hasIndependentReferenceCheck": true, "boundaryCasesChecked": 3, "mathVerificationStatus": "verified" },
+  "verdict": "approve",
+  "summary": "Ren familie uden matematiske fund. Ét pædagogisk design-valg justeret UNDER byggeriet (før første review): 'solve'-tilstandens mål-decibel-interval blev strammet fra 40-95 til 60-95, fordi de laveste værdier i det oprindelige interval gav matematisk korrekte, men urealistisk store afstande (op til ca. 500 m) for en 'stå nær en boremaskine'-kontekst.",
+  "knownLimitations": [
+    "'evaluate'-tilstandens x er altid et helt tal 1-100 — en decimal-afstand (fx 'f(4,5)') afprøves ikke, selvom modellen ville generalisere uproblematisk."
+  ],
+  "reviewedAt": "2026-12-06T00:00:00.000Z"
+}
