@@ -4391,6 +4391,16 @@ list is the actual backlog, not the individual JSON reports.
     12 changes (this spec exercises chapter 4 algebra content, untouched this session) — a third
     member of the `algebra-*-batch-g4.spec.ts` family to show this pattern, alongside the
     already-documented `algebra-binomial-batch-g4.spec.ts`/`algebra-distribute-batch-g4.spec.ts`.
+23. **`algebra-variable-batch-g1.spec.ts`** (HF-MAT-C-04-01) and `generated-practice-in-lesson-
+    flow.spec.ts`'s `triangle_task` step check — two more confirmed, load-dependent-only e2e
+    flakes, same signature as the items above: both failed only on a full-suite run (89/91, during
+    this session's own point-placement board-bounds bug-fix verification), both reproduced 0/2 on
+    an immediate isolated re-run of just those two specs. Neither touches the board-bounds fix
+    itself (chapter 4 algebra content and a triangle-task flow check, not a point-placement
+    family). The growing list of DIFFERENT individual specs hit by this same documented root cause
+    (now at least 8 distinct spec files across several sessions) is itself further confirmation
+    that the cause is host-level resource contention under a long sequential run, not a defect
+    localized to any one spec or family.
 
 ### Real defects found and fixed during the chapter 04 ("Algebra og bogstavregning") batch
 
@@ -5379,3 +5389,44 @@ load-dependent-only flake, logged as Known Limitations Backlog item 22. Coverage
 ready (up from 115/287), 122/287 approved family, 132/287 lesson-context coverage. Next per the
 same standing directive: chapter 13 (Regression og matematisk modellering, 13 lessons), then the
 remaining chapters.
+
+## Real production defect found and fixed: two already-shipped point-placement families allowed
+## an unreachable target point
+
+While investigating the shared point-placement widget's own board bounds in preparation for
+chapter 13's own first point-placement family, direct inspection of `GeneratedPointPlacement
+Exercise.tsx` found a hardcoded `const BOARD_BOUNDS = 6` — every drag/nudge move on that board is
+clamped to ±6. **Two already-approved, already-shipped families' own `validateParams` allowed a
+target coordinate up to 8, not 6**, meaning some already-generated, already-served exercise
+instances asked a real student to place a point the widget could never actually move to — a
+genuinely unsolvable exercise, not just a cosmetic defect:
+
+- `exponential-function.graph-construct.v1` (HF-MAT-C-11-08, this session's own chapter 11): a
+  prior review this same session had ALREADY found and "fixed" a related boundaryParams bug here
+  (targetY=9→3), but that fix's own reasoning assumed the board's bound was 8, not 6 — it was
+  itself built on the same wrong assumption as the original bug, not independently verified
+  against the actual widget code. Confirmed directly: 6 generation-reachable (b,a,targetX)
+  combinations (e.g. b=4,a=2,targetX=1) land on targetY=8, exceeding the real bound of 6.
+- `function-graph.construct.v1` (HF-MAT-C-09-07/10-11, pre-existing from an earlier session, well
+  before this one): the same `>8` mistake, here allowing `|targetY|` up to 8 in EITHER sign.
+  Confirmed directly: a=2,b=0,targetX=4 gives targetY=8, reachable by generation.
+
+Both fixed by tightening the bound to 6 (the real `BOARD_BOUNDS` value, read from the widget's own
+source rather than assumed or copied from a comment). The third family sharing this same widget,
+`coordinate-system.plot-point.v1` (HF-MAT-C-09-04), was checked too and found already safely
+within bounds (±5) — not a silent omission. Both fixed families re-verified via
+`verifyFamilyMathematics` (0 issues each), re-reviewed (new findings appended to each family's own
+existing review JSON, not overwritten), and re-approved against production.
+
+This is a useful, humbling data point on its own: a REVIEW's own claimed fix can itself be wrong if
+it reasons from an assumption instead of reading the actual constraint it is fixing against — the
+first graph-construct.v1 fix earlier this session "fixed" the boundaryParams instance without
+independently verifying the validateParams bound it was fixing *against* was itself correct.
+
+Verified standalone (before continuing into chapter 13's own work): tsc clean, lint clean (2
+pre-existing, unrelated `.tmp/` scratch errors), 732/732 unit tests, clean build, full
+`test:e2e:isolated` suite — 89/91 passed (19.4 min); the 2 failures
+(`algebra-variable-batch-g1.spec.ts`, `generated-practice-in-lesson-flow.spec.ts`'s `triangle_task`
+check) both reproduced 0/2 on an immediate isolated re-run and touch neither point-placement
+families nor this fix — a seventh and eighth confirmed load-dependent-only flake, logged as Known
+Limitations Backlog item 23.

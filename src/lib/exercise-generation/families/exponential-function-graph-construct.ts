@@ -37,7 +37,12 @@ function validateParams(params: ExponentialGraphConstructParams): string[] {
   if (params.b <= 0 || !Number.isInteger(params.b)) issues.push("b must be a positive integer");
   if (!CURATED_FACTORS.some((f) => f === params.a)) issues.push("a must be one of the curated clean factors");
   if (!Number.isInteger(params.targetY)) issues.push("targetY must be an exact integer so the point-placement widget's nudge buttons can reach it");
-  if (params.targetY <= 0 || params.targetY > 8) issues.push("targetY kept within the board's own small, positive viewBounds");
+  // The shared point-placement widget's board (`GeneratedPointPlacementExercise.tsx`)
+  // clamps every drag/nudge move to its own fixed BOARD_BOUNDS=6, not 8 — a
+  // real bug confirmed here (6 generation-reachable combinations, e.g.
+  // b=4,a=2,targetX=1, land on targetY=8, asking the student to place a
+  // point the widget cannot actually move to). Bound is 6, not 8.
+  if (params.targetY <= 0 || params.targetY > 6) issues.push("targetY kept within the board's own small, positive viewBounds");
   if (Math.abs(params.targetX) > 3) issues.push("targetX kept within the board's own small viewBounds");
   return issues;
 }

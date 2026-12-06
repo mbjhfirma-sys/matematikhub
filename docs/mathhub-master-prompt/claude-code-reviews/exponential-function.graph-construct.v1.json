@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "familyId": "exponential-function.graph-construct.v1",
   "generatorVersion": "exponential-function-graph-construct-v1",
-  "contentHash": "076744fbba4faf976f01f21bd841edfe18f4f9b4738939839c9601783b71e797",
+  "contentHash": "d44697c16f2a4189325c8c0fec377ff30819bc5106cc51ca5f350cf3ef6a1e6a",
   "reviewPolicyVersion": "claude-code-review-v2",
   "reviewedLessonCodes": ["HF-MAT-C-11-08"],
   "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
@@ -18,7 +18,13 @@
       "criterion": "notation",
       "severity": "blocking",
       "status": "fixed_during_review",
-      "note": "RETTET under denne gennemgang (contentHash ovenfor er af den RETTEDE kode): referenceCheck byggede eksponenten som bart '^${targetX}' uden klammer. Compute-engine-LaTeX-parseren accepterer ikke dette for negativ targetX (bekræftet direkte: parses til en ugyldig 'Superminus'-struktur, ikke et tal) — den uafhængige matematik-verifikation fejlede derfor for ca. 36 % af stikprøverne (30 af 83), alle med negativ targetX. Rettet ved at klamme eksponenten: '^{${targetX}}'. Desuden fandt den nu-fungerende verifikation en SEPARAT, ægte fejl i selve boundaryParams: den anden deliberate grænsesag (b=1,a=3,targetX=2) gav targetY=9, hvilket overtræder familiens egen validateParams-regel om targetY≤8 (board-widgettens viewBounds) — rettet ved at ændre targetX til 1 (targetY=3)."
+      "note": "RETTET under denne gennemgang (contentHash ovenfor er af den RETTEDE kode): den FORRIGE gennemgangs egen rettelse af grænsesagen (targetX 2→1) antog fejlagtigt, at widgettens board-grænse er 8 (fordi validateParams selv sagde '>8') — den RIGTIGE grænse, læst direkte fra `GeneratedPointPlacementExercise.tsx`'s `BOARD_BOUNDS`-konstant, er 6. validateParams tillod derfor stadig genererbare targetY=7/8-tilfælde (fx b=4,a=2,targetX=1), som widgettens drag/nudge aldrig kan nå. Fundet ved en sidetjek af søster-familien function-graph.construct.v1's IDENTISKE fejl. Rettet: grænsen er nu 6, ikke 8."
+    },
+    {
+      "criterion": "notation",
+      "severity": "blocking",
+      "status": "fixed_during_review",
+      "note": "RETTET under en TIDLIGERE gennemgang samme session: referenceCheck byggede eksponenten som bart '^${targetX}' uden klammer. Compute-engine-LaTeX-parseren accepterer ikke dette for negativ targetX (bekræftet direkte: parses til en ugyldig 'Superminus'-struktur, ikke et tal) — den uafhængige matematik-verifikation fejlede derfor for ca. 36 % af stikprøverne (30 af 83), alle med negativ targetX. Rettet ved at klamme eksponenten: '^{${targetX}}'. Samme tidligere gennemgang rettede også boundaryParams' egen grænsesag (targetX 2→1, dengang mod den — som nu viste sig forkerte — grænse på 8)."
     },
     { "criterion": "hint-kvalitet", "severity": "ok", "note": "To-trins hint (beregn f(x), derefter: x-koordinaten er den indsatte værdi) adresserer direkte den klassiske (f(x),x)-ombytningsfejl." },
     {
@@ -29,9 +35,9 @@
   ],
   "mathVerificationSnapshot": { "passed": true, "samplesChecked": 83, "hasIndependentReferenceCheck": true, "boundaryCasesChecked": 2, "mathVerificationStatus": "verified" },
   "verdict": "approve",
-  "summary": "To reelle fund rettet under denne gennemgang: en klamme-mangel i referenceCheck's eksponent (gjorde al negativ-x-verifikation ugyldig) og en grænsesag, der overtrådte familiens egen viewBounds-regel. Begge rettet og reverificeret rent.",
+  "summary": "Endnu et reelt, potentielt elev-synligt fund rettet under denne (anden) gennemgang: den tidligere gennemgangs egen antagelse om board-grænsen (8) var selv forkert — den faktiske grænse er 6, læst direkte fra widget-koden i stedet for antaget. validateParams tillod derfor stadig nogle reelt uløselige targetY=7/8-instanser. Den tidligere gennemgangs to fund (klamme-mangel i referenceCheck; en forkert boundaryParams-grænsesag) er stadig korrekt rettet.",
   "knownLimitations": [
     "a er begrænset til tre curated værdier (2, 3, 0,5) for at garantere et heltals-koordinatpunkt, som nudge-widgetten kan ramme præcist — en mere generel decimal-a, der ville give et ikke-heltals punkt, afprøves ikke af denne familie."
   ],
-  "reviewedAt": "2026-12-05T00:00:00.000Z"
+  "reviewedAt": "2026-12-06T00:00:00.000Z"
 }

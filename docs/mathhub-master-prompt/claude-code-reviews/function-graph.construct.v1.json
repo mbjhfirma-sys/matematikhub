@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "familyId": "function-graph.construct.v1",
   "generatorVersion": "function-graph-construct-v1",
-  "contentHash": "0eb3619ade8f9cf7dc8a2f77fa3befa3af0d7ab72446d6cb2c78dc352e81fbf6",
+  "contentHash": "94c8ba59308929e156232d98d5439a3a11495bd5e3324967d1b2057b4a93d3f9",
   "reviewPolicyVersion": "claude-code-review-v2",
   "reviewedLessonCodes": ["HF-MAT-C-09-07", "HF-MAT-C-10-11"],
   "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
@@ -15,7 +15,13 @@
       "criterion": "notation",
       "severity": "blocking",
       "status": "fixed_during_review",
-      "note": "RETTET under denne gennemgang (contentHash ovenfor er af den RETTEDE kode): buildExplanationDa viste fx 'f(-4) = -3·-4-4 = 8' — tre fortegnstegn i rap uden parenteser, når både a og targetX var negative (et reelt, nået tilfælde). Rettet til at sætte parentes om et negativt a/targetX og bruge en eksplicit '+'/'−'-separator for b, konsistent med andre familiers substitutionsvisning."
+      "note": "RETTET under denne gennemgang (contentHash ovenfor er af den RETTEDE kode): validateParams tillod |targetY| op til 8, men den delte point-placement-widget (`GeneratedPointPlacementExercise.tsx`) klammer al drag/nudge-bevægelse til sin egen faste BOARD_BOUNDS=6 — IKKE 8. Bekræftet direkte: kombinationen a=2,b=0,targetX=4 giver targetY=8 og er nåelig via generateParams, men widgettens board kan ALDRIG flytte punktet dertil (kun til ±6). En elev ville derfor få en eksponeret, reelt uløselig opgave. Fundet under en sidetjek af en søster-families samme fejl (exponential-function.graph-construct.v1, denne session) og rettet samme vej: grænsen er nu 6, ikke 8."
+    },
+    {
+      "criterion": "notation",
+      "severity": "blocking",
+      "status": "fixed_during_review",
+      "note": "RETTET under en EARLIERE gennemgang samme session: buildExplanationDa viste fx 'f(-4) = -3·-4-4 = 8' — tre fortegnstegn i rap uden parenteser, når både a og targetX var negative (et reelt, nået tilfælde). Rettet til at sætte parentes om et negativt a/targetX og bruge en eksplicit '+'/'−'-separator for b, konsistent med andre familiers substitutionsvisning."
     },
     {
       "criterion": "manuskript-sammenhæng",
@@ -46,7 +52,7 @@
     "mathVerificationStatus": "verified"
   },
   "verdict": "approve",
-  "summary": "Et reelt notationsfund (tre sammenhængende fortegnstegn i en substitutionsvisning) er rettet under denne gennemgang. Matematikken var allerede korrekt. Gengennemgået samme session for at tilføje HF-MAT-C-10-11 til reviewedLessonCodes (generatorlogik og contentHash uændret af selve udvidelsen).",
+  "summary": "Et reelt, potentielt elev-synligt fund rettet under denne gennemgang: targetY kunne overstige widgettens FAKTISKE board-grænse (6, ikke de tidligere antagede 8), hvilket ville have gjort nogle genererede opgaver reelt uløselige. Et tidligere notationsfund (tre sammenhængende fortegnstegn) blev rettet i en tidligere gennemgang samme session.",
   "knownLimitations": ["For HF-MAT-C-10-11 tester familien kun beregning+placering af ÉT punkt — ikke at eleven rent faktisk tegner hele linjen igennem to punkter."],
-  "reviewedAt": "2026-12-05T00:00:00.000Z"
+  "reviewedAt": "2026-12-06T00:00:00.000Z"
 }

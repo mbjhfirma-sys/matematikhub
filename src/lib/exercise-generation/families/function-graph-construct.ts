@@ -39,7 +39,13 @@ function validateParams(params: FunctionGraphConstructParams): string[] {
   const issues: string[] = [];
   if (params.a === 0) issues.push("a must be nonzero");
   if (params.targetY !== params.a * params.targetX + params.b) issues.push("targetY must equal a*targetX+b exactly");
-  if (Math.abs(params.targetY) > 8) issues.push("targetY kept within the board's own small viewBounds");
+  // The shared point-placement widget's board (`GeneratedPointPlacementExercise.tsx`)
+  // clamps every drag/nudge move to its own fixed BOARD_BOUNDS=6, not 8 — a
+  // real, previously-shipped bug confirmed here (e.g. a=2,b=0,targetX=4
+  // gives targetY=8, asking the student to place a point the widget
+  // cannot actually move to). Bound is 6, not 8. Same mistake independently
+  // found and fixed in exponential-function.graph-construct.v1.
+  if (Math.abs(params.targetY) > 6) issues.push("targetY kept within the board's own small viewBounds");
   return issues;
 }
 
