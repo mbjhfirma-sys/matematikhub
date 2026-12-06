@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "familyId": "exponential-function.equation-from-two-points.v1",
+  "generatorVersion": "exponential-function-equation-from-two-points-v1",
+  "contentHash": "abcb8d759cdf40471f9de5b7652ac298b201250badd80bb1f9166851d081d49a",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": ["HF-MAT-C-11-11"],
+  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
+  "reviewer": { "kind": "claude_code_session", "model": "claude-sonnet-5" },
+  "findings": [
+    {
+      "criterion": "manuskript-sammenhæng",
+      "severity": "ok",
+      "note": "boundaryParams dækker manuskriptets eget (2,180)/(4,405)→f(x)=80·1,5^x-eksempel ordret, inklusive krydskontrollen med det andet punkt (f(4)=405)."
+    },
+    {
+      "criterion": "dansk sprogkvalitet",
+      "severity": "blocking",
+      "status": "fixed_during_review",
+      "note": "RETTET under denne gennemgang (contentHash ovenfor er af den RETTEDE kode): buildExplanationDa's forhold (y2/y1) blev interpoleret råt uden komma-omskrivning (fx '= 0.25,'). Rettet med samme .replace('.',',')-mønster som resten af forklaringen allerede brugte for a."
+    },
+    {
+      "criterion": "notation",
+      "severity": "blocking",
+      "status": "fixed_during_review",
+      "note": "RETTET under denne gennemgang: referenceCheck substituerede et konkret x-tal ind i forskriftens eksponent ved at omslutte det i '(...)' ('^x'.replace(x,'(2)')→'^(2)'). Compute-engine-LaTeX-parseren afviser ALTID en parentes-gruppe direkte efter '^' — uafhængigt af fortegn (bekræftet direkte: selv '2^(2)' er ugyldigt, ikke kun negative tal) — hvilket gjorde den uafhængige verifikation ugyldig for praktisk taget ALLE stikprøver (82 af 82). Rettet ved at substituere med '{...}'-klammer i stedet for '(...)'."
+    },
+    { "criterion": "hint-kvalitet", "severity": "ok", "note": "Hintet beskriver begge trin (find a via rod, derefter b via ét punkt) uden at afsløre facit." },
+    {
+      "criterion": "generel pædagogisk værdi",
+      "severity": "ok",
+      "note": "ExpressionField-svar (hele forskriften) er den rigtige svarform her — matcher linear-function.equation-from-two-points.v1's eget etablerede designmønster for den analoge lineære lektion."
+    }
+  ],
+  "mathVerificationSnapshot": { "passed": true, "samplesChecked": 82, "hasIndependentReferenceCheck": true, "boundaryCasesChecked": 1, "mathVerificationStatus": "verified" },
+  "verdict": "approve",
+  "summary": "To reelle fund rettet under denne gennemgang, hvoraf notations-fundet var det mest alvorlige (gjorde den uafhængige verifikation ugyldig for praktisk taget alle stikprøver, ikke kun en delmængde). Selve den matematiske METODE (a via rod, b via indsættelse) var korrekt gennem hele gennemgangen — fejlene lå i QA-infrastrukturens egen streng-substitution, ikke i den undervisningsmæssige logik.",
+  "knownLimitations": [
+    "Afprøver ikke eksplicit, at eleven kan bruge DET ANDET (ubrugte) punkt til at beregne b i stedet for det første — ExpressionField-gradingen er symbolsk, så begge punkters b-beregning fører til samme udtryk uanset hvilket punkt eleven mentalt brugte, men det testes ikke som et separat scenarie."
+  ],
+  "reviewedAt": "2026-12-05T00:00:00.000Z"
+}

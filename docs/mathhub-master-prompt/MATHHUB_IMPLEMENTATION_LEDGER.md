@@ -4366,6 +4366,24 @@ list is the actual backlog, not the individual JSON reports.
     memory-heavy applications closed; (c) accept the status quo (every full-suite run's failures
     get confirmed via an immediate isolated re-run before being treated as real — already standing
     practice, not a new burden).
+19. **`exponential-function.initial-value-from-point.v1`** (HF-MAT-C-11-10) has no
+    `buildMisconceptionFeedbackDa` hook at all — a wrong answer (e.g. a wrong division direction)
+    gets only generic "incorrect" feedback, never a specific explanation, unlike almost every
+    sibling family in this chapter. Needs a hook naming at least one plausible specific slip (e.g.
+    dividing by `a` instead of `a^x1`).
+20. **`exponential-function.doubling-halving-proof.v1`** (HF-MAT-C-11-19) tests only ONE algebraic
+    step of the fordoblings-/halverings-formula derivation (the potensregel split
+    a^(x+t)=a^x·a^t, applied to the common-factor cancellation), not the full connected
+    derivation through to T=log(...)/log(a) — the exact same structural limitation, for the same
+    reason, as item 16's `linear-function.two-point-formula-proof.v1` (a single `ExpressionField`
+    answer structurally cannot assess a multi-step argument as one gradable unit; the full
+    derivation is still walked through in `buildExplanationDa`).
+21. **`exponential-function.graph-construct.v1`** (HF-MAT-C-11-08) restricts the fremskrivningsfaktor
+    `a` to three curated values (2, 3, 0,5) so the computed target point is always an exact
+    integer the point-placement widget's whole-unit nudge buttons can reach — a more general
+    decimal `a` (which would place the target at a non-integer coordinate) is out of scope for this
+    family as built. Needs either a finer-grained nudge step or a tolerance-aware drag interaction
+    to lift this restriction.
 
 ### Real defects found and fixed during the chapter 04 ("Algebra og bogstavregning") batch
 
@@ -5112,3 +5130,156 @@ content seeding needs no new unit test; the formula-rearrange fix added 4 templa
 assertions to the existing numeric-consistency tests, still 649 total since none were net-new
 test files). Coverage report: chapter 07 2/10→10/10, chapter 08 1/10→10/10, chapter 09
 1/13→12/13 functionally ready; platform total 94/287 functionally ready (up from 66/287).
+
+## "CONTINUED CURRICULUM DEVELOPMENT" directive, Priority 2 — chapter 11 (Eksponentielle
+## funktioner) fully complete (21/21 functionally ready), 9 real math-verification bugs found and
+## fixed
+
+Continuing the same directive's own priority order immediately after chapters 07/08/09: chapter 11
+is the next item in "chapters 11, 12, 13, then the remaining chapters." All 21 lessons' real
+manuscripts were read directly from `tools/data/hf-matematik-c-287.json` (never invented) before
+any family or context was written.
+
+**Reuse investigated first, per the directive's own explicit instruction, and genuinely found
+wanting** — chapter 11's own mathematics is multiplicative/exponential throughout (fremskrivnings-
+faktor `a`, `f(x)=b·a^x`), structurally different from chapter 10's additive linear-function
+families (`f(x)=ax+b`) despite the superficial naming parallel, and chapter 08's `interest-
+formula.*`/`interest-rate.*` families' own prompt text is hardwired to "rente"/"kapital"
+vocabulary chapter 11's own manuscript never uses (a generic "vokser/mister værdi med X % pr.
+enhed" framing instead) — reusing those prompts verbatim would show students banking language for
+a lesson that deliberately avoids it. New families were therefore the correct call for all 13,
+confirmed by inspection before building, not assumed by default.
+
+**21 lesson contexts authored** (`hf-mat-c-11-01.ts` through `-21.ts`), **13 new families built**,
+grouped by shared mathematical capability exactly as the directive asks:
+`exponential-function.growth-factor.v1` (11-02/05, a↔r conversion in both directions),
+`.classify-monotonicity.v1` (11-04, `CategoricalField` — same pattern chapter 10's own
+monotonicity family established), `.evaluate.v1` (11-06), `.table-complete.v1` (11-07),
+`.graph-construct.v1` (11-08, reuses `GeneratedPointPlacementExercise`, the same widget
+`function-graph.construct.v1`/`coordinate-system.plot-point.v1` already use, now computing an
+exponential rather than linear target point including negative x), `.factor-from-two-points.v1`
+(11-09), `.initial-value-from-point.v1` (11-10), `.equation-from-two-points.v1` (11-11,
+`ExpressionField`, composing 11-09+11-10's own two steps into one full forskrift),
+`.growth-over-interval.v1` (11-12), `.doubling-constant.v1` (11-13/14/15, three facets — concept,
+graphical reading, formula — grouped into one family with two templates, the same one-family-
+multiple-facets pattern `linear-function.read-graph.v1` already established),
+`.halving-constant.v1` (11-16/17/18, the mirror family), `.doubling-halving-proof.v1` (11-19, a
+derivation lesson, not a numeric-drill one — directly parallel to `linear-function.two-point-
+formula-proof.v1`'s own design, isolating the ONE algebraic step specific to the proof as an
+`ExpressionField`), `.model-from-context.v1` (11-01/03/20/21, the multiplicative analogue of
+`formula-model.from-text.v1`, whose own templates are strictly additive — a genuinely different
+answer shape, correctly justifying a separate family).
+
+**9 of the 13 families genuinely failed `verifyFamilyMathematics` on first build** — not
+pedagogy/content bugs, but bugs in how a `referenceCheck` or display string was constructed,
+caught by the SAME deterministic math-verification gate every family must pass before review:
+
+1. **The compute-engine LaTeX parser rejects `^(...)` outright for ANY exponent group, regardless
+   of sign** — confirmed by direct probing against the parser itself (`ce().parse(...)`): even
+   `"2^(2)"` (positive, no negative sign at all) is invalid, not just `"2^-2"`-style negative
+   cases; only `^{...}` (braces) is accepted after `^`. Affected `graph-construct.v1`,
+   `initial-value-from-point.v1`, `equation-from-two-points.v1` (substituting a concrete x into a
+   `^x` template via `(value)` instead of `{value}` — every single sample failed, 82/82, since
+   even the POSITIVE boundary case hit the same bug), and `model-from-context.v1` (same
+   substitution bug, 326 issues — the largest single count, since this family alone serves 4
+   lesson codes). Fixed by switching every affected site to `^{...}`.
+2. **Bare `log(...)` is not a recognized function to that same parser** — with no backslash, `log`
+   parses as three implicitly-multiplied one-letter variables (l·o·g), which then cancel out of a
+   `log(a)/log(b)` ratio entirely: confirmed directly that `"log(2)/log(1.17)"` silently evaluates
+   to the nonsense `2/1.17≈1.71`, not an actual logarithm. `doubling-constant.v1`'s and
+   `halving-constant.v1`'s own `referenceCheck` had therefore been "independently confirming" the
+   real T2/T½ against this nonsense value the entire time, undetected until this session's first
+   `verifyFamilyMathematics` run. Fixed with `\log` (LaTeX), the form the parser actually
+   recognizes — verified the fix doesn't change which VALUE is correct, since a log-ratio's base
+   cancels regardless (JS's natural-log-based `Math.log` ratio and compute-engine's `\log`
+   (base-10) ratio are mathematically identical for this reason).
+3. **`doubling-halving-proof.v1`'s `referenceCheck` used the generic, domain-unaware symbolic-
+   equivalence sampler (`verifyExpressionEquivalence`) for an identity that only holds for
+   POSITIVE real `a`** — after fixing the `^(...)`-vs-`^{...}` bug in its own hardcoded comparison
+   string, the check still failed, because that sampler's own test grid assigns NEGATIVE sample
+   values to every variable including `a`, and `a^(x+t)` genuinely diverges from `a^x·a^t` at a
+   negative base via complex branch-cut behavior — confirmed directly: real, non-floating-point-
+   noise differences (0.36 and 0.34, not 1e-17-scale noise) at a=-1 and a=-2. A false "not
+   equivalent" for a domain (a≤0) no valid fremskrivningsfaktor is ever in anyway. Fixed by
+   rewriting the check to verify the identity (still sourced from `answerKey.expected`, never
+   hardcoded independently of it — so a future typo there is still caught) at concrete POSITIVE-a
+   sample points instead of the generic sampler.
+4. Two Danish-text-quality bugs (a raw JS decimal point / an unrounded 16-digit float leaking into
+   `factor-from-two-points.v1`'s prompt and explanation whenever its own deliberate boundary case
+   used an "uncurated" value like `a=1/3`, a genuinely repeating decimal in JS) and one
+   grammatically-broken hint sentence (`factor-from-two-points.v1`'s `dx===1` branch left a
+   dangling "tag den dette forhold" when its root-description fragment was emptied out but the
+   surrounding sentence wrapper stayed) — all caught by `verifyFamilyMathematics`'s own
+   `textQuality` stage or by directly reading the dump-review-input output during review, fixed,
+   confirmed clean on re-verification.
+5. One `boundaryParams` value that violated the family's own declared constraint:
+   `graph-construct.v1`'s second deliberate boundary case (`b=1,a=3,targetX=2`) computed
+   `targetY=9`, one past the point-placement board's own `validateParams`-enforced viewBounds
+   (`targetY≤8`) — `validateParams` correctly rejected its own hand-authored boundary case. Fixed
+   by changing `targetX` to 1 (`targetY=3`).
+6. The same negative-number-in-a-subtraction-display bug already found and fixed twice before in
+   this codebase (`linear-function-slope.ts`/`two-point-formula-proof.ts`) recurred independently
+   in `doubling-constant.v1` and `halving-constant.v1`'s own "from-values" `buildExplanationDa`
+   (`"T₂ = 5 − -2"` for a negative `x0`) — recognized on sight this time, fixed with the same
+   established `x < 0 ? "(${x})" : "${x}"` convention rather than rediscovered from scratch.
+
+All 9 fixes verified via a direct `.tmp/`-scratch script calling `verifyFamilyMathematics` per
+family (not just re-running `dump-review-input.ts` and eyeballing the JSON — that tool's own
+trailing plain-text WARNING line when `passed:false` is easy to miss if only the JSON body is
+inspected, a real near-miss this session almost repeated). All 13 families confirmed passing
+across every one of their 21 supported lesson codes (samplesChecked 82-326 per family) before any
+review was written.
+
+**All 13 families reviewed via the free Claude-Code-review path and approved against production**
+(`docs/mathhub-master-prompt/claude-code-reviews/exponential-function.*.v1.json`) — every review's
+own `findings` records the specific bug found and fixed (`status: "fixed_during_review"`) rather
+than silently shipping the corrected code with no trace of what was wrong, per this project's own
+established review-documentation convention.
+
+**All 21 lessons' widgets wired in `dynamic-widget-kinds.ts`**: `"numeric"` for every
+`DecimalField`/`CategoricalField` family (the established precedent from chapter 10's own
+`classify-monotonicity.v1` — the underlying `GeneratedNumericExercise` component is a plain
+`type="text"` field, not restricted to digits, so a categorical text answer works correctly through
+it), `"expression"` for the three `ExpressionField` families, `"point-placement"` for
+`graph-construct.v1`. No new widget kind needed anywhere in this chapter.
+
+**Real worked-example + reasoning-check content seeded for all 21 lessons**
+(`seed-chapter11-lessons.ts`, pure `runFreshLessonSeedBatch` inserts, confirmed via each lesson's
+own `checkFreshLesson` dry-run guard that all 21 were genuinely still video-only with zero
+completions before writing) — every worked-example number copied directly from that lesson's own
+`workedExamples` field, including for the 8 lessons that share a family with another lesson
+(doubling/halving-constant's three facets each got their OWN lesson-specific example drawn from
+their OWN manuscript, e.g. 11-14's graphical-reading worked example reads two already-stated (x,y)
+points rather than repeating 11-13's own concept-introduction numbers — never the primary lesson's
+example copy-pasted across facets).
+
+**New permanent regression coverage**: `tests/chapter11-exponential-functions.test.ts` (51 new
+tests) — the `checkFamily` harness (duplicated locally per this repo's own established convention,
+confirmed via grep that `chapter10-linear-functions.test.ts`/`exercise-generation-arithmetic.
+test.ts`/`power-and-roots.test.ts` already each keep their own local copy rather than sharing one)
+extended to the 8 `DecimalField` families, plus targeted tests for the `CategoricalField`,
+`PointAnswerKey` (a genuinely new answer-kind case for this test-harness style, since
+`gradeAnswerField`'s own `AnswerField` union has no "point" case at all — `PointAnswerKey` from
+`@/lib/math/point` is a wholly separate grading path, checked directly here rather than forced
+through the wrong API) and 3 `ExpressionField` families, and misconception-hook tests for 7 of the
+13 families' own named traps. The `doubling-halving-proof.v1` test specifically pins bug #3 above
+(checks the identity at concrete positive-a points, never the domain-unaware generic sampler) so a
+future regression of that exact mistake fails `npm test` immediately, without needing a manual
+`verifyFamilyMathematics` script re-run to notice.
+
+Verified: tsc clean, lint clean (2 pre-existing errors remain, both in gitignored `.tmp/` scratch
+scripts unrelated to this change), 700/700 unit tests (+51), clean build, full
+`test:e2e:isolated` suite re-run (required per this session's own risk-based verification policy,
+since `dynamic-widget-kinds.ts` is shared infrastructure) — **91/91 passed, zero flakes, 16.1
+minutes**, a fully clean run with none of the previously-documented load-dependent flakes
+recurring this time. Coverage report: chapter 11 0/21→21/21 context, approved family, AND
+functionally ready; platform total 115/287 functionally ready (up from 94/287), 116/287 approved
+family, 126/287 lesson-context coverage. Known Limitations Backlog gained 3 new items (19-21:
+`initial-value-from-point.v1`'s missing misconception hook, `doubling-halving-proof.v1`'s
+single-step-only proof coverage — the same structural limitation as item 16's linear-function
+sibling — and `graph-construct.v1`'s 3-curated-factor restriction). Next per the same standing
+directive: chapters 12 (Logaritmer, 6 lessons — the direct inverse of this chapter's own
+exponential-equation-solving, investigate reuse-via-extension of these 13 families before building
+new ones, and re-apply the exact `\log`/`^{...}` LaTeX-syntax lessons learned here before writing
+any new family's `referenceCheck`), then 13 (Regression og matematisk modellering), then the
+remaining chapters.

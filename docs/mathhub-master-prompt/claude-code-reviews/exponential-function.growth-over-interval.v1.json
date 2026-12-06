@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "familyId": "exponential-function.growth-over-interval.v1",
+  "generatorVersion": "exponential-function-growth-over-interval-v1",
+  "contentHash": "348f53b8792b0ec1e6a3b5278cbcafb6f410c5460739c6b10f14108e170a11ca",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": ["HF-MAT-C-11-12"],
+  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
+  "reviewer": { "kind": "claude_code_session", "model": "claude-sonnet-5" },
+  "findings": [
+    {
+      "criterion": "manuskript-sammenhæng",
+      "severity": "ok",
+      "note": "boundaryParams dækker manuskriptets eget 1.000 kr./5 %/10 år→62,89 %-eksempel og -10 %/3 år→-27,1 %-eksempel (ikke -30 %) ordret."
+    },
+    {
+      "criterion": "dansk sprogkvalitet",
+      "severity": "blocking",
+      "status": "fixed_during_review",
+      "note": "RETTET under denne gennemgang (contentHash ovenfor er af den RETTEDE kode): buildExplanationDa's endelige R-værdi blev interpoleret råt ('R = 92.54 %') i stedet for komma-formateret. referenceCheck selv var allerede korrekt klammet ('^{...}'), så dette var en ren display-tekst-fejl, ikke en matematik-verifikationsfejl — men ville stadig have vist et forkert decimaltegn til eleven. Rettet med .toFixed(2).replace('.',',')."
+    },
+    { "criterion": "notation", "severity": "ok", "note": "referenceCheck's egen eksponent-formatering var allerede korrekt (klammet) gennem hele gennemgangen." },
+    { "criterion": "hint-kvalitet", "severity": "ok", "note": "Hintet giver formlen (a^Δx−1) direkte uden at afsløre det beregnede facit." },
+    {
+      "criterion": "generel pædagogisk værdi",
+      "severity": "ok",
+      "note": "Misconception-hook (naiv percent·antal-multiplikation) matcher manuskriptets eget eksplicitte modregningseksempel ('14·5=70 % ville være forkert')."
+    }
+  ],
+  "mathVerificationSnapshot": { "passed": true, "samplesChecked": 83, "hasIndependentReferenceCheck": true, "boundaryCasesChecked": 2, "mathVerificationStatus": "verified" },
+  "verdict": "approve",
+  "summary": "Ét reelt fund rettet under denne gennemgang: en rå-decimalpunktum-lækage i den endelige R-visning. Selve referenceCheck-matematikken var korrekt gennem hele gennemgangen.",
+  "knownLimitations": [
+    "deltaX kan blive stor nok (op til 12) til, at R bliver ekstremt stor (fx >1000 % for høje vækstrater), hvilket forekommer i nogle tilfældigt genererede instanser uden særskilt pædagogisk opfølgning på, om en så stor procentangivelse i sig selv er forvirrende at læse for eleven."
+  ],
+  "reviewedAt": "2026-12-05T00:00:00.000Z"
+}

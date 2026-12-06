@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "familyId": "exponential-function.growth-factor.v1",
+  "generatorVersion": "exponential-function-growth-factor-v1",
+  "contentHash": "77459ddbecce114dc1cffbbe4d4d77cddf7325a6538b73965494409fc718fb82",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": ["HF-MAT-C-11-02", "HF-MAT-C-11-05"],
+  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
+  "reviewer": { "kind": "claude_code_session", "model": "claude-sonnet-5" },
+  "findings": [
+    {
+      "criterion": "manuskript-sammenhæng",
+      "severity": "ok",
+      "note": "Dækker begge retninger af omregningen mellem a og r (a→procent og procent→a), som er den konkrete færdighed manuskriptet selv demonstrerer med 1,08/0,92-eksemplet. Den centrale fejltolkning manuskriptet eksplicit advarer imod ('a=1,3 betyder IKKE 130 % vækst, kun 30 %') er gengivet ordret i explanationDa."
+    },
+    { "criterion": "dansk sprogkvalitet", "severity": "ok", "note": "Klar, konsekvent dansk; signeret procent ('+76 %'/'-15 %') matcher opgaveformuleringens eget 'skriv med fortegn'-krav." },
+    { "criterion": "notation", "severity": "ok", "note": "Alle decimaltal vist med komma; ingen rå float-lækager fundet i 164 kontrollerede eksempler." },
+    { "criterion": "hint-kvalitet", "severity": "ok", "note": "Hintet beskriver selve metoden (r=a−1, gang med 100) uden at afsløre facit." },
+    {
+      "criterion": "generel pædagogisk værdi",
+      "severity": "ok",
+      "note": "Misconception-hook målretter specifikt den fejltolkning manuskriptet selv kalder ud (at læse a direkte som procent) — ikke en generisk 'forkert'-besked."
+    }
+  ],
+  "mathVerificationSnapshot": { "passed": true, "samplesChecked": 164, "hasIndependentReferenceCheck": true, "boundaryCasesChecked": 2, "mathVerificationStatus": "verified" },
+  "verdict": "approve",
+  "summary": "Ren familie uden fund, der krævede rettelse. Dækker begge lektioner (11-02/11-05) med samme reelle færdighed (a↔r-omregning i begge retninger), matcher manuskriptets eget kontrolspørgsmål-mønster.",
+  "knownLimitations": [
+    "Tester kun selve omregningen mellem a og r i begge retninger — ikke hvordan a efterfølgende bruges til at beregne en konkret funktionsværdi (det er HF-MAT-C-11-06's eget fokus)."
+  ],
+  "reviewedAt": "2026-12-05T00:00:00.000Z"
+}

@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "familyId": "exponential-function.table-complete.v1",
+  "generatorVersion": "exponential-function-table-complete-v1",
+  "contentHash": "6104c9a7ee5da1828c9033359a86ff84a17330d165e25dc1f43966ba4fab663b",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": ["HF-MAT-C-11-07"],
+  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
+  "reviewer": { "kind": "claude_code_session", "model": "claude-sonnet-5" },
+  "findings": [
+    {
+      "criterion": "manuskript-sammenhæng",
+      "severity": "ok",
+      "note": "boundaryParams dækker manuskriptets eget b=80,a=1,5-eksempel (80,120,180,270,405) nøjagtigt, inklusive den celle til venstre for x=0 (division i stedet for multiplikation)."
+    },
+    { "criterion": "dansk sprogkvalitet", "severity": "ok", "note": "Klar dansk, konsekvent tabelformat." },
+    { "criterion": "notation", "severity": "ok", "note": "Eksponenten i blankX er altid et enkelt ciffer 0-4 (aldrig negativ eller sammensat) — bare '^0'..'^4' er gyldig syntaks for compute-engine-parseren uden klammer, bekræftet direkte; ingen risiko for den klamme-mangel-fejl fundet i søsterfamilierne nedenfor." },
+    { "criterion": "hint-kvalitet", "severity": "ok", "note": "Hintet peger på nabocelle-metoden (gang/dividér) i stedet for at genberegne hele potensen — matcher manuskriptets eget 'uden at beregne hver eneste potens forfra'." },
+    {
+      "criterion": "generel pædagogisk værdi",
+      "severity": "ok",
+      "note": "Misconception-hook målretter specifikt manuskriptets eget centrale skel (FORHOLD konstant, ikke forskel) — en reel, specifik fejltype, ikke en generisk besked."
+    }
+  ],
+  "mathVerificationSnapshot": { "passed": true, "samplesChecked": 83, "hasIndependentReferenceCheck": true, "boundaryCasesChecked": 2, "mathVerificationStatus": "verified" },
+  "verdict": "approve",
+  "summary": "Ren familie uden fund, der krævede rettelse. Manuskriptets eget worked example er dækket ordret via boundaryParams.",
+  "knownLimitations": [
+    "Begrænset til x=0..4 (fem celler) og curated 'a'-værdier med garanteret heltals-celler — en tabel med afrundede decimalceller afprøves ikke."
+  ],
+  "reviewedAt": "2026-12-05T00:00:00.000Z"
+}

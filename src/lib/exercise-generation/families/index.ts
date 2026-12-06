@@ -73,6 +73,19 @@ import { linearFunctionEquationFromTwoPointsFamily } from "./linear-function-equ
 import { linearFunctionEquationFromSlopePointFamily } from "./linear-function-equation-from-slope-point";
 import { linearFunctionModelFromContextFamily } from "./linear-function-model-from-context";
 import { linearFunctionTwoPointFormulaProofFamily } from "./linear-function-two-point-formula-proof";
+import { exponentialFunctionGrowthFactorFamily } from "./exponential-function-growth-factor";
+import { exponentialFunctionMonotonicityFamily } from "./exponential-function-monotonicity";
+import { exponentialFunctionEvaluateFamily } from "./exponential-function-evaluate";
+import { exponentialFunctionTableFamily } from "./exponential-function-table";
+import { exponentialFunctionGraphConstructFamily } from "./exponential-function-graph-construct";
+import { exponentialFunctionFactorFromTwoPointsFamily } from "./exponential-function-factor-from-two-points";
+import { exponentialFunctionInitialValueFamily } from "./exponential-function-initial-value";
+import { exponentialFunctionEquationFromTwoPointsFamily } from "./exponential-function-equation-from-two-points";
+import { exponentialFunctionGrowthOverIntervalFamily } from "./exponential-function-growth-over-interval";
+import { exponentialFunctionDoublingConstantFamily } from "./exponential-function-doubling-constant";
+import { exponentialFunctionHalvingConstantFamily } from "./exponential-function-halving-constant";
+import { exponentialFunctionDoublingHalvingProofFamily } from "./exponential-function-doubling-halving-proof";
+import { exponentialFunctionModelFromContextFamily } from "./exponential-function-model-from-context";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- heterogeneous over each family's own TParams/TAnswerKey, same necessity as registry.ts's own map.
 const ALL_FAMILIES: ExerciseFamilyDefinition<any, any>[] = [
@@ -166,6 +179,19 @@ const ALL_FAMILIES: ExerciseFamilyDefinition<any, any>[] = [
   linearFunctionEquationFromSlopePointFamily,
   linearFunctionModelFromContextFamily,
   linearFunctionTwoPointFormulaProofFamily,
+  exponentialFunctionGrowthFactorFamily,
+  exponentialFunctionMonotonicityFamily,
+  exponentialFunctionEvaluateFamily,
+  exponentialFunctionTableFamily,
+  exponentialFunctionGraphConstructFamily,
+  exponentialFunctionFactorFromTwoPointsFamily,
+  exponentialFunctionInitialValueFamily,
+  exponentialFunctionEquationFromTwoPointsFamily,
+  exponentialFunctionGrowthOverIntervalFamily,
+  exponentialFunctionDoublingConstantFamily,
+  exponentialFunctionHalvingConstantFamily,
+  exponentialFunctionDoublingHalvingProofFamily,
+  exponentialFunctionModelFromContextFamily,
 ];
 
 /** Side-effect import point — every registered family is wired in here,

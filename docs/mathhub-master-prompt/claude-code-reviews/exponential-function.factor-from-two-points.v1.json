@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "familyId": "exponential-function.factor-from-two-points.v1",
+  "generatorVersion": "exponential-function-factor-from-two-points-v1",
+  "contentHash": "9ece2e0823f7f6ef69b73846612d902258b987842fe3ce1c9b9aa210e004bccb",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": ["HF-MAT-C-11-09"],
+  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
+  "reviewer": { "kind": "claude_code_session", "model": "claude-sonnet-5" },
+  "findings": [
+    {
+      "criterion": "manuskript-sammenhæng",
+      "severity": "ok",
+      "note": "boundaryParams dækker manuskriptets eget (2,200)/(5,345,6)→a=1,2-eksempel ordret, inklusive den uregelmæssige a=1,2 (uden for de curated faktorer) og den 345,6-decimal manuskriptet selv bruger."
+    },
+    {
+      "criterion": "dansk sprogkvalitet",
+      "severity": "blocking",
+      "status": "fixed_during_review",
+      "note": "RETTET under denne gennemgang (contentHash ovenfor er af den RETTEDE kode): tre separate rå-float-lækager fundet via mathVerificationSnapshot's textQuality-tjek. (1) buildPromptDa viste y2=345,6 som rå JS-streng '345.6' for den uregelmæssige grænsesag. (2) buildExplanationDa's forhold (y2/y1) kunne blive en genuint periodisk decimal for en ukurateret grænse-a (fx a=1/3 giver 1/9=0,1111111111111111) — rettet med .toFixed(6) i stedet for rå .toString(). (3) Samme steds viste selve 'a' (params.a, som for grænsesagen a=1/3 OGSÅ er en periodisk JS-float) hele 16-cifrede floatet i stedet for de 2 decimaler, svaret faktisk gradres til — rettet til .toFixed(2), som matcher buildAnswerKey's eget decimalPlaces:2."
+    },
+    { "criterion": "notation", "severity": "ok", "note": "Efter ovenstående rettelser: ingen resterende rå decimalpunktummer eller ikke-afrundede float-artefakter i 83 kontrollerede eksempler." },
+    {
+      "criterion": "hint-kvalitet",
+      "severity": "blocking",
+      "status": "fixed_during_review",
+      "note": "RETTET under denne gennemgang: dx=1-grenen af buildHintsDa producerede en grammatisk ufuldstændig sætning ('Beregn forholdet y₂/y₁, og tag den dette forhold for at finde...') — rodtekst-fragmentet blev tømt for dx=1, men den omsluttende 'den ... af'-sætning blev stående. Rettet med en selvstændig, fuldstændig sætning for dx=1 ('...ER dette forhold allerede fremskrivningsfaktoren...'), ikke en tømt variant af det generelle tilfælde."
+    },
+    {
+      "criterion": "generel pædagogisk værdi",
+      "severity": "ok",
+      "note": "Misconception-hook (samlede vækstfaktor forvekslet med per-enheds-faktoren) matcher manuskriptets eget skel direkte. Feedback-strengen her havde samme rå-float-fejl som explanationDa og er rettet med samme .toFixed(6)-mønster."
+    }
+  ],
+  "mathVerificationSnapshot": { "passed": true, "samplesChecked": 83, "hasIndependentReferenceCheck": true, "boundaryCasesChecked": 2, "mathVerificationStatus": "verified" },
+  "verdict": "approve",
+  "summary": "Fire reelle fund rettet under denne gennemgang, alle udløst af familiens egen ukuraterede grænsesag (a=1,2 og a=1/3, som begge er 'rigtige' tal uden den pæne afrunding curated-faktorerne garanterer andre steder i koden): tre rå-float-lækager og én grammatisk ufuldstændig hint-sætning. Selve matematikken (referenceCheck) var korrekt gennem hele gennemgangen.",
+  "knownLimitations": [
+    "x1 skal være strengt mindre end x2 (matcher manuskriptets eget 'nummerering fra venstre mod højre') — rækkefølge-ombytning som en specifik fejltype afprøves ikke separat."
+  ],
+  "reviewedAt": "2026-12-05T00:00:00.000Z"
+}

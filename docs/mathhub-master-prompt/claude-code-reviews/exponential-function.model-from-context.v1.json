@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "familyId": "exponential-function.model-from-context.v1",
+  "generatorVersion": "exponential-function-model-from-context-v1",
+  "contentHash": "2eb8fd64e21b43057e7a98a5dec394e78d6ec96fadd30b06c17c821d17780866",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": ["HF-MAT-C-11-20", "HF-MAT-C-11-01", "HF-MAT-C-11-03", "HF-MAT-C-11-21"],
+  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
+  "reviewer": { "kind": "claude_code_session", "model": "claude-sonnet-5" },
+  "findings": [
+    {
+      "criterion": "manuskript-sammenhæng",
+      "severity": "ok",
+      "note": "boundaryParams dækker manuskriptets eget 25.000-indbyggere/3 %/by-eksempel og 6.000 kr./12 %-tab-cykel-eksempel ordret. Serverer fire lektionskoder, der deler ÉN reel færdighed (identificér b og a fra tekst, konstruér f(x)=b·a^x) — den multiplikative analog til formula-model.from-text.v1 (hvis egne skabeloner er strengt ADDITIVE), hvilket korrekt begrunder en separat familie frem for en tredje påklistret skabelon."
+    },
+    { "criterion": "dansk sprogkvalitet", "severity": "ok", "note": "Klar dansk, konsekvent 'kr.'/indbyggertal-terminologi for begge skabeloner." },
+    {
+      "criterion": "notation",
+      "severity": "blocking",
+      "status": "fixed_during_review",
+      "note": "RETTET under denne gennemgang (contentHash ovenfor er af den RETTEDE kode): referenceCheck (og buildMisconceptionFeedbackDa) substituerede x med '(0)'/'(1)' i forskriftens eksponent. Compute-engine-LaTeX-parseren afviser ALTID en parentes-gruppe direkte efter '^', uafhængigt af indhold — hvilket gjorde den uafhængige verifikation ugyldig for ALLE stikprøver på tværs af alle 4 lektionskoder (326 fund, det højeste antal blandt alle 13 nye kapitel-11-familier, netop fordi denne familie alene dækker 4 lektionskoder × mange probe-seeds). Rettet ved at substituere med '{0}'/'{1}' (klammer) i stedet for '(0)'/'(1)' (parentes), på alle tre berørte steder (referenceCheck to gange, misconception-hooket tre gange)."
+    },
+    { "criterion": "hint-kvalitet", "severity": "ok", "note": "Hintet beskriver metoden (find b ved x=0, omregn procent til a) uden at afsløre det færdige udtryk." },
+    {
+      "criterion": "generel pædagogisk værdi",
+      "severity": "ok",
+      "note": "Misconception-hook (LINEÆR model i stedet for EKSPONENTIEL) matcher denne lektionsgruppes egen centrale skelnen fra formula-model.from-text.v1 direkte — en reel, specifik fejltype."
+    }
+  ],
+  "mathVerificationSnapshot": { "passed": true, "samplesChecked": 326, "hasIndependentReferenceCheck": true, "boundaryCasesChecked": 2, "mathVerificationStatus": "verified" },
+  "verdict": "approve",
+  "summary": "Ét reelt, bredt-virkende fund rettet under denne gennemgang: samme parentes-vs-klamme-syntaksfejl som equation-from-two-points.v1, men her med den største samlede fund-optælling (326) fordi familien dækker 4 lektionskoder. Selve den undervisningsmæssige konstruktionslogik (b fra teksten, a fra procent) var korrekt gennem hele gennemgangen.",
+  "knownLimitations": [
+    "Procentsatsen er altid et helt tal (2-20 %) — en tekst med en decimal procentsats (fx '3,5 % om året') afprøves ikke, selvom metoden ville generalisere uproblematisk."
+  ],
+  "reviewedAt": "2026-12-05T00:00:00.000Z"
+}

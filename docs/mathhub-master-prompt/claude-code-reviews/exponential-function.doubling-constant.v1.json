@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "familyId": "exponential-function.doubling-constant.v1",
+  "generatorVersion": "exponential-function-doubling-constant-v1",
+  "contentHash": "1e73591c94e68ddf6c48c807e8b91c6967009adec576cd11fb1c612ae6923ee0",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": ["HF-MAT-C-11-13", "HF-MAT-C-11-14", "HF-MAT-C-11-15"],
+  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
+  "reviewer": { "kind": "claude_code_session", "model": "claude-sonnet-5" },
+  "findings": [
+    {
+      "criterion": "manuskript-sammenhæng",
+      "severity": "ok",
+      "note": "'from-values'-skabelonen matcher manuskriptets eget 50g-fordobler-hver-2.-time-eksempel (tre punkter, to konsistente fordoblings-intervaller, bekræfter konstantheden); 'formula'-skabelonen matcher den efterfølgende log(2)/log(a)-udledning. Sammen dækker familien alle tre lektioners facetter af ÉT begreb, samme mønster linear-function.read-graph.v1 allerede etablerede."
+    },
+    {
+      "criterion": "dansk sprogkvalitet",
+      "severity": "blocking",
+      "status": "fixed_during_review",
+      "note": "RETTET under denne gennemgang (contentHash ovenfor er af den RETTEDE kode): for negativ x0 (randInt(-2,2) kan ramme -2/-1) viste buildExplanationDa et dobbelt minustegn uden parentes ('T₂ = 5 − -2'), samme fejltype som tidligere fundet og rettet i linear-function-slope.ts/linear-function-two-point-formula-proof.ts. Rettet med samme parentes-om-negativt-tal-konvention."
+    },
+    {
+      "criterion": "notation",
+      "severity": "blocking",
+      "status": "fixed_during_review",
+      "note": "RETTET under denne gennemgang: 'formula'-skabelonens referenceCheck sendte en BAR streng 'log(2)/log(a)' gennem compute-engine-LaTeX-parseren. Denne parser har intet begreb om et flerbogstavs funktionsnavn uden backslash — bare 'log' parses som tre implicit multiplicerede enkeltbogstav-variable (l·o·g), som derefter GÅR UD af forholdet, uden at nogen reel logaritme er beregnet (bekræftet direkte: 'log(2)/log(1,17)' evaluerer tavst til det meningsløse 2/1,17≈1,71, hvilket den 'uafhængige' kontrol fejlagtigt sammenlignede med det korrekte facit ≈4,41 og konkluderede 'ikke uafhængigt bekræftet' for ALLE formula-stikprøver). Rettet ved at bruge '\\\\log' (LaTeX-formen, med backslash) i stedet for bar 'log' — matematisk ækvivalent facit, da logaritme-grundtallet altid går ud af et forhold log(x)/log(y) uanset grundtal."
+    },
+    { "criterion": "hint-kvalitet", "severity": "ok", "note": "Begge skabeloners hints beskriver metoden uden at afsløre facit." },
+    {
+      "criterion": "generel pædagogisk værdi",
+      "severity": "ok",
+      "note": "Misconception-hook ('from-values') målretter specifikt y-differens forvekslet med x-afstand — en reel, specifik fejltype."
+    }
+  ],
+  "mathVerificationSnapshot": { "passed": true, "samplesChecked": 245, "hasIndependentReferenceCheck": true, "boundaryCasesChecked": 2, "mathVerificationStatus": "verified" },
+  "verdict": "approve",
+  "summary": "To reelle fund rettet under denne gennemgang: en notations-fejl i negative x-visninger og en alvorlig fejl i referenceCheck's egen 'log'-syntaks, som havde gjort den uafhængige verifikation af HELE 'formula'-skabelonen meningsløs (den sammenlignede facit mod en regnefejl, ikke mod en reel logaritme). Begge rettet og reverificeret rent over alle 3 understøttede lektioner (245 stikprøver)."
+  ,
+  "knownLimitations": [
+    "'from-values'-skabelonen viser altid PRÆCIS to konsistente fordoblings-intervaller — aldrig et inkonsistent sæt, der ville kræve en helt anden (ikke-eksponentiel) graf. Det matcher lektionens eget læringsmål (bekræfte konstantheden), men betyder, at denne familie ikke selv træner 'er dette overhovedet en eksponentiel udvikling' (det er table-complete.v1's eget forhold-er-konstant-fokus)."
+  ],
+  "reviewedAt": "2026-12-05T00:00:00.000Z"
+}

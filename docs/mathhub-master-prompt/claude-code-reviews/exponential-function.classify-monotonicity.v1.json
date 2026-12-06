@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "familyId": "exponential-function.classify-monotonicity.v1",
+  "generatorVersion": "exponential-function-monotonicity-v1",
+  "contentHash": "9fba3c9fafcbcff12b9b3f0c91231d525a6eb66b62630a487e53a13eb2434e9f",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": ["HF-MAT-C-11-04"],
+  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
+  "reviewer": { "kind": "claude_code_session", "model": "claude-sonnet-5" },
+  "findings": [
+    {
+      "criterion": "manuskript-sammenhæng",
+      "severity": "ok",
+      "note": "Dækker alle tre grænsetilfælde fra manuskriptet (a>1 voksende, 0<a<1 aftagende, a=1 konstant) med positiv b, og boundaryCasesChecked:3 bekræfter manuskriptets eget 'a=0,97 er stadig aftagende, selv tæt på 1'-eksempel."
+    },
+    { "criterion": "dansk sprogkvalitet", "severity": "ok", "note": "Klar dansk, konsekvent terminologi (voksende/aftagende/konstant)." },
+    { "criterion": "notation", "severity": "ok", "note": "Ingen rå float-lækager i 84 kontrollerede eksempler." },
+    { "criterion": "hint-kvalitet", "severity": "ok", "note": "Hintet peger eksplicit på, at b IKKE afgør retningen — forebygger den modsatte fejltolkning uden at afsløre facit." },
+    { "criterion": "generel pædagogisk værdi", "severity": "ok", "note": "Misconception-hook og den a=1-konstant-sag giver reel dækning af manuskriptets tre skelnende tilfælde, ikke kun det trivielle a>1-tilfælde." }
+  ],
+  "mathVerificationSnapshot": { "passed": true, "samplesChecked": 84, "hasIndependentReferenceCheck": true, "boundaryCasesChecked": 3, "mathVerificationStatus": "verified" },
+  "verdict": "approve",
+  "summary": "Ren familie uden fund, der krævede rettelse. God dækning af alle tre klassifikationstilfælde inklusive grænsetilfældet a=1.",
+  "knownLimitations": [
+    "Tester kun klassifikation for POSITIV b — betydningen af b<0 er uden for denne lektions egen afgrænsning (jf. lektionskontekstens eget 'positiv begyndelsesværdi'-forudsætning) og indgår derfor ikke."
+  ],
+  "reviewedAt": "2026-12-05T00:00:00.000Z"
+}

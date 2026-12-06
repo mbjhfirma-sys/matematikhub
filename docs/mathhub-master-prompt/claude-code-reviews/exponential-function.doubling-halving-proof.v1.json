@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "familyId": "exponential-function.doubling-halving-proof.v1",
+  "generatorVersion": "exponential-function-doubling-halving-proof-v1",
+  "contentHash": "b0cd5c4c59f762e353f251af5936e1895a79477ff70febacaacf91ecbeb1acc6",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": ["HF-MAT-C-11-19"],
+  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
+  "reviewer": { "kind": "claude_code_session", "model": "claude-sonnet-5" },
+  "findings": [
+    {
+      "criterion": "manuskript-sammenhæng",
+      "severity": "ok",
+      "note": "Dette er en udlednings-lektion, ikke en tal-drill-lektion (jf. lektionskontekstens egen note: udledningen er 'et relevant fagligt ræsonnement, ikke et særskilt obligatorisk bevis'). I stedet for at gentest HF-MAT-C-11-13/16's allerede-byggede formel-anvendelse, isolerer familien det ÉN algebraiske trin, der er specifikt for selve udledningen: potensregel-splittet a^(x+t)=a^x·a^t anvendt på b·a^(x+t) — direkte parallel til linear-function.two-point-formula-proof.v1's eget etablerede design."
+    },
+    { "criterion": "dansk sprogkvalitet", "severity": "ok", "note": "Klar dansk, bruger manuskriptets eget 'fælles faktor divideres væk'-sprog." },
+    {
+      "criterion": "notation",
+      "severity": "blocking",
+      "status": "fixed_during_review",
+      "note": "RETTET under denne gennemgang (contentHash ovenfor er af den RETTEDE kode) — to sammenhængende fund: (1) referenceCheck's hardkodede sammenligningsstreng 'a^(x+t)' brugte parentes i stedet for klammer om eksponenten, hvilket compute-engine-LaTeX-parseren afviser uanset indhold. (2) Efter at rette dette alene stod tilbage et DYBERE problem: den generiske symbolske ligheds-sampler (verifyExpressionEquivalence) er det forkerte værktøj for netop DENNE identitet, fordi a^(x+t)=a^x·a^t kun holder for POSITIV reel a — og samplerens eget testgitter sætter a til negative værdier også, hvor identiteten genuint divergerer pga. kompleks-gren-skæring ved ikke-heltals eksponent af et negativt tal (bekræftet direkte: ægte, ikke-floating-point-støj-forskelle på 0,36 og 0,34 ved a=-1 og a=-2). Det gjorde kontrollen til en falsk negativ for netop det domæne (a>0), som en gyldig fremskrivningsfaktor altid er begrænset til. Rettet ved at omskrive referenceCheck til at bekræfte den SAMME identitet (stadig hentet fra answerKey.expected, ikke hardkodet uafhængigt af den) via konkret POSITIV-a stikprøve-substitution i stedet for den generiske sampler."
+    },
+    { "criterion": "hint-kvalitet", "severity": "ok", "note": "Hintet forklarer selve metoden (splitte via potensreglen, gange b på som tredje faktor) uden at afsløre det færdige udtryk." },
+    {
+      "criterion": "generel pædagogisk værdi",
+      "severity": "ok",
+      "note": "Ingen misconception-hook — acceptabelt her: dette er ét symbolsk omskrivningstrin med én korrekt form, ikke et numerisk facit med en tydelig specifik alternativ fejlværdi."
+    }
+  ],
+  "mathVerificationSnapshot": { "passed": true, "samplesChecked": 83, "hasIndependentReferenceCheck": true, "boundaryCasesChecked": 2, "mathVerificationStatus": "verified" },
+  "verdict": "approve",
+  "summary": "Et todelt notations/verifikations-fund rettet under denne gennemgang: en ren syntaksfejl (parentes i stedet for klammer) afdækkede et dybereliggende domæneproblem i selve verifikationsmetoden (den generiske sampler tester et domæne, identiteten ikke gælder i). Løsningen var ikke at svække kontrollen, men at gøre den domænekorrekt — stadig en ægte anden kilde, nu bare med de rigtige stikprøvepunkter.",
+  "knownLimitations": [
+    "Tester kun ÉT trin af beviset (potensregel-split + fælles-faktor-division), ikke den fulde afsluttende logaritme-isolation af T — samme kendte begrænsning som linear-function.two-point-formula-proof.v1 dokumenterer af samme grund: den fulde sammenhængende udledning gennemgås i buildExplanationDa, men kan ikke gradres automatisk som ét samlet 'bevis'."
+  ],
+  "reviewedAt": "2026-12-05T00:00:00.000Z"
+}

@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "familyId": "exponential-function.initial-value-from-point.v1",
+  "generatorVersion": "exponential-function-initial-value-v1",
+  "contentHash": "ed575ba2ef7cf95b3e729cd72e8728d0dc01821bc4c7668bf8323b9d39d994c5",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": ["HF-MAT-C-11-10"],
+  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
+  "reviewer": { "kind": "claude_code_session", "model": "claude-sonnet-5" },
+  "findings": [
+    {
+      "criterion": "manuskript-sammenhæng",
+      "severity": "ok",
+      "note": "boundaryParams dækker manuskriptets eget (3,864)/a=1,2→b=500-eksempel ordret, samt den aftagende a=0,5-model manuskriptet nævner til sidst."
+    },
+    { "criterion": "dansk sprogkvalitet", "severity": "ok", "note": "Klar dansk, konsekvent 'a opløftet i N'-formulering i hints." },
+    {
+      "criterion": "notation",
+      "severity": "blocking",
+      "status": "fixed_during_review",
+      "note": "RETTET under denne gennemgang (contentHash ovenfor er af den RETTEDE kode): referenceCheck byggede eksponenten som bart '^${params.x1}' uden klammer, hvilket fejler for negativ x1 (bekræftet: 24 af 83 stikprøver fejlede uafhængig verifikation, alle med negativ x1). Rettet ved at klamme eksponenten: '^{${params.x1}}'."
+    },
+    { "criterion": "hint-kvalitet", "severity": "ok", "note": "Hintet beskriver metoden (beregn a^x1, dividér derefter) uden at afsløre b." },
+    {
+      "criterion": "generel pædagogisk værdi",
+      "severity": "ok",
+      "note": "Ingen misconception-hook (hasMisconceptionHook:false) — acceptabelt her: dette er en enkelt, relativt mekanisk division uden en tydelig specifik alternativ facitværdi, eleven typisk ville lande på i stedet."
+    }
+  ],
+  "mathVerificationSnapshot": { "passed": true, "samplesChecked": 83, "hasIndependentReferenceCheck": true, "boundaryCasesChecked": 2, "mathVerificationStatus": "verified" },
+  "verdict": "approve",
+  "summary": "Ét reelt fund rettet under denne gennemgang: samme klamme-mangel-mønster i referenceCheck's eksponent som graph-construct.v1, fundet og rettet samme måde.",
+  "knownLimitations": [
+    "Ingen misconception-hook — en forkert mellemregning (fx forkert divisionsretning) får kun generisk 'forkert'-feedback, ikke en specifik forklaring."
+  ],
+  "reviewedAt": "2026-12-05T00:00:00.000Z"
+}

@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "familyId": "exponential-function.evaluate.v1",
+  "generatorVersion": "exponential-function-evaluate-v1",
+  "contentHash": "0f76c956c68cc3c8c6b4fa457eab54124c433971d33b34c6ed20eac004cdccc9",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": ["HF-MAT-C-11-06"],
+  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
+  "reviewer": { "kind": "claude_code_session", "model": "claude-sonnet-5" },
+  "findings": [
+    {
+      "criterion": "manuskript-sammenhæng",
+      "severity": "ok",
+      "note": "Directly parallels manuskriptets eget 2.000 kr./5 %/f(3)-eksempel (beregn potensen FØRST, gang derefter med b) og dækker begge retninger (voksende/aftagende, jf. manuskriptets 10.000 kr.-maskine-eksempel)."
+    },
+    { "criterion": "dansk sprogkvalitet", "severity": "ok", "note": "Konsekvent 'kr.'-enhed i prompt og forklaring, matcher manuskriptets eget krav om at fortolke resultatet med den rigtige enhed." },
+    { "criterion": "notation", "severity": "ok", "note": "Ingen rå float-lækager i 83 kontrollerede eksempler." },
+    {
+      "criterion": "hint-kvalitet",
+      "severity": "ok",
+      "note": "Hintet understreger eksplicit 'x som EKSPONENT' — den specifikke fejl manuskriptet selv kalder ud (at gange b·a·x i stedet for b·a^x)."
+    },
+    { "criterion": "generel pædagogisk værdi", "severity": "ok", "note": "ExpressionField-parallellen til buildPromptDa/hints er konsistent; beregningsrækkefølgen vises trinvist i explanationDa (potens FØRST, derefter gang)." }
+  ],
+  "mathVerificationSnapshot": { "passed": true, "samplesChecked": 83, "hasIndependentReferenceCheck": true, "boundaryCasesChecked": 2, "mathVerificationStatus": "verified" },
+  "verdict": "approve",
+  "summary": "Ren familie uden fund, der krævede rettelse. God parallel til manuskriptets rente-eksempel, inklusive den specifikke b·a·x-fejltype.",
+  "knownLimitations": [
+    "x er altid et positivt helt tal i [1,4] — f(0) og negative x-værdier afprøves ikke her (dækket af graph-construct.v1 og initial-value-from-point.v1)."
+  ],
+  "reviewedAt": "2026-12-05T00:00:00.000Z"
+}

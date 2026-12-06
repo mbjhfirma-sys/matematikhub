@@ -35,10 +35,59 @@ already complete this way; 09-02 seeded via its own one-off script,
 `seed-chapter09-02-manual.ts`); `formula-rearrange.isolate-fraction.v1`/`.isolate-power-root.v1`
 (chapter 06) each grew from 2 to 4 templates, narrowing (not eliminating) Known Limitations
 Backlog item 7, both re-reviewed and re-approved. See the ledger's own matching entry for detail.
-Platform total: 94/287 functionally ready (up from 66/287). Still ahead per that same directive:
-chapters 11, 12, 13, then the remaining chapters, plus incremental educational-quality work
-(MathText fractions/roots, animations, synchronized representations) woven in throughout — not
-yet started this pass.
+Platform total at that point: 94/287 functionally ready (up from 66/287).
+
+Immediately following, same session, per that same "CONTINUED CURRICULUM DEVELOPMENT" directive's
+own Priority 2 — **chapter 11 (Eksponentielle funktioner) is now fully complete: 21/21 context,
+21/21 approved family, 21/21 functionally ready.** 13 new families built (reuse investigated first
+per the directive's own instruction — chapter 11's own math is genuinely multiplicative/exponential
+throughout, not a close enough match to reuse chapter 10's additive linear-function families or
+chapter 08's rente-vocabulary-hardwired interest families verbatim, so new families were the
+correct call, confirmed before building rather than assumed), covering all 21 lessons' real
+manuscript-derived abilities (fremskrivningsfaktor↔vækstrate conversion, monotonicity
+classification, function evaluation, value tables, graph construction with negative x, factor/
+begyndelsesværdi/full-forskrift from two points, growth over a multi-unit interval, doubling/
+halving constants across all three of their own concept/graphical/formula facets, the doubling/
+halving-formula derivation proof, and model construction from a text context). **Found and fixed
+9 genuine math-verification bugs across 9 of the 13 families during the mandatory
+`verifyFamilyMathematics` gate**, none of which were errors in the underlying mathematics or
+pedagogy itself — all were bugs in how a `referenceCheck`/display string was built:
+- **The compute-engine LaTeX parser rejects `^(...)` outright for ANY exponent group, regardless
+  of sign** (confirmed directly against the parser: even `2^(2)` is invalid, not just negative
+  cases) — several families built an exponent via `${base}^${exponent}` or substituted a
+  parenthesized value into a `^x` template; fixed by using `^{...}` (braces) everywhere a computed
+  exponent is fed to `evaluateNumericExpression`/`verifyNumericExpressionValue`.
+- **Bare `log(...)` is not recognized as a function by that same parser** — with no backslash, it
+  parses as three implicitly-multiplied one-letter variables (l·o·g), which then cancel out of a
+  `log(a)/log(b)` ratio entirely, silently validating a wrong-by-a-wide-margin recomputation
+  against the real answer (confirmed: `doubling-constant.v1`/`halving-constant.v1`'s own
+  `referenceCheck` had been comparing the correct T2/T½ against literal nonsense, undetected,
+  because the "independent" check itself never actually computed a logarithm). Fixed with `\log`.
+- **`doubling-halving-proof.v1`'s referenceCheck used the GENERIC symbolic-equivalence sampler for
+  an identity that only holds for POSITIVE real `a`** — that sampler's own test grid assigns
+  negative values to every variable including `a`, and `a^(x+t)` genuinely diverges from
+  `a^x·a^t` there via complex branch-cut behavior (confirmed: real, non-floating-point-noise
+  differences at a=-1 and a=-2) — a false "not equivalent" for a domain no valid
+  fremskrivningsfaktor is ever in anyway. Fixed by checking the same identity at concrete
+  POSITIVE-a sample points instead of the domain-unaware generic sampler.
+- Two display-text bugs (a raw JS decimal point/unrounded float leaking into Danish prose when an
+  uncurated boundary value wasn't a "clean" number; a dangling grammatically-incomplete hint
+  sentence for one template's edge case) and one boundaryParams value that violated the family's
+  own declared widget constraint (`graph-construct.v1`'s second deliberate boundary case computed
+  a target y-coordinate outside the point-placement board's own viewBounds).
+All 13 families then reviewed via the free Claude-Code-review path and approved against
+production; all 21 lessons' widgets wired in `dynamic-widget-kinds.ts`
+(`"numeric"`/`"expression"`/`"point-placement"`, following established precedent exactly — no new
+widget kind needed, including for the one `CategoricalField` family, same `"numeric"`-widget
+precedent chapter 10's own `classify-monotonicity.v1` already set); real worked-example +
+reasoning-check content seeded for all 21 lessons, each drawn directly from that lesson's own
+manuscript numbers (`seed-chapter11-lessons.ts`); a dedicated `tests/chapter11-exponential-
+functions.test.ts` added (51 new tests) as permanent regression coverage for both the content
+itself and the specific bug classes found above, so `npm test` alone now catches a regression
+without needing a manual `verifyFamilyMathematics` script re-run. Platform total: 115/287
+functionally ready (up from 94/287). Still ahead per the standing directive: chapters 12, 13, then
+the remaining chapters, plus the incremental educational-quality work (MathText fractions/roots,
+animations, synchronized representations) woven in throughout — not yet started.
 
 Earlier, per a prior **"CONTINUED IMPLEMENTATION" directive — chapter 10 is now fully complete
 (18/18 functionally ready)**: completed HF-MAT-C-10-02/03/05
@@ -88,14 +137,17 @@ resume safely. Go deeper only when investigating something a tail section refere
 
 ## Current verified state
 
-- **Tests**: 649/649 unit tests (`npm test`, +30 this session for the 11 new chapter-10 families —
-  the shared `checkFamily` harness extended to the 5 new DecimalField families, plus targeted
-  correctness/misconception tests for the 4 Categorical/Expression-answer ones that don't fit that
-  harness's type), clean `npx tsc --noEmit`, clean `npm run lint`, clean `npm run build`. Full
-  isolated-branch e2e suite: 87/91 on the first full run after the
-  `GeneratedExpressionExercise.tsx`/`dynamic-lesson-widgets.ts` shared-architecture changes, all 4
-  failures confirmed non-reproducing on an immediate isolated re-run (7/7 passed — see item 2
-  below for the 2 that are new, now-documented flakes).
+- **Tests**: 700/700 unit tests (`npm test`; +51 this session for the 13 new chapter-11 families —
+  the shared `checkFamily` harness (locally duplicated per this repo's own established convention,
+  not a shared import) extended to the 8 new DecimalField families, plus targeted correctness/
+  misconception tests for the 5 Categorical/Expression/Point-answer ones that don't fit that
+  harness's type, including a dedicated test pinning the exact `^(...)`-vs-`^{...}` and bare-`log`
+  math-verification bugs found and fixed this session), clean `npx tsc --noEmit`, clean
+  `npm run lint` (2 pre-existing errors remain, both in gitignored `.tmp/` scratch scripts from
+  earlier this session, unrelated to any committed change), clean `npm run build`. Full isolated-
+  branch e2e suite re-run after chapter 11's widget-wiring/content-seeding: **91/91 passed, zero
+  flakes** (16.1 minutes) — a fully clean run, no new failures and none of the previously-
+  documented load-dependent flakes recurred this time either.
 - **Database migrations**: `0030_swift_loners.sql` is the latest, applied to **both** production
   and the isolated test branch. Purely additive (one new table, two FK constraints).
 - **Curriculum coverage** (real pipeline stage, not the `lessons.status` visibility flag — see
@@ -117,6 +169,12 @@ resume safely. Go deeper only when investigating something a tail section refere
   | 12 Logaritmer | 0/6 | 24 Supplerende stof | 0/8 |
 
   **Total: 60/287 published, 1 awaiting review, 226 unprocessed, 0 draft, 0 validation_failed.**
+  (This "published" legacy pipeline-stage table is unchanged by chapter 11's completion — see the
+  very next paragraph for why: `getLessonPipelineStage` cannot recognize a dynamic-family-only
+  lesson, the same documented blind spot chapters 07/08 already hit. Chapter 11 is now 21/21
+  **functionally ready** despite still showing 0/21 here. Re-run
+  `tools/curriculum-pipeline/status-report.ts` for current numbers rather than trusting this
+  static table over time.)
 
   **Important: "published" here is pipeline stage (real, approved exercise content blocks exist),
   which is NOT the same axis as "Priority G migrated".** Chapters 05–06 show as fully published
@@ -142,25 +200,25 @@ resume safely. Go deeper only when investigating something a tail section refere
   for the 226 "unprocessed" lessons platform-wide is lesson-context authorship + new families +
   first-time content generation, not filler conversion.
 - **Lesson-context coverage** (a separate, code-only axis from the table above —
-  `tools/curriculum-pipeline/check-lesson-contexts.ts`): **105/287** lessons have an authored
-  `ExerciseLessonContext` record. Chapters 01-10 fully covered; chapter 17 at 7/20 (intro +
-  unit-circle sub-unit); 17-08 through 17-20 and chapters 11-16/18-24 remain.
+  `tools/curriculum-pipeline/check-lesson-contexts.ts`): **126/287** lessons have an authored
+  `ExerciseLessonContext` record. Chapters 01-11 fully covered; chapter 17 at 7/20 (intro +
+  unit-circle sub-unit); 17-08 through 17-20 and chapters 12-16/18-24 remain.
   **Regenerate `tools/curriculum-pipeline/coverage-report.ts` for the real, current numbers rather
   than trusting any of these — it now reports `hasDynamicWidgetWired` and a derived
   `isFunctionallyReady` per lesson (worked example + reasoning check + real practice, via either
   the legacy "published" pipeline stage or a live dynamic-family widget) alongside the legacy
   `pipelineStage`, since the two can legitimately disagree** (confirmed: `getLessonPipelineStage`
   never recognizes a dynamic-family-only lesson as "published" — no DB row backs that synthesized
-  step). Last run this session: **95/287 approved family, 60/287 published (legacy), 94/287
-  functionally ready.** **Chapters 07, 08, 09 and 10 are now fully (or near-fully) complete**:
+  step). Last run this session: **116/287 approved family, 60/287 published (legacy), 115/287
+  functionally ready.** **Chapters 07 through 11 are now fully (or near-fully) complete**:
   07=10/10, 08=10/10, 09=12/13 (HF-MAT-C-09-02 is the one honest exception — a concept lesson with
   a teaching activity, not an exercise family, so it has real content but no independent-practice
-  mechanism to count as "functionally ready", by design — see the ledger), 10=18/18. Chapters
-  01-06 are already at 9/13-7/7 (chapter 05's 9/13 and 09's one exception are the only two
-  "not 100%" cells among chapters 01-10, both honest structural gaps, not oversights — see "Known
-  open defects" below). **Chapters 01-10 are therefore the solid, reusable foundation — the next
-  curriculum-expansion target per the standing directive is chapters 11, 12, 13, then the
-  remaining chapters (14-24, and 17-08 through 17-20)**, per "Exact next tasks" below.
+  mechanism to count as "functionally ready", by design — see the ledger), 10=18/18, **11=21/21**.
+  Chapters 01-06 are already at 9/13-7/7 (chapter 05's 9/13 and 09's one exception are the only two
+  "not 100%" cells among chapters 01-11, both honest structural gaps, not oversights — see "Known
+  open defects" below). **Chapters 01-11 are therefore the solid, reusable foundation — the next
+  curriculum-expansion target per the standing directive is chapters 12, 13, then the remaining
+  chapters (14-24, and 17-08 through 17-20)**, per "Exact next tasks" below.
 
 ## Safety requirements (do not relearn these the hard way)
 
@@ -237,29 +295,42 @@ For anything not listed here, grep the ledger's section headers (`grep -n "^#" d
 
 ## Exact next tasks, in priority order
 
-**Chapters 01-10 are now the solid, reusable foundation — 01-04/06=7/7 or 6/6, 05=9/13 (2 honest
-backlog gaps, see below), 07-08=10/10, 09=12/13 (one honest exception, HF-MAT-C-09-02), 10=18/18.**
-Standing directive ("CONTINUED CURRICULUM DEVELOPMENT") priority order from here:
+**Chapters 01-11 are now the solid, reusable foundation — 01-04/06=7/7 or 6/6, 05=9/13 (2 honest
+backlog gaps, see below), 07-08=10/10, 09=12/13 (one honest exception, HF-MAT-C-09-02), 10=18/18,
+11=21/21.** Standing directive ("CONTINUED CURRICULUM DEVELOPMENT") priority order from here:
 
-1. **Chapters 11, 12, 13, then the remaining chapters (14-24, and 17-08 through 17-20).** Read
-   each lesson's real `manuskrift`/`laeringsmaal` in `tools/data/hf-matematik-c-287.json` directly
-   — don't invent content. Group by shared mathematical capability and REUSE before building new
-   families (per the directive's own explicit instruction) — chapter 11 (Eksponentielle
-   funktioner, 21 lessons) likely reuses much of chapter 10's own linear-function family shapes
-   (slope/intercept/intersection/model-from-context analogues, now a proven pattern across 18
-   lessons) and the exponential-specific families chapter 08 (Rentesregning) already built
-   (`interest-formula.*`, `interest-rate.*` — exponential growth IS compound interest's own
-   underlying math). Chapters 14/15/16/18 (geometry, 39 lessons combined) can reuse
-   `TriangleBoard`/`MathBoard` directly. Same proven pattern: lesson context → approved family
-   (reuse or build) → seed a real worked example + reasoning check with
+1. **Chapters 12, 13, then the remaining chapters (14-24, and 17-08 through 17-20).** Read each
+   lesson's real `manuskrift`/`laeringsmaal` in `tools/data/hf-matematik-c-287.json` directly —
+   don't invent content. Group by shared mathematical capability and REUSE before building new
+   families (per the directive's own explicit instruction) — chapter 12 (Logaritmer, 6 lessons)
+   should reuse chapter 11's own exponential-function families and the `\log`/brace-exponent
+   LaTeX-syntax lessons just learned (see the chapter-11 entry above for the exact gotchas: bare
+   `log(...)` silently cancels out of a ratio instead of computing a logarithm; `^(...)` is
+   rejected outright by the compute-engine parser regardless of sign, only `^{...}` is accepted) —
+   logarithms are the direct inverse of the exponential-equation-solving chapter 11 already
+   covers, so investigate reuse-via-extension before any new family. Chapter 13 (Regression og
+   matematisk modellering, 13 lessons) likely reuses linear/exponential model-from-context shapes
+   from chapters 10/11 plus a genuinely new regression-fitting family. Chapters 14/15/16/18
+   (geometry, 39 lessons combined) can reuse `TriangleBoard`/`MathBoard` directly. Same proven
+   pattern: lesson context → approved family (reuse or build) → run the family through
+   `verifyFamilyMathematics` directly (`.tmp/`-scratch diagnostic script, or
+   `dump-review-input.ts`) BEFORE writing a review, now that this session found 9 real
+   math-verification bugs hiding behind a surface-plausible family in chapter 11 alone (most
+   newly-introduced by this chapter's own exponent/logarithm expression syntax, not generic
+   mistakes — re-read that gotcha list above before writing a new family's `referenceCheck`) → get
+   it reviewed/approved → seed a real worked example + reasoning check with
    `runFreshLessonSeedBatch`/`LessonFix` (migration-engine.ts — check each lesson's own CURRENT
    blocks directly first, never assume "video-only"; HF-MAT-C-09-02's own compatibleFamilyIds
    pointing at a teaching activity rather than a family, and HF-MAT-C-10-09's pre-existing
    completion on a legacy block, are both real examples this session hit of why) → wire the widget
    in `dynamic-widget-kinds.ts` (not `dynamic-lesson-widgets.ts` directly — that file now derives
-   from the kinds module). `tools/curriculum-pipeline/migrate-batch-g*.ts` (the OLDER
-   convert-existing-filler mode) only applies where generic filler genuinely still exists —
-   confirmed none does outside chapters 01–09.
+   from the kinds module) → add a dedicated `tests/chapterNN-*.test.ts` extending the
+   locally-duplicated `checkFamily` harness (this repo's own established convention — see
+   `tests/chapter11-exponential-functions.test.ts` for the most recent example), not just the
+   math-verification script, so `npm test` alone catches a future regression.
+   `tools/curriculum-pipeline/migrate-batch-g*.ts` (the OLDER convert-existing-filler mode) only
+   applies where generic filler genuinely still exists — confirmed none does outside chapters
+   01–09.
 2. **Educational-quality work, woven in throughout curriculum expansion per the standing
    directive's own priority 3** (not a separate later phase): extend `MathText.tsx` for structured
    fractions/roots/subscripts/aligned equations (still only handles caret-exponent notation, no

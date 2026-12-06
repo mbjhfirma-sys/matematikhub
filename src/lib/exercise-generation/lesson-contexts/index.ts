@@ -97,6 +97,27 @@ import ctx_hf_mat_c_10_15 from "./hf-mat-c-10-15";
 import ctx_hf_mat_c_10_16 from "./hf-mat-c-10-16";
 import ctx_hf_mat_c_10_17 from "./hf-mat-c-10-17";
 import ctx_hf_mat_c_10_18 from "./hf-mat-c-10-18";
+import ctx_hf_mat_c_11_01 from "./hf-mat-c-11-01";
+import ctx_hf_mat_c_11_02 from "./hf-mat-c-11-02";
+import ctx_hf_mat_c_11_03 from "./hf-mat-c-11-03";
+import ctx_hf_mat_c_11_04 from "./hf-mat-c-11-04";
+import ctx_hf_mat_c_11_05 from "./hf-mat-c-11-05";
+import ctx_hf_mat_c_11_06 from "./hf-mat-c-11-06";
+import ctx_hf_mat_c_11_07 from "./hf-mat-c-11-07";
+import ctx_hf_mat_c_11_08 from "./hf-mat-c-11-08";
+import ctx_hf_mat_c_11_09 from "./hf-mat-c-11-09";
+import ctx_hf_mat_c_11_10 from "./hf-mat-c-11-10";
+import ctx_hf_mat_c_11_11 from "./hf-mat-c-11-11";
+import ctx_hf_mat_c_11_12 from "./hf-mat-c-11-12";
+import ctx_hf_mat_c_11_13 from "./hf-mat-c-11-13";
+import ctx_hf_mat_c_11_14 from "./hf-mat-c-11-14";
+import ctx_hf_mat_c_11_15 from "./hf-mat-c-11-15";
+import ctx_hf_mat_c_11_16 from "./hf-mat-c-11-16";
+import ctx_hf_mat_c_11_17 from "./hf-mat-c-11-17";
+import ctx_hf_mat_c_11_18 from "./hf-mat-c-11-18";
+import ctx_hf_mat_c_11_19 from "./hf-mat-c-11-19";
+import ctx_hf_mat_c_11_20 from "./hf-mat-c-11-20";
+import ctx_hf_mat_c_11_21 from "./hf-mat-c-11-21";
 import ctx_hf_mat_c_17_01 from "./hf-mat-c-17-01";
 import ctx_hf_mat_c_17_02 from "./hf-mat-c-17-02";
 import ctx_hf_mat_c_17_03 from "./hf-mat-c-17-03";
@@ -211,6 +232,27 @@ const LESSON_CONTEXTS: Record<string, ExerciseLessonContext> = {
   "HF-MAT-C-10-16": ctx_hf_mat_c_10_16,
   "HF-MAT-C-10-17": ctx_hf_mat_c_10_17,
   "HF-MAT-C-10-18": ctx_hf_mat_c_10_18,
+  "HF-MAT-C-11-01": ctx_hf_mat_c_11_01,
+  "HF-MAT-C-11-02": ctx_hf_mat_c_11_02,
+  "HF-MAT-C-11-03": ctx_hf_mat_c_11_03,
+  "HF-MAT-C-11-04": ctx_hf_mat_c_11_04,
+  "HF-MAT-C-11-05": ctx_hf_mat_c_11_05,
+  "HF-MAT-C-11-06": ctx_hf_mat_c_11_06,
+  "HF-MAT-C-11-07": ctx_hf_mat_c_11_07,
+  "HF-MAT-C-11-08": ctx_hf_mat_c_11_08,
+  "HF-MAT-C-11-09": ctx_hf_mat_c_11_09,
+  "HF-MAT-C-11-10": ctx_hf_mat_c_11_10,
+  "HF-MAT-C-11-11": ctx_hf_mat_c_11_11,
+  "HF-MAT-C-11-12": ctx_hf_mat_c_11_12,
+  "HF-MAT-C-11-13": ctx_hf_mat_c_11_13,
+  "HF-MAT-C-11-14": ctx_hf_mat_c_11_14,
+  "HF-MAT-C-11-15": ctx_hf_mat_c_11_15,
+  "HF-MAT-C-11-16": ctx_hf_mat_c_11_16,
+  "HF-MAT-C-11-17": ctx_hf_mat_c_11_17,
+  "HF-MAT-C-11-18": ctx_hf_mat_c_11_18,
+  "HF-MAT-C-11-19": ctx_hf_mat_c_11_19,
+  "HF-MAT-C-11-20": ctx_hf_mat_c_11_20,
+  "HF-MAT-C-11-21": ctx_hf_mat_c_11_21,
   "HF-MAT-C-17-01": ctx_hf_mat_c_17_01,
   "HF-MAT-C-17-02": ctx_hf_mat_c_17_02,
   "HF-MAT-C-17-03": ctx_hf_mat_c_17_03,

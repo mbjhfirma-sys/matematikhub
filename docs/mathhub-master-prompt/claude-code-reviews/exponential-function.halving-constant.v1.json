@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "familyId": "exponential-function.halving-constant.v1",
+  "generatorVersion": "exponential-function-halving-constant-v1",
+  "contentHash": "7f299ccaa9f231041680154dce84f699701b39544d07a7f2894e750b07c51e90",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": ["HF-MAT-C-11-16", "HF-MAT-C-11-17", "HF-MAT-C-11-18"],
+  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
+  "reviewer": { "kind": "claude_code_session", "model": "claude-sonnet-5" },
+  "findings": [
+    {
+      "criterion": "manuskript-sammenhæng",
+      "severity": "ok",
+      "note": "'from-values'-skabelonen matcher manuskriptets eget 160mg-halveres-hver-4.-time-eksempel (tre punkter, to konsistente halverings-intervaller); 'formula'-skabelonen matcher den efterfølgende log(0,5)/log(a)-udledning. Mirror-familien til doubling-constant.v1, med samme design-rationale (to skabeloner, ikke tre)."
+    },
+    {
+      "criterion": "dansk sprogkvalitet",
+      "severity": "blocking",
+      "status": "fixed_during_review",
+      "note": "RETTET under denne gennemgang (contentHash ovenfor er af den RETTEDE kode): samme dobbelt-minustegn-fejl som doubling-constant.v1 ('T₁ᵤ₂ = 0 − -2' for negativ x0) — rettet med samme parentes-om-negativt-tal-konvention."
+    },
+    {
+      "criterion": "notation",
+      "severity": "blocking",
+      "status": "fixed_during_review",
+      "note": "RETTET under denne gennemgang: samme bar-'log'-fejl som doubling-constant.v1 — referenceCheck's 'formula'-skabelon sendte 'log(0,5)/log(a)' som bar streng, hvilket parses som implicit-multiplicerede enkeltbogstav-variable, der går ud af forholdet uden at beregne en reel logaritme (bekræftet: 'log(0,5)/log(0,65)' evaluerede tavst til det meningsløse 0,5/0,65≈0,77 i stedet for den reelle log-ratio ≈1,61). Rettet ved at bruge '\\\\log' (LaTeX-formen)."
+    },
+    { "criterion": "hint-kvalitet", "severity": "ok", "note": "Begge skabeloners hints beskriver metoden uden at afsløre facit." },
+    {
+      "criterion": "generel pædagogisk værdi",
+      "severity": "ok",
+      "note": "Misconception-hook ('from-values') målretter specifikt y-differens forvekslet med x-afstand, mirror af doubling-constant.v1's egen hook."
+    }
+  ],
+  "mathVerificationSnapshot": { "passed": true, "samplesChecked": 245, "hasIndependentReferenceCheck": true, "boundaryCasesChecked": 2, "mathVerificationStatus": "verified" },
+  "verdict": "approve",
+  "summary": "To reelle fund rettet under denne gennemgang, identiske i art med doubling-constant.v1 (samme kodemønster, samme to fejl): en notations-fejl i negative x-visninger og en alvorlig 'log'-syntaksfejl i referenceCheck, der havde gjort HELE 'formula'-skabelonens uafhængige verifikation meningsløs. Begge rettet og reverificeret rent over alle 3 understøttede lektioner (245 stikprøver).",
+  "knownLimitations": [
+    "'from-values'-skabelonen viser altid PRÆCIS to konsistente halverings-intervaller — aldrig et inkonsistent sæt. Matcher lektionens eget læringsmål, men betyder, at denne familie ikke selv træner 'er dette overhovedet en eksponentiel udvikling'."
+  ],
+  "reviewedAt": "2026-12-05T00:00:00.000Z"
+}
