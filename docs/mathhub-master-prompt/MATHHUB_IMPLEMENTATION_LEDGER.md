@@ -5747,3 +5747,40 @@ Next: per the "MATHHUB — FUTURE CURRICULUM READINESS" directive, pivot to rese
 Danish HF/STX Math B and Math A curricula and auditing the existing architecture against the
 requested reusable-pipeline capability list, before continuing into chapter 18 (Konstruktion af
 vilkårlige trekanter, 11 lessons) and the remaining chapters (19-24).
+
+## "MATHHUB — FUTURE CURRICULUM READINESS" — research + architecture audit complete, no
+## manuscripts fabricated
+
+Per the explicit instruction not to fabricate Math B/A manuscripts or author speculative content:
+fetched the real official source directly (`Bilag 15A, Matematik B – toårig hf, august 2024`,
+uvm.dk) and read its full kernestof rather than summarizing from memory. Confirmed Math A has no
+dedicated HF document at all (Bekendtgørelse nr. 711 covers only stx/hhx) — an HF student doing
+A-niveau takes it as enkeltfag/SOF on top of B, under the STX Matematik A curriculum this
+project's own earlier-session research (`research_notes/STX matematik curriculum roadmap/
+a-niveau.md`) already covers in full, so that existing research was reused rather than re-fetched.
+
+Audited the real architecture (not assumed) against the directive's own reusable-pipeline
+capability list — full table in `docs/mathhub-master-prompt/MATHHUB_B_A_CURRICULUM_READINESS.md`.
+Headline: most of the requested capabilities already exist and are mature (bulk import, structured
+lesson definitions, configurable exercise generators, shared verification/misconception detection,
+batch review/publish). Two were genuine gaps: automatic manuscript-content extraction is a
+deliberately UNmechanized step (by the existing code's own design — `write-lesson-contexts.ts`'s
+own comment says automating it "would risk inventing teaching content"), and matching a new
+lesson's needs against existing math capabilities had no tooling at all — every `requiredConcepts`
+tag (mandatory on all 153 registered families) was write-only, never read back anywhere, confirmed
+by grep.
+
+Closed the second gap with one small, non-speculative script: `tools/curriculum-pipeline/
+capability-index.ts` — indexes existing per-family metadata only, no new authoring work, no schema
+change. Default run regenerates `docs/mathhub-master-prompt/capability-index.json`; `--search
+<term>` mode answers "does a family already cover concept X?" in seconds. Verified both directions
+before relying on it: searching `vektor`/`cirkel`/`differential` correctly return zero matches
+(genuine, expected gaps for B/A topics not yet built), while `tangens`/`trekant`/`regression`
+correctly surface the real existing families.
+
+**Verified**: tsc clean (no test/build/e2e re-run needed — a read-only indexing script over
+already-registered families, no runtime behavior change to anything a test could regress).
+
+Next: use `capability-index.ts --search` at the start of chapter 18 (Konstruktion af vilkårlige
+trekanter, 11 lessons — itself part of both Math C's own curriculum and Math B's kernestof per the
+research above) as the first real benchmark of this tool, then continue through chapters 18-24.

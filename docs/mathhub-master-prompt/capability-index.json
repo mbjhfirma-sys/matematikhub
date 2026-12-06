@@ -1,0 +1,2768 @@
+[
+  {
+    "familyId": "algebra-basics.combine-like-terms.v1",
+    "generatorVersion": "algebra-reduce-v1",
+    "supportedLessonCodes": [
+      "HF-MAT-C-04-03"
+    ],
+    "requiredConcepts": [
+      "ens-led",
+      "reduktion"
+    ],
+    "pedagogicalPurpose": [
+      "mathematical_construction"
+    ],
+    "initialStage": "answer",
+    "hasReferenceCheck": true,
+    "hasMisconceptionFeedback": false,
+    "hasBoundaryParams": false
+  },
+  {
+    "familyId": "algebra-basics.identify-terms.v1",
+    "generatorVersion": "algebra-basics-identify-terms-v1",
+    "supportedLessonCodes": [
+      "HF-MAT-C-04-02"
+    ],
+    "requiredConcepts": [
+      "led",
+      "koefficient",
+      "konstant-led"
+    ],
+    "pedagogicalPurpose": [
+      "mathematical_reasoning"
+    ],
+    "initialStage": "answer",
+    "hasReferenceCheck": true,
+    "hasMisconceptionFeedback": false,
+    "hasBoundaryParams": false
+  },
+  {
+    "familyId": "algebra-basics.substitute-value.v1",
+    "generatorVersion": "algebra-basics-substitute-value-v1",
+    "supportedLessonCodes": [
+      "HF-MAT-C-04-07"
+    ],
+    "requiredConcepts": [
+      "indsaettelse-af-tal",
+      "negative-tal-i-parentes"
+    ],
+    "pedagogicalPurpose": [
+      "independent_practice"
+    ],
+    "initialStage": "answer",
+    "hasReferenceCheck": true,
+    "hasMisconceptionFeedback": false,
+    "hasBoundaryParams": false
+  },
+  {
+    "familyId": "algebra-basics.variable-meaning.v1",
+    "generatorVersion": "algebra-basics-variable-meaning-v1",
+    "supportedLessonCodes": [
+      "HF-MAT-C-04-01"
+    ],
+    "requiredConcepts": [
+      "variabel",
+      "indsaettelse"
+    ],
+    "pedagogicalPurpose": [
+      "real_world_application"
+    ],
+    "initialStage": "answer",
+    "hasReferenceCheck": true,
+    "hasMisconceptionFeedback": false,
+    "hasBoundaryParams": false
+  },
+  {
+    "familyId": "algebra-expand.binomial-product.v1",
+    "generatorVersion": "algebra-expand-v1",
+    "supportedLessonCodes": [
+      "HF-MAT-C-04-06"
+    ],
+    "requiredConcepts": [
+      "multiplikation-af-parenteser",
+      "arealmodel"
+    ],
+    "pedagogicalPurpose": [
+      "mathematical_construction"
+    ],
+    "initialStage": "answer",
+    "hasReferenceCheck": true,
+    "hasMisconceptionFeedback": false,
+    "hasBoundaryParams": false
+  },
+  {
+    "familyId": "algebra-expand.distribute.v1",
+    "generatorVersion": "algebra-expand-v1",
+    "supportedLessonCodes": [
+      "HF-MAT-C-04-04"
+    ],
+    "requiredConcepts": [
+      "distributiv-lov",
+      "multiplikation-ind-i-parentes"
+    ],
+    "pedagogicalPurpose": [
+      "mathematical_construction"
+    ],
+    "initialStage": "answer",
+    "hasReferenceCheck": true,
+    "hasMisconceptionFeedback": false,
+    "hasBoundaryParams": false
+  },
+  {
+    "familyId": "algebra-expand.negative-sign.v1",
+    "generatorVersion": "algebra-expand-v1",
+    "supportedLessonCodes": [
+      "HF-MAT-C-04-05"
+    ],
+    "requiredConcepts": [
+      "minus-foran-parentes",
+      "fortegnsskift"
+    ],
+    "pedagogicalPurpose": [
+      "mathematical_construction"
+    ],
+    "initialStage": "answer",
+    "hasReferenceCheck": true,
+    "hasMisconceptionFeedback": false,
+    "hasBoundaryParams": false
+  },
+  {
+    "familyId": "angle-basics.classify.v1",
+    "generatorVersion": "angle-basics-classify-v1",
+    "supportedLessonCodes": [
+      "HF-MAT-C-14-02"
+    ],
+    "requiredConcepts": [
+      "spids-ret-stump-lige-vinkel"
+    ],
+    "pedagogicalPurpose": [
+      "independent_practice"
+    ],
+    "initialStage": "answer",
+    "hasReferenceCheck": true,
+    "hasMisconceptionFeedback": false,
+    "hasBoundaryParams": true
+  },
+  {
+    "familyId": "basic-arithmetic.four-operations.v1",
+    "generatorVersion": "basic-arithmetic-v1",
+    "supportedLessonCodes": [
+      "HF-MAT-C-01-03"
+    ],
+    "requiredConcepts": [
+      "de-fire-regningsarter",
+      "modsatte-regningsarter"
+    ],
+    "pedagogicalPurpose": [
+      "independent_practice"
+    ],
+    "initialStage": "answer",
+    "hasReferenceCheck": true,
+    "hasMisconceptionFeedback": false,
+    "hasBoundaryParams": false
+  },
+  {
+    "familyId": "circle-basics.area-and-circumference.v1",
+    "generatorVersion": "circle-basics-area-and-circumference-v1",
+    "supportedLessonCodes": [
+      "HF-MAT-C-14-13"
+    ],
+    "requiredConcepts": [
+      "cirklens-areal",
+      "cirklens-omkreds",
+      "radius-vs-diameter"
+    ],
+    "pedagogicalPurpose": [
+      "independent_practice"
+    ],
+    "initialStage": "answer",
+    "hasReferenceCheck": true,
+    "hasMisconceptionFeedback": false,
+    "hasBoundaryParams": true
+  },
+  {
+    "familyId": "coordinate-system.plot-point.v1",
+    "generatorVersion": "coordinate-system-plot-point-v1",
+    "supportedLessonCodes": [
+      "HF-MAT-C-09-04"
+    ],
+    "requiredConcepts": [
+      "koordinatsystemets-opbygning",
+      "koordinaternes-raekkefoelge"
+    ],
+    "pedagogicalPurpose": [
+      "mathematical_construction"
+    ],
+    "initialStage": "answer",
+    "hasReferenceCheck": false,
+    "hasMisconceptionFeedback": true,
+    "hasBoundaryParams": false
+  },
+  {
+    "familyId": "exponential-function.classify-monotonicity.v1",
+    "generatorVersion": "exponential-function-monotonicity-v1",
+    "supportedLessonCodes": [
+      "HF-MAT-C-11-04"
+    ],
+    "requiredConcepts": [
+      "voksende-aftagende-konstant-eksponentiel",
+      "fortegn-a-stoerre-eller-mindre-end-1"
+    ],
+    "pedagogicalPurpose": [
+      "independent_practice"
+    ],
+    "initialStage": "answer",
+    "hasReferenceCheck": true,
+    "hasMisconceptionFeedback": true,
+    "hasBoundaryParams": true
+  },
+  {
+    "familyId": "exponential-function.doubling-constant.v1",
+    "generatorVersion": "exponential-function-doubling-constant-v1",
+    "supportedLessonCodes": [
+      "HF-MAT-C-11-13",
+      "HF-MAT-C-11-14",
+      "HF-MAT-C-11-15"
+    ],
+    "requiredConcepts": [
+      "fordoblingskonstant-T2",
+      "T2-lig-log2-over-log-a"
+    ],
+    "pedagogicalPurpose": [
+      "guided_practice",
+      "mathematical_reasoning"
+    ],
+    "initialStage": "answer",
+    "hasReferenceCheck": true,
+    "hasMisconceptionFeedback": true,
+    "hasBoundaryParams": true
+  },
+  {
+    "familyId": "exponential-function.doubling-halving-proof.v1",
+    "generatorVersion": "exponential-function-doubling-halving-proof-v1",
+    "supportedLessonCodes": [
+      "HF-MAT-C-11-19"
+    ],
+    "requiredConcepts": [
+      "potensregel-split-eksponent-sum",
+      "faelles-faktor-divideres-vaek"
+    ],
+    "pedagogicalPurpose": [
+      "mathematical_reasoning"
+    ],
+    "initialStage": "answer",
+    "hasReferenceCheck": true,
+    "hasMisconceptionFeedback": false,
+    "hasBoundaryParams": true
+  },
+  {
+    "familyId": "exponential-function.equation-from-two-points.v1",
+    "generatorVersion": "exponential-function-equation-from-two-points-v1",
+    "supportedLessonCodes": [
+      "HF-MAT-C-11-11"
+    ],
+    "requiredConcepts": [
+      "bestem-a-saa-b-eksponentiel",
+      "fuld-eksponentiel-forskrift"
+    ],
+    "pedagogicalPurpose": [
+      "mathematical_construction",
+      "independent_practice"
+    ],
+    "initialStage": "answer",
+    "hasReferenceCheck": true,
+    "hasMisconceptionFeedback": false,
+    "hasBoundaryParams": true
+  },
+  {
+    "familyId": "exponential-function.evaluate.v1",
+    "generatorVersion": "exponential-function-evaluate-v1",
+    "supportedLessonCodes": [
+      "HF-MAT-C-11-06"
+    ],
+    "requiredConcepts": [
+      "indsaet-x-som-eksponent",
+      "beregn-potens-foerst"
+    ],
+    "pedagogicalPurpose": [
+      "independent_practice"
+    ],
+    "initialStage": "answer",
+    "hasReferenceCheck": true,
+    "hasMisconceptionFeedback": true,
+    "hasBoundaryParams": true
+  },
+  {
+    "familyId": "exponential-function.factor-from-two-points.v1",
+    "generatorVersion": "exponential-function-factor-from-two-points-v1",
+    "supportedLessonCodes": [
+      "HF-MAT-C-11-09"
+    ],
+    "requiredConcepts": [
+      "forhold-y-vaerdier-er-samlet-vaekst",
+      "n-te-rod-for-enheds-faktor"
+    ],
+    "pedagogicalPurpose": [
+      "independent_practice"
+    ],
+    "initialStage": "answer",
+    "hasReferenceCheck": true,
+    "hasMisconceptionFeedback": true,
+    "hasBoundaryParams": true
+  },
+  {
+    "familyId": "exponential-function.graph-construct.v1",
+    "generatorVersion": "exponential-function-graph-construct-v1",
+    "supportedLessonCodes": [
+      "HF-MAT-C-11-08"
+    ],
+    "requiredConcepts": [
+      "beregn-fra-forskrift-til-punkt-eksponentiel",
+      "graf-naermer-sig-x-aksen-uden-at-ramme-den"
+    ],
+    "pedagogicalPurpose": [
+      "mathematical_construction"
+    ],
+    "initialStage": "answer",
+    "hasReferenceCheck": true,
+    "hasMisconceptionFeedback": true,
+    "hasBoundaryParams": true
+  },
+  {
+    "familyId": "exponential-function.growth-factor.v1",
+    "generatorVersion": "exponential-function-growth-factor-v1",
+    "supportedLessonCodes": [
+      "HF-MAT-C-11-02",
+      "HF-MAT-C-11-05"
+    ],
+    "requiredConcepts": [
+      "fremskrivningsfaktor-a",
+      "a-lig-1-plus-r"
+    ],
+    "pedagogicalPurpose": [
+      "guided_practice"
+    ],
+    "initialStage": "answer",
+    "hasReferenceCheck": true,
+    "hasMisconceptionFeedback": true,
+    "hasBoundaryParams": true
+  },
+  {
+    "familyId": "exponential-function.growth-over-interval.v1",
+    "generatorVersion": "exponential-function-growth-over-interval-v1",
+    "supportedLessonCodes": [
+      "HF-MAT-C-11-12"
+    ],
+    "requiredConcepts": [
+      "samlet-vaekstrate-R-lig-a-i-deltax-minus-1"
+    ],
+    "pedagogicalPurpose": [
+      "mathematical_reasoning"
+    ],
+    "initialStage": "answer",
+    "hasReferenceCheck": true,
+    "hasMisconceptionFeedback": true,
+    "hasBoundaryParams": true
+  },
+  {
+    "familyId": "exponential-function.halving-constant.v1",
+    "generatorVersion": "exponential-function-halving-constant-v1",
+    "supportedLessonCodes": [
+      "HF-MAT-C-11-16",
+      "HF-MAT-C-11-17",
+      "HF-MAT-C-11-18"
+    ],
+    "requiredConcepts": [
+      "halveringskonstant-T-en-halv",
+      "T-en-halv-lig-log-en-halv-over-log-a"
+    ],
+    "pedagogicalPurpose": [
+      "guided_practice",
+      "mathematical_reasoning"
+    ],
+    "initialStage": "answer",
+    "hasReferenceCheck": true,
+    "hasMisconceptionFeedback": true,
+    "hasBoundaryParams": true
+  },
+  {
+    "familyId": "exponential-function.initial-value-from-point.v1",
+    "generatorVersion": "exponential-function-initial-value-v1",
+    "supportedLessonCodes": [
+      "HF-MAT-C-11-10"
+    ],
+    "requiredConcepts": [
+      "b-lig-y1-over-a-i-x1"
+    ],
+    "pedagogicalPurpose": [
+      "independent_practice"
+    ],
+    "initialStage": "answer",
+    "hasReferenceCheck": true,
+    "hasMisconceptionFeedback": false,
+    "hasBoundaryParams": true
+  },
+  {
+    "familyId": "exponential-function.model-from-context.v1",
+    "generatorVersion": "exponential-function-model-from-context-v1",
+    "supportedLessonCodes": [
+      "HF-MAT-C-11-20",
+      "HF-MAT-C-11-01",
+      "HF-MAT-C-11-03",
+      "HF-MAT-C-11-21"
+    ],
+    "requiredConcepts": [
+      "identificer-b-og-a-fra-tekst",
+      "fuld-eksponentiel-forskrift-fra-kontekst"
+    ],
+    "pedagogicalPurpose": [
+      "mathematical_construction",
+      "real_world_application"
+    ],
+    "initialStage": "answer",
+    "hasReferenceCheck": true,
+    "hasMisconceptionFeedback": true,
+    "hasBoundaryParams": true
+  },
+  {
+    "familyId": "exponential-function.table-complete.v1",
+    "generatorVersion": "exponential-function-table-complete-v1",
+    "supportedLessonCodes": [
+      "HF-MAT-C-11-07"
+    ],
+    "requiredConcepts": [
+      "gang-eller-dividér-med-a",
+      "forhold-konstant-ikke-forskel"
+    ],
+    "pedagogicalPurpose": [
+      "guided_practice"
+    ],
+    "initialStage": "answer",
+    "hasReferenceCheck": true,
+    "hasMisconceptionFeedback": true,
+    "hasBoundaryParams": true
+  },
+  {
+    "familyId": "formula-basics.identify-components.v1",
+    "generatorVersion": "formula-basics-v1",
+    "supportedLessonCodes": [
+      "HF-MAT-C-06-01"
+    ],
+    "requiredConcepts": [
+      "formel-som-generel-regel",
+      "bogstaver-repraesenterer-stoerrelser",
+      "indsaettelse-af-kendte-vaerdier"
+    ],
+    "pedagogicalPurpose": [
+      "guided_practice"
+    ],
+    "initialStage": "answer",
+    "hasReferenceCheck": true,
+    "hasMisconceptionFeedback": false,
+    "hasBoundaryParams": false
+  },
+  {
+    "familyId": "formula-basics.substitute.v1",
+    "generatorVersion": "formula-basics-v1",
+    "supportedLessonCodes": [
+      "HF-MAT-C-06-02"
+    ],
+    "requiredConcepts": [
+      "formel-med-brudden-koefficient",
+      "gange-en-halv-er-dividere-med-2"
+    ],
+    "pedagogicalPurpose": [
+      "guided_practice"
+    ],
+    "initialStage": "answer",
+    "hasReferenceCheck": true,
+    "hasMisconceptionFeedback": false,
+    "hasBoundaryParams": false
+  },
+  {
+    "familyId": "formula-model.from-text.v1",
+    "generatorVersion": "formula-model-v1",
+    "supportedLessonCodes": [
+      "HF-MAT-C-06-06",
+      "HF-MAT-C-10-01"
+    ],
+    "requiredConcepts": [
+      "find-startvaerdi",
+      "beskriv-aendring-pr-enhed",
+      "giv-bogstaver-tydelig-betydning"
+    ],
+    "pedagogicalPurpose": [
+      "mathematical_construction",
+      "real_world_application"
+    ],
+    "initialStage": "answer",
+    "hasReferenceCheck": true,
+    "hasMisconceptionFeedback": false,
+    "hasBoundaryParams": false
+  },
+  {
+    "familyId": "formula-rearrange.isolate-fraction.v1",
+    "generatorVersion": "formula-rearrange-v1",
+    "supportedLessonCodes": [
+      "HF-MAT-C-06-04"
+    ],
+    "requiredConcepts": [
+      "fjern-brøk-ved-at-gange-med-naevner",
+      "isolere-ukendt-i-naevner"
+    ],
+    "pedagogicalPurpose": [
+      "mathematical_construction"
+    ],
+    "initialStage": "answer",
+    "hasReferenceCheck": true,
+    "hasMisconceptionFeedback": false,
+    "hasBoundaryParams": false
+  },
+  {
+    "familyId": "formula-rearrange.isolate-linear.v1",
+    "generatorVersion": "formula-rearrange-v1",
+    "supportedLessonCodes": [
+      "HF-MAT-C-06-03"
+    ],
+    "requiredConcepts": [
+      "isolere-variabel-i-formel",
+      "almindelige-ligningsregler-gaelder-ogsaa-her"
+    ],
+    "pedagogicalPurpose": [
+      "mathematical_construction"
+    ],
+    "initialStage": "answer",
+    "hasReferenceCheck": true,
+    "hasMisconceptionFeedback": false,
+    "hasBoundaryParams": false
+  },
+  {
+    "familyId": "formula-rearrange.isolate-power-root.v1",
+    "generatorVersion": "formula-rearrange-v1",
+    "supportedLessonCodes": [
+      "HF-MAT-C-06-05"
+    ],
+    "requiredConcepts": [
+      "isolere-potens-foerst",
+      "brug-den-modsvarende-rod",
+      "vaelg-den-fysisk-meningsfulde-loesning"
+    ],
+    "pedagogicalPurpose": [
+      "mathematical_construction"
+    ],
+    "initialStage": "answer",
+    "hasReferenceCheck": true,
+    "hasMisconceptionFeedback": false,
+    "hasBoundaryParams": false
+  },
+  {
+    "familyId": "fraction-algebra.simplify.v1",
+    "generatorVersion": "fraction-algebra-v1",
+    "supportedLessonCodes": [
+      "HF-MAT-C-02-07"
+    ],
+    "requiredConcepts": [
+      "forkorte-algebraisk-broek",
+      "faktor-vs-led"
+    ],
+    "pedagogicalPurpose": [
+      "independent_practice"
+    ],
+    "initialStage": "answer",
+    "hasReferenceCheck": true,
+    "hasMisconceptionFeedback": false,
+    "hasBoundaryParams": false
+  },
+  {
+    "familyId": "fraction-arithmetic.addition.v1",
+    "generatorVersion": "fraction-arithmetic-v1",
+    "supportedLessonCodes": [
+      "HF-MAT-C-02-03"
+    ],
+    "requiredConcepts": [
+      "faellesnaevner",
+      "addition-af-broeker"
+    ],
+    "pedagogicalPurpose": [
+      "guided_practice"
+    ],
+    "initialStage": "answer",
+    "hasReferenceCheck": true,
+    "hasMisconceptionFeedback": true,
+    "hasBoundaryParams": false
+  },
+  {
+    "familyId": "fraction-arithmetic.division.v1",
+    "generatorVersion": "fraction-arithmetic-v1",
+    "supportedLessonCodes": [
+      "HF-MAT-C-02-06"
+    ],
+    "requiredConcepts": [
+      "division-af-broeker",
+      "omvendt-broek"
+    ],
+    "pedagogicalPurpose": [
+      "guided_practice"
+    ],
+    "initialStage": "answer",
+    "hasReferenceCheck": true,
+    "hasMisconceptionFeedback": true,
+    "hasBoundaryParams": false
+  },
+  {
+    "familyId": "fraction-arithmetic.multiplication.v1",
+    "generatorVersion": "fraction-arithmetic-v1",
+    "supportedLessonCodes": [
+      "HF-MAT-C-02-05"
+    ],
+    "requiredConcepts": [
+      "multiplikation-af-broeker",
+      "arealmodel"
+    ],
+    "pedagogicalPurpose": [
+      "guided_practice"
+    ],
+    "initialStage": "answer",
+    "hasReferenceCheck": true,
+    "hasMisconceptionFeedback": true,
+    "hasBoundaryParams": false
+  },
+  {
+    "familyId": "fraction-arithmetic.subtraction.v1",
+    "generatorVersion": "fraction-arithmetic-v1",
+    "supportedLessonCodes": [
+      "HF-MAT-C-02-04"
+    ],
+    "requiredConcepts": [
+      "faellesnaevner",
+      "subtraktion-af-broeker"
+    ],
+    "pedagogicalPurpose": [
+      "guided_practice"
+    ],
+    "initialStage": "answer",
+    "hasReferenceCheck": true,
+    "hasMisconceptionFeedback": true,
+    "hasBoundaryParams": false
+  },
+  {
+    "familyId": "fraction-meaning.visualize.v1",
+    "generatorVersion": "fraction-meaning-v1",
+    "supportedLessonCodes": [
+      "HF-MAT-C-02-01"
+    ],
+    "requiredConcepts": [
+      "broek-som-del-af-helhed",
+      "taeller-og-naevner"
+    ],
+    "pedagogicalPurpose": [
+      "guided_practice"
+    ],
+    "initialStage": "answer",
+    "hasReferenceCheck": false,
+    "hasMisconceptionFeedback": false,
+    "hasBoundaryParams": false
+  },
+  {
+    "familyId": "fraction-simplify.reduce.v1",
+    "generatorVersion": "fraction-simplify-v1",
+    "supportedLessonCodes": [
+      "HF-MAT-C-02-02"
+    ],
+    "requiredConcepts": [
+      "forkorte-broek",
+      "faelles-divisor"
+    ],
+    "pedagogicalPurpose": [
+      "independent_practice"
+    ],
+    "initialStage": "answer",
+    "hasReferenceCheck": true,
+    "hasMisconceptionFeedback": false,
+    "hasBoundaryParams": false
+  },
+  {
+    "familyId": "function-graph.construct.v1",
+    "generatorVersion": "function-graph-construct-v1",
+    "supportedLessonCodes": [
+      "HF-MAT-C-09-07",
+      "HF-MAT-C-10-11"
+    ],
+    "requiredConcepts": [
+      "fra-forskrift-til-punkt-paa-grafen"
+    ],
+    "pedagogicalPurpose": [
+      "mathematical_construction"
+    ],
+    "initialStage": "answer",
+    "hasReferenceCheck": true,
+    "hasMisconceptionFeedback": true,
+    "hasBoundaryParams": false
+  },
+  {
+    "familyId": "function-graph.find-input.v1",
+    "generatorVersion": "function-graph-find-input-v1",
+    "supportedLessonCodes": [
+      "HF-MAT-C-09-09"
+    ],
+    "requiredConcepts": [
+      "loes-f-x-lig-k",
+      "modsat-retning-af-aflaesning"
+    ],
+    "pedagogicalPurpose": [
+      "mathematical_reasoning"
+    ],
+    "initialStage": "answer",
+    "hasReferenceCheck": true,
+    "hasMisconceptionFeedback": true,
+    "hasBoundaryParams": false
+  },
+  {
+    "familyId": "function-graph.intercepts.v1",
+    "generatorVersion": "function-graph-intercepts-v1",
+    "supportedLessonCodes": [
+      "HF-MAT-C-09-12"
+    ],
+    "requiredConcepts": [
+      "nulpunkt-f-x-lig-0",
+      "skaering-med-y-aksen-x-lig-0"
+    ],
+    "pedagogicalPurpose": [
+      "independent_practice"
+    ],
+    "initialStage": "answer",
+    "hasReferenceCheck": true,
+    "hasMisconceptionFeedback": true,
+    "hasBoundaryParams": false
+  },
+  {
+    "familyId": "function-graph.read-value.v1",
+    "generatorVersion": "function-graph-read-value-v1",
+    "supportedLessonCodes": [
+      "HF-MAT-C-09-08"
+    ],
+    "requiredConcepts": [
+      "aflaesning-af-funktionsvaerdi-paa-graf"
+    ],
+    "pedagogicalPurpose": [
+      "guided_practice"
+    ],
+    "initialStage": "answer",
+    "hasReferenceCheck": true,
+    "hasMisconceptionFeedback": false,
+    "hasBoundaryParams": false
+  },
+  {
+    "familyId": "function-intersection.find-point.v1",
+    "generatorVersion": "function-intersection-find-point-v1",
+    "supportedLessonCodes": [
+      "HF-MAT-C-09-13"
+    ],
+    "requiredConcepts": [
+      "f-x-lig-g-x",
+      "skaeringspunktets-begge-koordinater"
+    ],
+    "pedagogicalPurpose": [
+      "mathematical_reasoning"
+    ],
+    "initialStage": "answer",
+    "hasReferenceCheck": true,
+    "hasMisconceptionFeedback": true,
+    "hasBoundaryParams": false
+  },
+  {
+    "familyId": "function-model.domain-boundary.v1",
+    "generatorVersion": "function-model-domain-boundary-v1",
+    "supportedLessonCodes": [
+      "HF-MAT-C-09-11"
+    ],
+    "requiredConcepts": [
+      "relevant-interval-for-en-praktisk-model",
+      "model-ophoerer-med-at-give-mening"
+    ],
+    "pedagogicalPurpose": [
+      "real_world_application",
+      "mathematical_reasoning"
+    ],
+    "initialStage": "answer",
+    "hasReferenceCheck": true,
+    "hasMisconceptionFeedback": true,
+    "hasBoundaryParams": false
+  },
+  {
+    "familyId": "function-notation.evaluate.v1",
+    "generatorVersion": "function-notation-evaluate-v1",
+    "supportedLessonCodes": [
+      "HF-MAT-C-09-03"
+    ],
+    "requiredConcepts": [
+      "f-af-x-notation",
+      "forskrift-vs-funktionsvaerdi"
+    ],
+    "pedagogicalPurpose": [
+      "guided_practice"
+    ],
+    "initialStage": "answer",
+    "hasReferenceCheck": true,
+    "hasMisconceptionFeedback": true,
+    "hasBoundaryParams": false
+  },
+  {
+    "familyId": "function-table.complete.v1",
+    "generatorVersion": "function-table-complete-v1",
+    "supportedLessonCodes": [
+      "HF-MAT-C-09-06"
+    ],
+    "requiredConcepts": [
+      "vaerditabel-fra-forskrift",
+      "hver-celle-beregnes-fra-forskriften-ikke-moenster"
+    ],
+    "pedagogicalPurpose": [
+      "guided_practice"
+    ],
+    "initialStage": "answer",
+    "hasReferenceCheck": true,
+    "hasMisconceptionFeedback": false,
+    "hasBoundaryParams": false
+  },
+  {
+    "familyId": "function-values.evaluate.v1",
+    "generatorVersion": "function-values-evaluate-v1",
+    "supportedLessonCodes": [
+      "HF-MAT-C-09-05",
+      "HF-MAT-C-09-10"
+    ],
+    "requiredConcepts": [
+      "beregning-af-funktionsvaerdi",
+      "negativt-input-i-parentes"
+    ],
+    "pedagogicalPurpose": [
+      "independent_practice",
+      "real_world_application"
+    ],
+    "initialStage": "answer",
+    "hasReferenceCheck": true,
+    "hasMisconceptionFeedback": true,
+    "hasBoundaryParams": false
+  },
+  {
+    "familyId": "geometry-basics.lines-relationship.v1",
+    "generatorVersion": "geometry-basics-lines-relationship-v1",
+    "supportedLessonCodes": [
+      "HF-MAT-C-14-01"
+    ],
+    "requiredConcepts": [
+      "vinkelrette-linjer",
+      "vinkel-mellem-to-linjer"
+    ],
+    "pedagogicalPurpose": [
+      "independent_practice"
+    ],
+    "initialStage": "answer",
+    "hasReferenceCheck": true,
+    "hasMisconceptionFeedback": false,
+    "hasBoundaryParams": true
+  },
+  {
+    "familyId": "interest-basics.compute-interest.v1",
+    "generatorVersion": "interest-basics-compute-interest-v1",
+    "supportedLessonCodes": [
+      "HF-MAT-C-08-01"
+    ],
+    "requiredConcepts": [
+      "startkapital-rente-rentetilskrivning-termin-slutkapital"
+    ],
+    "pedagogicalPurpose": [
+      "guided_practice"
+    ],
+    "initialStage": "answer",
+    "hasReferenceCheck": true,
+    "hasMisconceptionFeedback": false,
+    "hasBoundaryParams": false
+  },
+  {
+    "familyId": "interest-compare.two-accounts.v1",
+    "generatorVersion": "interest-compare-two-accounts-v1",
+    "supportedLessonCodes": [
+      "HF-MAT-C-08-10"
+    ],
+    "requiredConcepts": [
+      "sammenligning-af-to-kapitalmodeller"
+    ],
+    "pedagogicalPurpose": [
+      "mathematical_reasoning"
+    ],
+    "initialStage": "answer",
+    "hasReferenceCheck": true,
+    "hasMisconceptionFeedback": false,
+    "hasBoundaryParams": false
+  },
+  {
+    "familyId": "interest-compound.year-by-year.v1",
+    "generatorVersion": "interest-compound-year-by-year-v1",
+    "supportedLessonCodes": [
+      "HF-MAT-C-08-02"
+    ],
+    "requiredConcepts": [
+      "rentes-rente-aar-for-aar"
+    ],
+    "pedagogicalPurpose": [
+      "guided_practice"
+    ],
+    "initialStage": "answer",
+    "hasReferenceCheck": true,
+    "hasMisconceptionFeedback": true,
+    "hasBoundaryParams": false
+  },
+  {
+    "familyId": "interest-formula.capital-growth.v1",
+    "generatorVersion": "interest-formula-capital-growth-v1",
+    "supportedLessonCodes": [
+      "HF-MAT-C-08-03"
+    ],
+    "requiredConcepts": [
+      "kapitalfremskrivningsformel"
+    ],
+    "pedagogicalPurpose": [
+      "independent_practice"
+    ],
+    "initialStage": "answer",
+    "hasReferenceCheck": true,
+    "hasMisconceptionFeedback": true,
+    "hasBoundaryParams": false
+  },
+  {
+    "familyId": "interest-formula.find-periods.v1",
+    "generatorVersion": "interest-formula-find-periods-v1",
+    "supportedLessonCodes": [
+      "HF-MAT-C-08-07"
+    ],
+    "requiredConcepts": [
+      "loes-for-n-digitalt-eller-logaritme"
+    ],
+    "pedagogicalPurpose": [
+      "mathematical_reasoning"
+    ],
+    "initialStage": "answer",
+    "hasReferenceCheck": true,
+    "hasMisconceptionFeedback": false,
+    "hasBoundaryParams": false
+  },
+  {
+    "familyId": "interest-formula.find-rate.v1",
+    "generatorVersion": "interest-formula-find-rate-v1",
+    "supportedLessonCodes": [
+      "HF-MAT-C-08-06"
+    ],
+    "requiredConcepts": [
+      "rente-via-n-te-rod"
+    ],
+    "pedagogicalPurpose": [
+      "independent_practice"
+    ],
+    "initialStage": "answer",
+    "hasReferenceCheck": true,
+    "hasMisconceptionFeedback": true,
+    "hasBoundaryParams": false
+  },
+  {
+    "familyId": "interest-formula.find-starting-capital.v1",
+    "generatorVersion": "interest-formula-find-starting-capital-v1",
+    "supportedLessonCodes": [
+      "HF-MAT-C-08-05"
+    ],
+    "requiredConcepts": [
+      "K0-K-over-faktor-oploeftet-i-n"
+    ],
+    "pedagogicalPurpose": [
+      "independent_practice"
+    ],
+    "initialStage": "answer",
+    "hasReferenceCheck": true,
+    "hasMisconceptionFeedback": true,
+    "hasBoundaryParams": false
+  },
+  {
+    "familyId": "interest-formula.one-step-rollforward.v1",
+    "generatorVersion": "interest-formula-one-step-rollforward-v1",
+    "supportedLessonCodes": [
+      "HF-MAT-C-08-04"
+    ],
+    "requiredConcepts": [
+      "gentagen-multiplikation-med-fremskrivningsfaktor"
+    ],
+    "pedagogicalPurpose": [
+      "mathematical_construction"
+    ],
+    "initialStage": "answer",
+    "hasReferenceCheck": true,
+    "hasMisconceptionFeedback": false,
+    "hasBoundaryParams": false
+  },
+  {
+    "familyId": "interest-rate.convert-periods.v1",
+    "generatorVersion": "interest-rate-convert-periods-v1",
+    "supportedLessonCodes": [
+      "HF-MAT-C-08-08"
+    ],
+    "requiredConcepts": [
+      "samlet-vaekstrate-R-1-plus-r-i-n-minus-1"
+    ],
+    "pedagogicalPurpose": [
+      "mathematical_reasoning"
+    ],
+    "initialStage": "answer",
+    "hasReferenceCheck": true,
+    "hasMisconceptionFeedback": false,
+    "hasBoundaryParams": false
+  },
+  {
+    "familyId": "interest-rate.negative-rate.v1",
+    "generatorVersion": "interest-rate-negative-rate-v1",
+    "supportedLessonCodes": [
+      "HF-MAT-C-08-09"
+    ],
+    "requiredConcepts": [
+      "negativ-rente-fremskrivningsfaktor-under-1"
+    ],
+    "pedagogicalPurpose": [
+      "real_world_application"
+    ],
+    "initialStage": "answer",
+    "hasReferenceCheck": true,
+    "hasMisconceptionFeedback": false,
+    "hasBoundaryParams": false
+  },
+  {
+    "familyId": "linear-equation.both-sides.v1",
+    "generatorVersion": "linear-equation-advanced-v1",
+    "supportedLessonCodes": [
+      "HF-MAT-C-05-07"
+    ],
+    "requiredConcepts": [
+      "samle-x-led-paa-en-side",
+      "samle-konstante-led-paa-den-anden"
+    ],
+    "pedagogicalPurpose": [
+      "independent_practice"
+    ],
+    "initialStage": "answer",
+    "hasReferenceCheck": true,
+    "hasMisconceptionFeedback": false,
+    "hasBoundaryParams": false
+  },
+  {
+    "familyId": "linear-equation.fractions.v1",
+    "generatorVersion": "linear-equation-advanced-v1",
+    "supportedLessonCodes": [
+      "HF-MAT-C-05-09"
+    ],
+    "requiredConcepts": [
+      "faelles-naevner-i-ligning",
+      "gang-hele-ligningen-med-faellesnaevner"
+    ],
+    "pedagogicalPurpose": [
+      "independent_practice"
+    ],
+    "initialStage": "answer",
+    "hasReferenceCheck": true,
+    "hasMisconceptionFeedback": false,
+    "hasBoundaryParams": false
+  },
+  {
+    "familyId": "linear-equation.graphical-solve.v1",
+    "generatorVersion": "linear-equation-graphical-v1",
+    "supportedLessonCodes": [
+      "HF-MAT-C-05-11"
+    ],
+    "requiredConcepts": [
+      "ligning-som-skaering-af-to-funktioner",
+      "skaeringspunktets-x-koordinat-er-loesningen"
+    ],
+    "pedagogicalPurpose": [
+      "mathematical_reasoning",
+      "mathematical_construction"
+    ],
+    "initialStage": "answer",
+    "hasReferenceCheck": true,
+    "hasMisconceptionFeedback": true,
+    "hasBoundaryParams": false
+  },
+  {
+    "familyId": "linear-equation.identify-solution.v1",
+    "generatorVersion": "linear-equation-basics-v2",
+    "supportedLessonCodes": [
+      "HF-MAT-C-05-01"
+    ],
+    "requiredConcepts": [
+      "ligning-vs-udtryk",
+      "venstre-og-hoejre-side",
+      "loesning-ved-balance"
+    ],
+    "pedagogicalPurpose": [
+      "independent_practice"
+    ],
+    "initialStage": "answer",
+    "hasReferenceCheck": true,
+    "hasMisconceptionFeedback": false,
+    "hasBoundaryParams": false
+  },
+  {
+    "familyId": "linear-equation.one-step-additive.v1",
+    "generatorVersion": "linear-equation-onestep-v1",
+    "supportedLessonCodes": [
+      "HF-MAT-C-05-04"
+    ],
+    "requiredConcepts": [
+      "modsat-regningsart-addition-subtraktion",
+      "negativ-loesning-er-tilladt"
+    ],
+    "pedagogicalPurpose": [
+      "independent_practice"
+    ],
+    "initialStage": "answer",
+    "hasReferenceCheck": true,
+    "hasMisconceptionFeedback": false,
+    "hasBoundaryParams": false
+  },
+  {
+    "familyId": "linear-equation.one-step-multiplicative.v1",
+    "generatorVersion": "linear-equation-onestep-v1",
+    "supportedLessonCodes": [
+      "HF-MAT-C-05-05"
+    ],
+    "requiredConcepts": [
+      "modsat-regningsart-multiplikation-division",
+      "fortegn-ved-negativ-koefficient"
+    ],
+    "pedagogicalPurpose": [
+      "independent_practice"
+    ],
+    "initialStage": "answer",
+    "hasReferenceCheck": true,
+    "hasMisconceptionFeedback": false,
+    "hasBoundaryParams": false
+  },
+  {
+    "familyId": "linear-equation.parentheses.v1",
+    "generatorVersion": "linear-equation-advanced-v1",
+    "supportedLessonCodes": [
+      "HF-MAT-C-05-08"
+    ],
+    "requiredConcepts": [
+      "gange-ind-i-parentes-foerst",
+      "derefter-ligningsregler"
+    ],
+    "pedagogicalPurpose": [
+      "independent_practice"
+    ],
+    "initialStage": "answer",
+    "hasReferenceCheck": true,
+    "hasMisconceptionFeedback": false,
+    "hasBoundaryParams": false
+  },
+  {
+    "familyId": "linear-equation.recognize-form.v1",
+    "generatorVersion": "linear-equation-basics-v1",
+    "supportedLessonCodes": [
+      "HF-MAT-C-05-02"
+    ],
+    "requiredConcepts": [
+      "foerstegradsligningens-standardform",
+      "koefficient-forskellig-fra-nul"
+    ],
+    "pedagogicalPurpose": [
+      "mathematical_reasoning"
+    ],
+    "initialStage": "answer",
+    "hasReferenceCheck": false,
+    "hasMisconceptionFeedback": false,
+    "hasBoundaryParams": false
+  },
+  {
+    "familyId": "linear-equation.two-step.v1",
+    "generatorVersion": "linear-equation-v1",
+    "supportedLessonCodes": [
+      "HF-MAT-C-05-06"
+    ],
+    "requiredConcepts": [
+      "loesning-af-ax-plus-b-er-lig-c",
+      "fjern-konstant-foerst-divider-bagefter"
+    ],
+    "pedagogicalPurpose": [
+      "mathematical_construction"
+    ],
+    "initialStage": "solving",
+    "hasReferenceCheck": true,
+    "hasMisconceptionFeedback": false,
+    "hasBoundaryParams": false
+  },
+  {
+    "familyId": "linear-equation.verify-solution.v1",
+    "generatorVersion": "linear-equation-verify-v1",
+    "supportedLessonCodes": [
+      "HF-MAT-C-05-10"
+    ],
+    "requiredConcepts": [
+      "indsaet-kandidatvaerdi",
+      "udregn-begge-sider-separat",
+      "sammenlign-med-oprindelig-ligning"
+    ],
+    "pedagogicalPurpose": [
+      "mathematical_reasoning"
+    ],
+    "initialStage": "answer",
+    "hasReferenceCheck": true,
+    "hasMisconceptionFeedback": false,
+    "hasBoundaryParams": false
+  },
+  {
+    "familyId": "linear-equation.word-problem.v1",
+    "generatorVersion": "linear-equation-word-problem-v1",
+    "supportedLessonCodes": [
+      "HF-MAT-C-05-13"
+    ],
+    "requiredConcepts": [
+      "vaelg-en-ubekendt",
+      "oversaet-tekst-til-ligning",
+      "svar-med-enhed"
+    ],
+    "pedagogicalPurpose": [
+      "real_world_application"
+    ],
+    "initialStage": "answer",
+    "hasReferenceCheck": true,
+    "hasMisconceptionFeedback": false,
+    "hasBoundaryParams": false
+  },
+  {
+    "familyId": "linear-function.classify-monotonicity.v1",
+    "generatorVersion": "linear-function-monotonicity-v1",
+    "supportedLessonCodes": [
+      "HF-MAT-C-10-04"
+    ],
+    "requiredConcepts": [
+      "voksende-aftagende-konstant",
+      "fortegn-paa-a"
+    ],
+    "pedagogicalPurpose": [
+      "independent_practice"
+    ],
+    "initialStage": "answer",
+    "hasReferenceCheck": true,
+    "hasMisconceptionFeedback": true,
+    "hasBoundaryParams": true
+  },
+  {
+    "familyId": "linear-function.compare-models.v1",
+    "generatorVersion": "linear-function-compare-models-v1",
+    "supportedLessonCodes": [
+      "HF-MAT-C-10-18"
+    ],
+    "requiredConcepts": [
+      "skaeringspunkt-mellem-to-modeller",
+      "f-x-lig-g-x"
+    ],
+    "pedagogicalPurpose": [
+      "real_world_application",
+      "mathematical_reasoning"
+    ],
+    "initialStage": "answer",
+    "hasReferenceCheck": true,
+    "hasMisconceptionFeedback": true,
+    "hasBoundaryParams": true
+  },
+  {
+    "familyId": "linear-function.equation-from-slope-point.v1",
+    "generatorVersion": "linear-function-equation-from-slope-point-v1",
+    "supportedLessonCodes": [
+      "HF-MAT-C-10-10"
+    ],
+    "requiredConcepts": [
+      "tilbagesubstitution-for-b",
+      "fuld-forskrift"
+    ],
+    "pedagogicalPurpose": [
+      "mathematical_construction",
+      "independent_practice"
+    ],
+    "initialStage": "answer",
+    "hasReferenceCheck": true,
+    "hasMisconceptionFeedback": true,
+    "hasBoundaryParams": true
+  },
+  {
+    "familyId": "linear-function.equation-from-two-points.v1",
+    "generatorVersion": "linear-function-equation-from-two-points-v1",
+    "supportedLessonCodes": [
+      "HF-MAT-C-10-09"
+    ],
+    "requiredConcepts": [
+      "topunktsformlen",
+      "tilbagesubstitution-for-b",
+      "fuld-forskrift"
+    ],
+    "pedagogicalPurpose": [
+      "mathematical_construction",
+      "independent_practice"
+    ],
+    "initialStage": "answer",
+    "hasReferenceCheck": true,
+    "hasMisconceptionFeedback": false,
+    "hasBoundaryParams": true
+  },
+  {
+    "familyId": "linear-function.intercept-from-point.v1",
+    "generatorVersion": "linear-function-intercept-from-point-v1",
+    "supportedLessonCodes": [
+      "HF-MAT-C-10-03",
+      "HF-MAT-C-10-08"
+    ],
+    "requiredConcepts": [
+      "begyndelsesvaerdi",
+      "indsaettelse-i-forskrift"
+    ],
+    "pedagogicalPurpose": [
+      "independent_practice"
+    ],
+    "initialStage": "answer",
+    "hasReferenceCheck": true,
+    "hasMisconceptionFeedback": true,
+    "hasBoundaryParams": false
+  },
+  {
+    "familyId": "linear-function.intersection-point.v1",
+    "generatorVersion": "linear-function-intersection-point-v1",
+    "supportedLessonCodes": [
+      "HF-MAT-C-10-16"
+    ],
+    "requiredConcepts": [
+      "f-x-lig-g-x",
+      "loes-ligningen-for-x"
+    ],
+    "pedagogicalPurpose": [
+      "mathematical_reasoning"
+    ],
+    "initialStage": "answer",
+    "hasReferenceCheck": true,
+    "hasMisconceptionFeedback": true,
+    "hasBoundaryParams": true
+  },
+  {
+    "familyId": "linear-function.model-from-context.v1",
+    "generatorVersion": "linear-function-model-from-context-v1",
+    "supportedLessonCodes": [
+      "HF-MAT-C-10-17",
+      "HF-MAT-C-13-01"
+    ],
+    "requiredConcepts": [
+      "opstil-model-fra-kontekst",
+      "brug-model-begge-retninger"
+    ],
+    "pedagogicalPurpose": [
+      "real_world_application",
+      "independent_practice"
+    ],
+    "initialStage": "answer",
+    "hasReferenceCheck": true,
+    "hasMisconceptionFeedback": true,
+    "hasBoundaryParams": true
+  },
+  {
+    "familyId": "linear-function.parallel-line.v1",
+    "generatorVersion": "linear-function-parallel-line-v1",
+    "supportedLessonCodes": [
+      "HF-MAT-C-10-14"
+    ],
+    "requiredConcepts": [
+      "parallelle-linjer",
+      "samme-haeldning-ny-begyndelsesvaerdi"
+    ],
+    "pedagogicalPurpose": [
+      "independent_practice"
+    ],
+    "initialStage": "answer",
+    "hasReferenceCheck": true,
+    "hasMisconceptionFeedback": true,
+    "hasBoundaryParams": true
+  },
+  {
+    "familyId": "linear-function.point-on-graph-check.v1",
+    "generatorVersion": "linear-function-point-on-graph-v1",
+    "supportedLessonCodes": [
+      "HF-MAT-C-10-15"
+    ],
+    "requiredConcepts": [
+      "indsaet-x-koordinat-i-forskrift",
+      "sammenlign-med-y-koordinat"
+    ],
+    "pedagogicalPurpose": [
+      "mathematical_reasoning"
+    ],
+    "initialStage": "answer",
+    "hasReferenceCheck": true,
+    "hasMisconceptionFeedback": false,
+    "hasBoundaryParams": true
+  },
+  {
+    "familyId": "linear-function.rate-of-change.v1",
+    "generatorVersion": "linear-function-rate-of-change-v1",
+    "supportedLessonCodes": [
+      "HF-MAT-C-10-12"
+    ],
+    "requiredConcepts": [
+      "delta-y-lig-a-gange-delta-x",
+      "tilvaekst"
+    ],
+    "pedagogicalPurpose": [
+      "independent_practice"
+    ],
+    "initialStage": "answer",
+    "hasReferenceCheck": true,
+    "hasMisconceptionFeedback": true,
+    "hasBoundaryParams": true
+  },
+  {
+    "familyId": "linear-function.read-graph.v1",
+    "generatorVersion": "linear-function-read-graph-v1",
+    "supportedLessonCodes": [
+      "HF-MAT-C-10-05"
+    ],
+    "requiredConcepts": [
+      "aflaesning-af-a-og-b-paa-graf"
+    ],
+    "pedagogicalPurpose": [
+      "guided_practice"
+    ],
+    "initialStage": "answer",
+    "hasReferenceCheck": false,
+    "hasMisconceptionFeedback": false,
+    "hasBoundaryParams": false
+  },
+  {
+    "familyId": "linear-function.slope-from-points.v1",
+    "generatorVersion": "linear-function-slope-from-points-v1",
+    "supportedLessonCodes": [
+      "HF-MAT-C-10-02",
+      "HF-MAT-C-10-06"
+    ],
+    "requiredConcepts": [
+      "haeldningskoefficient",
+      "aendring-pr-x-enhed"
+    ],
+    "pedagogicalPurpose": [
+      "independent_practice"
+    ],
+    "initialStage": "answer",
+    "hasReferenceCheck": true,
+    "hasMisconceptionFeedback": true,
+    "hasBoundaryParams": false
+  },
+  {
+    "familyId": "linear-function.two-point-formula-proof.v1",
+    "generatorVersion": "linear-function-two-point-formula-proof-v1",
+    "supportedLessonCodes": [
+      "HF-MAT-C-10-07"
+    ],
+    "requiredConcepts": [
+      "b-forsvinder-ved-subtraktion",
+      "saet-a-udenfor-parentes"
+    ],
+    "pedagogicalPurpose": [
+      "mathematical_reasoning"
+    ],
+    "initialStage": "answer",
+    "hasReferenceCheck": true,
+    "hasMisconceptionFeedback": true,
+    "hasBoundaryParams": true
+  },
+  {
+    "familyId": "linear-function.zero.v1",
+    "generatorVersion": "linear-function-zero-v1",
+    "supportedLessonCodes": [
+      "HF-MAT-C-10-13"
+    ],
+    "requiredConcepts": [
+      "nulpunkt",
+      "loese-ligningen-ax-plus-b-lig-nul"
+    ],
+    "pedagogicalPurpose": [
+      "independent_practice"
+    ],
+    "initialStage": "answer",
+    "hasReferenceCheck": true,
+    "hasMisconceptionFeedback": true,
+    "hasBoundaryParams": true
+  },
+  {
+    "familyId": "logarithm.evaluate.v1",
+    "generatorVersion": "logarithm-evaluate-v1",
+    "supportedLessonCodes": [
+      "HF-MAT-C-12-01",
+      "HF-MAT-C-12-02"
+    ],
+    "requiredConcepts": [
+      "titalslogaritme-log-c",
+      "10-opl-x-lig-c-ssvarer-til-x-lig-log-c"
+    ],
+    "pedagogicalPurpose": [
+      "guided_practice"
+    ],
+    "initialStage": "answer",
+    "hasReferenceCheck": true,
+    "hasMisconceptionFeedback": true,
+    "hasBoundaryParams": true
+  },
+  {
+    "familyId": "logarithm.model-evaluate-and-solve.v1",
+    "generatorVersion": "logarithm-model-v1",
+    "supportedLessonCodes": [
+      "HF-MAT-C-12-06"
+    ],
+    "requiredConcepts": [
+      "indsaet-i-forelagt-logaritme-model",
+      "loes-ligning-med-log-digitalt"
+    ],
+    "pedagogicalPurpose": [
+      "real_world_application",
+      "independent_practice"
+    ],
+    "initialStage": "answer",
+    "hasReferenceCheck": true,
+    "hasMisconceptionFeedback": true,
+    "hasBoundaryParams": true
+  },
+  {
+    "familyId": "logarithm.power-rule.v1",
+    "generatorVersion": "logarithm-power-rule-v1",
+    "supportedLessonCodes": [
+      "HF-MAT-C-12-03"
+    ],
+    "requiredConcepts": [
+      "log-a-i-x-lig-x-gange-log-a"
+    ],
+    "pedagogicalPurpose": [
+      "guided_practice",
+      "mathematical_reasoning"
+    ],
+    "initialStage": "answer",
+    "hasReferenceCheck": true,
+    "hasMisconceptionFeedback": true,
+    "hasBoundaryParams": true
+  },
+  {
+    "familyId": "logarithm.solve-exponential-equation.v1",
+    "generatorVersion": "logarithm-solve-exponential-equation-v1",
+    "supportedLessonCodes": [
+      "HF-MAT-C-12-04",
+      "HF-MAT-C-12-05"
+    ],
+    "requiredConcepts": [
+      "x-lig-log-c-over-log-a",
+      "isoler-potensen-foerst-ved-begyndelsesvaerdi"
+    ],
+    "pedagogicalPurpose": [
+      "guided_practice",
+      "mathematical_reasoning",
+      "real_world_application"
+    ],
+    "initialStage": "answer",
+    "hasReferenceCheck": true,
+    "hasMisconceptionFeedback": true,
+    "hasBoundaryParams": true
+  },
+  {
+    "familyId": "negative-numbers.sign-rules.v1",
+    "generatorVersion": "negative-numbers-v1",
+    "supportedLessonCodes": [
+      "HF-MAT-C-01-04"
+    ],
+    "requiredConcepts": [
+      "fortegnsregel-multiplikation-division",
+      "dobbelt-fortegn-ved-subtraktion"
+    ],
+    "pedagogicalPurpose": [
+      "independent_practice"
+    ],
+    "initialStage": "answer",
+    "hasReferenceCheck": true,
+    "hasMisconceptionFeedback": false,
+    "hasBoundaryParams": false
+  },
+  {
+    "familyId": "number-line.integer-arithmetic.v1",
+    "generatorVersion": "number-line-integer-v1",
+    "supportedLessonCodes": [
+      "HF-MAT-C-01-02"
+    ],
+    "requiredConcepts": [
+      "tallinje",
+      "positive-og-negative-tal",
+      "stoerrelse-efter-position"
+    ],
+    "pedagogicalPurpose": [
+      "guided_practice"
+    ],
+    "initialStage": "answer",
+    "hasReferenceCheck": true,
+    "hasMisconceptionFeedback": true,
+    "hasBoundaryParams": false
+  },
+  {
+    "familyId": "number-representations.convert.v1",
+    "generatorVersion": "number-representations-v1",
+    "supportedLessonCodes": [
+      "HF-MAT-C-01-06"
+    ],
+    "requiredConcepts": [
+      "brøk-decimal-procent-samme-værdi",
+      "forkortning-af-brøker"
+    ],
+    "pedagogicalPurpose": [
+      "independent_practice"
+    ],
+    "initialStage": "answer",
+    "hasReferenceCheck": true,
+    "hasMisconceptionFeedback": false,
+    "hasBoundaryParams": false
+  },
+  {
+    "familyId": "number-sets.classify.v1",
+    "generatorVersion": "number-sets-classify-v1",
+    "supportedLessonCodes": [
+      "HF-MAT-C-01-01"
+    ],
+    "requiredConcepts": [
+      "talmaengder",
+      "naturlige-hele-rationale-reelle-tal",
+      "rodtegn-goer-ikke-automatisk-irrationalt"
+    ],
+    "pedagogicalPurpose": [
+      "mathematical_reasoning"
+    ],
+    "initialStage": "answer",
+    "hasReferenceCheck": true,
+    "hasMisconceptionFeedback": false,
+    "hasBoundaryParams": false
+  },
+  {
+    "familyId": "order-of-operations.evaluate.v1",
+    "generatorVersion": "order-of-operations-v1",
+    "supportedLessonCodes": [
+      "HF-MAT-C-01-05"
+    ],
+    "requiredConcepts": [
+      "regnerækkefølge",
+      "parenteser-aendrer-raekkefoelge",
+      "venstre-mod-hoejre-ved-samme-prioritet"
+    ],
+    "pedagogicalPurpose": [
+      "independent_practice"
+    ],
+    "initialStage": "answer",
+    "hasReferenceCheck": true,
+    "hasMisconceptionFeedback": true,
+    "hasBoundaryParams": false
+  },
+  {
+    "familyId": "percentage-basics.convert.v1",
+    "generatorVersion": "percentage-basics-convert-v1",
+    "supportedLessonCodes": [
+      "HF-MAT-C-07-01"
+    ],
+    "requiredConcepts": [
+      "procent-som-hundrededele",
+      "omregning-procent-decimaltal"
+    ],
+    "pedagogicalPurpose": [
+      "guided_practice"
+    ],
+    "initialStage": "answer",
+    "hasReferenceCheck": true,
+    "hasMisconceptionFeedback": true,
+    "hasBoundaryParams": false
+  },
+  {
+    "familyId": "percentage-calculate.find-original.v1",
+    "generatorVersion": "percentage-calculate-find-original-v1",
+    "supportedLessonCodes": [
+      "HF-MAT-C-07-04"
+    ],
+    "requiredConcepts": [
+      "omvendt-procentberegning"
+    ],
+    "pedagogicalPurpose": [
+      "mathematical_reasoning",
+      "real_world_application"
+    ],
+    "initialStage": "answer",
+    "hasReferenceCheck": true,
+    "hasMisconceptionFeedback": true,
+    "hasBoundaryParams": false
+  },
+  {
+    "familyId": "percentage-calculate.of-quantity.v1",
+    "generatorVersion": "percentage-calculate-of-quantity-v1",
+    "supportedLessonCodes": [
+      "HF-MAT-C-07-02"
+    ],
+    "requiredConcepts": [
+      "procentdel-af-en-stoerrelse"
+    ],
+    "pedagogicalPurpose": [
+      "real_world_application"
+    ],
+    "initialStage": "answer",
+    "hasReferenceCheck": true,
+    "hasMisconceptionFeedback": true,
+    "hasBoundaryParams": false
+  },
+  {
+    "familyId": "percentage-calculate.share.v1",
+    "generatorVersion": "percentage-calculate-share-v1",
+    "supportedLessonCodes": [
+      "HF-MAT-C-07-03"
+    ],
+    "requiredConcepts": [
+      "procentandel-del-helhed"
+    ],
+    "pedagogicalPurpose": [
+      "independent_practice"
+    ],
+    "initialStage": "answer",
+    "hasReferenceCheck": true,
+    "hasMisconceptionFeedback": true,
+    "hasBoundaryParams": false
+  },
+  {
+    "familyId": "percentage-change.apply-factor.v1",
+    "generatorVersion": "percentage-change-apply-factor-v1",
+    "supportedLessonCodes": [
+      "HF-MAT-C-07-07"
+    ],
+    "requiredConcepts": [
+      "slutvaerdi-S-B-F"
+    ],
+    "pedagogicalPurpose": [
+      "real_world_application"
+    ],
+    "initialStage": "answer",
+    "hasReferenceCheck": true,
+    "hasMisconceptionFeedback": true,
+    "hasBoundaryParams": false
+  },
+  {
+    "familyId": "percentage-change.find-rate.v1",
+    "generatorVersion": "percentage-change-find-rate-v1",
+    "supportedLessonCodes": [
+      "HF-MAT-C-07-08"
+    ],
+    "requiredConcepts": [
+      "relativ-aendring-r-S-B"
+    ],
+    "pedagogicalPurpose": [
+      "mathematical_reasoning"
+    ],
+    "initialStage": "answer",
+    "hasReferenceCheck": true,
+    "hasMisconceptionFeedback": true,
+    "hasBoundaryParams": false
+  },
+  {
+    "familyId": "percentage-change.repeated.v1",
+    "generatorVersion": "percentage-change-repeated-v1",
+    "supportedLessonCodes": [
+      "HF-MAT-C-07-09"
+    ],
+    "requiredConcepts": [
+      "gentagne-procentvise-aendringer"
+    ],
+    "pedagogicalPurpose": [
+      "mathematical_reasoning"
+    ],
+    "initialStage": "answer",
+    "hasReferenceCheck": true,
+    "hasMisconceptionFeedback": true,
+    "hasBoundaryParams": false
+  },
+  {
+    "familyId": "percentage-points.vs-relative.v1",
+    "generatorVersion": "percentage-points-vs-relative-v1",
+    "supportedLessonCodes": [
+      "HF-MAT-C-07-10"
+    ],
+    "requiredConcepts": [
+      "procentpoint-vs-relativ-aendring"
+    ],
+    "pedagogicalPurpose": [
+      "mathematical_reasoning"
+    ],
+    "initialStage": "answer",
+    "hasReferenceCheck": true,
+    "hasMisconceptionFeedback": true,
+    "hasBoundaryParams": false
+  },
+  {
+    "familyId": "percentage-rate.growth-factor.v1",
+    "generatorVersion": "percentage-rate-growth-factor-v1",
+    "supportedLessonCodes": [
+      "HF-MAT-C-07-06"
+    ],
+    "requiredConcepts": [
+      "fremskrivningsfaktor-F"
+    ],
+    "pedagogicalPurpose": [
+      "guided_practice"
+    ],
+    "initialStage": "answer",
+    "hasReferenceCheck": true,
+    "hasMisconceptionFeedback": true,
+    "hasBoundaryParams": false
+  },
+  {
+    "familyId": "percentage-rate.growth-rate.v1",
+    "generatorVersion": "percentage-rate-growth-rate-v1",
+    "supportedLessonCodes": [
+      "HF-MAT-C-07-05"
+    ],
+    "requiredConcepts": [
+      "vaekstrate-r"
+    ],
+    "pedagogicalPurpose": [
+      "guided_practice"
+    ],
+    "initialStage": "answer",
+    "hasReferenceCheck": true,
+    "hasMisconceptionFeedback": true,
+    "hasBoundaryParams": false
+  },
+  {
+    "familyId": "power-equations.isolate-root.v1",
+    "generatorVersion": "power-equations-v1",
+    "supportedLessonCodes": [
+      "HF-MAT-C-03-06"
+    ],
+    "requiredConcepts": [
+      "isolere-potens",
+      "antal-reelle-loesninger"
+    ],
+    "pedagogicalPurpose": [
+      "mathematical_reasoning"
+    ],
+    "initialStage": "answer",
+    "hasReferenceCheck": true,
+    "hasMisconceptionFeedback": false,
+    "hasBoundaryParams": false
+  },
+  {
+    "familyId": "power-exponents.zero-negative.v1",
+    "generatorVersion": "power-exponents-v1",
+    "supportedLessonCodes": [
+      "HF-MAT-C-03-03"
+    ],
+    "requiredConcepts": [
+      "nulte-eksponent",
+      "negativ-eksponent",
+      "reciprok-vaerdi"
+    ],
+    "pedagogicalPurpose": [
+      "independent_practice"
+    ],
+    "initialStage": "answer",
+    "hasReferenceCheck": true,
+    "hasMisconceptionFeedback": false,
+    "hasBoundaryParams": false
+  },
+  {
+    "familyId": "power-meaning.evaluate.v1",
+    "generatorVersion": "power-meaning-v1",
+    "supportedLessonCodes": [
+      "HF-MAT-C-03-01"
+    ],
+    "requiredConcepts": [
+      "grundtal-og-eksponent",
+      "fortegnsregler-for-potenser"
+    ],
+    "pedagogicalPurpose": [
+      "guided_practice"
+    ],
+    "initialStage": "answer",
+    "hasReferenceCheck": true,
+    "hasMisconceptionFeedback": true,
+    "hasBoundaryParams": false
+  },
+  {
+    "familyId": "power-rules.simplify.v1",
+    "generatorVersion": "power-rules-v1",
+    "supportedLessonCodes": [
+      "HF-MAT-C-03-02"
+    ],
+    "requiredConcepts": [
+      "potensregneregler",
+      "samme-grundtal"
+    ],
+    "pedagogicalPurpose": [
+      "independent_practice"
+    ],
+    "initialStage": "answer",
+    "hasReferenceCheck": true,
+    "hasMisconceptionFeedback": false,
+    "hasBoundaryParams": false
+  },
+  {
+    "familyId": "quadrilateral-basics.area.v1",
+    "generatorVersion": "quadrilateral-basics-area-v1",
+    "supportedLessonCodes": [
+      "HF-MAT-C-14-14"
+    ],
+    "requiredConcepts": [
+      "parallelogrammets-areal",
+      "trapezets-areal"
+    ],
+    "pedagogicalPurpose": [
+      "independent_practice"
+    ],
+    "initialStage": "answer",
+    "hasReferenceCheck": true,
+    "hasMisconceptionFeedback": true,
+    "hasBoundaryParams": true
+  },
+  {
+    "familyId": "regression.assess-fit.v1",
+    "generatorVersion": "regression-assess-fit-v1",
+    "supportedLessonCodes": [
+      "HF-MAT-C-13-10"
+    ],
+    "requiredConcepts": [
+      "afvigelser-ved-hvert-punkt",
+      "stoerste-numeriske-afvigelse"
+    ],
+    "pedagogicalPurpose": [
+      "mathematical_reasoning"
+    ],
+    "initialStage": "answer",
+    "hasReferenceCheck": true,
+    "hasMisconceptionFeedback": false,
+    "hasBoundaryParams": true
+  },
+  {
+    "familyId": "regression.classify-linear-or-exponential.v1",
+    "generatorVersion": "regression-classify-linear-or-exponential-v1",
+    "supportedLessonCodes": [
+      "HF-MAT-C-13-06"
+    ],
+    "requiredConcepts": [
+      "konstant-difference-lineaer",
+      "konstant-forhold-eksponentiel"
+    ],
+    "pedagogicalPurpose": [
+      "mathematical_reasoning",
+      "independent_practice"
+    ],
+    "initialStage": "answer",
+    "hasReferenceCheck": true,
+    "hasMisconceptionFeedback": true,
+    "hasBoundaryParams": true
+  },
+  {
+    "familyId": "regression.data-table-point.v1",
+    "generatorVersion": "regression-data-table-point-v1",
+    "supportedLessonCodes": [
+      "HF-MAT-C-13-02"
+    ],
+    "requiredConcepts": [
+      "samhoerende-x-y-vaerdier",
+      "punktplot"
+    ],
+    "pedagogicalPurpose": [
+      "mathematical_construction"
+    ],
+    "initialStage": "answer",
+    "hasReferenceCheck": false,
+    "hasMisconceptionFeedback": true,
+    "hasBoundaryParams": true
+  },
+  {
+    "familyId": "regression.deviation.v1",
+    "generatorVersion": "regression-deviation-v1",
+    "supportedLessonCodes": [
+      "HF-MAT-C-13-07",
+      "HF-MAT-C-13-08",
+      "HF-MAT-C-13-09"
+    ],
+    "requiredConcepts": [
+      "y-model-lig-f-x0",
+      "absolut-afvigelse-delta-y",
+      "relativ-afvigelse-r"
+    ],
+    "pedagogicalPurpose": [
+      "guided_practice"
+    ],
+    "initialStage": "answer",
+    "hasReferenceCheck": true,
+    "hasMisconceptionFeedback": true,
+    "hasBoundaryParams": true
+  },
+  {
+    "familyId": "regression.exponential-fit.v1",
+    "generatorVersion": "regression-exponential-fit-v1",
+    "supportedLessonCodes": [
+      "HF-MAT-C-13-05"
+    ],
+    "requiredConcepts": [
+      "eksponentiel-regression-find-a-og-b",
+      "fortolk-a-som-procent"
+    ],
+    "pedagogicalPurpose": [
+      "mathematical_construction",
+      "real_world_application"
+    ],
+    "initialStage": "answer",
+    "hasReferenceCheck": true,
+    "hasMisconceptionFeedback": false,
+    "hasBoundaryParams": true
+  },
+  {
+    "familyId": "regression.forecast.v1",
+    "generatorVersion": "regression-forecast-v1",
+    "supportedLessonCodes": [
+      "HF-MAT-C-13-12"
+    ],
+    "requiredConcepts": [
+      "prognose-indsaet-x",
+      "prognose-loes-for-x"
+    ],
+    "pedagogicalPurpose": [
+      "real_world_application",
+      "mathematical_reasoning"
+    ],
+    "initialStage": "answer",
+    "hasReferenceCheck": true,
+    "hasMisconceptionFeedback": false,
+    "hasBoundaryParams": true
+  },
+  {
+    "familyId": "regression.interpolate-or-extrapolate.v1",
+    "generatorVersion": "regression-interpolate-extrapolate-v1",
+    "supportedLessonCodes": [
+      "HF-MAT-C-13-11"
+    ],
+    "requiredConcepts": [
+      "interpolation-indenfor-dataomraade",
+      "ekstrapolation-udenfor-dataomraade"
+    ],
+    "pedagogicalPurpose": [
+      "mathematical_reasoning",
+      "independent_practice"
+    ],
+    "initialStage": "answer",
+    "hasReferenceCheck": true,
+    "hasMisconceptionFeedback": true,
+    "hasBoundaryParams": true
+  },
+  {
+    "familyId": "regression.linear-fit.v1",
+    "generatorVersion": "regression-linear-fit-v1",
+    "supportedLessonCodes": [
+      "HF-MAT-C-13-04"
+    ],
+    "requiredConcepts": [
+      "lineaer-regression-find-a-og-b",
+      "brug-model-til-at-beregne-vaerdi"
+    ],
+    "pedagogicalPurpose": [
+      "mathematical_construction",
+      "real_world_application"
+    ],
+    "initialStage": "answer",
+    "hasReferenceCheck": true,
+    "hasMisconceptionFeedback": false,
+    "hasBoundaryParams": true
+  },
+  {
+    "familyId": "regression.sum-squared-deviations.v1",
+    "generatorVersion": "regression-sum-squared-deviations-v1",
+    "supportedLessonCodes": [
+      "HF-MAT-C-13-03"
+    ],
+    "requiredConcepts": [
+      "regression-tilpasningskriterium",
+      "sum-af-kvadrerede-afvigelser"
+    ],
+    "pedagogicalPurpose": [
+      "mathematical_reasoning"
+    ],
+    "initialStage": "answer",
+    "hasReferenceCheck": true,
+    "hasMisconceptionFeedback": true,
+    "hasBoundaryParams": true
+  },
+  {
+    "familyId": "right-triangle.composite-figures.v1",
+    "generatorVersion": "right-triangle-composite-figures-v1",
+    "supportedLessonCodes": [
+      "HF-MAT-C-16-06"
+    ],
+    "requiredConcepts": [
+      "pythagoras-anvendt-to-gange",
+      "rumdiagonal"
+    ],
+    "pedagogicalPurpose": [
+      "independent_practice",
+      "mathematical_reasoning"
+    ],
+    "initialStage": "answer",
+    "hasReferenceCheck": true,
+    "hasMisconceptionFeedback": false,
+    "hasBoundaryParams": true
+  },
+  {
+    "familyId": "right-triangle.compute-hypotenuse.v1",
+    "generatorVersion": "right-triangle-compute-hypotenuse-v1",
+    "supportedLessonCodes": [
+      "HF-MAT-C-16-04"
+    ],
+    "requiredConcepts": [
+      "c-lig-roden-af-a-i-anden-plus-b-i-anden"
+    ],
+    "pedagogicalPurpose": [
+      "independent_practice"
+    ],
+    "initialStage": "answer",
+    "hasReferenceCheck": true,
+    "hasMisconceptionFeedback": false,
+    "hasBoundaryParams": true
+  },
+  {
+    "familyId": "right-triangle.compute-leg.v1",
+    "generatorVersion": "right-triangle-compute-leg-v1",
+    "supportedLessonCodes": [
+      "HF-MAT-C-16-05"
+    ],
+    "requiredConcepts": [
+      "a-lig-roden-af-c-i-anden-minus-b-i-anden"
+    ],
+    "pedagogicalPurpose": [
+      "independent_practice"
+    ],
+    "initialStage": "answer",
+    "hasReferenceCheck": true,
+    "hasMisconceptionFeedback": false,
+    "hasBoundaryParams": true
+  },
+  {
+    "familyId": "right-triangle.identify-hypotenuse.v1",
+    "generatorVersion": "right-triangle-identify-hypotenuse-v1",
+    "supportedLessonCodes": [
+      "HF-MAT-C-16-01"
+    ],
+    "requiredConcepts": [
+      "hypotenuse-over-for-ret-vinkel"
+    ],
+    "pedagogicalPurpose": [
+      "independent_practice"
+    ],
+    "initialStage": "answer",
+    "hasReferenceCheck": true,
+    "hasMisconceptionFeedback": false,
+    "hasBoundaryParams": true
+  },
+  {
+    "familyId": "right-triangle.practical-application.v1",
+    "generatorVersion": "right-triangle-practical-application-v1",
+    "supportedLessonCodes": [
+      "HF-MAT-C-16-07"
+    ],
+    "requiredConcepts": [
+      "pythagoras-praktisk-model"
+    ],
+    "pedagogicalPurpose": [
+      "independent_practice",
+      "real_world_application"
+    ],
+    "initialStage": "answer",
+    "hasReferenceCheck": true,
+    "hasMisconceptionFeedback": false,
+    "hasBoundaryParams": true
+  },
+  {
+    "familyId": "right-triangle.verify-pythagoras.v1",
+    "generatorVersion": "right-triangle-verify-pythagoras-v1",
+    "supportedLessonCodes": [
+      "HF-MAT-C-16-02"
+    ],
+    "requiredConcepts": [
+      "a-i-anden-plus-b-i-anden-lig-c-i-anden"
+    ],
+    "pedagogicalPurpose": [
+      "independent_practice"
+    ],
+    "initialStage": "answer",
+    "hasReferenceCheck": true,
+    "hasMisconceptionFeedback": false,
+    "hasBoundaryParams": true
+  },
+  {
+    "familyId": "root-meaning.nth-root.v1",
+    "generatorVersion": "root-meaning-nth-root-v1",
+    "supportedLessonCodes": [
+      "HF-MAT-C-03-05"
+    ],
+    "requiredConcepts": [
+      "kubikrod",
+      "nte-rod",
+      "lige-og-ulige-rod"
+    ],
+    "pedagogicalPurpose": [
+      "independent_practice"
+    ],
+    "initialStage": "answer",
+    "hasReferenceCheck": true,
+    "hasMisconceptionFeedback": false,
+    "hasBoundaryParams": false
+  },
+  {
+    "familyId": "root-meaning.square-root.v1",
+    "generatorVersion": "root-meaning-square-root-v1",
+    "supportedLessonCodes": [
+      "HF-MAT-C-03-04"
+    ],
+    "requiredConcepts": [
+      "kvadratrod",
+      "ikke-negativ-vaerdi"
+    ],
+    "pedagogicalPurpose": [
+      "independent_practice"
+    ],
+    "initialStage": "answer",
+    "hasReferenceCheck": true,
+    "hasMisconceptionFeedback": false,
+    "hasBoundaryParams": false
+  },
+  {
+    "familyId": "rounding.precision.v1",
+    "generatorVersion": "rounding-precision-v1",
+    "supportedLessonCodes": [
+      "HF-MAT-C-01-07"
+    ],
+    "requiredConcepts": [
+      "afrundingsregel",
+      "eksakt-vs-tilnaermet-vaerdi"
+    ],
+    "pedagogicalPurpose": [
+      "independent_practice"
+    ],
+    "initialStage": "answer",
+    "hasReferenceCheck": true,
+    "hasMisconceptionFeedback": false,
+    "hasBoundaryParams": true
+  },
+  {
+    "familyId": "scientific-notation.convert.v1",
+    "generatorVersion": "scientific-notation-v1",
+    "supportedLessonCodes": [
+      "HF-MAT-C-03-07"
+    ],
+    "requiredConcepts": [
+      "videnskabelig-notation",
+      "tierpotenser"
+    ],
+    "pedagogicalPurpose": [
+      "independent_practice"
+    ],
+    "initialStage": "answer",
+    "hasReferenceCheck": true,
+    "hasMisconceptionFeedback": false,
+    "hasBoundaryParams": false
+  },
+  {
+    "familyId": "similar-triangles.corresponding-side.v1",
+    "generatorVersion": "similar-triangles-corresponding-side-v1",
+    "supportedLessonCodes": [
+      "HF-MAT-C-15-02"
+    ],
+    "requiredConcepts": [
+      "tilsvarende-sider-via-vinkler"
+    ],
+    "pedagogicalPurpose": [
+      "independent_practice"
+    ],
+    "initialStage": "answer",
+    "hasReferenceCheck": true,
+    "hasMisconceptionFeedback": false,
+    "hasBoundaryParams": true
+  },
+  {
+    "familyId": "similar-triangles.recognize.v1",
+    "generatorVersion": "similar-triangles-recognize-v1",
+    "supportedLessonCodes": [
+      "HF-MAT-C-15-01"
+    ],
+    "requiredConcepts": [
+      "ensvinklede-trekanter-vinkelsaet"
+    ],
+    "pedagogicalPurpose": [
+      "independent_practice"
+    ],
+    "initialStage": "answer",
+    "hasReferenceCheck": true,
+    "hasMisconceptionFeedback": false,
+    "hasBoundaryParams": true
+  },
+  {
+    "familyId": "similar-triangles.scale-factor.v1",
+    "generatorVersion": "similar-triangles-scale-factor-v1",
+    "supportedLessonCodes": [
+      "HF-MAT-C-15-03"
+    ],
+    "requiredConcepts": [
+      "skalafaktor-k-lig-a1-over-a"
+    ],
+    "pedagogicalPurpose": [
+      "independent_practice"
+    ],
+    "initialStage": "answer",
+    "hasReferenceCheck": true,
+    "hasMisconceptionFeedback": false,
+    "hasBoundaryParams": true
+  },
+  {
+    "familyId": "similar-triangles.scale-perimeter-area.v1",
+    "generatorVersion": "similar-triangles-scale-perimeter-area-v1",
+    "supportedLessonCodes": [
+      "HF-MAT-C-15-06"
+    ],
+    "requiredConcepts": [
+      "omkreds-skaleres-med-k",
+      "areal-skaleres-med-k-i-anden"
+    ],
+    "pedagogicalPurpose": [
+      "independent_practice"
+    ],
+    "initialStage": "answer",
+    "hasReferenceCheck": true,
+    "hasMisconceptionFeedback": false,
+    "hasBoundaryParams": true
+  },
+  {
+    "familyId": "similar-triangles.shadow-height.v1",
+    "generatorVersion": "similar-triangles-shadow-height-v1",
+    "supportedLessonCodes": [
+      "HF-MAT-C-15-05"
+    ],
+    "requiredConcepts": [
+      "skygge-ensvinklede-trekanter"
+    ],
+    "pedagogicalPurpose": [
+      "independent_practice",
+      "real_world_application"
+    ],
+    "initialStage": "answer",
+    "hasReferenceCheck": true,
+    "hasMisconceptionFeedback": false,
+    "hasBoundaryParams": true
+  },
+  {
+    "familyId": "similar-triangles.unknown-side.v1",
+    "generatorVersion": "similar-triangles-unknown-side-v1",
+    "supportedLessonCodes": [
+      "HF-MAT-C-15-04"
+    ],
+    "requiredConcepts": [
+      "skalafaktor-anvendt-paa-ukendt-side"
+    ],
+    "pedagogicalPurpose": [
+      "independent_practice"
+    ],
+    "initialStage": "answer",
+    "hasReferenceCheck": true,
+    "hasMisconceptionFeedback": false,
+    "hasBoundaryParams": true
+  },
+  {
+    "familyId": "solid-basics.volume-and-surface-area.v1",
+    "generatorVersion": "solid-basics-volume-and-surface-area-v1",
+    "supportedLessonCodes": [
+      "HF-MAT-C-14-15"
+    ],
+    "requiredConcepts": [
+      "cylinder-kegle-kugle-formler"
+    ],
+    "pedagogicalPurpose": [
+      "independent_practice"
+    ],
+    "initialStage": "answer",
+    "hasReferenceCheck": true,
+    "hasMisconceptionFeedback": false,
+    "hasBoundaryParams": true
+  },
+  {
+    "familyId": "triangle-basics.angle-bisector.v1",
+    "generatorVersion": "triangle-basics-angle-bisector-v1",
+    "supportedLessonCodes": [
+      "HF-MAT-C-14-11"
+    ],
+    "requiredConcepts": [
+      "vinkelhalveringslinje"
+    ],
+    "pedagogicalPurpose": [
+      "independent_practice"
+    ],
+    "initialStage": "answer",
+    "hasReferenceCheck": true,
+    "hasMisconceptionFeedback": false,
+    "hasBoundaryParams": true
+  },
+  {
+    "familyId": "triangle-basics.angle-sum.v1",
+    "generatorVersion": "triangle-basics-angle-sum-v1",
+    "supportedLessonCodes": [
+      "HF-MAT-C-14-05"
+    ],
+    "requiredConcepts": [
+      "trekantens-vinkelsum"
+    ],
+    "pedagogicalPurpose": [
+      "independent_practice"
+    ],
+    "initialStage": "answer",
+    "hasReferenceCheck": true,
+    "hasMisconceptionFeedback": false,
+    "hasBoundaryParams": true
+  },
+  {
+    "familyId": "triangle-basics.area-and-height.v1",
+    "generatorVersion": "triangle-basics-area-and-height-v1",
+    "supportedLessonCodes": [
+      "HF-MAT-C-14-08",
+      "HF-MAT-C-14-09"
+    ],
+    "requiredConcepts": [
+      "trekantens-areal",
+      "trekantens-hoejde"
+    ],
+    "pedagogicalPurpose": [
+      "independent_practice"
+    ],
+    "initialStage": "answer",
+    "hasReferenceCheck": true,
+    "hasMisconceptionFeedback": false,
+    "hasBoundaryParams": true
+  },
+  {
+    "familyId": "triangle-basics.median-length.v1",
+    "generatorVersion": "triangle-basics-median-length-v1",
+    "supportedLessonCodes": [
+      "HF-MAT-C-14-10"
+    ],
+    "requiredConcepts": [
+      "median-til-midtpunkt",
+      "afstandsformel"
+    ],
+    "pedagogicalPurpose": [
+      "independent_practice"
+    ],
+    "initialStage": "answer",
+    "hasReferenceCheck": true,
+    "hasMisconceptionFeedback": false,
+    "hasBoundaryParams": true
+  },
+  {
+    "familyId": "triangle-basics.opposite-side-or-angle.v1",
+    "generatorVersion": "triangle-basics-opposite-side-or-angle-v1",
+    "supportedLessonCodes": [
+      "HF-MAT-C-14-03"
+    ],
+    "requiredConcepts": [
+      "trekant-side-vinkel-notation"
+    ],
+    "pedagogicalPurpose": [
+      "independent_practice"
+    ],
+    "initialStage": "answer",
+    "hasReferenceCheck": true,
+    "hasMisconceptionFeedback": false,
+    "hasBoundaryParams": true
+  },
+  {
+    "familyId": "triangle-basics.perimeter.v1",
+    "generatorVersion": "triangle-basics-perimeter-v1",
+    "supportedLessonCodes": [
+      "HF-MAT-C-14-07"
+    ],
+    "requiredConcepts": [
+      "trekantens-omkreds"
+    ],
+    "pedagogicalPurpose": [
+      "independent_practice"
+    ],
+    "initialStage": "answer",
+    "hasReferenceCheck": true,
+    "hasMisconceptionFeedback": false,
+    "hasBoundaryParams": true
+  },
+  {
+    "familyId": "triangle-basics.perpendicular-bisector-distance.v1",
+    "generatorVersion": "triangle-basics-perpendicular-bisector-distance-v1",
+    "supportedLessonCodes": [
+      "HF-MAT-C-14-12"
+    ],
+    "requiredConcepts": [
+      "midtnormal-ligeafstand"
+    ],
+    "pedagogicalPurpose": [
+      "independent_practice"
+    ],
+    "initialStage": "answer",
+    "hasReferenceCheck": true,
+    "hasMisconceptionFeedback": false,
+    "hasBoundaryParams": true
+  },
+  {
+    "familyId": "triangle-task.cos.right-triangle.v1",
+    "generatorVersion": "triangle-task-cos-v1",
+    "supportedLessonCodes": [
+      "HF-MAT-C-17-08"
+    ],
+    "requiredConcepts": [
+      "cosinus-i-retvinklet-trekant",
+      "forhold-mellem-hosliggende-katete-og-hypotenuse"
+    ],
+    "pedagogicalPurpose": [
+      "guided_practice",
+      "mathematical_reasoning"
+    ],
+    "initialStage": "identify",
+    "hasReferenceCheck": true,
+    "hasMisconceptionFeedback": false,
+    "hasBoundaryParams": false
+  },
+  {
+    "familyId": "triangle-task.sin.right-triangle.v1",
+    "generatorVersion": "triangle-task-v1",
+    "supportedLessonCodes": [
+      "HF-MAT-C-17-07"
+    ],
+    "requiredConcepts": [
+      "sinus-i-retvinklet-trekant",
+      "forhold-mellem-modstaaende-katete-og-hypotenuse"
+    ],
+    "pedagogicalPurpose": [
+      "guided_practice",
+      "mathematical_reasoning"
+    ],
+    "initialStage": "identify",
+    "hasReferenceCheck": true,
+    "hasMisconceptionFeedback": false,
+    "hasBoundaryParams": false
+  },
+  {
+    "familyId": "triangle-task.tan.right-triangle.v1",
+    "generatorVersion": "triangle-task-tan-v1",
+    "supportedLessonCodes": [
+      "HF-MAT-C-17-09"
+    ],
+    "requiredConcepts": [
+      "tangens-i-retvinklet-trekant",
+      "forhold-mellem-de-to-kateter"
+    ],
+    "pedagogicalPurpose": [
+      "guided_practice",
+      "mathematical_reasoning"
+    ],
+    "initialStage": "identify",
+    "hasReferenceCheck": true,
+    "hasMisconceptionFeedback": false,
+    "hasBoundaryParams": false
+  },
+  {
+    "familyId": "triangle-trig.choose-function.v1",
+    "generatorVersion": "triangle-trig-choose-function-v1",
+    "supportedLessonCodes": [
+      "HF-MAT-C-17-11"
+    ],
+    "requiredConcepts": [
+      "valg-af-sin-cos-tan-efter-sider"
+    ],
+    "pedagogicalPurpose": [
+      "independent_practice"
+    ],
+    "initialStage": "answer",
+    "hasReferenceCheck": true,
+    "hasMisconceptionFeedback": false,
+    "hasBoundaryParams": true
+  },
+  {
+    "familyId": "triangle-trig.compute-side-cos.v1",
+    "generatorVersion": "triangle-trig-compute-side-cos-v1",
+    "supportedLessonCodes": [
+      "HF-MAT-C-17-13"
+    ],
+    "requiredConcepts": [
+      "cosinus-beregn-hosliggende-eller-hypotenuse"
+    ],
+    "pedagogicalPurpose": [
+      "independent_practice"
+    ],
+    "initialStage": "answer",
+    "hasReferenceCheck": true,
+    "hasMisconceptionFeedback": false,
+    "hasBoundaryParams": true
+  },
+  {
+    "familyId": "triangle-trig.compute-side-sin.v1",
+    "generatorVersion": "triangle-trig-compute-side-sin-v1",
+    "supportedLessonCodes": [
+      "HF-MAT-C-17-12"
+    ],
+    "requiredConcepts": [
+      "sinus-beregn-modstaaende-eller-hypotenuse"
+    ],
+    "pedagogicalPurpose": [
+      "independent_practice"
+    ],
+    "initialStage": "answer",
+    "hasReferenceCheck": true,
+    "hasMisconceptionFeedback": false,
+    "hasBoundaryParams": true
+  },
+  {
+    "familyId": "triangle-trig.compute-side-tan.v1",
+    "generatorVersion": "triangle-trig-compute-side-tan-v1",
+    "supportedLessonCodes": [
+      "HF-MAT-C-17-14"
+    ],
+    "requiredConcepts": [
+      "tangens-beregn-modstaaende-eller-hosliggende"
+    ],
+    "pedagogicalPurpose": [
+      "independent_practice"
+    ],
+    "initialStage": "answer",
+    "hasReferenceCheck": true,
+    "hasMisconceptionFeedback": true,
+    "hasBoundaryParams": true
+  },
+  {
+    "familyId": "triangle-trig.inverse-cos.v1",
+    "generatorVersion": "triangle-trig-inverse-cos-v1",
+    "supportedLessonCodes": [
+      "HF-MAT-C-17-16"
+    ],
+    "requiredConcepts": [
+      "invers-cosinus-arccos"
+    ],
+    "pedagogicalPurpose": [
+      "independent_practice"
+    ],
+    "initialStage": "answer",
+    "hasReferenceCheck": true,
+    "hasMisconceptionFeedback": true,
+    "hasBoundaryParams": true
+  },
+  {
+    "familyId": "triangle-trig.inverse-sin.v1",
+    "generatorVersion": "triangle-trig-inverse-sin-v1",
+    "supportedLessonCodes": [
+      "HF-MAT-C-17-15"
+    ],
+    "requiredConcepts": [
+      "invers-sinus-arcsin"
+    ],
+    "pedagogicalPurpose": [
+      "independent_practice"
+    ],
+    "initialStage": "answer",
+    "hasReferenceCheck": true,
+    "hasMisconceptionFeedback": false,
+    "hasBoundaryParams": true
+  },
+  {
+    "familyId": "triangle-trig.inverse-tan.v1",
+    "generatorVersion": "triangle-trig-inverse-tan-v1",
+    "supportedLessonCodes": [
+      "HF-MAT-C-17-17"
+    ],
+    "requiredConcepts": [
+      "invers-tangens-arctan"
+    ],
+    "pedagogicalPurpose": [
+      "independent_practice"
+    ],
+    "initialStage": "answer",
+    "hasReferenceCheck": true,
+    "hasMisconceptionFeedback": false,
+    "hasBoundaryParams": true
+  },
+  {
+    "familyId": "triangle-trig.practical-application.v1",
+    "generatorVersion": "triangle-trig-practical-application-v1",
+    "supportedLessonCodes": [
+      "HF-MAT-C-17-20"
+    ],
+    "requiredConcepts": [
+      "trig-praktisk-model"
+    ],
+    "pedagogicalPurpose": [
+      "independent_practice",
+      "real_world_application"
+    ],
+    "initialStage": "answer",
+    "hasReferenceCheck": true,
+    "hasMisconceptionFeedback": false,
+    "hasBoundaryParams": true
+  },
+  {
+    "familyId": "triangle-trig.solve-triangle.v1",
+    "generatorVersion": "triangle-trig-solve-triangle-v1",
+    "supportedLessonCodes": [
+      "HF-MAT-C-17-19"
+    ],
+    "requiredConcepts": [
+      "loes-retvinklet-trekant"
+    ],
+    "pedagogicalPurpose": [
+      "independent_practice",
+      "mathematical_reasoning"
+    ],
+    "initialStage": "answer",
+    "hasReferenceCheck": true,
+    "hasMisconceptionFeedback": false,
+    "hasBoundaryParams": true
+  },
+  {
+    "familyId": "triangle-trig.table-value.v1",
+    "generatorVersion": "triangle-trig-table-value-v1",
+    "supportedLessonCodes": [
+      "HF-MAT-C-17-18"
+    ],
+    "requiredConcepts": [
+      "trig-tabelvaerdi-uden-lommeregner"
+    ],
+    "pedagogicalPurpose": [
+      "independent_practice"
+    ],
+    "initialStage": "answer",
+    "hasReferenceCheck": true,
+    "hasMisconceptionFeedback": false,
+    "hasBoundaryParams": true
+  },
+  {
+    "familyId": "triangle-types.classify.v1",
+    "generatorVersion": "triangle-types-classify-v1",
+    "supportedLessonCodes": [
+      "HF-MAT-C-14-04"
+    ],
+    "requiredConcepts": [
+      "trekanttyper-efter-vinkler",
+      "trekanttyper-efter-sidelaengder"
+    ],
+    "pedagogicalPurpose": [
+      "independent_practice"
+    ],
+    "initialStage": "answer",
+    "hasReferenceCheck": true,
+    "hasMisconceptionFeedback": false,
+    "hasBoundaryParams": true
+  }
+]
