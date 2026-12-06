@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "familyId": "regression.deviation.v1",
+  "generatorVersion": "regression-deviation-v1",
+  "contentHash": "79f1956283a1869758a7d5536129c885248c1be62cf910724c86e48024e60379",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": ["HF-MAT-C-13-07", "HF-MAT-C-13-08", "HF-MAT-C-13-09"],
+  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
+  "reviewer": { "kind": "claude_code_session", "model": "claude-sonnet-5" },
+  "findings": [
+    {
+      "criterion": "manuskript-sammenhæng",
+      "severity": "ok",
+      "note": "boundaryParams dækker alle tre lektioners egne nøgleeksempler ordret: træningscenter-eksemplet (13-07, y_model=110), butikskunder-eksemplet (13-08, Δy=+6), og arrangement-eksemplet (13-09, r=+15 %, tilpasset til en gyldig x0=1 fremfor manuskriptets egen implicitte x0=0 — selve tallene 200/230/15% er uændrede)."
+    },
+    { "criterion": "dansk sprogkvalitet", "severity": "ok", "note": "Klar dansk; konsekvent y_obs/y_model/Δy/r-notation matcher formelsamlingen." },
+    { "criterion": "notation", "severity": "ok", "note": "Ingen eksponent- eller logaritme-parsing involveret (lineær model); ingen risiko for kapitel 11/12's egne fundne fejlklasser." },
+    { "criterion": "hint-kvalitet", "severity": "ok", "note": "Hvert af de tre skabeloners hints beskriver den rigtige regneoperation uden at afsløre facit." },
+    {
+      "criterion": "generel pædagogisk værdi",
+      "severity": "ok",
+      "note": "Misconception-hooks for 'absolute'/'relative' målretter specifikt den OMVENDTE subtraktions-/divisionsrækkefølge (model−obs i stedet for obs−model; model/obs i stedet for obs/model) — reelle, formelsamlings-specifikke fejltyper, direkte matchende begge lektioners eget eksplicitte 'ikke omvendt'-fokus."
+    }
+  ],
+  "mathVerificationSnapshot": { "passed": true, "samplesChecked": 246, "hasIndependentReferenceCheck": true, "boundaryCasesChecked": 3, "mathVerificationStatus": "verified" },
+  "verdict": "approve",
+  "summary": "Ren familie uden fund, der krævede rettelse. God tre-lektions-dækning af samme scenarie-form (lineær model + én observation), hver med sin egen afledte størrelse som facit.",
+  "knownLimitations": [
+    "Scenariet er altid et LINEÆRT model (ax+b) — 13-09's eget abstrakte 'model forventer 200'-eksempel uden nogen bestemt forskrift er her altid indpakket i en lineær model-kontekst for konsistens med 13-07/13-08, selvom selve den relative-afvigelse-formel i princippet er model-type-uafhængig."
+  ],
+  "reviewedAt": "2026-12-06T00:00:00.000Z"
+}

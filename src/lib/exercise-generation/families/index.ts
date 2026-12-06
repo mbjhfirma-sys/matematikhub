@@ -90,6 +90,15 @@ import { logarithmEvaluateFamily } from "./logarithm-evaluate";
 import { logarithmPowerRuleFamily } from "./logarithm-power-rule";
 import { logarithmSolveExponentialEquationFamily } from "./logarithm-solve-exponential-equation";
 import { logarithmModelFamily } from "./logarithm-model";
+import { regressionDataTablePointFamily } from "./regression-data-table-point";
+import { regressionSumSquaredDeviationsFamily } from "./regression-sum-squared-deviations";
+import { regressionLinearFitFamily } from "./regression-linear-fit";
+import { regressionExponentialFitFamily } from "./regression-exponential-fit";
+import { regressionClassifyLinearOrExponentialFamily } from "./regression-classify-linear-or-exponential";
+import { regressionDeviationFamily } from "./regression-deviation";
+import { regressionAssessFitFamily } from "./regression-assess-fit";
+import { regressionInterpolateExtrapolateFamily } from "./regression-interpolate-extrapolate";
+import { regressionForecastFamily } from "./regression-forecast";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- heterogeneous over each family's own TParams/TAnswerKey, same necessity as registry.ts's own map.
 const ALL_FAMILIES: ExerciseFamilyDefinition<any, any>[] = [
@@ -200,6 +209,15 @@ const ALL_FAMILIES: ExerciseFamilyDefinition<any, any>[] = [
   logarithmPowerRuleFamily,
   logarithmSolveExponentialEquationFamily,
   logarithmModelFamily,
+  regressionDataTablePointFamily,
+  regressionSumSquaredDeviationsFamily,
+  regressionLinearFitFamily,
+  regressionExponentialFitFamily,
+  regressionClassifyLinearOrExponentialFamily,
+  regressionDeviationFamily,
+  regressionAssessFitFamily,
+  regressionInterpolateExtrapolateFamily,
+  regressionForecastFamily,
 ];
 
 /** Side-effect import point — every registered family is wired in here,

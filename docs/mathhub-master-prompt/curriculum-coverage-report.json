@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-06T08:16:17.285Z",
+  "generatedAt": "2026-12-06T09:20:03.428Z",
   "notCoveredByThisReport": [
     "Danish text/notation quality (requires human or Claude-Code-review reading of the actual prompts/explanations)",
     "Whether the real interactive visual is genuinely pedagogically appropriate, not just present (requires an actual browser check)",
@@ -2803,17 +2803,21 @@
       "hovedemneNr": 13,
       "hovedemne": "Regression og matematisk modellering",
       "underemne": "Hvad er en matematisk model?",
-      "hasLessonContext": false,
-      "compatibleFamilyIds": [],
-      "approvedFamilyId": null,
-      "hasMisconceptionHook": false,
-      "hasDynamicWidgetWired": false,
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "linear-function.model-from-context.v1"
+      ],
+      "approvedFamilyId": "linear-function.model-from-context.v1",
+      "hasMisconceptionHook": true,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
-        "video"
+        "knowledge_check",
+        "video",
+        "worked_example"
       ],
-      "hasWorkedExample": false,
-      "hasReasoningCheck": false,
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
       "studentCompletionCount": 0
     },
     {
@@ -2821,17 +2825,21 @@
       "hovedemneNr": 13,
       "hovedemne": "Regression og matematisk modellering",
       "underemne": "Data og punktplot",
-      "hasLessonContext": false,
-      "compatibleFamilyIds": [],
-      "approvedFamilyId": null,
-      "hasMisconceptionHook": false,
-      "hasDynamicWidgetWired": false,
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "regression.data-table-point.v1"
+      ],
+      "approvedFamilyId": "regression.data-table-point.v1",
+      "hasMisconceptionHook": true,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
-        "video"
+        "knowledge_check",
+        "video",
+        "worked_example"
       ],
-      "hasWorkedExample": false,
-      "hasReasoningCheck": false,
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
       "studentCompletionCount": 0
     },
     {
@@ -2839,17 +2847,21 @@
       "hovedemneNr": 13,
       "hovedemne": "Regression og matematisk modellering",
       "underemne": "Hvad er regression?",
-      "hasLessonContext": false,
-      "compatibleFamilyIds": [],
-      "approvedFamilyId": null,
-      "hasMisconceptionHook": false,
-      "hasDynamicWidgetWired": false,
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "regression.sum-squared-deviations.v1"
+      ],
+      "approvedFamilyId": "regression.sum-squared-deviations.v1",
+      "hasMisconceptionHook": true,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
-        "video"
+        "knowledge_check",
+        "video",
+        "worked_example"
       ],
-      "hasWorkedExample": false,
-      "hasReasoningCheck": false,
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
       "studentCompletionCount": 0
     },
     {
@@ -2857,17 +2869,21 @@
       "hovedemneNr": 13,
       "hovedemne": "Regression og matematisk modellering",
       "underemne": "Lineær regression",
-      "hasLessonContext": false,
-      "compatibleFamilyIds": [],
-      "approvedFamilyId": null,
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "regression.linear-fit.v1"
+      ],
+      "approvedFamilyId": "regression.linear-fit.v1",
       "hasMisconceptionHook": false,
-      "hasDynamicWidgetWired": false,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
-        "video"
+        "knowledge_check",
+        "video",
+        "worked_example"
       ],
-      "hasWorkedExample": false,
-      "hasReasoningCheck": false,
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
       "studentCompletionCount": 0
     },
     {
@@ -2875,17 +2891,21 @@
       "hovedemneNr": 13,
       "hovedemne": "Regression og matematisk modellering",
       "underemne": "Eksponentiel regression",
-      "hasLessonContext": false,
-      "compatibleFamilyIds": [],
-      "approvedFamilyId": null,
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "regression.exponential-fit.v1"
+      ],
+      "approvedFamilyId": "regression.exponential-fit.v1",
       "hasMisconceptionHook": false,
-      "hasDynamicWidgetWired": false,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
-        "video"
+        "knowledge_check",
+        "video",
+        "worked_example"
       ],
-      "hasWorkedExample": false,
-      "hasReasoningCheck": false,
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
       "studentCompletionCount": 0
     },
     {
@@ -2893,17 +2913,21 @@
       "hovedemneNr": 13,
       "hovedemne": "Regression og matematisk modellering",
       "underemne": "Valg mellem lineær og eksponentiel model",
-      "hasLessonContext": false,
-      "compatibleFamilyIds": [],
-      "approvedFamilyId": null,
-      "hasMisconceptionHook": false,
-      "hasDynamicWidgetWired": false,
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "regression.classify-linear-or-exponential.v1"
+      ],
+      "approvedFamilyId": "regression.classify-linear-or-exponential.v1",
+      "hasMisconceptionHook": true,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
-        "video"
+        "knowledge_check",
+        "video",
+        "worked_example"
       ],
-      "hasWorkedExample": false,
-      "hasReasoningCheck": false,
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
       "studentCompletionCount": 0
     },
     {
@@ -2911,17 +2935,21 @@
       "hovedemneNr": 13,
       "hovedemne": "Regression og matematisk modellering",
       "underemne": "Observeret værdi og modelværdi",
-      "hasLessonContext": false,
-      "compatibleFamilyIds": [],
-      "approvedFamilyId": null,
-      "hasMisconceptionHook": false,
-      "hasDynamicWidgetWired": false,
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "regression.deviation.v1"
+      ],
+      "approvedFamilyId": "regression.deviation.v1",
+      "hasMisconceptionHook": true,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
-        "video"
+        "knowledge_check",
+        "video",
+        "worked_example"
       ],
-      "hasWorkedExample": false,
-      "hasReasoningCheck": false,
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
       "studentCompletionCount": 0
     },
     {
@@ -2929,17 +2957,21 @@
       "hovedemneNr": 13,
       "hovedemne": "Regression og matematisk modellering",
       "underemne": "Absolut afvigelse",
-      "hasLessonContext": false,
-      "compatibleFamilyIds": [],
-      "approvedFamilyId": null,
-      "hasMisconceptionHook": false,
-      "hasDynamicWidgetWired": false,
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "regression.deviation.v1"
+      ],
+      "approvedFamilyId": "regression.deviation.v1",
+      "hasMisconceptionHook": true,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
-        "video"
+        "knowledge_check",
+        "video",
+        "worked_example"
       ],
-      "hasWorkedExample": false,
-      "hasReasoningCheck": false,
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
       "studentCompletionCount": 0
     },
     {
@@ -2947,17 +2979,21 @@
       "hovedemneNr": 13,
       "hovedemne": "Regression og matematisk modellering",
       "underemne": "Relativ afvigelse",
-      "hasLessonContext": false,
-      "compatibleFamilyIds": [],
-      "approvedFamilyId": null,
-      "hasMisconceptionHook": false,
-      "hasDynamicWidgetWired": false,
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "regression.deviation.v1"
+      ],
+      "approvedFamilyId": "regression.deviation.v1",
+      "hasMisconceptionHook": true,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
-        "video"
+        "knowledge_check",
+        "video",
+        "worked_example"
       ],
-      "hasWorkedExample": false,
-      "hasReasoningCheck": false,
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
       "studentCompletionCount": 0
     },
     {
@@ -2965,17 +3001,21 @@
       "hovedemneNr": 13,
       "hovedemne": "Regression og matematisk modellering",
       "underemne": "Vurdering af modellens kvalitet",
-      "hasLessonContext": false,
-      "compatibleFamilyIds": [],
-      "approvedFamilyId": null,
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "regression.assess-fit.v1"
+      ],
+      "approvedFamilyId": "regression.assess-fit.v1",
       "hasMisconceptionHook": false,
-      "hasDynamicWidgetWired": false,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
-        "video"
+        "knowledge_check",
+        "video",
+        "worked_example"
       ],
-      "hasWorkedExample": false,
-      "hasReasoningCheck": false,
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
       "studentCompletionCount": 0
     },
     {
@@ -2983,17 +3023,21 @@
       "hovedemneNr": 13,
       "hovedemne": "Regression og matematisk modellering",
       "underemne": "Interpolation og ekstrapolation",
-      "hasLessonContext": false,
-      "compatibleFamilyIds": [],
-      "approvedFamilyId": null,
-      "hasMisconceptionHook": false,
-      "hasDynamicWidgetWired": false,
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "regression.interpolate-or-extrapolate.v1"
+      ],
+      "approvedFamilyId": "regression.interpolate-or-extrapolate.v1",
+      "hasMisconceptionHook": true,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
-        "video"
+        "knowledge_check",
+        "video",
+        "worked_example"
       ],
-      "hasWorkedExample": false,
-      "hasReasoningCheck": false,
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
       "studentCompletionCount": 0
     },
     {
@@ -3001,17 +3045,21 @@
       "hovedemneNr": 13,
       "hovedemne": "Regression og matematisk modellering",
       "underemne": "Prognoser og fremskrivninger",
-      "hasLessonContext": false,
-      "compatibleFamilyIds": [],
-      "approvedFamilyId": null,
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "regression.forecast.v1"
+      ],
+      "approvedFamilyId": "regression.forecast.v1",
       "hasMisconceptionHook": false,
-      "hasDynamicWidgetWired": false,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
-        "video"
+        "knowledge_check",
+        "video",
+        "worked_example"
       ],
-      "hasWorkedExample": false,
-      "hasReasoningCheck": false,
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
       "studentCompletionCount": 0
     },
     {
@@ -3019,17 +3067,21 @@
       "hovedemneNr": 13,
       "hovedemne": "Regression og matematisk modellering",
       "underemne": "Modellens anvendelighed og rækkevidde",
-      "hasLessonContext": false,
-      "compatibleFamilyIds": [],
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "interest-timeline.compound-growth.v1"
+      ],
       "approvedFamilyId": null,
       "hasMisconceptionHook": false,
       "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
-        "video"
+        "knowledge_check",
+        "video",
+        "worked_example"
       ],
-      "hasWorkedExample": false,
-      "hasReasoningCheck": false,
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
       "studentCompletionCount": 0
     },
     {

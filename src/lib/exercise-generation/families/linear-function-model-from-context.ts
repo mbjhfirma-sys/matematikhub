@@ -13,6 +13,15 @@ import { verifyNumericExpressionValue } from "../quality/reference-checks";
  * manuscript's own explicit "hvor langt kan man køre for et givet beløb"
  * — inverse: given f(x), find x) — so every instance is one or the
  * other, never just stating the formula.
+ *
+ * HF-MAT-C-13-01 ("Hvad er en matematisk model?") appended to
+ * `supportedLessonCodes` — that lesson's own cykeludlejning example
+ * (startgebyr + pris pr. enhed, evaluate forward at a given x) is the
+ * exact same gradable shape as this family's own taxatur story, the
+ * same "a different manuscript STORY, same ability" sharing
+ * `exponential-function.model-from-context.v1` already established
+ * across ITS OWN 4 lesson codes. Appended LAST so `computeFamilyContent
+ * Hash`'s own `supportedLessonCodes[0]`-based hashing stays additive.
  */
 
 const MAX_GENERATION_ATTEMPTS = 20;
@@ -40,7 +49,7 @@ function validateParams(params: ModelFromContextParams): string[] {
 export const linearFunctionModelFromContextFamily: ExerciseFamilyDefinition<ModelFromContextParams, DecimalField> = {
   familyId: "linear-function.model-from-context.v1",
   generatorVersion: "linear-function-model-from-context-v1",
-  supportedLessonCodes: ["HF-MAT-C-10-17"],
+  supportedLessonCodes: ["HF-MAT-C-10-17", "HF-MAT-C-13-01"],
   requiredConcepts: ["opstil-model-fra-kontekst", "brug-model-begge-retninger"],
   initialStage: "answer",
   pedagogicalPurpose: ["real_world_application", "independent_practice"],

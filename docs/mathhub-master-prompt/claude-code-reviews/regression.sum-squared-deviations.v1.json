@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "familyId": "regression.sum-squared-deviations.v1",
+  "generatorVersion": "regression-sum-squared-deviations-v1",
+  "contentHash": "df1ef6cf71c046af458a6e21ec5ec1ab5c36ffa1f60187a7afa61d4f7f4f2277",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": ["HF-MAT-C-13-03"],
+  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
+  "reviewer": { "kind": "claude_code_session", "model": "claude-sonnet-5" },
+  "findings": [
+    {
+      "criterion": "manuskript-sammenhæng",
+      "severity": "ok",
+      "note": "boundaryParams dækker manuskriptets eget plante-eksempel (regressionslinjen f(x)=5x+10 giver sum=6; linjen gennem yderpunkterne f(x)=5x+11 giver sum=9) ordret — inklusive selve pointen, at den ÆGTE regressionslinje giver en mindre sum end en linje, der bare rammer to punkter."
+    },
+    {
+      "criterion": "dansk sprogkvalitet",
+      "severity": "blocking",
+      "status": "fixed_during_review",
+      "note": "RETTET under denne gennemgang (contentHash ovenfor er af den RETTEDE kode): buildExplanationDa viste fx '1²+-5²+-10²' — et bart '+' direkte fulgt af et negativt tals eget '-' (samme klasse dobbelt-fortegn-fejl allerede fundet og rettet flere gange i kapitel 11, her i en NY kontekst og ikke fanget af det automatiske math-verification-gate, kun ved direkte læsning af dump-review-input's output). Rettet ved at sætte parentes om et negativt afvigelsestal før kvadrering i visningen: '1²+(-5)²+(-10)²'."
+    },
+    { "criterion": "notation", "severity": "ok", "note": "referenceCheck bruger en håndskrevet, uafhængig compute-engine-udtryksstreng (ikke et genkald af sumSquaredDeviations) som ægte anden kilde." },
+    { "criterion": "hint-kvalitet", "severity": "ok", "note": "Hintet beskriver metoden (afvigelse, kvadrér, læg sammen) uden at afsløre facit." },
+    {
+      "criterion": "generel pædagogisk værdi",
+      "severity": "ok",
+      "note": "Misconception-hook målretter specifikt at summere de RÅ (usignerede) afvigelser i stedet for deres kvadrater — en reel, specifik fejltype, der direkte adresserer begrebet 'kvadreret'."
+    }
+  ],
+  "mathVerificationSnapshot": { "passed": true, "samplesChecked": 83, "hasIndependentReferenceCheck": true, "boundaryCasesChecked": 2, "mathVerificationStatus": "verified" },
+  "verdict": "approve",
+  "summary": "Ét reelt dansk-sprogkvalitetsfund rettet under denne gennemgang — en ny forekomst af en allerede kendt fejlklasse (dobbelt fortegn), denne gang ikke fanget af det automatiske gate og kun fundet ved direkte læsning af det genererede output. Selve matematikken var korrekt gennem hele gennemgangen.",
+  "knownLimitations": [
+    "Kandidatlinjen (a,b) er altid tilfældigt genereret, ikke nødvendigvis den FAKTISKE regressionslinje for datasættet — det er præcis denne lektions egen pointe (test kriteriet for en GIVET linje), men betyder, at familien ikke selv viser, hvordan man finder den bedste linje (det er HF-MAT-C-13-04's eget fokus)."
+  ],
+  "reviewedAt": "2026-12-06T00:00:00.000Z"
+}

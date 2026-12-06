@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "familyId": "regression.classify-linear-or-exponential.v1",
+  "generatorVersion": "regression-classify-linear-or-exponential-v1",
+  "contentHash": "21ab44ae6420cbeb9dc40c6cbbf07a624850d4991c9cd1057eb2fb168821f524",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": ["HF-MAT-C-13-06"],
+  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
+  "reviewer": { "kind": "claude_code_session", "model": "claude-sonnet-5" },
+  "findings": [
+    {
+      "criterion": "manuskript-sammenhæng",
+      "severity": "ok",
+      "note": "boundaryParams dækker manuskriptets egne to produktioner ordret (100,120,140,160 → lineær; 100,120,144,173 → eksponentiel). Den uafhængige klassifikator (differencer vs. forhold, normaliseret relativ spredning) blev stress-testet numerisk mod hele generationsintervallet (1092 kombinationer) før familien blev skrevet — 16 genuint ambiguøse kombinationer (hvor afrunding tilfældigt giver konstante differencer for en i virkeligheden eksponentiel sekvens) blev fundet og er korrekt afvist af validateParams, ikke overset."
+    },
+    { "criterion": "dansk sprogkvalitet", "severity": "ok", "note": "Klar dansk." },
+    { "criterion": "notation", "severity": "ok", "note": "Ingen matematisk udtryksparsing involveret (klassifikation via plain JS-sammenligning)." },
+    { "criterion": "hint-kvalitet", "severity": "ok", "note": "Hintet beskriver den tostrengede metode (differencer FØRST, derefter forhold) uden at afsløre facit." },
+    {
+      "criterion": "generel pædagogisk værdi",
+      "severity": "ok",
+      "note": "Misconception-hook målretter specifikt at kun tjekke differencer og stoppe dér (uden at prøve forholdene) for en genuint eksponentiel instans — en reel, specifik fejltype, der matcher manuskriptets eget 'først differencer, SÅ forhold'-metodevalg."
+    }
+  ],
+  "mathVerificationSnapshot": { "passed": true, "samplesChecked": 83, "hasIndependentReferenceCheck": true, "boundaryCasesChecked": 2, "mathVerificationStatus": "verified" },
+  "verdict": "approve",
+  "summary": "Ren familie uden fund, der krævede rettelse. Klassifikationslogikken blev grundigt stress-testet mod en kendt ambiguitetsrisiko (afrundingsstøj, der tilfældigt giver konstante differencer for eksponentielle data) før familien blev skrevet, ikke kun efter.",
+  "knownLimitations": [
+    "x-værdierne er altid fast [0,1,2,3] (4 punkter, lige store intervaller) — metodens egen forudsætning om lige store intervaller testes derfor ikke som et separat, muligt forkert scenarie."
+  ],
+  "reviewedAt": "2026-12-06T00:00:00.000Z"
+}

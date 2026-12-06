@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "familyId": "regression.forecast.v1",
+  "generatorVersion": "regression-forecast-v1",
+  "contentHash": "306dcfc14350b9d2ae09d69e7a90521324334cc565a6020ba0b8439d5ba94a28",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": ["HF-MAT-C-13-12"],
+  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
+  "reviewer": { "kind": "claude_code_session", "model": "claude-sonnet-5" },
+  "findings": [
+    {
+      "criterion": "manuskript-sammenhæng",
+      "severity": "ok",
+      "note": "boundaryParams dækker manuskriptets eget forenings-eksempel ordret (200 medlemmer, 5 %/år: f(5)≈255; 200·1,05^x=300 → x≈8,31 år). Bevidst IKKE genbrugt fra exponential-function.evaluate.v1/logarithm.solve-exponential-equation.v1 (begge hardkodet til 'kr.'-formatering via formatKr) — en ny, unit-fri 'medlemmer'-ramme matcher manuskriptets egen vokabular, samme 'samme beregning, anden vokabular'-begrundelse exponential-function.evaluate.v1's eget doc comment allerede brugte."
+    },
+    { "criterion": "dansk sprogkvalitet", "severity": "ok", "note": "Klar dansk, konsekvent 'medlemmer'-enhed." },
+    {
+      "criterion": "notation",
+      "severity": "ok",
+      "note": "\\log (LaTeX-formen) og klammede eksponenter brugt korrekt fra første udkast — kapitel 11's egne hårdt tjente lektioner anvendt proaktivt, ikke genopdaget. Ingen fund fra det automatiske math-verification-gate efter den ene tolerance-justering nedenfor."
+    },
+    { "criterion": "hint-kvalitet", "severity": "ok", "note": "'solve-for-target'-hintet peger direkte på HF-MAT-C-12-05's egen metode, en ægte, relevant tværreference." },
+    {
+      "criterion": "generel pædagogisk værdi",
+      "severity": "ok",
+      "note": "FUND RETTET UNDER UDVIKLING (før første review): 'evaluate'-skabelonens referenceCheck brugte oprindeligt en alt for stram tolerance (0,01) mod et facit, der er AFRUNDET til nærmeste hele medlem (decimalPlaces:0) — det uafrundede udtryk kan legitimt afvige op til 0,5 fra det afrundede facit. Rettet til tolerance 0,5, samme konvention som DecimalField's egen gradering (absoluteTolerance+0,5·10^-decimalPlaces)."
+    }
+  ],
+  "mathVerificationSnapshot": { "passed": true, "samplesChecked": 83, "hasIndependentReferenceCheck": true, "boundaryCasesChecked": 2, "mathVerificationStatus": "verified" },
+  "verdict": "approve",
+  "summary": "Ét reelt tolerance-fund rettet under udviklingen (før første review), ikke en matematisk fejl i selve beregningen. \\log/klamme-syntaksen var korrekt fra start.",
+  "knownLimitations": [
+    "'evaluate'-skabelonens x er altid et helt tal 1-10; 'solve-for-target'-skabelonens targetC er altid afledt af en skjult heltals-x — begge er rimelige forenklinger, der matcher manuskriptets egen heltals-år-ramme."
+  ],
+  "reviewedAt": "2026-12-06T00:00:00.000Z"
+}

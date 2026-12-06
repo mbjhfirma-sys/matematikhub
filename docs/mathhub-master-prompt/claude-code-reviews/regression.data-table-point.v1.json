@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "familyId": "regression.data-table-point.v1",
+  "generatorVersion": "regression-data-table-point-v1",
+  "contentHash": "c6f94765330027b871ca539c3c2031b5265a2de46d0894d6dda570cbc78cdadf",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": ["HF-MAT-C-13-02"],
+  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
+  "reviewer": { "kind": "claude_code_session", "model": "claude-sonnet-5" },
+  "findings": [
+    {
+      "criterion": "manuskript-sammenhæng",
+      "severity": "ok",
+      "note": "Matcher manuskriptets eget sandwichsalg-mønster (en lille tabel, aflæs et x/y-par, placér punktet) direkte. y-værdier er bevidst skaleret ned til [0,6] for at matche den delte point-placement-widgets faktiske board-grænse (BOARD_BOUNDS=6, bekræftet direkte i widget-koden under denne session — se de to søster-familiers egne rettelser), ikke manuskriptets større 10-19-tal, men den testede færdighed (aflæs tabel, placér punkt) er identisk."
+    },
+    { "criterion": "dansk sprogkvalitet", "severity": "ok", "note": "Klar dansk, enkel tabelformatering." },
+    { "criterion": "notation", "severity": "ok", "note": "Ingen matematisk udtryksparsing involveret (ren tabel-opslag); ingen risiko for klamme-/log-fejlene fundet i søsterfamilier." },
+    { "criterion": "hint-kvalitet", "severity": "ok", "note": "Hintet peger på den rigtige kolonne uden at afsløre selve y-værdien." },
+    {
+      "criterion": "generel pædagogisk værdi",
+      "severity": "ok",
+      "note": "Misconception-hook målretter specifikt et tabel-opslags-off-by-one (forrige kolonne i stedet for den rigtige) — en reel, specifik fejltype. mathVerificationSnapshot viser korrekt 'exempt' (noIndependentCheckNeeded), samme etablerede mønster som coordinate-system.plot-point.v1's egen ren-ekko-svarform."
+    }
+  ],
+  "mathVerificationSnapshot": { "passed": true, "samplesChecked": 83, "hasIndependentReferenceCheck": false, "boundaryCasesChecked": 2, "mathVerificationStatus": "exempt" },
+  "verdict": "approve",
+  "summary": "Ren familie uden fund, der krævede rettelse. Genbruger den eksisterende point-placement-widget korrekt inden for dens faktiske (ikke den tidligere fejlantagne) board-grænse.",
+  "knownLimitations": [
+    "y-værdierne er begrænset til [0,6] af widgettens egen board-grænse — en tabel med manuskriptets egne større tal (10-19) kan ikke vises direkte med denne widget."
+  ],
+  "reviewedAt": "2026-12-06T00:00:00.000Z"
+}

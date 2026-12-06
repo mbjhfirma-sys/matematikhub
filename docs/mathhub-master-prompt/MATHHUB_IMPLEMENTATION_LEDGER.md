@@ -5430,3 +5430,67 @@ pre-existing, unrelated `.tmp/` scratch errors), 732/732 unit tests, clean build
 check) both reproduced 0/2 on an immediate isolated re-run and touch neither point-placement
 families nor this fix — a seventh and eighth confirmed load-dependent-only flake, logged as Known
 Limitations Backlog item 23.
+
+## Chapter 13 (Regression og matematisk modellering) complete — 13/13 context, 12/13 approved
+## family, 12/13 functionally ready; "DEVELOPMENT EFFICIENCY CORRECTION" directive received
+
+9 new families plus a new shared module, `src/lib/math/regression.ts` (OLS linear regression and
+log-linearized exponential regression), verified against the curriculum's own two worked examples
+before any family used it, not a textbook formula taken on faith:
+`linearRegression([0,1,2,3],[31,35,41,49])` → exactly `{a:6,b:30}` (HF-MAT-C-13-04's own example);
+`exponentialRegression([0,1,2,3,4],[100,121,143,174,208])` → `{a:1.200574…,b:100.131…}`, matching
+HF-MAT-C-13-05's stated "a≈1,20057…, b≈100,13" to the digit. One reuse extension
+(`linear-function.model-from-context.v1` → HF-MAT-C-13-01, same gradable shape as its existing
+taxatur story). HF-MAT-C-13-13 is content-only (a critical-thinking lesson whose
+`compatibleFamilyIds` names a teaching activity, not an exercise family — the same honest pattern
+as HF-MAT-C-09-02), seeded via a dedicated manual script.
+
+Families, by capability: `regression.data-table-point.v1` (13-02, a new point-placement family,
+kept inside the widget's real ±6 bound — see the board-bounds fix above), `.sum-squared-
+deviations.v1` (13-03), `.linear-fit.v1` / `.exponential-fit.v1` (13-04/05, the two families that
+use the new regression module), `.classify-linear-or-exponential.v1` (13-06, `CategoricalField`,
+numerically stress-tested across all 1092 generation combinations — 16 genuinely ambiguous
+rounding collisions found and correctly excluded by `validateParams`), `.deviation.v1` (13-07/08/
+09, one shared scenario, three templates: y_model/Δy/r), `.assess-fit.v1` (13-10), `.interpolate-
+or-extrapolate.v1` (13-11, `CategoricalField`, both directions), `.forecast.v1` (13-12,
+deliberately NOT reusing the money-framed `exponential-function.evaluate.v1`/`logarithm.solve-
+exponential-equation.v1` despite identical math, because this lesson's own manuscript uses
+unit-free "medlemmer" vocabulary — the same reasoning already used against reusing the chapter-8
+interest families).
+
+Bugs found and fixed during the mandatory `verifyFamilyMathematics` gate: the familiar "+-"
+double-sign text bug (`sum-squared-deviations.v1`'s squared-term display) and a too-tight
+tolerance (`forecast.v1`'s "evaluate" template checked an unrounded value against a rounded
+`DecimalField` answer at 0.01 instead of 0.5). One boundaryParams tie caught before review, not
+after (`assess-fit.v1`'s own manuscript-adapted example reproduced a genuine tie between two
+x-values; nudged 200→206 to break it, documented inline).
+
+All 9 families reviewed/approved, all 12 real-family lessons' widgets wired, worked-example +
+reasoning-check content seeded for all 13 lessons. New tests: `tests/regression.test.ts` (8,
+including property-based exact-recovery checks for both regression functions) and
+`tests/chapter13-regression.test.ts` (34).
+
+**Verified**: tsc clean, lint clean (2 pre-existing, unrelated `.tmp/` errors), 766/766 unit tests,
+clean build. Full `test:e2e:isolated` — 87/91 passed (24.0 min, longer than the usual 15-20).
+The 4 failures (`demonstrate-mode-integration.spec.ts` HF-MAT-C-02-01,
+`equation-balance-representative-lesson.spec.ts`, `equation-steps.spec.ts`,
+`fraction-addition-batch-g3.spec.ts`) touch chapters 2 and 5, not chapter 13, and all 4 reproduced
+**0/4** on an isolated re-run of just those specs (9.9-13.5s each there, vs. 18s-66s in the full
+run). This time the trigger is identified, not just the non-reproduction: `npx tsc --noEmit`,
+`npm run lint`, `npm run build` and `npm test` were run concurrently with this e2e suite while
+finishing this chapter's own documentation, and the failure cluster lines up exactly with that
+window. Consistent with the already-documented host-resource-contention pattern (Known Limitations
+Backlog items 17/18/22/23) — no new backlog item added, since the cause is now identified rather
+than merely observed again: don't run verification commands concurrently with
+`test:e2e:isolated`. Coverage: platform 133/287 functionally ready (up from 121/287), 134/287
+approved family, 145/287 lesson-context.
+
+**New standing directive received during this chapter's wrap-up: "MATHHUB — DEVELOPMENT EFFICIENCY
+CORRECTION."** Reaffirms risk-based verification (targeted checks day-to-day, full suite at real
+milestones — already this repo's policy), asks for concise documentation (meaningful decisions,
+confirmed issues, coverage changes, next action — not exhaustive narrative), and says to stop
+updating `SESSION_HANDOVER.md` per chapter unless explicitly told to. This entry is already
+shorter accordingly; `SESSION_HANDOVER.md` is left as-is rather than touched further.
+
+Next: chapter 14 (Grundlæggende geometri, 0/15), then the remaining chapters (15-24, and 17-08
+through 17-20), per the standing curriculum-development directive.

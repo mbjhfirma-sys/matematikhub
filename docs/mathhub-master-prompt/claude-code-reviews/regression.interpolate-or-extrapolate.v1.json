@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "familyId": "regression.interpolate-or-extrapolate.v1",
+  "generatorVersion": "regression-interpolate-extrapolate-v1",
+  "contentHash": "5243d1b249378467a8fdf93a3c04f8cd3fdec94707f7868afa5c2406a159b2ec",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": ["HF-MAT-C-13-11"],
+  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
+  "reviewer": { "kind": "claude_code_session", "model": "claude-sonnet-5" },
+  "findings": [
+    {
+      "criterion": "manuskript-sammenhæng",
+      "severity": "ok",
+      "note": "boundaryParams dækker manuskriptets eget pakkede-varer-eksempel ordret (x0=1 i [0,4] → interpolation; x0=6 uden for → ekstrapolation). Dækker også manuskriptets eksplicitte pointe om BAGUD-ekstrapolation (x0<xMin), ikke kun fremad."
+    },
+    { "criterion": "dansk sprogkvalitet", "severity": "ok", "note": "Klar dansk." },
+    { "criterion": "notation", "severity": "ok", "note": "Ingen matematisk udtryksparsing involveret (ren intervalsammenligning)." },
+    { "criterion": "hint-kvalitet", "severity": "ok", "note": "Hintet forklarer skellet (inden i vs. uden for intervallet) eksplicit, uanset retning." },
+    {
+      "criterion": "generel pædagogisk værdi",
+      "severity": "ok",
+      "note": "Misconception-hook målretter specifikt den fejlagtige antagelse, at ekstrapolation kun betyder 'fremad i tid' — en reel, manuskript-nævnt fejltype, der direkte adresserer den BAGUD-rettede sag."
+    }
+  ],
+  "mathVerificationSnapshot": { "passed": true, "samplesChecked": 83, "hasIndependentReferenceCheck": true, "boundaryCasesChecked": 2, "mathVerificationStatus": "verified" },
+  "verdict": "approve",
+  "summary": "Ren familie uden fund, der krævede rettelse. God dækning af både fremad- og bagud-ekstrapolation, matchende manuskriptets eget eksplicitte pointe om, at retningen er irrelevant.",
+  "knownLimitations": [
+    "Evaluerer ikke selve modelværdien f(x0) som en del af svaret — kun klassifikationen (interpolation/ekstrapolation); den evalueringsevne er allerede dækket af regression.deviation.v1's eget 'model-value'-skabelon."
+  ],
+  "reviewedAt": "2026-12-06T00:00:00.000Z"
+}

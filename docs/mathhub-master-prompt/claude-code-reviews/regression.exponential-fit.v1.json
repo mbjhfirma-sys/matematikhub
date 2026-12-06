@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "familyId": "regression.exponential-fit.v1",
+  "generatorVersion": "regression-exponential-fit-v1",
+  "contentHash": "e9bb524e611a4b4f54d47df09e95c508a910929aea7bf476c4848137dc5a4bb4",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": ["HF-MAT-C-13-05"],
+  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
+  "reviewer": { "kind": "claude_code_session", "model": "claude-sonnet-5" },
+  "findings": [
+    {
+      "criterion": "manuskript-sammenhæng",
+      "severity": "ok",
+      "note": "boundaryParams dækker manuskriptets eget celletal-eksempel ordret (a≈1,20057, b≈100,13). src/lib/math/regression.ts's exponentialRegression (log-linearisering) blev bygget og verificeret mod netop disse tal FØR denne familie blev skrevet."
+    },
+    { "criterion": "dansk sprogkvalitet", "severity": "ok", "note": "Klar dansk; ingen rå float-lækager i 83 kontrollerede eksempler." },
+    {
+      "criterion": "notation",
+      "severity": "ok",
+      "note": "En ægte eksponentiel tilpasning på støjfyldte heltalsdata reducerer IKKE til et rent facit som den lineære søster (bekræftet numerisk), så en generøs, eksplicit testet tolerance bruges i stedet for at forvente eksakthed — en bevidst designbeslutning, ikke en svaghed."
+    },
+    { "criterion": "hint-kvalitet", "severity": "ok", "note": "Hvert af de tre skabeloners hints beskriver metoden uden at afsløre facit." },
+    {
+      "criterion": "generel pædagogisk værdi",
+      "severity": "ok",
+      "note": "referenceCheck genudleder log-linearisering fra bunden (ikke et genkald af exponentialRegression) som ægte anden kilde. validateParams afviser bevidst næsten-flade eller ekstreme tilpasninger (a≤1,01 eller a≥2), så genererede instanser altid viser en klar, undervisningsmæssigt meningsfuld vækst/fald-tendens."
+    }
+  ],
+  "mathVerificationSnapshot": { "passed": true, "samplesChecked": 83, "hasIndependentReferenceCheck": true, "boundaryCasesChecked": 2, "mathVerificationStatus": "verified" },
+  "verdict": "approve",
+  "summary": "Ren familie uden fund, der krævede rettelse. Anden familie i kodebasen med ægte regression, verificeret mod manuskriptets egne tal.",
+  "knownLimitations": [
+    "Ingen misconception-hook — en forkert mellemregning får kun generisk 'forkert'-feedback, da en ægte regressions-tilpasning ikke har en tydelig, specifik alternativ facitværdi at navngive."
+  ],
+  "reviewedAt": "2026-12-06T00:00:00.000Z"
+}

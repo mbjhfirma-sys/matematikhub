@@ -117,10 +117,72 @@ before shipping. All 4 families reviewed/approved, all 6 lessons' widgets wired 
 from each lesson's own manuscript, and `tests/chapter12-logarithms.test.ts` added (24 new tests —
 every one of this chapter's 4 families is a `DecimalField`, so all fit the shared `checkFamily`
 harness directly, unlike chapter 11's mix of answer kinds). Platform total: 121/287 functionally
-ready (up from 115/287). Still ahead per the standing directive: chapter 13 (Regression og
-matematisk modellering), then the remaining chapters, plus the incremental educational-quality
-work (MathText fractions/roots, animations, synchronized representations) woven in throughout —
-not yet started.
+ready (up from 115/287).
+
+**Real production defect found and fixed, independent of any single chapter**: while researching
+the shared point-placement widget's own board bounds ahead of building chapter 13's first
+point-placement family, direct inspection of `GeneratedPointPlacementExercise.tsx` found a
+hardcoded `BOARD_BOUNDS=6` — every drag/nudge move is clamped to ±6. Two already-shipped families
+(`exponential-function.graph-construct.v1`, HF-MAT-C-11-08 from this session's own chapter 11; and
+`function-graph.construct.v1`, HF-MAT-C-09-07/10-11, pre-existing from well before this session)
+both had their own `validateParams` allowing a target coordinate up to 8 — some already-generated
+exercise instances asked a real student to place a point the widget could never actually reach.
+Notably, an EARLIER review this same session had already "fixed" a related boundaryParams bug in
+`exponential-function.graph-construct.v1`, but that fix's own reasoning assumed the board's bound
+was 8 — it was built on the same wrong assumption as the original bug, not independently verified
+against the widget's actual source. Both fixed (bound is now 6, read from the real widget
+constant), re-verified, re-reviewed, and re-approved — see the ledger's own dedicated entry.
+Verified standalone before continuing: tsc/lint/build clean, 732/732 unit tests, full
+`test:e2e:isolated` — **89/91 passed** (19.4 min), both failures confirmed non-reproducing and
+unrelated (a seventh/eighth load-dependent flake, Known Limitations Backlog item 23).
+
+Immediately following, same standing directive, same session — **chapter 13 (Regression og
+matematisk modellering) is now fully complete: 13/13 context, 12/13 approved family, 12/13
+functionally ready** (HF-MAT-C-13-13 is the one honest exception — a critical-thinking lesson
+about model limits, content-only with no dynamic family, the same established pattern as
+HF-MAT-C-09-02). 9 new families, 1 reuse-extension (`linear-function.model-from-context.v1`
+extended to cover HF-MAT-C-13-01's own cykeludlejning example — the exact same gradable shape as
+its existing taxatur story), and a genuinely new shared math module, `src/lib/math/regression.ts`
+(ordinary least-squares linear AND exponential — log-linearized — regression; nothing in the
+codebase did statistical curve-fitting before this chapter), built and verified against the
+curriculum's own manuscript-stated tool results (not a textbook formula taken on faith) before any
+family used it: `linearRegression([0,1,2,3],[31,35,41,49])` gives exactly `{a:6,b:30}`
+(HF-MAT-C-13-04's own library example) and `exponentialRegression([0,1,2,3,4],[100,121,143,174,
+208])` gives `{a:1.200574…,b:100.131…}` (HF-MAT-C-13-05's own cell-count example, matching its
+stated "a cirka 1,20057... b cirka 100,13" to the digit). The 9 families: `regression.data-table-
+point.v1` (13-02, a NEW point-placement family — table-lookup-then-place, distinct from
+`coordinate-system.plot-point.v1`'s own direct-coordinates ask — kept within the board's own REAL
+[0,6] bounds just confirmed above, not the previously-wrong 8), `.sum-squared-deviations.v1`
+(13-03, the fitting CRITERION itself, not performing the fit), `.linear-fit.v1`/`.exponential-
+fit.v1` (13-04/05, the two families actually using the new regression module), `.classify-linear-
+or-exponential.v1` (13-06, `CategoricalField`, stress-tested numerically across the full generation
+range before shipping — 16 genuinely ambiguous rounding-collision combinations out of 1092 found
+and correctly rejected by validateParams, not overlooked), `.deviation.v1` (13-07/08/09, one shared
+linear-model-plus-observation scenario, three derived-quantity templates: y_model, Δy, r),
+`.assess-fit.v1` (13-10, find the largest-magnitude deviation across 5 points — the closest
+gradable sub-skill to the manuscript's own qualitative "systematic pattern" judgment, which has no
+natural single-answer form), `.interpolate-or-extrapolate.v1` (13-11, `CategoricalField`, covers
+backward as well as forward ekstrapolation), and `.forecast.v1` (13-12, deliberately NOT reused
+from `exponential-function.evaluate.v1`/`logarithm.solve-exponential-equation.v1` despite being
+mathematically identical, because both of those are hardwired to a money/`formatKr` framing while
+this lesson's own manuscript uses unit-free "medlemmer" — the same reasoning
+`exponential-function.evaluate.v1`'s own doc comment already used against reusing the chapter-8
+interest families). One text-quality bug (the familiar "+-" double-sign notation issue, this time
+in `sum-squared-deviations.v1`'s own squared-term display) and one tolerance bug
+(`forecast.v1`'s "evaluate" referenceCheck compared an unrounded value against a rounded
+`DecimalField` answer with a far-too-tight tolerance) were found and fixed before/during review;
+one boundaryParams case (`assess-fit.v1`'s own manuscript-adapted example) was caught reproducing
+a genuine tie the family's own validateParams correctly refuses, and was nudged to break it, same
+discipline as earlier chapters' own boundaryParams fixes. All 9 families reviewed/approved, all 12
+real-family lessons' widgets wired (`"numeric"` for the 7 DecimalField-ish templates and 2
+CategoricalField families, `"point-placement"` for 13-02), real worked-example + reasoning-check
+content seeded for all 13 lessons (12 via `runFreshLessonSeedBatch`, 1 — HF-MAT-C-13-13 — via a
+dedicated manual script bypassing the family-approval gate, same pattern as HF-MAT-C-09-02), and
+`tests/regression.test.ts` (8 tests, including property-based exact-recovery tests for both
+regression functions) plus `tests/chapter13-regression.test.ts` (34 tests) added. Platform total:
+133/287 functionally ready (up from 121/287). Still ahead per the standing directive: the remaining
+chapters (14-24, and 17-08 through 17-20), plus the incremental educational-quality work (MathText
+fractions/roots, animations, synchronized representations) woven in throughout — not yet started.
 
 Earlier, per a prior **"CONTINUED IMPLEMENTATION" directive — chapter 10 is now fully complete
 (18/18 functionally ready)**: completed HF-MAT-C-10-02/03/05
@@ -191,7 +253,7 @@ resume safely. Go deeper only when investigating something a tail section refere
 
   | Chapter | Published | Chapter | Published |
   |---|---|---|---|
-  | 01 Tal og grundlæggende regning | 7/7 ✅ | 13 Regression og matematisk modellering | 0/13 |
+  | 01 Tal og grundlæggende regning | 7/7 ✅ | 13 Regression og matematisk modellering | 0/13 (see note below — 12/13 functionally ready) |
   | 02 Brøkregning | 7/7 ✅ | 14 Grundlæggende geometri | 2/15 |
   | 03 Potenser og rødder | 7/7 ✅ | 15 Ensvinklede trekanter | 0/6 |
   | 04 Algebra og bogstavregning | 7/7 ✅ | 16 Retvinklede trekanter og Pythagoras | 1/7 |
@@ -205,10 +267,10 @@ resume safely. Go deeper only when investigating something a tail section refere
   | 12 Logaritmer | 0/6 (see note below — 6/6 functionally ready) | 24 Supplerende stof | 0/8 |
 
   **Total: 60/287 published, 1 awaiting review, 226 unprocessed, 0 draft, 0 validation_failed.**
-  (This "published" legacy pipeline-stage table is unchanged by chapters 11/12's completion — see
-  the very next paragraph for why: `getLessonPipelineStage` cannot recognize a dynamic-family-only
-  lesson, the same documented blind spot chapters 07/08 already hit. Chapters 11 and 12 are now
-  21/21 and 6/6 **functionally ready** despite still showing 0 here. Re-run
+  (This "published" legacy pipeline-stage table is unchanged by chapters 11/12/13's completion —
+  see the very next paragraph for why: `getLessonPipelineStage` cannot recognize a dynamic-family-
+  only lesson, the same documented blind spot chapters 07/08 already hit. Chapters 11, 12 and 13
+  are now 21/21, 6/6 and 12/13 **functionally ready** despite still showing 0 here. Re-run
   `tools/curriculum-pipeline/status-report.ts` for current numbers rather than trusting this
   static table over time.)
 

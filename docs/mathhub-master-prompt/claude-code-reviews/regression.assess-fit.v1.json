@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "familyId": "regression.assess-fit.v1",
+  "generatorVersion": "regression-assess-fit-v1",
+  "contentHash": "6bf125a1d2541bb92d01ed30749178c332a57df95faf227be0e68b3a47a3cd2a",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": ["HF-MAT-C-13-10"],
+  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
+  "reviewer": { "kind": "claude_code_session", "model": "claude-sonnet-5" },
+  "findings": [
+    {
+      "criterion": "manuskript-sammenhæng",
+      "severity": "ok",
+      "note": "Dækker manuskriptets egen underliggende beregning (afvigelse ved hvert af fem punkter, sammenlign numerisk størrelse) direkte. Manuskriptets eget konkrete talsæt har en ÆGTE tie (±10 ved både x=0 og x=4), som denne families egen validateParams korrekt afviser (en ambiguøs 'den største' ville gøre spørgsmålet ugradbart) — boundaryParams justerer derfor det sidste tal (200→206) for at bryde netop denne tie, med alle andre tal uændrede fra manuskriptet; dette er dokumenteret direkte i kildekodens egen kommentar, ikke skjult."
+    },
+    { "criterion": "dansk sprogkvalitet", "severity": "ok", "note": "Klar dansk; '|−24|'-notationen (absolut-værdi-streger om et signeret tal) er standard og uambiguøs, i modsætning til den allerede rettede '+-'-dobbelt-fortegn-fejl i sum-squared-deviations.v1." },
+    { "criterion": "notation", "severity": "ok", "note": "Ingen matematisk udtryksparsing involveret (argmax beregnet i ren JS)." },
+    { "criterion": "hint-kvalitet", "severity": "ok", "note": "Hintet beskriver metoden (beregn afvigelse ved hvert punkt, sammenlign NUMERISK størrelse) uden at afsløre facit." },
+    {
+      "criterion": "generel pædagogisk værdi",
+      "severity": "ok",
+      "note": "referenceCheck genudregner afvigelser og argmax fra bunden (ikke et genkald af de delte hjælpefunktioner) som ægte anden kilde. Ingen misconception-hook — acceptabelt her, da 'find den største afvigelse' ikke har en tydelig, specifik alternativ fejltype ud over almindelige regnefejl."
+    }
+  ],
+  "mathVerificationSnapshot": { "passed": true, "samplesChecked": 82, "hasIndependentReferenceCheck": true, "boundaryCasesChecked": 1, "mathVerificationStatus": "verified" },
+  "verdict": "approve",
+  "summary": "Ren familie uden fund, der krævede rettelse. Et bevidst, dokumenteret valg at bryde manuskriptets egen tie i boundaryParams for at holde facit uambiguøst.",
+  "knownLimitations": [
+    "Tester kun 'find den numerisk største afvigelse', ikke det bredere, mere kvalitative 'genkend et SYSTEMATISK mønster i afvigelsernes fortegn' (manuskriptets eget centrale pointe) — en ren mønster-genkendelsesopgave over flere datapunkter har ingen naturlig enkelt-facit-form i denne arkitektur."
+  ],
+  "reviewedAt": "2026-12-06T00:00:00.000Z"
+}
