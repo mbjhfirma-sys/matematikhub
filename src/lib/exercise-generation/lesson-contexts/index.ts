@@ -158,6 +158,13 @@ import ctx_hf_mat_c_15_03 from "./hf-mat-c-15-03";
 import ctx_hf_mat_c_15_04 from "./hf-mat-c-15-04";
 import ctx_hf_mat_c_15_05 from "./hf-mat-c-15-05";
 import ctx_hf_mat_c_15_06 from "./hf-mat-c-15-06";
+import ctx_hf_mat_c_16_01 from "./hf-mat-c-16-01";
+import ctx_hf_mat_c_16_02 from "./hf-mat-c-16-02";
+import ctx_hf_mat_c_16_03 from "./hf-mat-c-16-03";
+import ctx_hf_mat_c_16_04 from "./hf-mat-c-16-04";
+import ctx_hf_mat_c_16_05 from "./hf-mat-c-16-05";
+import ctx_hf_mat_c_16_06 from "./hf-mat-c-16-06";
+import ctx_hf_mat_c_16_07 from "./hf-mat-c-16-07";
 import ctx_hf_mat_c_17_01 from "./hf-mat-c-17-01";
 import ctx_hf_mat_c_17_02 from "./hf-mat-c-17-02";
 import ctx_hf_mat_c_17_03 from "./hf-mat-c-17-03";
@@ -333,6 +340,13 @@ const LESSON_CONTEXTS: Record<string, ExerciseLessonContext> = {
   "HF-MAT-C-15-04": ctx_hf_mat_c_15_04,
   "HF-MAT-C-15-05": ctx_hf_mat_c_15_05,
   "HF-MAT-C-15-06": ctx_hf_mat_c_15_06,
+  "HF-MAT-C-16-01": ctx_hf_mat_c_16_01,
+  "HF-MAT-C-16-02": ctx_hf_mat_c_16_02,
+  "HF-MAT-C-16-03": ctx_hf_mat_c_16_03,
+  "HF-MAT-C-16-04": ctx_hf_mat_c_16_04,
+  "HF-MAT-C-16-05": ctx_hf_mat_c_16_05,
+  "HF-MAT-C-16-06": ctx_hf_mat_c_16_06,
+  "HF-MAT-C-16-07": ctx_hf_mat_c_16_07,
   "HF-MAT-C-17-01": ctx_hf_mat_c_17_01,
   "HF-MAT-C-17-02": ctx_hf_mat_c_17_02,
   "HF-MAT-C-17-03": ctx_hf_mat_c_17_03,

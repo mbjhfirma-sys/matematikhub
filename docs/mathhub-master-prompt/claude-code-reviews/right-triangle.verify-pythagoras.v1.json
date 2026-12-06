@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "familyId": "right-triangle.verify-pythagoras.v1",
+  "generatorVersion": "right-triangle-verify-pythagoras-v1",
+  "contentHash": "6e653b2fc7196fc865978e9359f4134ef8a9fc649c91c0c973534767a1e51b0b",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": ["HF-MAT-C-16-02"],
+  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
+  "reviewer": { "kind": "claude_code_session", "model": "claude-sonnet-5" },
+  "findings": [
+    {
+      "criterion": "manuskript-sammenhæng",
+      "severity": "ok",
+      "note": "Verificerer a²+b²=c² (ja/nej) i stedet for at løse for en ukendt side (HF-MAT-C-16-04/16-05's eget job). Inkluderer bevidst manuskriptets eget navngivne misconception (cClaimed=a+b, 'bare lægge kateterne sammen', 6+8=14 mod den rigtige hypotenuse 10) som én af nej-generationsvejene, og nævner den explicit i forklaringen, når den rammes."
+    },
+    { "criterion": "dansk sprogkvalitet", "severity": "ok", "note": "Klar dansk i alle 5 kontrollerede eksempler." },
+    { "criterion": "notation", "severity": "ok", "note": "Ingen LaTeX-udtryk (ren heltalsaritmetik); referenceCheck genudregner a²+b² og c² uafhængigt af buildAnswerKey." },
+    { "criterion": "hint-kvalitet", "severity": "ok", "note": "Hintet adskiller explicit tre mulige forvekslinger (hypotenusen selv, summen af kateterne) fra det rigtige sammenligningsgrundlag (kvadraterne)." },
+    { "criterion": "generel pædagogisk værdi", "severity": "ok", "note": "boundaryParams dækker både et 'ja'-tilfælde og manuskriptets eget specifikke 'nej'-misconception-tilfælde (6,8,14) direkte." }
+  ],
+  "mathVerificationSnapshot": { "passed": true, "samplesChecked": 85, "hasIndependentReferenceCheck": true, "boundaryCasesChecked": 4, "mathVerificationStatus": "verified" },
+  "verdict": "approve",
+  "summary": "Ren familie uden fund, der krævede rettelse. Reproducerer manuskriptets eget 6,8,14-misconception-eksempel eksakt i boundaryParams.",
+  "knownLimitations": [],
+  "reviewedAt": "2026-12-06T00:00:00.000Z"
+}

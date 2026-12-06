@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "familyId": "right-triangle.identify-hypotenuse.v1",
+  "generatorVersion": "right-triangle-identify-hypotenuse-v1",
+  "contentHash": "292da9371b99bb59384321f2cf528eada3cdc080e04bfcd676f567ea1dc83009",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": ["HF-MAT-C-16-01"],
+  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
+  "reviewer": { "kind": "claude_code_session", "model": "claude-sonnet-5" },
+  "findings": [
+    {
+      "criterion": "manuskript-sammenhæng",
+      "severity": "ok",
+      "note": "Targeterer manuskriptets eget explicitte test direkte ('Prøv selv at markere hypotenusen i en trekant, hvor den rette vinkel ligger ved A i stedet for C') — den rette vinkel er aldrig fastlåst til C, og begge retninger (fra ret vinkel til hypotenuse, og omvendt) øves."
+    },
+    { "criterion": "dansk sprogkvalitet", "severity": "ok", "note": "Klar dansk i alle 5 kontrollerede eksempler." },
+    { "criterion": "notation", "severity": "ok", "note": "Ingen LaTeX-udtryk; referenceCheck genudleder svaret uafhængigt for begge templates." },
+    { "criterion": "hint-kvalitet", "severity": "ok", "note": "Hvert templates eget hint matcher dets egen retning." },
+    { "criterion": "generel pædagogisk værdi", "severity": "ok", "note": "boundaryParams dækker alle tre hjørner (A, B, C) som ret vinkel." }
+  ],
+  "mathVerificationSnapshot": { "passed": true, "samplesChecked": 84, "hasIndependentReferenceCheck": true, "boundaryCasesChecked": 3, "mathVerificationStatus": "verified" },
+  "verdict": "approve",
+  "summary": "Ren familie uden fund, der krævede rettelse.",
+  "knownLimitations": [],
+  "reviewedAt": "2026-12-06T00:00:00.000Z"
+}

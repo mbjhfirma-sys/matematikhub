@@ -5620,3 +5620,56 @@ lesson-context.
 
 Next: chapter 16 (Retvinklede trekanter og Pythagoras, 0/7), then the remaining chapters (17-24,
 and 17-08 through 17-20), per the standing curriculum-development directive.
+
+## Chapter 16 (Retvinklede trekanter og Pythagoras) complete — 7/7 context, 7/7 approved family,
+## 6/7 functionally ready
+
+6 new families for 7 lessons (HF-MAT-C-16-03, the area-rearrangement proof, is content-only — same
+honest pattern as HF-MAT-C-09-02/13-13/14-06; its context names `right-triangle.verify-
+pythagoras.v1`, the computational skill it justifies, not a practice mechanism). By lesson:
+`right-triangle.identify-hypotenuse.v1` (16-01, 2 templates covering both directions of the
+right-angle-vertex↔hypotenuse relationship — the right angle is NOT always at C, matching the
+manuscript's own explicit test), `.verify-pythagoras.v1` (16-02, ja/nej — verifies a²+b²=c² rather
+than solving for an unknown side, deliberately including the manuscript's own named "just add the
+legs" misconception, 6+8=14, as a generation path), `.compute-hypotenuse.v1` (16-04,
+c=√(a²+b²)), `.compute-leg.v1` (16-05, a=√(c²−b²), `validateParams` enforcing c>bKnown — the
+manuscript's own named safeguard against a negative radicand), `.composite-figures.v1` (16-06,
+applies Pythagoras TWICE — bottom-face diagonal, then that diagonal with the height — reproducing
+the manuscript's own 4,3,12→5→13 box example exactly), `.practical-application.v1` (16-07, a
+DEDICATED family — not a reuse of 16-04/16-05's abstract a/b/c families — for the real-world
+ladder/plate-diagonal framing, same "real-world framing earns its own family" precedent chapter
+15's shadow-height.v1 already established).
+
+**A new, genuinely different bug shape found and fixed across 4 of the 6 families, none caught by
+the automated gates**: every `buildExplanationDa` used "≈" (approximately) even when the shown
+result was an EXACT integer (e.g. "√225 ≈ 15 cm", when 15 is the exact answer, not a rounding). The
+manuscript itself explicitly draws this distinction (HF-MAT-C-16-04's own "Her bruger jeg et
+tilnærmelsestegn foran det afrundede tal... Kvadratroden af 32 er det eksakte svar"). Fixed with a
+`Number.isInteger(...)` check choosing "=" vs "≈" per instance, in `compute-hypotenuse.v1`,
+`compute-leg.v1`, `composite-figures.v1` and `practical-application.v1`. `composite-figures.v1` had
+a second, related issue caught before it shipped: its own step-2 display originally re-squared a
+ROUNDED intermediate diagonal (the exact same mistake class chapter 15's `unknown-side.v1` was
+fixed for) — caught and fixed during authoring this time, by showing the step's own d² as the raw
+`length²+width²` integers already in hand, never a rounded-then-re-squared value.
+
+All 6 families reviewed/approved, all 6 real-family lessons' widgets wired as `"numeric"`, real
+worked-example + reasoning-check content seeded for all 7 lessons (6 fresh inserts, 1 manual
+content-only insert for 16-03). New tests: `tests/chapter16-right-triangles.test.ts` (22 tests).
+
+One pre-existing-state finding, investigated and confirmed benign, not a defect: HF-MAT-C-16-02
+already carried `pipelineStage="published"` and a real `interactive_explore`/`quiz_set` pair
+("Udforsk: kvadraterne på en retvinklet trekants sider" / "Tjek din forståelse") from before this
+chapter's own work — a third distinct legacy-content shape this session (neither plain-video, nor
+HF-MAT-C-14-01/14-13's own "Løst eksempel"+"Selvstændig opgave" shape). `checkFreshLesson`'s own
+guard correctly saw no pre-existing `worked_example` and allowed the fresh insert, so the lesson
+now reads video → explore → quiz → worked example → reasoning check — additive, not duplicated.
+Confirmed directly from the regenerated coverage report's own per-lesson data before trusting it.
+
+**Verified**: tsc clean, lint clean (2 pre-existing, unrelated `.tmp/` errors), 861/861 unit tests,
+clean build, full `test:e2e:isolated` — **91/91 passed, zero flakes** (15.3 min), a fully clean run
+with none of the previously-documented load-dependent flakes recurring this time. Coverage:
+platform 159/287 functionally ready (up from 153/287), 162/287 approved family, 173/287
+lesson-context.
+
+Next: chapter 17 (the remaining 13 lessons, 17-08 through 17-20), then chapters 18-24, per the
+standing curriculum-development directive.

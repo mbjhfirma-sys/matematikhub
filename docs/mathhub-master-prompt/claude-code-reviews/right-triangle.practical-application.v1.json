@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "familyId": "right-triangle.practical-application.v1",
+  "generatorVersion": "right-triangle-practical-application-v1",
+  "contentHash": "a0d94978f559f74705cbd256d7c6a07572bcfa3760283512b473deb654e1e49a",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": ["HF-MAT-C-16-07"],
+  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
+  "reviewer": { "kind": "claude_code_session", "model": "claude-sonnet-5" },
+  "findings": [
+    {
+      "criterion": "manuskript-sammenhæng",
+      "severity": "ok",
+      "note": "Dedikeret familie (ikke genbrug af HF-MAT-C-16-04/16-05's egne abstrakte a/b/c-familier) — samme 'reelt-verdens-ramme fortjener sin egen familie'-præcedens kapitel 15's similar-triangles.shadow-height.v1 allerede etablerede. To templates, begge direkte fra manuskriptets egne to taleksempler: stige mod væg (c og én katete kendt, find den anden) og rektangulær plades diagonal (begge kateter kendt, find hypotenusen)."
+    },
+    {
+      "criterion": "dansk sprogkvalitet",
+      "severity": "ok",
+      "note": "Samme tilnærmelsestegn-for-eksakte-resultater-fejl som søsterfamilierne fundet og rettet med samme løsning, bekræftet i alle 5 gentestede eksempler (fx '√576 = 24 m', ikke '≈').",
+      "status": "fixed_during_review"
+    },
+    { "criterion": "notation", "severity": "ok", "note": "`\\sqrt{...}`-syntaks genanvendt; referenceCheck genudregner begge templates uafhængigt." },
+    { "criterion": "hint-kvalitet", "severity": "ok", "note": "Hvert templates eget hint navngiver explicit, hvilken opgivet størrelse er hypotenusen." },
+    { "criterion": "generel pædagogisk værdi", "severity": "ok", "note": "boundaryParams reproducerer manuskriptets egne tre taleksempler (h=4; diagonal=170; stige=10)." }
+  ],
+  "mathVerificationSnapshot": { "passed": true, "samplesChecked": 84, "hasIndependentReferenceCheck": true, "boundaryCasesChecked": 3, "mathVerificationStatus": "verified" },
+  "verdict": "approve",
+  "summary": "Én notationsfejl fundet og rettet under review (samme tilnærmelsestegn-fejl som de øvrige kapitel-16-familier) — ingen matematiske fejl i selve svaret.",
+  "knownLimitations": [
+    "Nævner ikke eksplicit manuskriptets egen pointe om, at en idealiseret trekantsberegning ikke selv tager højde for en genstands bredde eller rigtige stiges sikkerhedskrav — det er dækket af worked example/reasoning check, ikke en genereret opgaves params."
+  ],
+  "reviewedAt": "2026-12-06T00:00:00.000Z"
+}

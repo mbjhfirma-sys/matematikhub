@@ -118,6 +118,12 @@ import { similarTrianglesScaleFactorFamily } from "./similar-triangles-scale-fac
 import { similarTrianglesUnknownSideFamily } from "./similar-triangles-unknown-side";
 import { similarTrianglesShadowHeightFamily } from "./similar-triangles-shadow-height";
 import { similarTrianglesScalePerimeterAreaFamily } from "./similar-triangles-scale-perimeter-area";
+import { rightTriangleIdentifyHypotenuseFamily } from "./right-triangle-identify-hypotenuse";
+import { rightTriangleVerifyPythagorasFamily } from "./right-triangle-verify-pythagoras";
+import { rightTriangleComputeHypotenuseFamily } from "./right-triangle-compute-hypotenuse";
+import { rightTriangleComputeLegFamily } from "./right-triangle-compute-leg";
+import { rightTriangleCompositeFiguresFamily } from "./right-triangle-composite-figures";
+import { rightTrianglePracticalApplicationFamily } from "./right-triangle-practical-application";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- heterogeneous over each family's own TParams/TAnswerKey, same necessity as registry.ts's own map.
 const ALL_FAMILIES: ExerciseFamilyDefinition<any, any>[] = [
@@ -256,6 +262,12 @@ const ALL_FAMILIES: ExerciseFamilyDefinition<any, any>[] = [
   similarTrianglesUnknownSideFamily,
   similarTrianglesShadowHeightFamily,
   similarTrianglesScalePerimeterAreaFamily,
+  rightTriangleIdentifyHypotenuseFamily,
+  rightTriangleVerifyPythagorasFamily,
+  rightTriangleComputeHypotenuseFamily,
+  rightTriangleComputeLegFamily,
+  rightTriangleCompositeFiguresFamily,
+  rightTrianglePracticalApplicationFamily,
 ];
 
 /** Side-effect import point — every registered family is wired in here,

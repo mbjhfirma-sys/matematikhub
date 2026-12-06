@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "familyId": "right-triangle.compute-hypotenuse.v1",
+  "generatorVersion": "right-triangle-compute-hypotenuse-v1",
+  "contentHash": "bc1b81d4198a721f15769174ec18a252383610e9370d0fbbe58c50b5715fa1e8",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": ["HF-MAT-C-16-04"],
+  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
+  "reviewer": { "kind": "claude_code_session", "model": "claude-sonnet-5" },
+  "findings": [
+    {
+      "criterion": "manuskript-sammenhæng",
+      "severity": "ok",
+      "note": "c=√(a²+b²), direkte fra manuskriptets egen formel. Omkring halvdelen af instanserne bruger et kendt Pythagoras-trippel (rent heltalssvar, matchende manuskriptets eget 5-12-13-eksempel); resten tillader et genuint irrationelt, afrundet svar (matchende manuskriptets eget 4,4→√32≈5,66-eksempel)."
+    },
+    {
+      "criterion": "dansk sprogkvalitet",
+      "severity": "ok",
+      "note": "Fundet og rettet under review (ikke af den automatiske textQuality-gate): buildExplanationDa brugte altid tilnærmelsestegnet '≈', også for EKSAKTE resultater (fx '√225 ≈ 15 cm', hvor 15 er det nøjagtige svar, ikke en tilnærmelse). Manuskriptet selv gør explicit denne sondring ('Her bruger jeg et tilnærmelsestegn foran det afrundede tal... Kvadratroden af 32 er det eksakte svar'). Rettet til at vise '=' for eksakte heltalsresultater og kun '≈' for genuint irrationelle, bekræftet i alle 5 gentestede eksempler.",
+      "status": "fixed_during_review"
+    },
+    { "criterion": "notation", "severity": "ok", "note": "`\\sqrt{...}`/`^{2}`-braces LaTeX-syntaks genanvendt fra kapitel 14, allerede bekræftet mod parseren." },
+    { "criterion": "hint-kvalitet", "severity": "ok", "note": "Hintet advarer explicit mod den typiske fejl (kvadratrod af hvert led for sig i stedet for af hele summen)." },
+    { "criterion": "generel pædagogisk værdi", "severity": "ok", "note": "boundaryParams reproducerer manuskriptets egne tre taleksempler (c=13; c≈5,66; c=15)." }
+  ],
+  "mathVerificationSnapshot": { "passed": true, "samplesChecked": 84, "hasIndependentReferenceCheck": true, "boundaryCasesChecked": 3, "mathVerificationStatus": "verified" },
+  "verdict": "approve",
+  "summary": "Én notationsfejl fundet og rettet under review (tilnærmelsestegn brugt for eksakte resultater) — ingen matematiske fejl i selve svaret.",
+  "knownLimitations": [],
+  "reviewedAt": "2026-12-06T00:00:00.000Z"
+}

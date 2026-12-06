@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "familyId": "right-triangle.compute-leg.v1",
+  "generatorVersion": "right-triangle-compute-leg-v1",
+  "contentHash": "beda29d9ca8497a303e7d89fb5a915ebf7ca8336e02afe01d2c137df9cb830b0",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": ["HF-MAT-C-16-05"],
+  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
+  "reviewer": { "kind": "claude_code_session", "model": "claude-sonnet-5" },
+  "findings": [
+    {
+      "criterion": "manuskript-sammenhæng",
+      "severity": "ok",
+      "note": "a=√(c²−b²), direkte fra manuskriptets egen formel. `validateParams` kræver explicit c>bKnown — manuskriptets eget navngivne sikkerhedstjek ('hvis udtrykket under rodtegnet bliver NEGATIVT... hypotenusen skal altid være den LÆNGSTE side'), ikke blot en worked-example-bemærkning."
+    },
+    {
+      "criterion": "dansk sprogkvalitet",
+      "severity": "ok",
+      "note": "Samme notationsfejl som right-triangle.compute-hypotenuse.v1 (tilnærmelsestegn for eksakte resultater) fundet og rettet med samme løsning (Number.isInteger-tjek, '=' for eksakte, '≈' kun for irrationelle), bekræftet i alle 5 gentestede eksempler.",
+      "status": "fixed_during_review"
+    },
+    { "criterion": "notation", "severity": "ok", "note": "`\\sqrt{...}`-syntaks genanvendt, allerede bekræftet mod parseren." },
+    { "criterion": "hint-kvalitet", "severity": "ok", "note": "Hintet fremhæver explicit, at man TRÆKKER fra (ikke lægger til), i modsætning til hypotenuse-beregningen." },
+    { "criterion": "generel pædagogisk værdi", "severity": "ok", "note": "boundaryParams reproducerer manuskriptets egne to taleksempler (a=8; b=12)." }
+  ],
+  "mathVerificationSnapshot": { "passed": true, "samplesChecked": 83, "hasIndependentReferenceCheck": true, "boundaryCasesChecked": 2, "mathVerificationStatus": "verified" },
+  "verdict": "approve",
+  "summary": "Én notationsfejl fundet og rettet under review (samme tilnærmelsestegn-fejl som den søsterfamilie, compute-hypotenuse.v1) — ingen matematiske fejl i selve svaret.",
+  "knownLimitations": [],
+  "reviewedAt": "2026-12-06T00:00:00.000Z"
+}
