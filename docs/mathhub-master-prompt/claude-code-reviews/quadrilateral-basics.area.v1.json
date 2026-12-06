@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "familyId": "quadrilateral-basics.area.v1",
+  "generatorVersion": "quadrilateral-basics-area-v1",
+  "contentHash": "85a76f1331112ad7ae6aed93aa11f586ca8ba4d3ca59437e15db4a80939ed671",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": ["HF-MAT-C-14-14"],
+  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
+  "reviewer": { "kind": "claude_code_session", "model": "claude-sonnet-5" },
+  "findings": [
+    {
+      "criterion": "manuskript-sammenhæng",
+      "severity": "ok",
+      "note": "To skabeloner, begge direkte fra manuskriptets egne worked examples: parallelogram (A=h·g) og trapez (A=½·h·(a+b)). Parallelogram-skabelonen inkluderer altid en dekorativ, UBRUGT skrå side (slantSide) — manuskriptet navngiver explicit at bruge den i stedet for den rigtige vinkelrette højde som den typiske fejl ('den skrå side på fem centimeter skal vi altså ikke gange med otte')."
+    },
+    { "criterion": "dansk sprogkvalitet", "severity": "ok", "note": "Klar dansk i alle 5 kontrollerede eksempler." },
+    { "criterion": "notation", "severity": "ok", "note": "Ingen LaTeX-udtryk; referenceCheck genudregner g·h hhv. ½h(a+b) uafhængigt." },
+    { "criterion": "hint-kvalitet", "severity": "ok", "note": "Parallelogram-hintet nævner explicit, at den skrå side IKKE skal bruges." },
+    {
+      "criterion": "generel pædagogisk værdi",
+      "severity": "ok",
+      "note": "buildMisconceptionFeedbackDa genkender specifikt, når en elevs svar matcher 'slantSide·g' (den typiske fejl) i stedet for 'h·g' — en ægte, struktur-specifik misconception-hook, ikke en generisk 'forkert'-besked."
+    }
+  ],
+  "mathVerificationSnapshot": { "passed": true, "samplesChecked": 84, "hasIndependentReferenceCheck": true, "boundaryCasesChecked": 3, "mathVerificationStatus": "verified" },
+  "verdict": "approve",
+  "summary": "Ren familie uden fund, der krævede rettelse.",
+  "knownLimitations": [
+    "Øver ikke manuskriptets egen 'sammensatte figurer, der grænser op til hinanden'-pointe (lægge et parallelogram- og et trapez-areal sammen) som en selvstændig opgavetype — kun de to grundformler enkeltvis."
+  ],
+  "reviewedAt": "2026-12-06T00:00:00.000Z"
+}

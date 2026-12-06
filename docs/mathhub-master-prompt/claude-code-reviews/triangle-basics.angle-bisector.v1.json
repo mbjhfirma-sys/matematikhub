@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "familyId": "triangle-basics.angle-bisector.v1",
+  "generatorVersion": "triangle-basics-angle-bisector-v1",
+  "contentHash": "e3c82cf0c7b338e5bb54b1ca8e1fa56be048ecd26a9391d7889d7a6155627697",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": ["HF-MAT-C-14-11"],
+  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
+  "reviewer": { "kind": "claude_code_session", "model": "claude-sonnet-5" },
+  "findings": [
+    {
+      "criterion": "manuskript-sammenhæng",
+      "severity": "ok",
+      "note": "Targeterer det ene eksakte taleksempel manuskriptet selv driller ('hvad er halvdelen af 80 grader?', 'prøv med 115 grader') — ikke passer-og-lineal-KONSTRUKTIONSMETODEN, som er en procedure at udføre med fysiske/dynamiske geometriværktøjer, ikke et enkelt kontrollerbart tal. Tillader bevidst ulige gradtal (115°→57,5°), nøjagtig som manuskriptets eget eksempel."
+    },
+    { "criterion": "dansk sprogkvalitet", "severity": "ok", "note": "Klar dansk i alle 5 kontrollerede eksempler; korrekt komma-decimal for de halve grader (20,5°, 5,5°, 84,5°)." },
+    { "criterion": "notation", "severity": "ok", "note": "Ingen LaTeX-udtryk; referenceCheck genudregner angleDegrees/2 uafhængigt." },
+    { "criterion": "hint-kvalitet", "severity": "ok", "note": "Hintet beskriver metoden (divider med 2) uden selv at udregne svaret." },
+    { "criterion": "generel pædagogisk værdi", "severity": "ok", "note": "boundaryParams dækker manuskriptets egne to taleksempler (80°, 115°) direkte plus en lav grænse (11°)." }
+  ],
+  "mathVerificationSnapshot": { "passed": true, "samplesChecked": 84, "hasIndependentReferenceCheck": true, "boundaryCasesChecked": 3, "mathVerificationStatus": "verified" },
+  "verdict": "approve",
+  "summary": "Ren familie uden fund, der krævede rettelse.",
+  "knownLimitations": [
+    "Øver kun den resulterende delvinkel-beregning, ikke selve passer-og-lineal-konstruktionen eller det tilhørende bevis (hvorfor metoden virker) — begge er dækket af worked example/reasoning check i stedet."
+  ],
+  "reviewedAt": "2026-12-06T00:00:00.000Z"
+}

@@ -99,6 +99,19 @@ import { regressionDeviationFamily } from "./regression-deviation";
 import { regressionAssessFitFamily } from "./regression-assess-fit";
 import { regressionInterpolateExtrapolateFamily } from "./regression-interpolate-extrapolate";
 import { regressionForecastFamily } from "./regression-forecast";
+import { geometryBasicsLinesRelationshipFamily } from "./geometry-basics-lines-relationship";
+import { angleBasicsClassifyFamily } from "./angle-basics-classify";
+import { triangleBasicsOppositeSideOrAngleFamily } from "./triangle-basics-opposite-side-or-angle";
+import { triangleTypesClassifyFamily } from "./triangle-types-classify";
+import { triangleBasicsAngleSumFamily } from "./triangle-basics-angle-sum";
+import { triangleBasicsPerimeterFamily } from "./triangle-basics-perimeter";
+import { triangleBasicsAreaAndHeightFamily } from "./triangle-basics-area-and-height";
+import { triangleBasicsMedianLengthFamily } from "./triangle-basics-median-length";
+import { triangleBasicsAngleBisectorFamily } from "./triangle-basics-angle-bisector";
+import { triangleBasicsPerpendicularBisectorDistanceFamily } from "./triangle-basics-perpendicular-bisector-distance";
+import { circleBasicsAreaAndCircumferenceFamily } from "./circle-basics-area-and-circumference";
+import { quadrilateralBasicsAreaFamily } from "./quadrilateral-basics-area";
+import { solidBasicsVolumeAndSurfaceAreaFamily } from "./solid-basics-volume-and-surface-area";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- heterogeneous over each family's own TParams/TAnswerKey, same necessity as registry.ts's own map.
 const ALL_FAMILIES: ExerciseFamilyDefinition<any, any>[] = [
@@ -218,6 +231,19 @@ const ALL_FAMILIES: ExerciseFamilyDefinition<any, any>[] = [
   regressionAssessFitFamily,
   regressionInterpolateExtrapolateFamily,
   regressionForecastFamily,
+  geometryBasicsLinesRelationshipFamily,
+  angleBasicsClassifyFamily,
+  triangleBasicsOppositeSideOrAngleFamily,
+  triangleTypesClassifyFamily,
+  triangleBasicsAngleSumFamily,
+  triangleBasicsPerimeterFamily,
+  triangleBasicsAreaAndHeightFamily,
+  triangleBasicsMedianLengthFamily,
+  triangleBasicsAngleBisectorFamily,
+  triangleBasicsPerpendicularBisectorDistanceFamily,
+  circleBasicsAreaAndCircumferenceFamily,
+  quadrilateralBasicsAreaFamily,
+  solidBasicsVolumeAndSurfaceAreaFamily,
 ];
 
 /** Side-effect import point — every registered family is wired in here,

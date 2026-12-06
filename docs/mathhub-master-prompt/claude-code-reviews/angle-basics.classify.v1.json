@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "familyId": "angle-basics.classify.v1",
+  "generatorVersion": "angle-basics-classify-v1",
+  "contentHash": "146f868ed29560a5daf577544cb7cb52b7d0be6841cd4fa002957804e4d7edb4",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": ["HF-MAT-C-14-02"],
+  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
+  "reviewer": { "kind": "claude_code_session", "model": "claude-sonnet-5" },
+  "findings": [
+    {
+      "criterion": "manuskript-sammenhæng",
+      "severity": "ok",
+      "note": "Mirrorer manuskriptets egen praksis-opgave direkte ('vurdér 25°, 90° og 155°, inden jeg viser svarene'). 4-vejs CategoricalField (spids/ret/stump/lige) med target-kategori valgt først, så 'ret' (præcis 90°) og 'lige' (præcis 180°) er pålideligt nåelige, ikke næsten-nul-sandsynlige tilfælde af et kontinuert udtræk."
+    },
+    { "criterion": "dansk sprogkvalitet", "severity": "ok", "note": "Klar dansk i alle 5 kontrollerede eksempler." },
+    { "criterion": "notation", "severity": "ok", "note": "Ingen LaTeX-udtryk involveret (ren kategorisk klassifikation fra en enkelt gradtal)." },
+    { "criterion": "hint-kvalitet", "severity": "ok", "note": "Hintet gengiver alle fire grænser (90°, 180°) uden selv at afgøre svaret." },
+    { "criterion": "generel pædagogisk værdi", "severity": "ok", "note": "boundaryParams dækker alle 6 skarpe grænser (1, 89, 90, 91, 179, 180) — nøjagtig de tilfælde, en kontinuert tilfældig generator ville overse." }
+  ],
+  "mathVerificationSnapshot": { "passed": true, "samplesChecked": 87, "hasIndependentReferenceCheck": true, "boundaryCasesChecked": 6, "mathVerificationStatus": "verified" },
+  "verdict": "approve",
+  "summary": "Ren familie uden fund, der krævede rettelse.",
+  "knownLimitations": [],
+  "reviewedAt": "2026-12-06T00:00:00.000Z"
+}

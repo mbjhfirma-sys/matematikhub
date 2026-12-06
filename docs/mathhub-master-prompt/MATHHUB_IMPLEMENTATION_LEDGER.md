@@ -4401,6 +4401,15 @@ list is the actual backlog, not the individual JSON reports.
     (now at least 8 distinct spec files across several sessions) is itself further confirmation
     that the cause is host-level resource contention under a long sequential run, not a defect
     localized to any one spec or family.
+24. **`mine-fejl.spec.ts`** (cross-cutting misconception-recurrence check) and
+    `nth-root-batch-g2.spec.ts`** (HF-MAT-C-03-05) — two more confirmed, load-dependent-only e2e
+    flakes, same signature as items 17/18/22/23: both failed only on the chapter-14 (Grundlæggende
+    geometri) milestone full-suite run (89/91, 16.7 min), both reproduced 0/2 on an immediate
+    isolated re-run. Neither touches chapter 14 (fraction/mine-fejl cross-cutting content and a
+    chapter-3 nth-root family). Notably, this run had NO concurrent foreground command running at
+    all (unlike the chapter-13 instance that first identified concurrent verification commands as
+    one trigger) — confirming the root cause is the broader host-level resource contention already
+    named above, not solely "Claude ran something else at the same time."
 
 ### Real defects found and fixed during the chapter 04 ("Algebra og bogstavregning") batch
 
@@ -5493,4 +5502,76 @@ updating `SESSION_HANDOVER.md` per chapter unless explicitly told to. This entry
 shorter accordingly; `SESSION_HANDOVER.md` is left as-is rather than touched further.
 
 Next: chapter 14 (Grundlæggende geometri, 0/15), then the remaining chapters (15-24, and 17-08
+through 17-20), per the standing curriculum-development directive.
+
+## Chapter 14 (Grundlæggende geometri) complete — 15/15 context, 15/15 approved family, 14/15
+## functionally ready
+
+First chapter in a genuinely new curriculum domain for this codebase (Euclidean geometry — points/
+lines/angles, triangle structure and special segments, circles, quadrilaterals, basic solids).
+Reuse checked concretely first: `GeneratedTriangleExercise`/`TriangleBoard` exist but are hardwired
+to chapter 17's own sin/cos/tan right-triangle workflow (identify role → relationship → calculate),
+not reusable here; every one of the 13 new families instead reuses the plain `"numeric"` widget
+(`GeneratedNumericExercise`) already used across chapters 01-13, including for `CategoricalField`
+answers typed as free text — the same pattern chapter 11's `exponential-function.classify-
+monotonicity.v1` already established, confirmed by precedent before use, not re-invented.
+
+13 new families, by capability: `geometry-basics.lines-relationship.v1` (14-01, perpendicular-or-
+not from a crossing angle), `angle-basics.classify.v1` (14-02, spids/ret/stump/lige),
+`triangle-basics.opposite-side-or-angle.v1` (14-03), `triangle-types.classify.v1` (14-04, 2
+templates: by-angles, by-sides), `triangle-basics.angle-sum.v1` (14-05), `triangle-basics.
+perimeter.v1` (14-07, 2 templates), `triangle-basics.area-and-height.v1` (14-08+14-09 — one
+family, two lessons, reuse decision checked concretely: 14-09's own worked example is the
+identical T=½gh relationship 14-08 already teaches, in the same direction), `triangle-basics.
+median-length.v1` (14-10, coordinate geometry + distance formula, reproducing the manuscript's own
+B=(0,0)/C=(10,0)/A=(2,4) example exactly), `triangle-basics.angle-bisector.v1` (14-11),
+`triangle-basics.perpendicular-bisector-distance.v1` (14-12, reproduces the manuscript's own 4-3-5
+Pythagoras example), `circle-basics.area-and-circumference.v1` (14-13, deliberately sometimes gives
+the DIAMETER instead of radius — the manuscript's own named "typical mistake"), `quadrilateral-
+basics.area.v1` (14-14, parallelogram + trapezoid, with a dedicated misconception hook for using
+the decorative slant side instead of the real height), `solid-basics.volume-and-surface-area.v1`
+(14-15, 6 templates across cylinder/cone/sphere volume+surface, provided-formula plug-ins per the
+manuscript's own "anvend FORELAGTE formler" framing). HF-MAT-C-14-06 (the angle-sum PROOF) is
+content-only, same honest pattern as HF-MAT-C-09-02/13-13 — its context names `triangle-basics.
+angle-sum.v1` as the closest related family, not a practice mechanism for the proof itself.
+
+**New syntax risk retired proactively, zero math-verification failures across all 13 families on
+first run** (a first for this session — chapters 11/12/13 each found real bugs on first run): `\pi`
+and `\sqrt{...}` were new to this session's own LaTeX-syntax lessons (previously only `^{...}`-
+braces and `\log` had been confirmed), so both were verified directly against the compute-engine
+parser in a scratch script (matching the manuscript's own worked numbers — circle A=28,27/O=18,85
+for r=3, cylinder/kegle/kugle volumes 113,1/37,7/33,5 for r=3,h=4/r=2 — to the digit) BEFORE writing
+any family, not discovered by trial and error afterward.
+
+**Real finding, not assumed**: direct DB inspection (not trusted from the coverage report's "2/15
+published" number alone) found HF-MAT-C-14-01 and HF-MAT-C-14-13 already carry the OLD legacy "Løst
+eksempel" + "Selvstændig opgave 1-6" structured-task template from an earlier Priority-G-style
+batch — the same shape `migrate-batch-g1.ts` through `g6.ts` already migrate, here encountered in a
+brand-new chapter for the first time. The generic fresh-lesson seed path correctly refused both
+(its own guard sees an existing worked example and stops); `migrate-chapter14-geometry.ts` uses the
+real `LessonFix`/`runMigrationBatch` path instead — converts the existing worked example, adds the
+missing reasoning check, and deletes the 6 now-redundant static practice blocks, superseded by the
+dynamic family's own step. Both already had `pipelineStage==="published"`, so neither needed the
+dynamic-family path to reach "functionally ready" at all — they needed only the missing "Forstå
+hvorfor" block, which this gave them via the correct, non-duplicating route.
+
+All 13 families reviewed/approved, all 14 real-family lessons' widgets wired as `"numeric"`, real
+worked-example + reasoning-check content seeded for all 15 lessons (12 fresh inserts, 1 manual
+content-only insert for 14-06, 2 real migrations for 14-01/14-13). New tests:
+`tests/chapter14-geometry.test.ts` (51 tests).
+
+**Verified**: tsc clean, lint clean (2 pre-existing, unrelated `.tmp/` errors), 817/817 unit tests,
+clean build. Full `test:e2e:isolated` — 89/91 passed (16.7 min); the 2 failures
+(`mine-fejl.spec.ts`, `nth-root-batch-g2.spec.ts`) both reproduced 0/2 on an isolated re-run and
+touch neither chapter 14 nor its shared infrastructure — a ninth and tenth confirmed
+load-dependent-only flake, logged as Known Limitations Backlog item 24. No dedicated e2e spec was
+added for chapter 14 itself: like chapters 11/12/13 before it, every family reuses the already
+real-browser-verified `"numeric"` widget, so correctness here rests on math-verification + the
+`checkFamily` unit-test harness, with the full suite run only as a shared-infrastructure regression
+check — the same precedent those three chapters already established, confirmed by grep (no existing
+e2e spec references any chapter 11/12/13/14 family or lesson code) before relying on it again.
+Coverage: platform 147/287 functionally ready (up from 133/287), 149/287 approved family, 160/287
+lesson-context.
+
+Next: chapter 15 (Ensvinklede trekanter, 0/6), then the remaining chapters (16-24, and 17-08
 through 17-20), per the standing curriculum-development directive.

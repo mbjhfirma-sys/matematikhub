@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "familyId": "circle-basics.area-and-circumference.v1",
+  "generatorVersion": "circle-basics-area-and-circumference-v1",
+  "contentHash": "63853b4b575e5b12c98b8d6439bb79192bd4bbd775f59352269d2a72698cf084",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": ["HF-MAT-C-14-13"],
+  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
+  "reviewer": { "kind": "claude_code_session", "model": "claude-sonnet-5" },
+  "findings": [
+    {
+      "criterion": "manuskript-sammenhæng",
+      "severity": "ok",
+      "note": "Genererer bevidst nogle instanser med DIAMETEREN opgivet i stedet for radius — manuskriptet navngiver explicit 'en typisk fejl' (at bruge diameteren som var det radius) som netop den fejl, der skal øves imod, så familien afprøver den direkte i stedet for altid kun at give r."
+    },
+    { "criterion": "dansk sprogkvalitet", "severity": "ok", "note": "Klar dansk i alle 5 kontrollerede eksempler; korrekt komma-decimal-afrunding til 2 decimaler for alle π-baserede resultater." },
+    {
+      "criterion": "notation",
+      "severity": "ok",
+      "note": "`\\pi` og `^{2}`-braces LaTeX-syntaks bekræftet direkte mod compute-engine-parseren i .tmp/check-geometry-syntax.ts FØR familien blev skrevet (π·3²=28,274…, 2·π·3=18,850…, begge matcher manuskriptets egne tal 28,27/18,85 til cifferet)."
+    },
+    { "criterion": "hint-kvalitet", "severity": "ok", "note": "Et ekstra hint ('husk at halvere diameteren') tilføjes KUN når givenAs='diameter' — ikke et generisk hint, der ville virke forkert for radius-tilfældet." },
+    { "criterion": "generel pædagogisk værdi", "severity": "ok", "note": "boundaryParams dækker alle 4 kombinationer af skabelon×givenAs." }
+  ],
+  "mathVerificationSnapshot": { "passed": true, "samplesChecked": 85, "hasIndependentReferenceCheck": true, "boundaryCasesChecked": 4, "mathVerificationStatus": "verified" },
+  "verdict": "approve",
+  "summary": "Ren familie uden fund, der krævede rettelse.",
+  "knownLimitations": [],
+  "reviewedAt": "2026-12-06T00:00:00.000Z"
+}

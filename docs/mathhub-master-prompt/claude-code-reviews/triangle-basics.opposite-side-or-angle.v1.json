@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "familyId": "triangle-basics.opposite-side-or-angle.v1",
+  "generatorVersion": "triangle-basics-opposite-side-or-angle-v1",
+  "contentHash": "49e30cce612a95daa7bf6164d409bc46b9609af80372c2b1b5dd04723f3aa484",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": ["HF-MAT-C-14-03"],
+  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
+  "reviewer": { "kind": "claude_code_session", "model": "claude-sonnet-5" },
+  "findings": [
+    {
+      "criterion": "manuskript-sammenhæng",
+      "severity": "ok",
+      "note": "Tester manuskriptets egen kerneregel ('det tilsvarende lille bogstav navngiver siden over for vinklen') i den mere genuint prøvende retning: givet en side ved sine to endepunktbogstaver (fx 'BC'), navngiv det hjørne/den vinkel, den ligger over for — ikke den næsten-trivielle 'bare lowercase bogstavet'-retning. Fastholder A, B, C som manuskriptets egen faste hjørnenavngivning."
+    },
+    { "criterion": "dansk sprogkvalitet", "severity": "ok", "note": "Klar dansk i alle 5 kontrollerede eksempler." },
+    { "criterion": "notation", "severity": "ok", "note": "Ingen LaTeX-udtryk; referenceCheck genudleder det modstående hjørne direkte fra endepunktbogstaverne (ikke fra params.oppositeVertex), så en forkert oppositeSideEndpoints-opslagstabel ville blive fanget." },
+    { "criterion": "hint-kvalitet", "severity": "ok", "note": "Hintet beskriver metoden (find hjørnet, siden IKKE rører) uden at afsløre svaret." },
+    { "criterion": "generel pædagogisk værdi", "severity": "ok", "note": "sideLengthCm er bevidst kun 'flavor' (påvirker ikke svaret) — samme stil som manuskriptets egen 'når jeg skriver a lig med seks centimeter' fremstilling, hvor tallet gør opgaven konkret uden selv at være pointen." }
+  ],
+  "mathVerificationSnapshot": { "passed": true, "samplesChecked": 84, "hasIndependentReferenceCheck": true, "boundaryCasesChecked": 3, "mathVerificationStatus": "verified" },
+  "verdict": "approve",
+  "summary": "Ren familie uden fund, der krævede rettelse.",
+  "knownLimitations": [
+    "Fastholder altid A, B, C som hjørnenavne — en opgave med andre bogstaver (fx P, Q, R) afprøves ikke, men notationsreglen generaliserer uproblematisk."
+  ],
+  "reviewedAt": "2026-12-06T00:00:00.000Z"
+}

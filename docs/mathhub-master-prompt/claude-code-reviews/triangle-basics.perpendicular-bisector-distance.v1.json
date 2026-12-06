@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "familyId": "triangle-basics.perpendicular-bisector-distance.v1",
+  "generatorVersion": "triangle-basics-perpendicular-bisector-distance-v1",
+  "contentHash": "89a535a4fb7b8e7719f05a4895a9728664504402f00bff1cc62bf61f382d3601",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": ["HF-MAT-C-14-12"],
+  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
+  "reviewer": { "kind": "claude_code_session", "model": "claude-sonnet-5" },
+  "findings": [
+    {
+      "criterion": "manuskript-sammenhæng",
+      "severity": "ok",
+      "note": "Genbruger manuskriptets egen worked-example-struktur direkte (et punkt P på midtnormalen til AB, en kendt vinkelret afstand over midtpunktet M) og dets eget Pythagoras-tjek (4,3→5); boundaryParams' første indgang ({segmentLength:8, heightAboveMidpoint:3}) reproducerer netop dette og giver PA=PB=5. Den DEFINERENDE ligeafstands-egenskab (PA=PB) er det, der faktisk beregnes og bedømmes her, ikke blot påstået i en forklaringstekst."
+    },
+    { "criterion": "dansk sprogkvalitet", "severity": "ok", "note": "Klar dansk i alle 5 kontrollerede eksempler; korrekt komma-decimal for de irrationelle tilfælde (11,18 cm, 15,13 cm)." },
+    { "criterion": "notation", "severity": "ok", "note": "`\\sqrt{...}` / `^{2}`-braces LaTeX-syntaks genanvendt fra triangle-basics.median-length.v1, allerede bekræftet mod parseren." },
+    { "criterion": "hint-kvalitet", "severity": "ok", "note": "To-trins hint (AM=halvdelen, så Pythagoras) matcher manuskriptets egen fremgangsmåde uden at afsløre PA." },
+    {
+      "criterion": "generel pædagogisk værdi",
+      "severity": "ok",
+      "note": "Omkring halvdelen af instanserne bruger et kendt Pythagoras-trippel for et rent heltalssvar (matchende manuskriptets 4-3-5-eksempel); resten tillader et genuint irrationelt, afrundet svar — samme balance som triangle-basics.median-length.v1."
+    }
+  ],
+  "mathVerificationSnapshot": { "passed": true, "samplesChecked": 84, "hasIndependentReferenceCheck": true, "boundaryCasesChecked": 3, "mathVerificationStatus": "verified" },
+  "verdict": "approve",
+  "summary": "Ren familie uden fund, der krævede rettelse. Reproducerer manuskriptets eget 4-3-5-eksempel eksakt i boundaryParams.",
+  "knownLimitations": [
+    "Beregner kun afstanden fra P til ÉT endepunkt (A) direkte — svaret for B er identisk per definition, men opgaven spørger ikke eksplicit om begge separat."
+  ],
+  "reviewedAt": "2026-12-06T00:00:00.000Z"
+}

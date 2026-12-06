@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-06T09:20:03.428Z",
+  "generatedAt": "2026-12-06T15:52:14.559Z",
   "notCoveredByThisReport": [
     "Danish text/notation quality (requires human or Claude-Code-review reading of the actual prompts/explanations)",
     "Whether the real interactive visual is genuinely pedagogically appropriate, not just present (requires an actual browser check)",
@@ -3089,18 +3089,22 @@
       "hovedemneNr": 14,
       "hovedemne": "Grundlæggende geometri",
       "underemne": "Geometriske grundbegreber",
-      "hasLessonContext": false,
-      "compatibleFamilyIds": [],
-      "approvedFamilyId": null,
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "geometry-basics.lines-relationship.v1"
+      ],
+      "approvedFamilyId": "geometry-basics.lines-relationship.v1",
       "hasMisconceptionHook": false,
-      "hasDynamicWidgetWired": false,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "published",
       "blockTypesPresent": [
         "interactive_exercise",
-        "video"
+        "knowledge_check",
+        "video",
+        "worked_example"
       ],
       "hasWorkedExample": true,
-      "hasReasoningCheck": false,
+      "hasReasoningCheck": true,
       "studentCompletionCount": 1
     },
     {
@@ -3108,17 +3112,21 @@
       "hovedemneNr": 14,
       "hovedemne": "Grundlæggende geometri",
       "underemne": "Vinkler",
-      "hasLessonContext": false,
-      "compatibleFamilyIds": [],
-      "approvedFamilyId": null,
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "angle-basics.classify.v1"
+      ],
+      "approvedFamilyId": "angle-basics.classify.v1",
       "hasMisconceptionHook": false,
-      "hasDynamicWidgetWired": false,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
-        "video"
+        "knowledge_check",
+        "video",
+        "worked_example"
       ],
-      "hasWorkedExample": false,
-      "hasReasoningCheck": false,
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
       "studentCompletionCount": 0
     },
     {
@@ -3126,17 +3134,21 @@
       "hovedemneNr": 14,
       "hovedemne": "Grundlæggende geometri",
       "underemne": "Trekantens opbygning og notation",
-      "hasLessonContext": false,
-      "compatibleFamilyIds": [],
-      "approvedFamilyId": null,
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "triangle-basics.opposite-side-or-angle.v1"
+      ],
+      "approvedFamilyId": "triangle-basics.opposite-side-or-angle.v1",
       "hasMisconceptionHook": false,
-      "hasDynamicWidgetWired": false,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
-        "video"
+        "knowledge_check",
+        "video",
+        "worked_example"
       ],
-      "hasWorkedExample": false,
-      "hasReasoningCheck": false,
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
       "studentCompletionCount": 0
     },
     {
@@ -3144,17 +3156,21 @@
       "hovedemneNr": 14,
       "hovedemne": "Grundlæggende geometri",
       "underemne": "Forskellige typer trekanter",
-      "hasLessonContext": false,
-      "compatibleFamilyIds": [],
-      "approvedFamilyId": null,
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "triangle-types.classify.v1"
+      ],
+      "approvedFamilyId": "triangle-types.classify.v1",
       "hasMisconceptionHook": false,
-      "hasDynamicWidgetWired": false,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
-        "video"
+        "knowledge_check",
+        "video",
+        "worked_example"
       ],
-      "hasWorkedExample": false,
-      "hasReasoningCheck": false,
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
       "studentCompletionCount": 0
     },
     {
@@ -3162,17 +3178,21 @@
       "hovedemneNr": 14,
       "hovedemne": "Grundlæggende geometri",
       "underemne": "Vinkelsummen i en trekant",
-      "hasLessonContext": false,
-      "compatibleFamilyIds": [],
-      "approvedFamilyId": null,
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "triangle-basics.angle-sum.v1"
+      ],
+      "approvedFamilyId": "triangle-basics.angle-sum.v1",
       "hasMisconceptionHook": false,
-      "hasDynamicWidgetWired": false,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
-        "video"
+        "knowledge_check",
+        "video",
+        "worked_example"
       ],
-      "hasWorkedExample": false,
-      "hasReasoningCheck": false,
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
       "studentCompletionCount": 0
     },
     {
@@ -3180,17 +3200,21 @@
       "hovedemneNr": 14,
       "hovedemne": "Grundlæggende geometri",
       "underemne": "Bevis for trekantens vinkelsum",
-      "hasLessonContext": false,
-      "compatibleFamilyIds": [],
-      "approvedFamilyId": null,
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "triangle-basics.angle-sum.v1"
+      ],
+      "approvedFamilyId": "triangle-basics.angle-sum.v1",
       "hasMisconceptionHook": false,
       "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
-        "video"
+        "knowledge_check",
+        "video",
+        "worked_example"
       ],
-      "hasWorkedExample": false,
-      "hasReasoningCheck": false,
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
       "studentCompletionCount": 0
     },
     {
@@ -3198,17 +3222,21 @@
       "hovedemneNr": 14,
       "hovedemne": "Grundlæggende geometri",
       "underemne": "Trekantens omkreds",
-      "hasLessonContext": false,
-      "compatibleFamilyIds": [],
-      "approvedFamilyId": null,
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "triangle-basics.perimeter.v1"
+      ],
+      "approvedFamilyId": "triangle-basics.perimeter.v1",
       "hasMisconceptionHook": false,
-      "hasDynamicWidgetWired": false,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
-        "video"
+        "knowledge_check",
+        "video",
+        "worked_example"
       ],
-      "hasWorkedExample": false,
-      "hasReasoningCheck": false,
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
       "studentCompletionCount": 0
     },
     {
@@ -3216,17 +3244,21 @@
       "hovedemneNr": 14,
       "hovedemne": "Grundlæggende geometri",
       "underemne": "Trekantens areal",
-      "hasLessonContext": false,
-      "compatibleFamilyIds": [],
-      "approvedFamilyId": null,
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "triangle-basics.area-and-height.v1"
+      ],
+      "approvedFamilyId": "triangle-basics.area-and-height.v1",
       "hasMisconceptionHook": false,
-      "hasDynamicWidgetWired": false,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
-        "video"
+        "knowledge_check",
+        "video",
+        "worked_example"
       ],
-      "hasWorkedExample": false,
-      "hasReasoningCheck": false,
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
       "studentCompletionCount": 0
     },
     {
@@ -3234,17 +3266,21 @@
       "hovedemneNr": 14,
       "hovedemne": "Grundlæggende geometri",
       "underemne": "Trekantens højde",
-      "hasLessonContext": false,
-      "compatibleFamilyIds": [],
-      "approvedFamilyId": null,
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "triangle-basics.area-and-height.v1"
+      ],
+      "approvedFamilyId": "triangle-basics.area-and-height.v1",
       "hasMisconceptionHook": false,
-      "hasDynamicWidgetWired": false,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
-        "video"
+        "knowledge_check",
+        "video",
+        "worked_example"
       ],
-      "hasWorkedExample": false,
-      "hasReasoningCheck": false,
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
       "studentCompletionCount": 0
     },
     {
@@ -3252,17 +3288,21 @@
       "hovedemneNr": 14,
       "hovedemne": "Grundlæggende geometri",
       "underemne": "Medianen i en trekant",
-      "hasLessonContext": false,
-      "compatibleFamilyIds": [],
-      "approvedFamilyId": null,
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "triangle-basics.median-length.v1"
+      ],
+      "approvedFamilyId": "triangle-basics.median-length.v1",
       "hasMisconceptionHook": false,
-      "hasDynamicWidgetWired": false,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
-        "video"
+        "knowledge_check",
+        "video",
+        "worked_example"
       ],
-      "hasWorkedExample": false,
-      "hasReasoningCheck": false,
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
       "studentCompletionCount": 0
     },
     {
@@ -3270,17 +3310,21 @@
       "hovedemneNr": 14,
       "hovedemne": "Grundlæggende geometri",
       "underemne": "Vinkelhalveringslinjen",
-      "hasLessonContext": false,
-      "compatibleFamilyIds": [],
-      "approvedFamilyId": null,
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "triangle-basics.angle-bisector.v1"
+      ],
+      "approvedFamilyId": "triangle-basics.angle-bisector.v1",
       "hasMisconceptionHook": false,
-      "hasDynamicWidgetWired": false,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
-        "video"
+        "knowledge_check",
+        "video",
+        "worked_example"
       ],
-      "hasWorkedExample": false,
-      "hasReasoningCheck": false,
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
       "studentCompletionCount": 0
     },
     {
@@ -3288,17 +3332,21 @@
       "hovedemneNr": 14,
       "hovedemne": "Grundlæggende geometri",
       "underemne": "Midtnormalen",
-      "hasLessonContext": false,
-      "compatibleFamilyIds": [],
-      "approvedFamilyId": null,
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "triangle-basics.perpendicular-bisector-distance.v1"
+      ],
+      "approvedFamilyId": "triangle-basics.perpendicular-bisector-distance.v1",
       "hasMisconceptionHook": false,
-      "hasDynamicWidgetWired": false,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
-        "video"
+        "knowledge_check",
+        "video",
+        "worked_example"
       ],
-      "hasWorkedExample": false,
-      "hasReasoningCheck": false,
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
       "studentCompletionCount": 0
     },
     {
@@ -3306,18 +3354,22 @@
       "hovedemneNr": 14,
       "hovedemne": "Grundlæggende geometri",
       "underemne": "Cirklens areal og omkreds",
-      "hasLessonContext": false,
-      "compatibleFamilyIds": [],
-      "approvedFamilyId": null,
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "circle-basics.area-and-circumference.v1"
+      ],
+      "approvedFamilyId": "circle-basics.area-and-circumference.v1",
       "hasMisconceptionHook": false,
-      "hasDynamicWidgetWired": false,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "published",
       "blockTypesPresent": [
         "interactive_exercise",
-        "video"
+        "knowledge_check",
+        "video",
+        "worked_example"
       ],
       "hasWorkedExample": true,
-      "hasReasoningCheck": false,
+      "hasReasoningCheck": true,
       "studentCompletionCount": 0
     },
     {
@@ -3325,17 +3377,21 @@
       "hovedemneNr": 14,
       "hovedemne": "Grundlæggende geometri",
       "underemne": "Areal af parallelogram og trapez",
-      "hasLessonContext": false,
-      "compatibleFamilyIds": [],
-      "approvedFamilyId": null,
-      "hasMisconceptionHook": false,
-      "hasDynamicWidgetWired": false,
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "quadrilateral-basics.area.v1"
+      ],
+      "approvedFamilyId": "quadrilateral-basics.area.v1",
+      "hasMisconceptionHook": true,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
-        "video"
+        "knowledge_check",
+        "video",
+        "worked_example"
       ],
-      "hasWorkedExample": false,
-      "hasReasoningCheck": false,
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
       "studentCompletionCount": 0
     },
     {
@@ -3343,17 +3399,21 @@
       "hovedemneNr": 14,
       "hovedemne": "Grundlæggende geometri",
       "underemne": "Rumfang og overfladeareal",
-      "hasLessonContext": false,
-      "compatibleFamilyIds": [],
-      "approvedFamilyId": null,
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "solid-basics.volume-and-surface-area.v1"
+      ],
+      "approvedFamilyId": "solid-basics.volume-and-surface-area.v1",
       "hasMisconceptionHook": false,
-      "hasDynamicWidgetWired": false,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
-        "video"
+        "knowledge_check",
+        "video",
+        "worked_example"
       ],
-      "hasWorkedExample": false,
-      "hasReasoningCheck": false,
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
       "studentCompletionCount": 0
     },
     {

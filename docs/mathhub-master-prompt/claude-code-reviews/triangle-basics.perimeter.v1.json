@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "familyId": "triangle-basics.perimeter.v1",
+  "generatorVersion": "triangle-basics-perimeter-v1",
+  "contentHash": "f67368b9e521863d89a394a33ba266b7b7e21eaf0df278634389d56eaeee0737",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": ["HF-MAT-C-14-07"],
+  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
+  "reviewer": { "kind": "claude_code_session", "model": "claude-sonnet-5" },
+  "findings": [
+    { "criterion": "manuskript-sammenhæng", "severity": "ok", "note": "To skabeloner, begge direkte fra manuskriptets egne to taleksempler: find-perimeter (O=a+b+c, forward) og find-missing-side (omkreds og to sider kendt, find den tredje — O's egen inverse, '7+9+c=24' i manuskriptet)." },
+    { "criterion": "dansk sprogkvalitet", "severity": "ok", "note": "Klar dansk i alle 5 kontrollerede eksempler." },
+    { "criterion": "notation", "severity": "ok", "note": "Ingen LaTeX-udtryk; referenceCheck genudregner summen/differencen uafhængigt." },
+    { "criterion": "hint-kvalitet", "severity": "ok", "note": "Hvert skabelons eget hint matcher dens egen retning (sum vs. sum-og-træk-fra)." },
+    { "criterion": "generel pædagogisk værdi", "severity": "ok", "note": "Alle genererede trekanter (begge skabeloner) overholder trekant-uligheden via en lokal isValidTriangleSides-tjek — ingen opgave beskriver en geometrisk umulig trekant, i tråd med dette kapitels realismekrav." }
+  ],
+  "mathVerificationSnapshot": { "passed": true, "samplesChecked": 84, "hasIndependentReferenceCheck": true, "boundaryCasesChecked": 3, "mathVerificationStatus": "verified" },
+  "verdict": "approve",
+  "summary": "Ren familie uden fund, der krævede rettelse.",
+  "knownLimitations": [
+    "Håndterer ikke manuskriptets egen måleenhed-omregningspointe (50 cm + 0,7 m + 0,8 m) — alle sider genereres i samme enhed (cm) fra start."
+  ],
+  "reviewedAt": "2026-12-06T00:00:00.000Z"
+}

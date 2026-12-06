@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "familyId": "triangle-basics.angle-sum.v1",
+  "generatorVersion": "triangle-basics-angle-sum-v1",
+  "contentHash": "c3ef8ed7e8381b8c52dcb7bdc604b6c93934847e19c08e3147cead7d7a930e08",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": ["HF-MAT-C-14-05"],
+  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
+  "reviewer": { "kind": "claude_code_session", "model": "claude-sonnet-5" },
+  "findings": [
+    { "criterion": "manuskript-sammenhæng", "severity": "ok", "note": "Direkte anvendelse af A+B+C=180°, samme struktur som manuskriptets egne tre taleksempler (65+45→70, 90+32→58, 48+72→60)." },
+    { "criterion": "dansk sprogkvalitet", "severity": "ok", "note": "Klar dansk i alle 5 kontrollerede eksempler; heltalsgrader throughout, ingen float-lækager." },
+    { "criterion": "notation", "severity": "ok", "note": "Ingen LaTeX-udtryk; referenceCheck genudregner 180−angleA−angleB uafhængigt af buildAnswerKey's egen beregning." },
+    { "criterion": "hint-kvalitet", "severity": "ok", "note": "To trin-hints (læg sammen, så træk fra 180°) matcher manuskriptets egen to-trins fremgangsmåde." },
+    { "criterion": "generel pædagogisk værdi", "severity": "ok", "note": "boundaryParams dækker både en meget lille (1°+1°) og en meget stor (1°+178°) sum, samt grænsen lige under 180° (89+90)." }
+  ],
+  "mathVerificationSnapshot": { "passed": true, "samplesChecked": 85, "hasIndependentReferenceCheck": true, "boundaryCasesChecked": 4, "mathVerificationStatus": "verified" },
+  "verdict": "approve",
+  "summary": "Ren familie uden fund, der krævede rettelse.",
+  "knownLimitations": [
+    "Genererer aldrig det umulige tilfælde (to opgivne vinkler, der allerede summer til ≥180°), som manuskriptet selv nævner som en pointe ('der er ikke plads til en positiv tredje vinkel') — kun gyldige trekanter øves."
+  ],
+  "reviewedAt": "2026-12-06T00:00:00.000Z"
+}

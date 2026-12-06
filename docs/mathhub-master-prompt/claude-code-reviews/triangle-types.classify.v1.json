@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "familyId": "triangle-types.classify.v1",
+  "generatorVersion": "triangle-types-classify-v1",
+  "contentHash": "56ee2ebc59c4f9db51396a68da11c9799abeaded17d2033fb29c46b393c0cd31",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": ["HF-MAT-C-14-04"],
+  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
+  "reviewer": { "kind": "claude_code_session", "model": "claude-sonnet-5" },
+  "findings": [
+    {
+      "criterion": "manuskript-sammenhæng",
+      "severity": "ok",
+      "note": "To skabeloner, direkte fra manuskriptets eget explicitte split ('du kan undersøge dens vinkler og dens sidelængder hver for sig'): by-angles (retvinklet/spidsvinklet/stumpvinklet fra tre givne vinkler) og by-sides (ligesidet/ligebenet/'ingen af disse' fra tre sidelængder). Hver skabelon spørger kun om ÉN akse, så manuskriptets egen 'betegnelserne kan kombineres'-pointe (fx 45-45-90 er både retvinklet OG ligebenet) aldrig skal bedømmes som et sammensat svar."
+    },
+    { "criterion": "dansk sprogkvalitet", "severity": "ok", "note": "Klar dansk i alle 5 kontrollerede eksempler, inkl. 'ingen af disse' som en naturlig 3. kategori-sætning." },
+    { "criterion": "notation", "severity": "ok", "note": "Ingen LaTeX-udtryk; referenceCheck genklassificerer fra de rå params (classifyByAngles/classifyBySides) uafhængigt af, hvilken skabelon/branch generatoren selv troede den ramte." },
+    { "criterion": "hint-kvalitet", "severity": "ok", "note": "Begge skabeloners hint gengiver de tre afgørende sammenligninger uden selv at afgøre svaret." },
+    {
+      "criterion": "generel pædagogisk værdi",
+      "severity": "ok",
+      "note": "by-angles' retvinklet-gren konstruerer altid et EKSAKT 90°-tilfælde (ikke kun 'tilfældigvis'); by-sides' ligesidet/ligebenet-grene er konstrueret direkte, scalene-grenen stikprøves og falder tilbage til validateParams' trekant-ulighedstjek (samme bounded-retry-mønster som resten af kodebasen)."
+    }
+  ],
+  "mathVerificationSnapshot": { "passed": true, "samplesChecked": 87, "hasIndependentReferenceCheck": true, "boundaryCasesChecked": 6, "mathVerificationStatus": "verified" },
+  "verdict": "approve",
+  "summary": "Ren familie uden fund, der krævede rettelse.",
+  "knownLimitations": [
+    "by-sides' 'scalene'-forsøg kan i sjældne tilfælde (stikprøve) selv lande på et ligebenet resultat — ikke en fejl (svaret klassificeres stadig korrekt), men betyder at den tiltænkte kategorifordeling ikke er garanteret, kun typisk."
+  ],
+  "reviewedAt": "2026-12-06T00:00:00.000Z"
+}

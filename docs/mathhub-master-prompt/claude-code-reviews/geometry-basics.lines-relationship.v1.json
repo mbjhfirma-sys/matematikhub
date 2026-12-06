@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "familyId": "geometry-basics.lines-relationship.v1",
+  "generatorVersion": "geometry-basics-lines-relationship-v1",
+  "contentHash": "1bb00766d89d485e9e0196e4d8bc091f71a9dc473559a301511f0505ea82958d",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": ["HF-MAT-C-14-01"],
+  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
+  "reviewer": { "kind": "claude_code_session", "model": "claude-sonnet-5" },
+  "findings": [
+    {
+      "criterion": "manuskript-sammenhæng",
+      "severity": "ok",
+      "note": "Første familie i et helt nyt curriculum-domæne (euklidisk geometri) for denne kodebase. Targeterer manuskriptets eneste skarpe, randomiserbare tal-kriterium ordret: 'Hvis vinklen er 90 grader, siger vi, at linjerne er vinkelrette på hinanden.' Punkt/linjestykke/parallelle-linjer-notation er dækket af worked example + reasoning check i stedet for en egen familie, da de er strukturelle/vokabular-fakta, ikke en varierende beregning."
+    },
+    { "criterion": "dansk sprogkvalitet", "severity": "ok", "note": "Klar dansk i alle 5 kontrollerede eksempler; ingen rå float-lækager (heltalsgrader throughout)." },
+    { "criterion": "notation", "severity": "ok", "note": "Ingen LaTeX/compute-engine-udtryk i denne familie (ren kategorisk klassifikation, ingen referenceCheck-udtryk at parse)." },
+    { "criterion": "hint-kvalitet", "severity": "ok", "note": "Hintet peger direkte på 90°-kriteriet uden at afsløre selve svaret (vinkelrette/ikke vinkelrette)." },
+    {
+      "criterion": "generel pædagogisk værdi",
+      "severity": "ok",
+      "note": "CategoricalField-mønster direkte parallelt med exponential-function.classify-monotonicity.v1 (kapitel 11): target-kategori vælges FØRST, så begge klasser er pålideligt nåelige. boundaryParams dækker 89/90/91 som skarpe kant-tilfælde om 90°-grænsen."
+    }
+  ],
+  "mathVerificationSnapshot": { "passed": true, "samplesChecked": 84, "hasIndependentReferenceCheck": true, "boundaryCasesChecked": 3, "mathVerificationStatus": "verified" },
+  "verdict": "approve",
+  "summary": "Ren familie uden fund, der krævede rettelse. Første familie i kapitel 14 (Grundlæggende geometri) — ingen eksisterende familie/widget fra kapitel 01-13 var genanvendelig her.",
+  "knownLimitations": [
+    "Tester kun vinkelret-vs-ikke-vinkelret via gradtal — parallelle linjer (strukturelt 'mødes aldrig', ikke en gradtal-egenskab) og punkt/linjestykke-notation øves kun via worked example/reasoning check, ikke en genereret opgave."
+  ],
+  "reviewedAt": "2026-12-06T00:00:00.000Z"
+}

@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "familyId": "triangle-basics.area-and-height.v1",
+  "generatorVersion": "triangle-basics-area-and-height-v1",
+  "contentHash": "f735d3ff3cb938fade695b5ff3f14bdf85946bb7299c071571db0d21a9ea4b8f",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": ["HF-MAT-C-14-08", "HF-MAT-C-14-09"],
+  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
+  "reviewer": { "kind": "claude_code_session", "model": "claude-sonnet-5" },
+  "findings": [
+    {
+      "criterion": "manuskript-sammenhæng",
+      "severity": "ok",
+      "note": "Genanvendelse mellem HF-MAT-C-14-08 og -09 undersøgt konkret, ikke antaget: 14-09's eget taleksempel ('BC=8, højden AH=3 → areal 12 cm²') er NETOP T=½gh, i den SAMME retning 14-08 allerede lærer — en ny familie ville have duplikeret denne aritmetik under et andet navn. find-area og find-height er begge direkte fra 14-08's eget manuskript (som selv viser både forward og 'regne baglæns')."
+    },
+    { "criterion": "dansk sprogkvalitet", "severity": "ok", "note": "Klar dansk i alle 5 kontrollerede eksempler, inkl. korrekt afrunding til 1 decimal ved halve kvadratcentimeter (67,5 cm²)." },
+    { "criterion": "notation", "severity": "ok", "note": "Ingen LaTeX-udtryk; referenceCheck genudregner begge retninger (½gh og 2T/g) uafhængigt af buildAnswerKey." },
+    { "criterion": "hint-kvalitet", "severity": "ok", "note": "Hver skabelons eget hint peger på den rigtige form af formlen (direkte vs. isoleret for h)." },
+    {
+      "criterion": "generel pædagogisk værdi",
+      "severity": "ok",
+      "note": "Skabelonvægtning er kontekst-afhængig (context.catalogueCode): 14-08 trækker mod find-area (70/30), 14-09 mod find-height (30/70) — begge skabeloner er dog altid nåelige fra begge lektioner, så diversitets-testen ikke afhænger af konteksten."
+    }
+  ],
+  "mathVerificationSnapshot": { "passed": true, "samplesChecked": 165, "hasIndependentReferenceCheck": true, "boundaryCasesChecked": 3, "mathVerificationStatus": "verified" },
+  "verdict": "approve",
+  "summary": "Ren familie uden fund, der krævede rettelse. Dækker begge lektioner ægte (165 kontrollerede stikprøver bekræfter, at begge supportedLessonCodes faktisk gennemløbes af math-verification-gaten).",
+  "knownLimitations": [
+    "Genererer altid grundlinje og højde som uafhængige tal, aldrig en stumpvinklet trekant, hvor højden rent geometrisk falder uden for trekanten — den nuance er dækket af worked example/reasoning check (14-08/14-09's egne manuskripter), ikke af en genereret opgaves params."
+  ],
+  "reviewedAt": "2026-12-06T00:00:00.000Z"
+}

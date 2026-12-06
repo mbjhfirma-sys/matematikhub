@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "familyId": "triangle-basics.median-length.v1",
+  "generatorVersion": "triangle-basics-median-length-v1",
+  "contentHash": "2811f94d456bc006200427f9bedbec3dc17a0670f432bee00a5c254650c38909",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": ["HF-MAT-C-14-10"],
+  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
+  "reviewer": { "kind": "claude_code_session", "model": "claude-sonnet-5" },
+  "findings": [
+    {
+      "criterion": "manuskript-sammenhæng",
+      "severity": "ok",
+      "note": "Direkte, manuskript-tro ækvivalent af 'konstruer det i et dynamisk geometriprogram og mål': placerer B=(0,0), C=(bx,0), A=(ax,ay) nøjagtigt som manuskriptets eget taleksempel (B=(0,0), C=(10,0), A=(2,4)), finder M og bruger afstandsformlen/Pythagoras — boundaryParams' første indgang ({bx:10,ax:2,ay:4}) reproducerer netop dette eksempel og giver AM=5, bekræftet manuelt mod manuskriptet før skrivning."
+    },
+    { "criterion": "dansk sprogkvalitet", "severity": "ok", "note": "Klar dansk i alle 5 kontrollerede eksempler; korrekt komma-decimal-afrunding for de irrationelle tilfælde (13,04 cm, 11,4 cm)." },
+    { "criterion": "notation", "severity": "ok", "note": "√(...)²+(...)² LaTeX-syntaks (`\\sqrt{...}`, `^{2}`-braces) bekræftet mod compute-engine-parseren i .tmp/check-geometry-syntax.ts FØR familien blev skrevet — samme disciplin som kapitel 11/12's egne `^{...}`-lektioner, nu anvendt proaktivt på en helt ny funktionstype." },
+    { "criterion": "hint-kvalitet", "severity": "ok", "note": "To-trins hint (find M, så Pythagoras) matcher manuskriptets egen fremgangsmåde." },
+    {
+      "criterion": "generel pædagogisk værdi",
+      "severity": "ok",
+      "note": "Omkring halvdelen af instanserne bruger et kendt Pythagoras-trippel (3-4-5, 6-8-10, 5-12-13, 8-15-17) for et rent heltalssvar, matchende manuskriptets egen stil; resten tillader et genuint irrationelt, afrundet svar (0,01 tolerance), konsistent med kapitlets øvrige cirkel-/midtnormal-familier."
+    }
+  ],
+  "mathVerificationSnapshot": { "passed": true, "samplesChecked": 84, "hasIndependentReferenceCheck": true, "boundaryCasesChecked": 3, "mathVerificationStatus": "verified" },
+  "verdict": "approve",
+  "summary": "Ren familie uden fund, der krævede rettelse. Reproducerer manuskriptets eget 3-4-5-eksempel eksakt i boundaryParams.",
+  "knownLimitations": [
+    "Bygger altid medianen fra A til BC (den ene af trekantens tre medianer) — de to andre medianer (fra B, fra C) øves ikke som egen opgavetype."
+  ],
+  "reviewedAt": "2026-12-06T00:00:00.000Z"
+}
