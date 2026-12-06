@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "familyId": "triangle-trig.solve-triangle.v1",
+  "generatorVersion": "triangle-trig-solve-triangle-v1",
+  "contentHash": "2f198f9f0b0ab1adcd0ee5a08a56c08757042a869afe4c7a797f1f1b7b827707",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": ["HF-MAT-C-17-19"],
+  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
+  "reviewer": { "kind": "claude_code_session", "model": "claude-sonnet-5" },
+  "findings": [
+    { "criterion": "manuskript-sammenhæng", "severity": "ok", "note": "Genbruger solveTriangleTask direkte; askFor dækker alle TriangleSideRole-værdier plus 'other-angle' (den tredje vinkel via vinkelsum), matchende manuskriptets fulde 'løs trekanten'-opgavetype." },
+    {
+      "criterion": "notation",
+      "severity": "ok",
+      "note": "Fundet under review: 'other-angle'-grenens referenceCheck genudregnede oprindeligt blot 180-A-90 igen (tautologisk — samme udtryk som buildAnswerKey). Omskrevet til at tilbage-substituere i selve vinkelsummen: verifyByRecomputation(180, givenAngleDegrees + 90 + answerKey.expected, 1e-9, ...). Side-grenen havde desuden den samme for-stramme relative tolerance som de øvrige side-beregnende familier i dette kapitel; rettet til 0,01 absolut.",
+      "status": "fixed_during_review"
+    },
+    {
+      "criterion": "dansk sprogkvalitet",
+      "severity": "ok",
+      "note": "Fundet under review: buildExplanationDa's side-gren brugte altid '≈'. Rettet til korrekt '=' for eksakte resultater.",
+      "status": "fixed_during_review"
+    },
+    { "criterion": "hint-kvalitet", "severity": "ok", "note": "Hintet er korrekt differentieret per askFor-gren (side vs. vinkel)." },
+    { "criterion": "generel pædagogisk værdi", "severity": "ok", "note": "Dækker den fulde 'løs retvinklet trekant'-opgave, ikke kun isolerede delspørgsmål som de øvrige familier i kapitlet." }
+  ],
+  "mathVerificationSnapshot": { "passed": true, "samplesChecked": 84, "hasIndependentReferenceCheck": true, "boundaryCasesChecked": 3, "mathVerificationStatus": "verified" },
+  "verdict": "approve",
+  "summary": "Tre fund fordelt på de to grene (tautologisk vinkel-referenceCheck; for stram side-tolerance; tilnærmelsestegn for eksakte side-resultater), alle fundet og rettet — ingen fejl i selve matematikken.",
+  "knownLimitations": [],
+  "reviewedAt": "2026-12-06T00:00:00.000Z"
+}

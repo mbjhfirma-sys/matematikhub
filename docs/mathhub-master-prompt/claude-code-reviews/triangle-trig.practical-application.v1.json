@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "familyId": "triangle-trig.practical-application.v1",
+  "generatorVersion": "triangle-trig-practical-application-v1",
+  "contentHash": "e76c1168a15fa8ded2733c7c5f6de8699d7590d046ddd12d02f60def8ad7d884",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": ["HF-MAT-C-17-20"],
+  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
+  "reviewer": { "kind": "claude_code_session", "model": "claude-sonnet-5" },
+  "findings": [
+    { "criterion": "manuskript-sammenhæng", "severity": "ok", "note": "Reel anvendt kontekst (højde via vinkel med observatørhøjde-korrektion; vinkel via hældning/stigning), samme 'virkeligheds-emne tjener sin egen familie'-præcedens som similar-triangles.shadow-height.v1 og right-triangle.practical-application.v1 fra tidligere kapitler." },
+    {
+      "criterion": "notation",
+      "severity": "ok",
+      "note": "Fundet under review: begge templates' referenceCheck kaldte oprindeligt den samme expectedValue-hjælpefunktion som buildAnswerKey allerede brugte — tautologisk. Omskrevet til tilbage-substitution: højde-grenen inverterer højdeformlen for at genfinde vinklen; vinkel-grenen inverterer vinklen for at genfinde stigning/afstand-forholdet.",
+      "status": "fixed_during_review"
+    },
+    {
+      "criterion": "dansk sprogkvalitet",
+      "severity": "ok",
+      "note": "Fundet under review: buildExplanationDa brugte altid '≈' for både det mellemliggende 'h'-resultat og det endelige total/vinkel-resultat. Rettet til korrekt '=' for eksakte resultater på begge trin.",
+      "status": "fixed_during_review"
+    },
+    { "criterion": "hint-kvalitet", "severity": "ok", "note": "Hvert templates eget hint matcher dets egen retning (højde-fra-vinkel vs. vinkel-fra-hældning), inklusive påmindelse om observatørhøjde-korrektionen." },
+    { "criterion": "generel pædagogisk værdi", "severity": "ok", "note": "To realistiske scenarier (bygningshøjde med øjenhøjde-korrektion; vej-hældning) giver eleven en bro mellem det abstrakte trekant-apparat og konkrete anvendelser, matchende manuskriptets egen afsluttende pointe for kapitlet." }
+  ],
+  "mathVerificationSnapshot": { "passed": true, "samplesChecked": 83, "hasIndependentReferenceCheck": true, "boundaryCasesChecked": 2, "mathVerificationStatus": "verified" },
+  "verdict": "approve",
+  "summary": "Et designfund (tautologisk referenceCheck i begge templates, rettet til genuin tilbage-substitution) og en notationsfejl (tilnærmelsestegn for eksakte mellemliggende og endelige resultater), begge fundet og rettet — ingen fejl i selve matematikken.",
+  "knownLimitations": [],
+  "reviewedAt": "2026-12-06T00:00:00.000Z"
+}

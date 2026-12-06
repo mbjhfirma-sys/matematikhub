@@ -5673,3 +5673,77 @@ lesson-context.
 
 Next: chapter 17 (the remaining 13 lessons, 17-08 through 17-20), then chapters 18-24, per the
 standing curriculum-development directive.
+
+## Chapter 17 (Trigonometri) remaining lessons complete — 13/13 context, 12/13 approved family,
+## 12/13 functionally ready
+
+The remaining 13 lessons of chapter 17 (17-08 through 17-20; 17-01 through 17-07 were already done
+in an earlier session). Reuse checked first: `src/lib/validation/triangle-task.ts`'s own
+`correctRelationship`/`solveTriangleTask`/`describeScenarioDa`/`explainTriangleTask` already
+generalize across sin/cos/tan (confirmed by reading the module directly, not assumed from the one
+existing sin-only family) — so 17-08/17-09 are thin, direct-reuse families (`triangle-task.cos.
+right-triangle.v1`, `.tan.right-triangle.v1`), not new math. 10 further new families for the rest:
+`triangle-trig.choose-function.v1` (17-11, promotes `correctRelationship` itself to the graded
+skill — which function connects a given pair of sides), `.compute-side-sin/cos/tan.v1` (17-12/13/
+14, the isolated "apply the function" skill, 2 templates each: multiply for the numerator, divide
+for the denominator), `.inverse-sin/cos/tan.v1` (17-15/16/17, genuinely new arithmetic this
+chapter — `Math.asin`/`acos`/`atan`, not `solveTriangleTask`), `.table-value.v1` (17-18, restricted
+to the three "textbook" angles 30°/45°/60°, combining choose+apply into one skill per the lesson's
+own framing), `.solve-triangle.v1` (17-19, reuses `solveTriangleTask` for any side, plus `90−A` for
+the remaining angle), `.practical-application.v1` (17-20, a DEDICATED family — same "real-world
+framing earns its own family" precedent as `similar-triangles.shadow-height.v1`/`right-triangle.
+practical-application.v1` — eye-height-corrected tower height and incline-angle templates).
+HF-MAT-C-17-10 ("Hvorfor virker sinus, cosinus og tangens?") is content-only, same honest pattern
+as HF-MAT-C-09-02/13-13/14-06/16-03 — the similar-triangles + unit-circle argument for why sin/
+cos/tan depend only on the angle, not the triangle's size; its context names `triangle-trig.
+choose-function.v1` as a conceptual neighbour, not a practice mechanism for the proof itself.
+
+**Four genuinely distinct bug classes found and fixed this chapter, more than any prior chapter —
+trigonometry's own new failure shapes, not repeats of earlier ones**: (1) *for-stramme-tolerance*
+— `compute-side-sin/cos/tan.v1` and `solve-triangle.v1`'s side branch copied `triangle-task.ts`'s
+own `1e-6 × expected` relative tolerance, valid there because that module's `unknownValue` is kept
+unrounded — but these new families round `buildAnswerKey`'s own `expected` to 2 decimals first,
+making that tolerance ~200× too tight and failing math-verification on genuinely correct answers;
+fixed with a flat 0,01 absolute tolerance that correctly absorbs the rounding gap. Caught by the
+automated gate itself, not by reading. (2) *tautologisk referenceCheck* — `inverse-sin/cos/tan.v1`,
+`table-value.v1` and `practical-application.v1` originally had `referenceCheck` call the SAME
+shared helper (`angleDegrees`/`expectedValue`) `buildAnswerKey` already used — not a genuine second
+oracle per this session's own QA standard (a bug in that shared helper would "agree" with itself).
+Fixed via back-substitution for all 5: plug the claimed angle/value into the FORWARD relationship
+(`Math.sin`/`cos`/`tan`, or the inverted height/angle formula for practical-application.v1) and
+compare against the raw inputs. Found proactively, before any gate ran. (3) *tangens-stejlhed* —
+after fixing (2) for `inverse-tan.v1`, the gate found a NEW, genuine failure: a flat 0,002
+ratio-tolerance failed at steep generated angles (e.g. ratio 6,33→angle≈81°, where d(tan)/dθ=sec²θ
+is large) — real failure message: "independent recomputation gives 6.313751514675041, but the
+answer key has 6.333333333333333 (difference 0.0196 exceeds tolerance 0.002)". Fixed by scaling the
+tolerance by `1/cos²(claimedAngle)`, grounded directly in tangent's own derivative. (4) *≈ vs =
+for eksakte resultater* — same bug class as chapter 16, now grounded explicitly in Niven's theorem
+(sin/cos/tan of a rational angle strictly between 0° and 90° is rational only at 30°/60°/45°
+respectively): 9 files initially showed "≈" even at these exact angles. Fixed with the same
+`Number.isInteger(Math.round(x·1e6)/1e6)` sign check chapter 16 established, applied to both the
+intermediate ratio and the final rounded result wherever both appear.
+
+All 12 computational families reviewed/approved and applied to production (chapter 17's own
+reviews also caught 5 of the math-verification snapshots going stale between authoring and review
+— re-ran `verifyFamilyMathematics` fresh for each and updated the recorded snapshot before
+applying, rather than forcing a stale pass through). All 12 real-family lessons' widgets wired as
+`"numeric"` (including the one `CategoricalField` family, `choose-function.v1` — the same widget
+already proven to carry a categorical answer in chapter 16's `identify-hypotenuse.v1`). Real
+worked-example + reasoning-check content seeded for all 13 lessons (12 fresh inserts straight from
+each lesson's own manuscript numbers, 1 manual content-only insert for 17-10). New tests:
+`tests/chapter17-trigonometry.test.ts` (60 tests, covering all 12 families: the shared `checkFamily`
+harness for the 9 `DecimalField` families, dedicated tests for the 2 direct-reuse `triangle-task.*`
+families, and dedicated tests for the 1 `CategoricalField` family).
+
+**Verified**: tsc clean, lint clean (2 pre-existing, unrelated `.tmp/` errors), 921/921 unit tests,
+clean build, full `test:e2e:isolated` — **91/91 passed, zero flakes** (15.7 min). Per the standing
+"group related changes into meaningful batches instead of repeatedly running the complete
+verification suite after every chapter" directive, the full suite was run once for this entire
+chapter-17 batch (12 new families, a genuinely new math domain) rather than per-family or
+mid-chapter. Coverage: platform 171/287 functionally ready (up from 159/287), 175/287 approved
+family, 186/287 lesson-context.
+
+Next: per the "MATHHUB — FUTURE CURRICULUM READINESS" directive, pivot to researching the official
+Danish HF/STX Math B and Math A curricula and auditing the existing architecture against the
+requested reusable-pipeline capability list, before continuing into chapter 18 (Konstruktion af
+vilkårlige trekanter, 11 lessons) and the remaining chapters (19-24).

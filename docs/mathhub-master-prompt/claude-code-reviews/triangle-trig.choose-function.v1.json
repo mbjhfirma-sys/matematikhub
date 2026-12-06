@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "familyId": "triangle-trig.choose-function.v1",
+  "generatorVersion": "triangle-trig-choose-function-v1",
+  "contentHash": "3c984edbc8b3d13083fe6147b364e79412895fcda7378268387c5a6ee6e35046",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": ["HF-MAT-C-17-11"],
+  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
+  "reviewer": { "kind": "claude_code_session", "model": "claude-sonnet-5" },
+  "findings": [
+    { "criterion": "manuskript-sammenhæng", "severity": "ok", "note": "Reuses correctRelationship directly (the same lookup every triangle-task family in this chapter already trusts), promoted here from an internal check to the actual graded skill — matches the manuscript's own three worked decisions exactly." },
+    { "criterion": "dansk sprogkvalitet", "severity": "ok", "note": "Klar dansk i alle 5 kontrollerede eksempler." },
+    { "criterion": "notation", "severity": "ok", "note": "Ingen LaTeX-udtryk; referenceCheck genudregner uafhængigt via correctRelationship." },
+    { "criterion": "hint-kvalitet", "severity": "ok", "note": "Hintet gengiver alle tre regler uden selv at afgøre svaret for den konkrete instans." },
+    { "criterion": "generel pædagogisk værdi", "severity": "ok", "note": "boundaryParams dækker alle tre gyldige rollepar." }
+  ],
+  "mathVerificationSnapshot": { "passed": true, "samplesChecked": 84, "hasIndependentReferenceCheck": true, "boundaryCasesChecked": 3, "mathVerificationStatus": "verified" },
+  "verdict": "approve",
+  "summary": "Ren familie uden fund, der krævede rettelse.",
+  "knownLimitations": [],
+  "reviewedAt": "2026-12-06T00:00:00.000Z"
+}

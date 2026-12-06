@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "familyId": "triangle-trig.inverse-sin.v1",
+  "generatorVersion": "triangle-trig-inverse-sin-v1",
+  "contentHash": "1be8e8f1255b03fa592578d41c0ce7453c8e35771ae0b6d0ee684405d1b97146",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": ["HF-MAT-C-17-15"],
+  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
+  "reviewer": { "kind": "claude_code_session", "model": "claude-sonnet-5" },
+  "findings": [
+    { "criterion": "manuskript-sammenhæng", "severity": "ok", "note": "Isoleret 'find vinklen via invers sinus' (asin), given de to kateter/hypotenuse der udgør sinus-forholdet." },
+    {
+      "criterion": "notation",
+      "severity": "ok",
+      "note": "Fundet under review: referenceCheck kaldte oprindeligt den samme angleDegrees-hjælpefunktion som buildAnswerKey allerede brugte — tautologisk, ikke en genuin anden kilde. Omskrevet til at tilbage-substituere: sin(claimedAngle) genudregnes og sammenlignes med de rå modstående/hypotenuse-input, ikke med den allerede udregnede vinkel.",
+      "status": "fixed_during_review"
+    },
+    {
+      "criterion": "dansk sprogkvalitet",
+      "severity": "ok",
+      "note": "Fundet under review: buildExplanationDa brugte altid '≈', men asin(0,5)=30° er eksakt (Nivens sætning: sin er kun rationel ved 30° i (0°,90°)). Rettet til at vise '=' eksakt ved 30°, '≈' ellers.",
+      "status": "fixed_during_review"
+    },
+    { "criterion": "hint-kvalitet", "severity": "ok", "note": "Hintet peger korrekt på invers sinus (sin⁻¹), ikke almindelig sinus." },
+    { "criterion": "generel pædagogisk værdi", "severity": "ok", "note": "Dækker både 'find vinkel A' og 'find vinkel B' retninger symmetrisk." }
+  ],
+  "mathVerificationSnapshot": { "passed": true, "samplesChecked": 84, "hasIndependentReferenceCheck": true, "boundaryCasesChecked": 3, "mathVerificationStatus": "verified" },
+  "verdict": "approve",
+  "summary": "Et designfund (tautologisk referenceCheck, rettet til genuin tilbage-substitution) og en notationsfejl (tilnærmelsestegn for eksakte resultater), begge fundet og rettet — ingen fejl i selve matematikken.",
+  "knownLimitations": [],
+  "reviewedAt": "2026-12-06T00:00:00.000Z"
+}

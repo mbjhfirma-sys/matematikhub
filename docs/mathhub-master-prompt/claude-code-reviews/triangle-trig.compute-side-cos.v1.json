@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "familyId": "triangle-trig.compute-side-cos.v1",
+  "generatorVersion": "triangle-trig-compute-side-cos-v1",
+  "contentHash": "4f94946643d56eac03caa57d1e6c3e36bb205857c2e113305967e611b547e92f",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": ["HF-MAT-C-17-13"],
+  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
+  "reviewer": { "kind": "claude_code_session", "model": "claude-sonnet-5" },
+  "findings": [
+    { "criterion": "manuskript-sammenhæng", "severity": "ok", "note": "Mirrors triangle-trig.compute-side-sin.v1's own shape, restricted to cosinus (hosliggende katete <-> hypotenuse)." },
+    {
+      "criterion": "notation",
+      "severity": "ok",
+      "note": "Samme for-stramme-tolerance-fejl som søsterfamilien (compute-side-sin.v1), fundet af den samme mathVerificationSnapshot-gate og rettet med samme løsning (0,01 absolut tolerance).",
+      "status": "fixed_during_review"
+    },
+    {
+      "criterion": "dansk sprogkvalitet",
+      "severity": "ok",
+      "note": "Samme tilnærmelsestegn-for-eksakte-resultater-fejl som søsterfamilien, rettet med samme løsning (fx cos(60°)=0,5 giver nu korrekt '=').",
+      "status": "fixed_during_review"
+    },
+    { "criterion": "hint-kvalitet", "severity": "ok", "note": "Hvert templates eget hint matcher dets egen retning." },
+    { "criterion": "generel pædagogisk værdi", "severity": "ok", "note": "boundaryParams reproducerer manuskriptets egne to taleksempler (b=4; c=12)." }
+  ],
+  "mathVerificationSnapshot": { "passed": true, "samplesChecked": 83, "hasIndependentReferenceCheck": true, "boundaryCasesChecked": 2, "mathVerificationStatus": "verified" },
+  "verdict": "approve",
+  "summary": "Samme to fund som compute-side-sin.v1 (for stram tolerance; tilnærmelsestegn for eksakte resultater), begge fundet og rettet — ingen fejl i selve matematikken.",
+  "knownLimitations": [],
+  "reviewedAt": "2026-12-06T00:00:00.000Z"
+}

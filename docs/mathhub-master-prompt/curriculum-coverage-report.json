@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-06T17:07:49.868Z",
+  "generatedAt": "2026-12-06T22:05:49.521Z",
   "notCoveredByThisReport": [
     "Danish text/notation quality (requires human or Claude-Code-review reading of the actual prompts/explanations)",
     "Whether the real interactive visual is genuinely pedagogically appropriate, not just present (requires an actual browser check)",
@@ -3852,17 +3852,21 @@
       "hovedemneNr": 17,
       "hovedemne": "Trigonometri",
       "underemne": "Cosinus i en retvinklet trekant",
-      "hasLessonContext": false,
-      "compatibleFamilyIds": [],
-      "approvedFamilyId": null,
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "triangle-task.cos.right-triangle.v1"
+      ],
+      "approvedFamilyId": "triangle-task.cos.right-triangle.v1",
       "hasMisconceptionHook": false,
-      "hasDynamicWidgetWired": false,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
-        "video"
+        "knowledge_check",
+        "video",
+        "worked_example"
       ],
-      "hasWorkedExample": false,
-      "hasReasoningCheck": false,
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
       "studentCompletionCount": 0
     },
     {
@@ -3870,17 +3874,21 @@
       "hovedemneNr": 17,
       "hovedemne": "Trigonometri",
       "underemne": "Tangens i en retvinklet trekant",
-      "hasLessonContext": false,
-      "compatibleFamilyIds": [],
-      "approvedFamilyId": null,
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "triangle-task.tan.right-triangle.v1"
+      ],
+      "approvedFamilyId": "triangle-task.tan.right-triangle.v1",
       "hasMisconceptionHook": false,
-      "hasDynamicWidgetWired": false,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
-        "video"
+        "knowledge_check",
+        "video",
+        "worked_example"
       ],
-      "hasWorkedExample": false,
-      "hasReasoningCheck": false,
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
       "studentCompletionCount": 0
     },
     {
@@ -3888,17 +3896,21 @@
       "hovedemneNr": 17,
       "hovedemne": "Trigonometri",
       "underemne": "Hvorfor virker sinus, cosinus og tangens?",
-      "hasLessonContext": false,
-      "compatibleFamilyIds": [],
-      "approvedFamilyId": null,
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "triangle-task.sin.right-triangle.v1"
+      ],
+      "approvedFamilyId": "triangle-task.sin.right-triangle.v1",
       "hasMisconceptionHook": false,
       "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
-        "video"
+        "knowledge_check",
+        "video",
+        "worked_example"
       ],
-      "hasWorkedExample": false,
-      "hasReasoningCheck": false,
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
       "studentCompletionCount": 0
     },
     {
@@ -3906,17 +3918,21 @@
       "hovedemneNr": 17,
       "hovedemne": "Trigonometri",
       "underemne": "Valg mellem sinus, cosinus og tangens",
-      "hasLessonContext": false,
-      "compatibleFamilyIds": [],
-      "approvedFamilyId": null,
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "triangle-trig.choose-function.v1"
+      ],
+      "approvedFamilyId": "triangle-trig.choose-function.v1",
       "hasMisconceptionHook": false,
-      "hasDynamicWidgetWired": false,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
-        "video"
+        "knowledge_check",
+        "video",
+        "worked_example"
       ],
-      "hasWorkedExample": false,
-      "hasReasoningCheck": false,
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
       "studentCompletionCount": 0
     },
     {
@@ -3924,17 +3940,21 @@
       "hovedemneNr": 17,
       "hovedemne": "Trigonometri",
       "underemne": "Beregning af sidelængder med sinus",
-      "hasLessonContext": false,
-      "compatibleFamilyIds": [],
-      "approvedFamilyId": null,
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "triangle-trig.compute-side-sin.v1"
+      ],
+      "approvedFamilyId": "triangle-trig.compute-side-sin.v1",
       "hasMisconceptionHook": false,
-      "hasDynamicWidgetWired": false,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
-        "video"
+        "knowledge_check",
+        "video",
+        "worked_example"
       ],
-      "hasWorkedExample": false,
-      "hasReasoningCheck": false,
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
       "studentCompletionCount": 0
     },
     {
@@ -3942,17 +3962,21 @@
       "hovedemneNr": 17,
       "hovedemne": "Trigonometri",
       "underemne": "Beregning af sidelængder med cosinus",
-      "hasLessonContext": false,
-      "compatibleFamilyIds": [],
-      "approvedFamilyId": null,
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "triangle-trig.compute-side-cos.v1"
+      ],
+      "approvedFamilyId": "triangle-trig.compute-side-cos.v1",
       "hasMisconceptionHook": false,
-      "hasDynamicWidgetWired": false,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
-        "video"
+        "knowledge_check",
+        "video",
+        "worked_example"
       ],
-      "hasWorkedExample": false,
-      "hasReasoningCheck": false,
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
       "studentCompletionCount": 0
     },
     {
@@ -3960,17 +3984,21 @@
       "hovedemneNr": 17,
       "hovedemne": "Trigonometri",
       "underemne": "Beregning af sidelængder med tangens",
-      "hasLessonContext": false,
-      "compatibleFamilyIds": [],
-      "approvedFamilyId": null,
-      "hasMisconceptionHook": false,
-      "hasDynamicWidgetWired": false,
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "triangle-trig.compute-side-tan.v1"
+      ],
+      "approvedFamilyId": "triangle-trig.compute-side-tan.v1",
+      "hasMisconceptionHook": true,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
-        "video"
+        "knowledge_check",
+        "video",
+        "worked_example"
       ],
-      "hasWorkedExample": false,
-      "hasReasoningCheck": false,
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
       "studentCompletionCount": 0
     },
     {
@@ -3978,17 +4006,21 @@
       "hovedemneNr": 17,
       "hovedemne": "Trigonometri",
       "underemne": "Beregning af vinkler med invers sinus",
-      "hasLessonContext": false,
-      "compatibleFamilyIds": [],
-      "approvedFamilyId": null,
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "triangle-trig.inverse-sin.v1"
+      ],
+      "approvedFamilyId": "triangle-trig.inverse-sin.v1",
       "hasMisconceptionHook": false,
-      "hasDynamicWidgetWired": false,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
-        "video"
+        "knowledge_check",
+        "video",
+        "worked_example"
       ],
-      "hasWorkedExample": false,
-      "hasReasoningCheck": false,
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
       "studentCompletionCount": 0
     },
     {
@@ -3996,17 +4028,21 @@
       "hovedemneNr": 17,
       "hovedemne": "Trigonometri",
       "underemne": "Beregning af vinkler med invers cosinus",
-      "hasLessonContext": false,
-      "compatibleFamilyIds": [],
-      "approvedFamilyId": null,
-      "hasMisconceptionHook": false,
-      "hasDynamicWidgetWired": false,
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "triangle-trig.inverse-cos.v1"
+      ],
+      "approvedFamilyId": "triangle-trig.inverse-cos.v1",
+      "hasMisconceptionHook": true,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
-        "video"
+        "knowledge_check",
+        "video",
+        "worked_example"
       ],
-      "hasWorkedExample": false,
-      "hasReasoningCheck": false,
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
       "studentCompletionCount": 0
     },
     {
@@ -4014,17 +4050,21 @@
       "hovedemneNr": 17,
       "hovedemne": "Trigonometri",
       "underemne": "Beregning af vinkler med invers tangens",
-      "hasLessonContext": false,
-      "compatibleFamilyIds": [],
-      "approvedFamilyId": null,
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "triangle-trig.inverse-tan.v1"
+      ],
+      "approvedFamilyId": "triangle-trig.inverse-tan.v1",
       "hasMisconceptionHook": false,
-      "hasDynamicWidgetWired": false,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
-        "video"
+        "knowledge_check",
+        "video",
+        "worked_example"
       ],
-      "hasWorkedExample": false,
-      "hasReasoningCheck": false,
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
       "studentCompletionCount": 0
     },
     {
@@ -4032,17 +4072,21 @@
       "hovedemneNr": 17,
       "hovedemne": "Trigonometri",
       "underemne": "Aflæsning af trigonometriske tabelværdier",
-      "hasLessonContext": false,
-      "compatibleFamilyIds": [],
-      "approvedFamilyId": null,
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "triangle-trig.table-value.v1"
+      ],
+      "approvedFamilyId": "triangle-trig.table-value.v1",
       "hasMisconceptionHook": false,
-      "hasDynamicWidgetWired": false,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
-        "video"
+        "knowledge_check",
+        "video",
+        "worked_example"
       ],
-      "hasWorkedExample": false,
-      "hasReasoningCheck": false,
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
       "studentCompletionCount": 0
     },
     {
@@ -4050,17 +4094,21 @@
       "hovedemneNr": 17,
       "hovedemne": "Trigonometri",
       "underemne": "Løsning af en retvinklet trekant",
-      "hasLessonContext": false,
-      "compatibleFamilyIds": [],
-      "approvedFamilyId": null,
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "triangle-trig.solve-triangle.v1"
+      ],
+      "approvedFamilyId": "triangle-trig.solve-triangle.v1",
       "hasMisconceptionHook": false,
-      "hasDynamicWidgetWired": false,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
-        "video"
+        "knowledge_check",
+        "video",
+        "worked_example"
       ],
-      "hasWorkedExample": false,
-      "hasReasoningCheck": false,
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
       "studentCompletionCount": 0
     },
     {
@@ -4068,17 +4116,21 @@
       "hovedemneNr": 17,
       "hovedemne": "Trigonometri",
       "underemne": "Trigonometri i praktiske situationer",
-      "hasLessonContext": false,
-      "compatibleFamilyIds": [],
-      "approvedFamilyId": null,
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "triangle-trig.practical-application.v1"
+      ],
+      "approvedFamilyId": "triangle-trig.practical-application.v1",
       "hasMisconceptionHook": false,
-      "hasDynamicWidgetWired": false,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
-        "video"
+        "knowledge_check",
+        "video",
+        "worked_example"
       ],
-      "hasWorkedExample": false,
-      "hasReasoningCheck": false,
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
       "studentCompletionCount": 0
     },
     {

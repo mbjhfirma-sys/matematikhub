@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "familyId": "triangle-trig.compute-side-sin.v1",
+  "generatorVersion": "triangle-trig-compute-side-sin-v1",
+  "contentHash": "74ec346fff5150257220dc8e96f6142cac51ff69c3a7c69ba0890f8484276e17",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": ["HF-MAT-C-17-12"],
+  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
+  "reviewer": { "kind": "claude_code_session", "model": "claude-sonnet-5" },
+  "findings": [
+    {
+      "criterion": "manuskript-sammenhæng",
+      "severity": "ok",
+      "note": "Den isolerede 'anvend sinus'-beregning (funktionen er allerede givet), adskilt fra HF-MAT-C-17-07's fulde identificer->vælg->beregn-forløb. Begge manuskriptets egne retninger (gang for modstående, divider for hypotenusen) er egne templates."
+    },
+    {
+      "criterion": "notation",
+      "severity": "ok",
+      "note": "Fundet og rettet FØR denne gennemlæsning (opdaget direkte af den automatiske mathVerificationSnapshot-gate, ikke kun manuel læsning): referenceCheck brugte en relativ 1e-6-tolerance kopieret fra triangle-task.ts's egen (uafrundede) unknownValue-mønster, men DENNE families buildAnswerKey runder til 2 decimaler — tolerancen var derfor ca. 200× for stram og fik gaten til at fejle på reelt korrekte svar. Rettet til en absolut 0,01-tolerance, der korrekt rummer afrundingen.",
+      "status": "fixed_during_review"
+    },
+    {
+      "criterion": "dansk sprogkvalitet",
+      "severity": "ok",
+      "note": "Fundet og rettet under review: buildExplanationDa brugte altid '≈', også når det afrundede svar var EKSAKT (fx sin(30°)=0,5 giver altid et eksakt resultat). Rettet til at vise '=' for eksakte resultater, '≈' kun for genuint irrationelle.",
+      "status": "fixed_during_review"
+    },
+    { "criterion": "hint-kvalitet", "severity": "ok", "note": "Hvert templates eget hint matcher dets egen retning (gang/divider)." },
+    { "criterion": "generel pædagogisk værdi", "severity": "ok", "note": "boundaryParams reproducerer manuskriptets egne to taleksempler (a=12; c=14)." }
+  ],
+  "mathVerificationSnapshot": { "passed": true, "samplesChecked": 83, "hasIndependentReferenceCheck": true, "boundaryCasesChecked": 2, "mathVerificationStatus": "verified" },
+  "verdict": "approve",
+  "summary": "Et tolerance-design-fund (for stram, kopieret fra et søstermodul med en anden afrundingsstrategi) og en notationsfejl (tilnærmelsestegn for eksakte resultater), begge fundet og rettet — ingen fejl i selve matematikken.",
+  "knownLimitations": [],
+  "reviewedAt": "2026-12-06T00:00:00.000Z"
+}

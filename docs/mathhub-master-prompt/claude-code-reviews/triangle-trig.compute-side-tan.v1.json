@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "familyId": "triangle-trig.compute-side-tan.v1",
+  "generatorVersion": "triangle-trig-compute-side-tan-v1",
+  "contentHash": "add577b054d9d897da04cfec35e6163e401ad5fb93649c7df442b8b49b1911f9",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": ["HF-MAT-C-17-14"],
+  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
+  "reviewer": { "kind": "claude_code_session", "model": "claude-sonnet-5" },
+  "findings": [
+    { "criterion": "manuskript-sammenhæng", "severity": "ok", "note": "Mirrors the two sin/cos sister families, restricted to tangens (both kateter, no hypotenuse)." },
+    {
+      "criterion": "notation",
+      "severity": "ok",
+      "note": "Samme for-stramme-tolerance-fejl som de to søsterfamilier, fundet og rettet med samme løsning.",
+      "status": "fixed_during_review"
+    },
+    {
+      "criterion": "dansk sprogkvalitet",
+      "severity": "ok",
+      "note": "Samme tilnærmelsestegn-for-eksakte-resultater-fejl som søsterfamilierne, rettet med samme løsning (tan(45°)=1 giver nu korrekt '=').",
+      "status": "fixed_during_review"
+    },
+    { "criterion": "hint-kvalitet", "severity": "ok", "note": "Hvert templates eget hint matcher dets egen retning." },
+    { "criterion": "generel pædagogisk værdi", "severity": "ok", "note": "buildMisconceptionFeedbackDa genkender specifikt manuskriptets egen navngivne fejl (gange med tangens, når man søger nævneren, i stedet for at dividere)." }
+  ],
+  "mathVerificationSnapshot": { "passed": true, "samplesChecked": 83, "hasIndependentReferenceCheck": true, "boundaryCasesChecked": 2, "mathVerificationStatus": "verified" },
+  "verdict": "approve",
+  "summary": "Samme to fund som de to søsterfamilier (for stram tolerance; tilnærmelsestegn for eksakte resultater), begge fundet og rettet — ingen fejl i selve matematikken.",
+  "knownLimitations": [],
+  "reviewedAt": "2026-12-06T00:00:00.000Z"
+}

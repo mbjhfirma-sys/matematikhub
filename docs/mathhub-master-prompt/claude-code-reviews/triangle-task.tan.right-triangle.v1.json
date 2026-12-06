@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "familyId": "triangle-task.tan.right-triangle.v1",
+  "generatorVersion": "triangle-task-tan-v1",
+  "contentHash": "63304ecdc8628cd7eb2e6890df76629577d7b8bf742b807f61ff6ea58867d3fe",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": ["HF-MAT-C-17-09"],
+  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
+  "reviewer": { "kind": "claude_code_session", "model": "claude-sonnet-5" },
+  "findings": [
+    {
+      "criterion": "manuskript-sammenhæng",
+      "severity": "ok",
+      "note": "Samme direkte genbrug som triangle-task.cos.right-triangle.v1, her begrænset til tangens — knownSideRole/unknownSideRole trækkes korrekt fra {opposite,adjacent} alene (ingen hypotenuse), matchende tangens' egen definition."
+    },
+    { "criterion": "dansk sprogkvalitet", "severity": "ok", "note": "Klar dansk i alle 5 kontrollerede eksempler." },
+    { "criterion": "notation", "severity": "ok", "note": "Ingen LaTeX-udtryk; referenceCheck genudregner uafhængigt via rå Math.tan." },
+    { "criterion": "hint-kvalitet", "severity": "ok", "note": "Hintet er korrekt omskrevet til tangens (hosliggende/modstående, ikke hypotenuse)." },
+    { "criterion": "generel pædagogisk værdi", "severity": "ok", "note": "Tangensværdier over 1 (når modstående>hosliggende) genereres uproblematisk, matchende manuskriptets egen pointe om, at det er helt gyldigt." }
+  ],
+  "mathVerificationSnapshot": { "passed": true, "samplesChecked": 81, "hasIndependentReferenceCheck": true, "boundaryCasesChecked": 0, "mathVerificationStatus": "verified" },
+  "verdict": "approve",
+  "summary": "Ren familie uden fund, der krævede rettelse — ren genbrug af et allerede godkendt, testet modul.",
+  "knownLimitations": ["Ingen boundaryParams defineret — samme som søsterfamilierne (sin/cos)."],
+  "reviewedAt": "2026-12-06T00:00:00.000Z"
+}

@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "familyId": "triangle-trig.inverse-tan.v1",
+  "generatorVersion": "triangle-trig-inverse-tan-v1",
+  "contentHash": "42bf0b6093d50bc52b45d8f6390ba4d3f7becb8b545512f8ec7b8a1c685a9386",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": ["HF-MAT-C-17-17"],
+  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
+  "reviewer": { "kind": "claude_code_session", "model": "claude-sonnet-5" },
+  "findings": [
+    { "criterion": "manuskript-sammenhæng", "severity": "ok", "note": "Samme mønster som de to søsterfamilier, her invers tangens (atan) af modstående/hosliggende." },
+    {
+      "criterion": "notation",
+      "severity": "ok",
+      "note": "Samme tautologi-fund som søsterfamilierne, rettet med tilbage-substitution via Math.tan. Derefter fandt mathVerificationSnapshot-gaten selv et ANDET, reelt fund: en fast 0,002-tolerance på forholdstallet fejlede ved stejle genererede vinkler (fx forhold 6,33 → vinkel≈81°, hvor tangens' hældning er meget stor — reel fejlmeddelelse: 'independent recomputation gives 6.313751514675041, but the answer key has 6.333333333333333 (difference 0.0196 exceeds tolerance 0.002)'). Rettet med en sensitivitets-skaleret tolerance: sensitivity = 1/cos²(claimedAngle), tolerance = max(0,002; 0,002 × sensitivity).",
+      "status": "fixed_during_review"
+    },
+    {
+      "criterion": "dansk sprogkvalitet",
+      "severity": "ok",
+      "note": "Samme tilnærmelsestegn-for-eksakte-resultater-fejl, rettet med samme løsning (atan(1)=45° giver nu korrekt '=', jf. Nivens sætning).",
+      "status": "fixed_during_review"
+    },
+    { "criterion": "hint-kvalitet", "severity": "ok", "note": "Hintet peger korrekt på invers tangens, ikke almindelig tangens." },
+    { "criterion": "generel pædagogisk værdi", "severity": "ok", "note": "Tillader korrekt forholdstal over 1 (stejle vinkler), matchende tangens' egen definition." }
+  ],
+  "mathVerificationSnapshot": { "passed": true, "samplesChecked": 84, "hasIndependentReferenceCheck": true, "boundaryCasesChecked": 3, "mathVerificationStatus": "verified" },
+  "verdict": "approve",
+  "summary": "Tre fund: tautologisk referenceCheck (rettet til tilbage-substitution), en efterfølgende sensitivitets-tolerance-fejl ved stejle vinkler fundet AF gaten efter første rettelse (rettet med 1/cos²-skalering), og tilnærmelsestegn for eksakte resultater — ingen fejl i selve matematikken.",
+  "knownLimitations": [],
+  "reviewedAt": "2026-12-06T00:00:00.000Z"
+}

@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "familyId": "triangle-trig.table-value.v1",
+  "generatorVersion": "triangle-trig-table-value-v1",
+  "contentHash": "e1936a3f9e022402d35c25a842b0ecb9b328c83e6ca3f4240b0ca30f17d65958",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": ["HF-MAT-C-17-18"],
+  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
+  "reviewer": { "kind": "claude_code_session", "model": "claude-sonnet-5" },
+  "findings": [
+    { "criterion": "manuskript-sammenhæng", "severity": "ok", "note": "Dækker manuskriptets egne tre mærkevinkler (30°, 45°, 60°) for alle tre funktioner, med de eksakte værdier (0,5; √2/2; √3/2; 1; 1/√3; √3)." },
+    {
+      "criterion": "notation",
+      "severity": "ok",
+      "note": "Fundet under review: referenceCheck læste oprindeligt direkte fra den samme hardkodede TABLE_VALUE-tabel som buildAnswerKey allerede brugte — tautologisk. Omskrevet til at genudregne LIVE via Math.sin/cos/tan i stedet for at genlæse tabellen, hvilket giver en genuin anden kilde (fanger en evt. tastefejl i selve tabellen).",
+      "status": "fixed_during_review"
+    },
+    {
+      "criterion": "dansk sprogkvalitet",
+      "severity": "ok",
+      "note": "Fundet under review: både buildPromptDa og buildExplanationDa brugte altid '≈' for tabelværdier, men sin(30°)=0,5 og tan(45°)=1 er eksakte (ikke afrundede) værdier. Rettet til at vise '=' når tableValueRaw===0,5 eller ===1, '≈' ellers (fx √2/2, √3/2, √3, 1/√3 er alle genuint irrationelle decimaltal).",
+      "status": "fixed_during_review"
+    },
+    { "criterion": "hint-kvalitet", "severity": "ok", "note": "Hintet henviser korrekt til enhedscirklen/mærkevinklerne uden at afsløre den konkrete værdi." },
+    { "criterion": "generel pædagogisk værdi", "severity": "ok", "note": "boundaryParams dækker alle 9 kombinationer (3 vinkler × 3 funktioner)." }
+  ],
+  "mathVerificationSnapshot": { "passed": true, "samplesChecked": 84, "hasIndependentReferenceCheck": true, "boundaryCasesChecked": 3, "mathVerificationStatus": "verified" },
+  "verdict": "approve",
+  "summary": "Et designfund (tautologisk referenceCheck, rettet til live-genudregning) og en notationsfejl (tilnærmelsestegn for de to eksakte tabelværdier 0,5 og 1), begge fundet og rettet — ingen fejl i selve matematikken.",
+  "knownLimitations": [],
+  "reviewedAt": "2026-12-06T00:00:00.000Z"
+}

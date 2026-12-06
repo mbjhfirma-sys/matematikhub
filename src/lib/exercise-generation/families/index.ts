@@ -124,6 +124,18 @@ import { rightTriangleComputeHypotenuseFamily } from "./right-triangle-compute-h
 import { rightTriangleComputeLegFamily } from "./right-triangle-compute-leg";
 import { rightTriangleCompositeFiguresFamily } from "./right-triangle-composite-figures";
 import { rightTrianglePracticalApplicationFamily } from "./right-triangle-practical-application";
+import { triangleTaskCosFamily } from "./triangle-task-cos";
+import { triangleTaskTanFamily } from "./triangle-task-tan";
+import { triangleTrigChooseFunctionFamily } from "./triangle-trig-choose-function";
+import { triangleTrigComputeSideSinFamily } from "./triangle-trig-compute-side-sin";
+import { triangleTrigComputeSideCosFamily } from "./triangle-trig-compute-side-cos";
+import { triangleTrigComputeSideTanFamily } from "./triangle-trig-compute-side-tan";
+import { triangleTrigInverseSinFamily } from "./triangle-trig-inverse-sin";
+import { triangleTrigInverseCosFamily } from "./triangle-trig-inverse-cos";
+import { triangleTrigInverseTanFamily } from "./triangle-trig-inverse-tan";
+import { triangleTrigTableValueFamily } from "./triangle-trig-table-value";
+import { triangleTrigSolveTriangleFamily } from "./triangle-trig-solve-triangle";
+import { triangleTrigPracticalApplicationFamily } from "./triangle-trig-practical-application";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- heterogeneous over each family's own TParams/TAnswerKey, same necessity as registry.ts's own map.
 const ALL_FAMILIES: ExerciseFamilyDefinition<any, any>[] = [
@@ -268,6 +280,18 @@ const ALL_FAMILIES: ExerciseFamilyDefinition<any, any>[] = [
   rightTriangleComputeLegFamily,
   rightTriangleCompositeFiguresFamily,
   rightTrianglePracticalApplicationFamily,
+  triangleTaskCosFamily,
+  triangleTaskTanFamily,
+  triangleTrigChooseFunctionFamily,
+  triangleTrigComputeSideSinFamily,
+  triangleTrigComputeSideCosFamily,
+  triangleTrigComputeSideTanFamily,
+  triangleTrigInverseSinFamily,
+  triangleTrigInverseCosFamily,
+  triangleTrigInverseTanFamily,
+  triangleTrigTableValueFamily,
+  triangleTrigSolveTriangleFamily,
+  triangleTrigPracticalApplicationFamily,
 ];
 
 /** Side-effect import point — every registered family is wired in here,
