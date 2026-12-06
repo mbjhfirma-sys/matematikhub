@@ -4,19 +4,19 @@
   "generatorVersion": "triangle-basics-angle-sum-v1",
   "contentHash": "c3ef8ed7e8381b8c52dcb7bdc604b6c93934847e19c08e3147cead7d7a930e08",
   "reviewPolicyVersion": "claude-code-review-v2",
-  "reviewedLessonCodes": ["HF-MAT-C-14-05"],
+  "reviewedLessonCodes": ["HF-MAT-C-14-05", "HF-MAT-C-18-05", "HF-MAT-C-18-06"],
   "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
   "reviewer": { "kind": "claude_code_session", "model": "claude-sonnet-5" },
   "findings": [
-    { "criterion": "manuskript-sammenhæng", "severity": "ok", "note": "Direkte anvendelse af A+B+C=180°, samme struktur som manuskriptets egne tre taleksempler (65+45→70, 90+32→58, 48+72→60)." },
+    { "criterion": "manuskript-sammenhæng", "severity": "ok", "note": "Direkte anvendelse af A+B+C=180°, samme struktur som manuskriptets egne tre taleksempler (65+45→70, 90+32→58, 48+72→60). Nu også dækker HF-MAT-C-18-05 (VSV, samme beregning: 45+45→90) og HF-MAT-C-18-06 (VVS, samme beregning som sit første skridt: 180−30−90→60), begge rent reusede uden nogen kodeændring — confirmed by reading buildPromptDa before extending: allerede generisk ('En trekant har to vinkler på X° og Y°...'), ingen 14-05-specifik framing at komme i konflikt med." },
     { "criterion": "dansk sprogkvalitet", "severity": "ok", "note": "Klar dansk i alle 5 kontrollerede eksempler; heltalsgrader throughout, ingen float-lækager." },
     { "criterion": "notation", "severity": "ok", "note": "Ingen LaTeX-udtryk; referenceCheck genudregner 180−angleA−angleB uafhængigt af buildAnswerKey's egen beregning." },
     { "criterion": "hint-kvalitet", "severity": "ok", "note": "To trin-hints (læg sammen, så træk fra 180°) matcher manuskriptets egen to-trins fremgangsmåde." },
     { "criterion": "generel pædagogisk værdi", "severity": "ok", "note": "boundaryParams dækker både en meget lille (1°+1°) og en meget stor (1°+178°) sum, samt grænsen lige under 180° (89+90)." }
   ],
-  "mathVerificationSnapshot": { "passed": true, "samplesChecked": 85, "hasIndependentReferenceCheck": true, "boundaryCasesChecked": 4, "mathVerificationStatus": "verified" },
+  "mathVerificationSnapshot": { "passed": true, "samplesChecked": 247, "hasIndependentReferenceCheck": true, "boundaryCasesChecked": 4, "mathVerificationStatus": "verified" },
   "verdict": "approve",
-  "summary": "Ren familie uden fund, der krævede rettelse.",
+  "summary": "Ren familie uden fund, der krævede rettelse — udvidet denne session til at dække to yderligere lektioner (HF-MAT-C-18-05/18-06), samme uændrede matematik og kode.",
   "knownLimitations": [
     "Genererer aldrig det umulige tilfælde (to opgivne vinkler, der allerede summer til ≥180°), som manuskriptet selv nævner som en pointe ('der er ikke plads til en positiv tredje vinkel') — kun gyldige trekanter øves."
   ],

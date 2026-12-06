@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-06T22:05:49.521Z",
+  "generatedAt": "2026-12-06T23:03:42.379Z",
   "notCoveredByThisReport": [
     "Danish text/notation quality (requires human or Claude-Code-review reading of the actual prompts/explanations)",
     "Whether the real interactive visual is genuinely pedagogically appropriate, not just present (requires an actual browser check)",
@@ -4138,17 +4138,21 @@
       "hovedemneNr": 18,
       "hovedemne": "Konstruktion af vilkårlige trekanter",
       "underemne": "Skitsetegning af trekanter",
-      "hasLessonContext": false,
-      "compatibleFamilyIds": [],
-      "approvedFamilyId": null,
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "triangle-basics.opposite-side-or-angle.v1"
+      ],
+      "approvedFamilyId": "triangle-basics.opposite-side-or-angle.v1",
       "hasMisconceptionHook": false,
       "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
-        "video"
+        "knowledge_check",
+        "video",
+        "worked_example"
       ],
-      "hasWorkedExample": false,
-      "hasReasoningCheck": false,
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
       "studentCompletionCount": 0
     },
     {
@@ -4156,17 +4160,21 @@
       "hovedemneNr": 18,
       "hovedemne": "Konstruktion af vilkårlige trekanter",
       "underemne": "Dynamiske geometriske konstruktioner",
-      "hasLessonContext": false,
-      "compatibleFamilyIds": [],
-      "approvedFamilyId": null,
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "triangle-construction.svs-find-third-side.v1"
+      ],
+      "approvedFamilyId": "triangle-construction.svs-find-third-side.v1",
       "hasMisconceptionHook": false,
       "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
-        "video"
+        "knowledge_check",
+        "video",
+        "worked_example"
       ],
-      "hasWorkedExample": false,
-      "hasReasoningCheck": false,
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
       "studentCompletionCount": 0
     },
     {
@@ -4174,17 +4182,21 @@
       "hovedemneNr": 18,
       "hovedemne": "Konstruktion af vilkårlige trekanter",
       "underemne": "Tre kendte sider – SSS",
-      "hasLessonContext": false,
-      "compatibleFamilyIds": [],
-      "approvedFamilyId": null,
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "triangle-construction.sss-feasibility.v1"
+      ],
+      "approvedFamilyId": "triangle-construction.sss-feasibility.v1",
       "hasMisconceptionHook": false,
-      "hasDynamicWidgetWired": false,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
-        "video"
+        "knowledge_check",
+        "video",
+        "worked_example"
       ],
-      "hasWorkedExample": false,
-      "hasReasoningCheck": false,
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
       "studentCompletionCount": 0
     },
     {
@@ -4192,17 +4204,21 @@
       "hovedemneNr": 18,
       "hovedemne": "Konstruktion af vilkårlige trekanter",
       "underemne": "To sider og den mellemliggende vinkel – SVS",
-      "hasLessonContext": false,
-      "compatibleFamilyIds": [],
-      "approvedFamilyId": null,
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "triangle-construction.svs-find-third-side.v1"
+      ],
+      "approvedFamilyId": "triangle-construction.svs-find-third-side.v1",
       "hasMisconceptionHook": false,
-      "hasDynamicWidgetWired": false,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
-        "video"
+        "knowledge_check",
+        "video",
+        "worked_example"
       ],
-      "hasWorkedExample": false,
-      "hasReasoningCheck": false,
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
       "studentCompletionCount": 0
     },
     {
@@ -4210,17 +4226,21 @@
       "hovedemneNr": 18,
       "hovedemne": "Konstruktion af vilkårlige trekanter",
       "underemne": "En side og to hosliggende vinkler – VSV",
-      "hasLessonContext": false,
-      "compatibleFamilyIds": [],
-      "approvedFamilyId": null,
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "triangle-basics.angle-sum.v1"
+      ],
+      "approvedFamilyId": "triangle-basics.angle-sum.v1",
       "hasMisconceptionHook": false,
-      "hasDynamicWidgetWired": false,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
-        "video"
+        "knowledge_check",
+        "video",
+        "worked_example"
       ],
-      "hasWorkedExample": false,
-      "hasReasoningCheck": false,
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
       "studentCompletionCount": 0
     },
     {
@@ -4228,17 +4248,21 @@
       "hovedemneNr": 18,
       "hovedemne": "Konstruktion af vilkårlige trekanter",
       "underemne": "To vinkler og en ikke-mellemliggende side – VVS",
-      "hasLessonContext": false,
-      "compatibleFamilyIds": [],
-      "approvedFamilyId": null,
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "triangle-basics.angle-sum.v1"
+      ],
+      "approvedFamilyId": "triangle-basics.angle-sum.v1",
       "hasMisconceptionHook": false,
-      "hasDynamicWidgetWired": false,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
-        "video"
+        "knowledge_check",
+        "video",
+        "worked_example"
       ],
-      "hasWorkedExample": false,
-      "hasReasoningCheck": false,
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
       "studentCompletionCount": 0
     },
     {
@@ -4246,17 +4270,21 @@
       "hovedemneNr": 18,
       "hovedemne": "Konstruktion af vilkårlige trekanter",
       "underemne": "To sider og en ikke-mellemliggende vinkel – SSV",
-      "hasLessonContext": false,
-      "compatibleFamilyIds": [],
-      "approvedFamilyId": null,
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "triangle-construction.ssv-count-triangles.v1"
+      ],
+      "approvedFamilyId": "triangle-construction.ssv-count-triangles.v1",
       "hasMisconceptionHook": false,
-      "hasDynamicWidgetWired": false,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
-        "video"
+        "knowledge_check",
+        "video",
+        "worked_example"
       ],
-      "hasWorkedExample": false,
-      "hasReasoningCheck": false,
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
       "studentCompletionCount": 0
     },
     {
@@ -4264,17 +4292,21 @@
       "hovedemneNr": 18,
       "hovedemne": "Konstruktion af vilkårlige trekanter",
       "underemne": "Måling af sider og vinkler",
-      "hasLessonContext": false,
-      "compatibleFamilyIds": [],
-      "approvedFamilyId": null,
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "triangle-construction.right-triangle-remaining-parts.v1"
+      ],
+      "approvedFamilyId": "triangle-construction.right-triangle-remaining-parts.v1",
       "hasMisconceptionHook": false,
-      "hasDynamicWidgetWired": false,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
-        "video"
+        "knowledge_check",
+        "video",
+        "worked_example"
       ],
-      "hasWorkedExample": false,
-      "hasReasoningCheck": false,
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
       "studentCompletionCount": 0
     },
     {
@@ -4282,17 +4314,21 @@
       "hovedemneNr": 18,
       "hovedemne": "Konstruktion af vilkårlige trekanter",
       "underemne": "Måling af areal, højde og median",
-      "hasLessonContext": false,
-      "compatibleFamilyIds": [],
-      "approvedFamilyId": null,
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "triangle-construction.measure-area-height-median.v1"
+      ],
+      "approvedFamilyId": "triangle-construction.measure-area-height-median.v1",
       "hasMisconceptionHook": false,
-      "hasDynamicWidgetWired": false,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
-        "video"
+        "knowledge_check",
+        "video",
+        "worked_example"
       ],
-      "hasWorkedExample": false,
-      "hasReasoningCheck": false,
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
       "studentCompletionCount": 0
     },
     {
@@ -4300,17 +4336,21 @@
       "hovedemneNr": 18,
       "hovedemne": "Konstruktion af vilkårlige trekanter",
       "underemne": "Sammensatte geometriske konstruktioner",
-      "hasLessonContext": false,
-      "compatibleFamilyIds": [],
-      "approvedFamilyId": null,
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "triangle-construction.composite-quadrilateral-area.v1"
+      ],
+      "approvedFamilyId": "triangle-construction.composite-quadrilateral-area.v1",
       "hasMisconceptionHook": false,
-      "hasDynamicWidgetWired": false,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
-        "video"
+        "knowledge_check",
+        "video",
+        "worked_example"
       ],
-      "hasWorkedExample": false,
-      "hasReasoningCheck": false,
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
       "studentCompletionCount": 0
     },
     {
@@ -4318,17 +4358,21 @@
       "hovedemneNr": 18,
       "hovedemne": "Konstruktion af vilkårlige trekanter",
       "underemne": "Dokumentation af en geometrisk konstruktion",
-      "hasLessonContext": false,
-      "compatibleFamilyIds": [],
-      "approvedFamilyId": null,
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "triangle-construction.svs-find-third-side.v1"
+      ],
+      "approvedFamilyId": "triangle-construction.svs-find-third-side.v1",
       "hasMisconceptionHook": false,
-      "hasDynamicWidgetWired": false,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
-        "video"
+        "knowledge_check",
+        "video",
+        "worked_example"
       ],
-      "hasWorkedExample": false,
-      "hasReasoningCheck": false,
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
       "studentCompletionCount": 0
     },
     {

@@ -5784,3 +5784,88 @@ already-registered families, no runtime behavior change to anything a test could
 Next: use `capability-index.ts --search` at the start of chapter 18 (Konstruktion af vilkårlige
 trekanter, 11 lessons — itself part of both Math C's own curriculum and Math B's kernestof per the
 research above) as the first real benchmark of this tool, then continue through chapters 18-24.
+
+## Chapter 18 (Konstruktion af vilkårlige trekanter) complete — 11/11 context, 9/9 approved
+## family, 9/11 functionally ready
+
+First real benchmark of `capability-index.ts --search`, as planned: searching `konstruktion`,
+`kongruens`, `vilkaarlig`, `sss`, `vsv`, `vvs`, `ssv` all correctly returned zero matches (genuinely
+new ground — the capability-index confirmed what reading each lesson's manuscript later bore out)
+before any family was written. The same search for `trekant`, `median`, `hoejde`, `areal` correctly
+surfaced `triangle-basics.angle-sum.v1`/`.area-and-height.v1`/`.median-length.v1` (chapter 14) as
+direct reuse candidates — confirmed by reading each one before deciding, not assumed from the
+search hit alone.
+
+This chapter is the platform's first GEOMETRIC CONSTRUCTION content, not pure computation — the
+manuscript frames every lesson around a dynamic-geometry-program workflow (fixed-length segment,
+fixed-angle ray, circle, intersection point). Rather than building a bespoke draggable-construction
+widget, every new family reproduces the manuscript's own worked numbers via the underlying
+coordinate geometry a dynamic-geometry construction *would* produce — the same "manuscript-faithful
+equivalent of measuring in a program" precedent `triangle-basics.median-length.v1` (ch. 14) already
+established, now extended across a whole chapter.
+
+6 new families, 2 lessons reusing an existing family unchanged (18-05/18-06 extend
+`triangle-basics.angle-sum.v1`'s own `supportedLessonCodes` — confirmed its `buildPromptDa` was
+already fully generic before touching it), 2 lessons content-only (18-01 sketch conventions, 18-02
+dynamic-geometry tool usage — neither a gradable skill in itself). By lesson: `triangle-
+construction.sss-feasibility.v1` (18-03, the triangle inequality as a ja/nej classification),
+`.svs-find-third-side.v1` (18-04, serves 18-11 too — same SVS arithmetic, framed there as a
+documentation exercise), `.ssv-count-triangles.v1` (18-07, classifies 0/1/2 triangles via
+h=AB·sin(A) — the one congruence case that ISN'T always unique, the chapter's richest new idea),
+`.right-triangle-remaining-parts.v1` (18-08, combines Pythagoras + invers tangens, framed around a
+right angle at A instead of the usual C), `.measure-area-height-median.v1` (18-09, height/area/
+median from coordinates, reproducing the manuscript's own A=(0,0)/B=(8,0)/C=(3,4) example exactly),
+`.composite-quadrilateral-area.v1` (18-10, splits a quadrilateral into two right triangles via a
+shared diagonal — deliberately never reaches for Heron's formula, which the manuscript never
+teaches and which is outside HF Matematik C's kernestof).
+
+**A design principle applied consistently across all 6 families, catching real bugs early**: the
+`svs-find-third-side.v1`/`measure-area-height-median.v1`/`right-triangle-remaining-parts.v1`
+families each use a law-of-cosines-style or Pythagoras-style formula purely as an INTERNAL
+`referenceCheck` oracle — never shown to the student — since the full trigonometric law of
+cosines/sines is confirmed (via the official HF Matematik B kernestof fetched this session, see the
+prior "FUTURE CURRICULUM READINESS" entry) to be an A-niveau addition, not C-niveau content. The
+taught method stays construction/coordinate-based throughout.
+
+**Two genuinely new bug classes found and fixed, both self-caught before any gate ran**: (1) a
+`validateParams` design mistake in `sss-feasibility.v1`/`ssv-count-triangles.v1` — both initially
+rejected instances "too close to a boundary" as a safety margin, but the math-verification harness
+runs EVERY `boundaryParams` entry through `validateParams` too, and the deliberately-chosen boundary
+cases (the exact degenerate equality 3+3=6; the exact SSV tangent case BC=h) are themselves valid,
+well-defined instances with correct answers — rejecting them broke the harness's own invariant.
+Fixed by moving all margin-avoidance into `buildCandidate`'s own generation strategy and removing it
+from `validateParams` entirely. (2) the familiar "≈ vs =" bug, in a new shape: three explanations
+(`ssv-count-triangles.v1`'s h; `svs-find-third-side.v1`'s BC; `measure-area-height-median.v1`'s
+median) always showed "≈", but each can land on an EXACT value under specific conditions (h=AB·0,5
+at a 30° angle; BC exact at an included 90° angle with a Pythagorean leg pair; a median exact when
+its horizontal/vertical offsets form a Pythagorean pair) — and unlike earlier chapters' exact cases
+(always whole numbers by construction), some of these exact values are non-integer (e.g. h=7,5).
+Fixed with a more general exactness test (does rounding to 2 decimals change the raw value at all)
+rather than the narrower integer-only check used in chapters 16/17. **A third, genuine bug caught BY
+the automated gate itself**: `right-triangle-remaining-parts.v1`'s hypotenuse `referenceCheck`
+compared the SQUARE of the rounded hypotenuse against the exact sum of squared legs with a flat 0,1
+tolerance — squaring an already-rounded value amplifies its rounding error, and real, correct
+answers near hypotenuse≈21-28 failed by 0,12-0,25. Fixed by comparing the length itself (not its
+square) with the same flat 0,02 tolerance every other 2-decimal-rounded side in this session uses.
+
+All 6 new families reviewed/approved and applied to production; the extended `triangle-basics.
+angle-sum.v1` needed no new approval at all — its `contentHash` is independent of
+`supportedLessonCodes` (confirmed directly, not assumed), so the existing chapter-14 approval
+already covered the two new lesson codes the moment they were added; its review file's own
+`reviewedLessonCodes` was updated to document this, not to re-trigger approval. All 9 real-family
+lessons' widgets wired as `"numeric"` (18-11 included — initially drafted as content-only, corrected
+once it was clear `svs-find-third-side.v1`'s own `supportedLessonCodes` already served it with a
+genuine gradable skill, so it got a real widget instead of being artificially downgraded). Real
+worked-example + reasoning-check content seeded for all 11 lessons (9 fresh inserts, 2 manual
+content-only inserts for 18-01/18-02). New tests: `tests/chapter18-triangle-construction.test.ts`
+(25 tests).
+
+**Verified**: tsc clean, lint clean (2 pre-existing, unrelated `.tmp/` errors), 946/946 unit tests,
+clean build, full `test:e2e:isolated` — **91/91 passed, zero flakes** (17.1 min). Full suite run
+once for this entire chapter-18 batch (6 new families, the platform's first construction-flavored
+content), per the standing batching directive. Coverage: platform 180/287 functionally ready (up
+from 171/287), 186/287 approved family, 197/287 lesson-context.
+
+Next: chapter 19 (Ugrupperet statistik), then the remaining chapters (20-24), per the standing
+curriculum-development directive — continuing to benchmark `capability-index.ts` at each new
+chapter's start.

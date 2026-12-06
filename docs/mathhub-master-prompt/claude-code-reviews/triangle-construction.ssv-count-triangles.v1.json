@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "familyId": "triangle-construction.ssv-count-triangles.v1",
+  "generatorVersion": "triangle-construction-ssv-count-triangles-v1",
+  "contentHash": "faba0e26a90be88e3a538866adef0ab8e7f5a1f9c9fba8fdfba2c9f0525e5801",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": ["HF-MAT-C-18-07"],
+  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
+  "reviewer": { "kind": "claude_code_session", "model": "claude-sonnet-5" },
+  "findings": [
+    { "criterion": "manuskript-sammenhæng", "severity": "ok", "note": "Reproducerer manuskriptets egen klassifikation (AB=8,A=30°,h=4) for alle fire tilfælde: BC<h (0), BC=h (1, tangent), h<BC<AB (2, manuskriptets eget BC=5-eksempel), BC≥AB (1)." },
+    {
+      "criterion": "notation",
+      "severity": "ok",
+      "note": "To fund rettet under udvikling, før denne review: (1) samme validateParams-designfejl som søsterfamilien sss-feasibility.v1 (afviste gyldige boundaryParams-grænsetilfælde som den eksakte tangent-instans BC=h) — rettet ved at fjerne margin-afvisningen fra validateParams og holde den udelukkende i buildCandidates generationsstrategi. (2) buildExplanationDa brugte altid '≈' for h, men ved vinkel=30° er sin(30°)=0,5 eksakt, så h=AB·0,5 er altid eksakt (helt tal eller en ren halv) — rettet med en generel afrundings-tjek.",
+      "status": "fixed_during_review"
+    },
+    { "criterion": "dansk sprogkvalitet", "severity": "ok", "note": "Klar dansk i alle kontrollerede eksempler, nu med korrekt '=' for de eksakte h-tilfælde." },
+    { "criterion": "hint-kvalitet", "severity": "ok", "note": "Hintet gengiver de tre sammenligningsregler (BC<h, h<BC<AB, BC≥AB) uden selv at afgøre svaret for den konkrete instans." },
+    { "criterion": "generel pædagogisk værdi", "severity": "ok", "note": "Denne familie dækker chapter 18's mest matematisk interessante nye pointe — SSV er det ENESTE trekantstilfælde, der ikke altid giver en entydig trekant." }
+  ],
+  "mathVerificationSnapshot": { "passed": true, "samplesChecked": 85, "hasIndependentReferenceCheck": true, "boundaryCasesChecked": 4, "mathVerificationStatus": "verified" },
+  "verdict": "approve",
+  "summary": "Et designfund (validateParams afviste gyldige grænsetilfælde) og en notationsfejl (tilnærmelsestegn for et eksakt h-resultat ved 30°), begge fundet og rettet under udvikling — ingen fejl i selve klassifikationslogikken.",
+  "knownLimitations": [],
+  "reviewedAt": "2026-12-06T00:00:00.000Z"
+}

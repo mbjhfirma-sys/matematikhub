@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "familyId": "triangle-construction.measure-area-height-median.v1",
+  "generatorVersion": "triangle-construction-measure-area-height-median-v1",
+  "contentHash": "e7f856c156f23710d706ec6e2e9c62d433df34b4fbaed665cb2c2a3246036913",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": ["HF-MAT-C-18-09"],
+  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
+  "reviewer": { "kind": "claude_code_session", "model": "claude-sonnet-5" },
+  "findings": [
+    { "criterion": "manuskript-sammenhæng", "severity": "ok", "note": "Reproducerer manuskriptets eget koordinat-eksempel (A=(0,0),B=(8,0),C=(3,4)) eksakt for alle tre spørgsmål (højde=4, areal=16, median≈4,12) samt dets egen 'C flyttes til (4,5)'-pointe (højde=median=5)." },
+    {
+      "criterion": "notation",
+      "severity": "ok",
+      "note": "Fundet under gennemlæsning (ikke fanget af nogen gate): median-grenens buildExplanationDa brugte altid '≈', men når det vandrette og lodrette afstandspar (dx,apexY) danner et Pythagoras-par (genereret bevidst cirka halvdelen af tiden), er medianen eksakt. Rettet til en generel afrundings-tjek, samme løsning som søsterfamilien svs-find-third-side.v1." },
+    { "criterion": "dansk sprogkvalitet", "severity": "ok", "note": "Højde- og areal-grenene brugte allerede korrekt '=' (begge er altid eksakte værdier, da de kun afhænger af hele koordinater via multiplikation, aldrig en kvadratrod)." },
+    { "criterion": "hint-kvalitet", "severity": "ok", "note": "Hvert askFor-gren har sit eget relevante hint." },
+    { "criterion": "generel pædagogisk værdi", "severity": "ok", "note": "Dækker alle tre dele af manuskriptets egen kombinerede skill (højde, areal, median) i én familie, matchende lektionens egen framing af dem som ét sammenhængende emne." }
+  ],
+  "mathVerificationSnapshot": { "passed": true, "samplesChecked": 85, "hasIndependentReferenceCheck": true, "boundaryCasesChecked": 4, "mathVerificationStatus": "verified" },
+  "verdict": "approve",
+  "summary": "Et notationsfund (tilnærmelsestegn for en eksakt median ved et Pythagoras-par), fundet og rettet under review — ingen fejl i selve matematikken.",
+  "knownLimitations": [],
+  "reviewedAt": "2026-12-06T00:00:00.000Z"
+}

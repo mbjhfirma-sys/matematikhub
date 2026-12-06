@@ -8,6 +8,17 @@ import { verifyByRecomputation } from "../quality/reference-checks";
  * trekant"). Direct application of A+B+C=180°: given two of the three
  * angles, find the third. Whole-degree values throughout, matching the
  * manuscript's own worked examples (65+45→70, 90+32→58, 48+72→60).
+ *
+ * Also serves HF-MAT-C-18-05 ("En side og to hosliggende vinkler – VSV")
+ * and HF-MAT-C-18-06 ("To vinkler og en ikke-mellemliggende side –
+ * VVS") — both lessons' own manuscripts use this exact same A+B+C=180°
+ * calculation as their core computable step (18-05's own 45+45→90;
+ * 18-06's own 180−30−90→60, and its "prøv selv" 50+60→70), framed around
+ * triangle CONSTRUCTION rather than abstract angle practice, but
+ * identical arithmetic — reusing this family directly rather than
+ * duplicating it under a construction-flavored name, since
+ * `buildPromptDa` is already generic ("En trekant har to vinkler på
+ * X° og Y°...") and carries no 14-05-specific framing to conflict with.
  */
 
 export type AngleSumParams = { angleA: number; angleB: number };
@@ -36,7 +47,7 @@ const MAX_GENERATION_ATTEMPTS = 20;
 export const triangleBasicsAngleSumFamily: ExerciseFamilyDefinition<AngleSumParams, DecimalField> = {
   familyId: "triangle-basics.angle-sum.v1",
   generatorVersion: "triangle-basics-angle-sum-v1",
-  supportedLessonCodes: ["HF-MAT-C-14-05"],
+  supportedLessonCodes: ["HF-MAT-C-14-05", "HF-MAT-C-18-05", "HF-MAT-C-18-06"],
   requiredConcepts: ["trekantens-vinkelsum"],
   initialStage: "answer",
   pedagogicalPurpose: ["independent_practice"],

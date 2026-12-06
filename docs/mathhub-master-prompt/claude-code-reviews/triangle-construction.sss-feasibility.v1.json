@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "familyId": "triangle-construction.sss-feasibility.v1",
+  "generatorVersion": "triangle-construction-sss-feasibility-v1",
+  "contentHash": "dbd65612e9064a5816688d385157fc1001a041a9aceb1d92772a925bb6d8fbbb",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": ["HF-MAT-C-18-03"],
+  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
+  "reviewer": { "kind": "claude_code_session", "model": "claude-sonnet-5" },
+  "findings": [
+    { "criterion": "manuskript-sammenhæng", "severity": "ok", "note": "Reproducerer manuskriptets egne eksempler direkte: 2+3<6 (umulig) og den eksakte grænseflade 3+3=6 (degenereret)." },
+    {
+      "criterion": "notation",
+      "severity": "ok",
+      "note": "Designfund rettet under udvikling (fanget af selve mathVerificationSnapshot-gaten, før review): validateParams forsøgte at afvise instanser tæt på trekantsuligheds-grænsen, men dette afviste også de bevidst grænseflade-ramte boundaryParams-instanser (gatens egen regel: enhver boundaryParams-instans skal selv bestå validateParams). Rettet ved at flytte margin-logikken til ren generationsstrategi (buildCandidate) og fjerne afvisningen fra validateParams helt — en gyldig grænsetilfælde-instans (som 3+3=6) har et veldefineret, korrekt svar og skal ikke afvises som 'ugyldig'.",
+      "status": "fixed_during_review"
+    },
+    { "criterion": "dansk sprogkvalitet", "severity": "ok", "note": "Klar dansk i alle kontrollerede eksempler, ingen afrundingstegn nødvendige (alle sidelængder er hele cm)." },
+    { "criterion": "hint-kvalitet", "severity": "ok", "note": "Hintet guider til at sortere siderne og sammenligne summen af de to korteste med den længste, uden selv at afsløre svaret." },
+    { "criterion": "generel pædagogisk værdi", "severity": "ok", "note": "boundaryParams dækker både et klart 'ja', manuskriptets egen 2+3<6 'nej', og den eksakte degenererede grænse 3+3=6 ('nej')." }
+  ],
+  "mathVerificationSnapshot": { "passed": true, "samplesChecked": 84, "hasIndependentReferenceCheck": true, "boundaryCasesChecked": 3, "mathVerificationStatus": "verified" },
+  "verdict": "approve",
+  "summary": "Et designfund i validateParams (afviste gyldige boundaryParams-grænsetilfælde), fundet og rettet under udvikling før denne review — ingen fejl i selve matematikken.",
+  "knownLimitations": [],
+  "reviewedAt": "2026-12-06T00:00:00.000Z"
+}

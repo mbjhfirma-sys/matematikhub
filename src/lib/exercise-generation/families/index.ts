@@ -136,6 +136,12 @@ import { triangleTrigInverseTanFamily } from "./triangle-trig-inverse-tan";
 import { triangleTrigTableValueFamily } from "./triangle-trig-table-value";
 import { triangleTrigSolveTriangleFamily } from "./triangle-trig-solve-triangle";
 import { triangleTrigPracticalApplicationFamily } from "./triangle-trig-practical-application";
+import { triangleConstructionSssFeasibilityFamily } from "./triangle-construction-sss-feasibility";
+import { triangleConstructionSvsFindThirdSideFamily } from "./triangle-construction-svs-find-third-side";
+import { triangleConstructionSsvCountTrianglesFamily } from "./triangle-construction-ssv-count-triangles";
+import { triangleConstructionRightTriangleRemainingPartsFamily } from "./triangle-construction-right-triangle-remaining-parts";
+import { triangleConstructionMeasureAreaHeightMedianFamily } from "./triangle-construction-measure-area-height-median";
+import { triangleConstructionCompositeQuadrilateralAreaFamily } from "./triangle-construction-composite-quadrilateral-area";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- heterogeneous over each family's own TParams/TAnswerKey, same necessity as registry.ts's own map.
 const ALL_FAMILIES: ExerciseFamilyDefinition<any, any>[] = [
@@ -292,6 +298,12 @@ const ALL_FAMILIES: ExerciseFamilyDefinition<any, any>[] = [
   triangleTrigTableValueFamily,
   triangleTrigSolveTriangleFamily,
   triangleTrigPracticalApplicationFamily,
+  triangleConstructionSssFeasibilityFamily,
+  triangleConstructionSvsFindThirdSideFamily,
+  triangleConstructionSsvCountTrianglesFamily,
+  triangleConstructionRightTriangleRemainingPartsFamily,
+  triangleConstructionMeasureAreaHeightMedianFamily,
+  triangleConstructionCompositeQuadrilateralAreaFamily,
 ];
 
 /** Side-effect import point — every registered family is wired in here,

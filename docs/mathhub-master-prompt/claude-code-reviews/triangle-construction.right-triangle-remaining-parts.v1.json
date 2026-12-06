@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "familyId": "triangle-construction.right-triangle-remaining-parts.v1",
+  "generatorVersion": "triangle-construction-right-triangle-remaining-parts-v1",
+  "contentHash": "cd3850697800f88fae53d79828787c98a26c43348737271934924995943665a3",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": ["HF-MAT-C-18-08"],
+  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
+  "reviewer": { "kind": "claude_code_session", "model": "claude-sonnet-5" },
+  "findings": [
+    { "criterion": "manuskript-sammenhæng", "severity": "ok", "note": "Reproducerer manuskriptets egen trio direkte: AB=6,AC=8,ret vinkel ved A → BC=10, vinkel B≈53,13°, vinkel C≈36,87°." },
+    {
+      "criterion": "notation",
+      "severity": "ok",
+      "note": "Fundet af mathVerificationSnapshot-gaten selv (en reel fejl, ikke kun stilistisk): hypotenuse-grenens referenceCheck sammenlignede oprindeligt KVADRATET af den afrundede hypotenuse mod summen af kateternes kvadrater med en flad 0,1-tolerance — kvadrering af en allerede afrundet værdi forstærker afrundingsfejlen (reel fejlmeddelelse ved hypotenuse≈21: differencen voksede til 0,16-0,25, over tolerancen). Rettet til at sammenligne selve LÆNGDEN (ikke kvadratet) med den sædvanlige flade 0,02-tolerance, samme konvention som alle andre 2-decimalers-afrundede sider i denne session.",
+      "status": "fixed_during_review"
+    },
+    { "criterion": "dansk sprogkvalitet", "severity": "ok", "note": "Klar dansk; '=' vs '≈' er korrekt differentieret (heltals-tjek er fuldt ud korrekt her, da kvadratroden af en ikke-kvadrattal-sum altid er irrational, og invers tangens kun giver et helt gradtal ved netop lige lange kateter, 45°)." },
+    { "criterion": "hint-kvalitet", "severity": "ok", "note": "Hvert askFor-gren har sit eget relevante hint (Pythagoras vs. invers tangens)." },
+    { "criterion": "generel pædagogisk værdi", "severity": "ok", "note": "Kombinerer to allerede velkendte færdigheder (Pythagoras fra kapitel 16, invers tangens fra kapitel 17) i én 'mål alt det resterende'-opgave, matchende manuskriptets egen framing." }
+  ],
+  "mathVerificationSnapshot": { "passed": true, "samplesChecked": 84, "hasIndependentReferenceCheck": true, "boundaryCasesChecked": 3, "mathVerificationStatus": "verified" },
+  "verdict": "approve",
+  "summary": "Et tolerance-design-fund (kvadrering af en afrundet værdi forstærkede afrundingsfejlen), fundet af den automatiske gate og rettet — ingen fejl i selve matematikken.",
+  "knownLimitations": [],
+  "reviewedAt": "2026-12-06T00:00:00.000Z"
+}

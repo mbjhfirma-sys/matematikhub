@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "familyId": "triangle-construction.composite-quadrilateral-area.v1",
+  "generatorVersion": "triangle-construction-composite-quadrilateral-area-v1",
+  "contentHash": "b196918b547fe59eb8264866d4be42d0c3e4a34fb6563c99b5f913c1e263d6dc",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": ["HF-MAT-C-18-10"],
+  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
+  "reviewer": { "kind": "claude_code_session", "model": "claude-sonnet-5" },
+  "findings": [
+    { "criterion": "manuskript-sammenhæng", "severity": "ok", "note": "Reproducerer manuskriptets eget eksempel eksakt (AB=6,BC=8,AC=10,CD=26,DA=24 → areal 24+120=144) som sin ene boundaryParams-base, plus en helt uafhængig anden retvinklet-par-konfiguration (12,16,20/20,21,29)." },
+    { "criterion": "notation", "severity": "ok", "note": "Ingen tilnærmelsestegn nogen steder — arealet af en retvinklet trekant med hele kateter er altid en eksakt rational værdi (½·heltal·heltal), aldrig irrational, så '=' er korrekt i alle tilfælde." },
+    { "criterion": "dansk sprogkvalitet", "severity": "ok", "note": "Klar dansk i alle kontrollerede eksempler." },
+    { "criterion": "hint-kvalitet", "severity": "ok", "note": "Hintet forklarer, hvorfor den længste side altid er hypotenusen i en retvinklet trekant, uden selv at udregne arealet." },
+    {
+      "criterion": "generel pædagogisk værdi",
+      "severity": "ok",
+      "note": "validateParams bekræfter aktivt (via Pythagoras), at begge deltrekanter faktisk ER retvinklede, før en instans godkendes — familien bruger bevidst ALDRIG Herons formel, som ikke er en del af HF Matematik C's kernestof; dette er dokumenteret direkte i både familiens egen kode-kommentar og lektionens egen context-fil."
+    }
+  ],
+  "mathVerificationSnapshot": { "passed": true, "samplesChecked": 83, "hasIndependentReferenceCheck": true, "boundaryCasesChecked": 2, "mathVerificationStatus": "verified" },
+  "verdict": "approve",
+  "summary": "Ren familie uden fund, der krævede rettelse — begge deltrekanters retvinklethed verificeres aktivt, og arealet er altid eksakt.",
+  "knownLimitations": [],
+  "reviewedAt": "2026-12-06T00:00:00.000Z"
+}
