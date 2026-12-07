@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "familyId": "methods.instruction-verb-classification.v1",
+  "generatorVersion": "methods-instruction-verb-classification-v1",
+  "contentHash": "0fe4a6ac5f7da318628081b19d8371ea5e9b74ce7da8154e6a507803a30a54ac",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": ["HF-MAT-C-23-14"],
+  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
+  "reviewer": { "kind": "claude_code_session", "model": "claude-sonnet-5" },
+  "findings": [
+    { "criterion": "manuskript-sammenhæng", "severity": "ok", "note": "De 7 handlingsord (beregn, aflæs, forklar, begrund, undersøg, udled, bevis) og deres dokumentationstyper matcher manuskriptets egen gennemgang punkt for punkt, inklusive det konkrete f(x)=2x+3-eksempel med 'beregn f(4)' vs. 'aflæs f(4) på grafen'." },
+    { "criterion": "dansk sprogkvalitet", "severity": "ok", "note": "Forklaringerne i CATEGORY_EXPLANATION_DA er naturligt dansk og specifikke per dokumentationstype, ikke en generisk skabelon." },
+    { "criterion": "notation", "severity": "blocking", "note": "buildPromptDa interpolerede 'f(x) = ${a}x + ${b}' uden fortegnshåndtering af b — gav fx 'f(x) = 3x + -2' ved negativt b. Rettet til samme b-fortegnskonvention som linear-function-monotonicity.ts's lineLabel (+/− med Math.abs), matchende repo-konventionen for lineære forskrifter.", "status": "fixed_during_review" },
+    { "criterion": "hint-kvalitet", "severity": "ok", "note": "Hintet opsummerer alle 6 kategorier kompakt uden at afsløre det konkrete svar for den aktuelle opgave." }
+  ],
+  "mathVerificationSnapshot": { "passed": true, "samplesChecked": 88, "hasIndependentReferenceCheck": true, "boundaryCasesChecked": 7, "mathVerificationStatus": "verified" },
+  "verdict": "approve",
+  "summary": "Én blokerende notation-fejl (manglende fortegnshåndtering af b i f(x)=ax+b) fundet og rettet til den samme konvention, andre lineære familier i dette repo allerede bruger. referenceCheck-oraklen (categoryViaWordFamily, en ordstamme-baseret klassifikation) er en genuint anderledes mekanisme end VERB_CASES's direkte per-case opslag i buildAnswerKey. Re-verificeret efter rettelsen: passed:true, 0 issues, 88 samples, 7 boundary cases (ét pr. verbum).",
+  "knownLimitations": [
+    "a og k i parametrene varierer kun kontekstens overflade (tallene i f(x)); selve klassifikations-svaret afhænger udelukkende af handlingsordet, hvilket er lektionens egentlige pointe (samme facit kan kræve forskellig dokumentation)."
+  ],
+  "reviewedAt": "2026-12-07T18:23:04.000Z"
+}

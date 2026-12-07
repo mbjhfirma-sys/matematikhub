@@ -159,6 +159,8 @@ import { combinatoricsPermutationVsCombinationFamily } from "./combinatorics-per
 import { combinatoricsCombinationFormulaFamily } from "./combinatorics-combination-formula";
 import { combinatoricsPascalsTriangleFamily } from "./combinatorics-pascals-triangle";
 import { combinatoricsMixedWordProblemsFamily } from "./combinatorics-mixed-word-problems";
+import { methodsInstructionVerbClassificationFamily } from "./methods-instruction-verb-classification";
+import { methodsSpotTheErrorFamily } from "./methods-spot-the-error";
 import { probabilityOutcomeSpaceFamily } from "./probability-outcome-space";
 import { probabilityFavorableOutcomesFamily } from "./probability-favorable-outcomes";
 import { probabilityFieldTableFamily } from "./probability-field-table";
@@ -362,6 +364,8 @@ const ALL_FAMILIES: ExerciseFamilyDefinition<any, any>[] = [
   probabilityTreeDiagramFamily,
   probabilityCombinatorialCountingFamily,
   probabilityExpectedValueFamily,
+  methodsInstructionVerbClassificationFamily,
+  methodsSpotTheErrorFamily,
 ];
 
 /** Side-effect import point — every registered family is wired in here,

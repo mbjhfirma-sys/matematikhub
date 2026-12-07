@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "familyId": "methods.spot-the-error.v1",
+  "generatorVersion": "methods-spot-the-error-v1",
+  "contentHash": "6760115e30ee0c036495ada726a46ad8986aab554de8c1a29b96d3a4ce13532b",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": ["HF-MAT-C-23-15"],
+  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
+  "reviewer": { "kind": "claude_code_session", "model": "claude-sonnet-5" },
+  "findings": [
+    { "criterion": "manuskript-sammenhæng", "severity": "ok", "note": "De 5 scenarier (dobbelt-negativ, ligningsbalance, procent-fejl, funktionsnotation, Pythagoras katete-vs-hypotenuse) er direkte fra manuskriptets egne 5 eksempler, og boundaryParams gengiver manuskriptets egne tal eksakt (5−(−3)=8, 3x+4=19→x=5, 200 op 10%→220, f(x)=2x+1→f(3)=7, hyp=5/katete=3→4)." },
+    { "criterion": "dansk sprogkvalitet", "severity": "ok", "note": "flawedPromptDa og buildExplanationDa's 5 grene er hver skrevet specifikt til deres fejltype, ikke en delt skabelon, og bruger naturligt dansk matematiksprog." },
+    { "criterion": "notation", "severity": "ok", "note": "Alle decimalværdier (procent-grenen) går gennem formatNumberDa før interpolation i prompt/explanation; grep-sweep efter rå roundTo4(...)-kald direkte i template-strenge gav 0 match." },
+    { "criterion": "hint-kvalitet", "severity": "ok", "note": "Hvert af de 5 hints peger på den relevante REGEL (fortegn, ligningsbalance, procent-til-decimal, funktionsindsættelse, Pythagoras-isolation) uden at afsløre det rettede facit." }
+  ],
+  "mathVerificationSnapshot": { "passed": true, "samplesChecked": 86, "hasIndependentReferenceCheck": true, "boundaryCasesChecked": 5, "mathVerificationStatus": "verified" },
+  "verdict": "approve",
+  "summary": "Ingen blokerende fejl fundet. referenceCheck genimplementerer hver af de 5 scenariers korrekte resultat med en uafhængig udtryksform (fx (b+a) i stedet for (a+b), eller √((hyp−leg)(hyp+leg)) i stedet for √(hyp²−leg²)) frem for at genbruge correctResult()'s egen formulering. 86 samples og 5 boundary cases (ét pr. scenarie, med manuskriptets egne tal) verificeret: passed:true, 0 issues.",
+  "knownLimitations": [
+    "sumkurve/median-aflæsningsfejlen fra manuskriptets sidste eksempel er ikke modelleret som et selvstændigt scenarie her — den kræver en visuel graflæsning, som denne families øvrige 5 scenarier (alle rene beregningsfejl) ikke er bygget til at generere."
+  ],
+  "reviewedAt": "2026-12-07T18:23:04.000Z"
+}
