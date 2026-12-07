@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-06T23:57:50.556Z",
+  "generatedAt": "2026-12-07T07:20:43.368Z",
   "notCoveredByThisReport": [
     "Danish text/notation quality (requires human or Claude-Code-review reading of the actual prompts/explanations)",
     "Whether the real interactive visual is genuinely pedagogically appropriate, not just present (requires an actual browser check)",
@@ -4844,17 +4844,21 @@
       "hovedemneNr": 20,
       "hovedemne": "Grupperet statistik",
       "underemne": "Hvad er grupperede observationer?",
-      "hasLessonContext": false,
-      "compatibleFamilyIds": [],
-      "approvedFamilyId": null,
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "grouped-stats.interval-table.v1"
+      ],
+      "approvedFamilyId": "grouped-stats.interval-table.v1",
       "hasMisconceptionHook": false,
       "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
-        "video"
+        "knowledge_check",
+        "video",
+        "worked_example"
       ],
-      "hasWorkedExample": false,
-      "hasReasoningCheck": false,
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
       "studentCompletionCount": 0
     },
     {
@@ -4862,17 +4866,21 @@
       "hovedemneNr": 20,
       "hovedemne": "Grupperet statistik",
       "underemne": "Intervaller og intervalbredde",
-      "hasLessonContext": false,
-      "compatibleFamilyIds": [],
-      "approvedFamilyId": null,
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "grouped-stats.interval-basics.v1"
+      ],
+      "approvedFamilyId": "grouped-stats.interval-basics.v1",
       "hasMisconceptionHook": false,
-      "hasDynamicWidgetWired": false,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
-        "video"
+        "knowledge_check",
+        "video",
+        "worked_example"
       ],
-      "hasWorkedExample": false,
-      "hasReasoningCheck": false,
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
       "studentCompletionCount": 0
     },
     {
@@ -4880,17 +4888,21 @@
       "hovedemneNr": 20,
       "hovedemne": "Grupperet statistik",
       "underemne": "Intervalhyppighed",
-      "hasLessonContext": false,
-      "compatibleFamilyIds": [],
-      "approvedFamilyId": null,
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "grouped-stats.interval-table.v1"
+      ],
+      "approvedFamilyId": "grouped-stats.interval-table.v1",
       "hasMisconceptionHook": false,
-      "hasDynamicWidgetWired": false,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
-        "video"
+        "knowledge_check",
+        "video",
+        "worked_example"
       ],
-      "hasWorkedExample": false,
-      "hasReasoningCheck": false,
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
       "studentCompletionCount": 0
     },
     {
@@ -4898,17 +4910,21 @@
       "hovedemneNr": 20,
       "hovedemne": "Grupperet statistik",
       "underemne": "Intervalfrekvens",
-      "hasLessonContext": false,
-      "compatibleFamilyIds": [],
-      "approvedFamilyId": null,
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "grouped-stats.interval-table.v1"
+      ],
+      "approvedFamilyId": "grouped-stats.interval-table.v1",
       "hasMisconceptionHook": false,
-      "hasDynamicWidgetWired": false,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
-        "video"
+        "knowledge_check",
+        "video",
+        "worked_example"
       ],
-      "hasWorkedExample": false,
-      "hasReasoningCheck": false,
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
       "studentCompletionCount": 0
     },
     {
@@ -4916,17 +4932,21 @@
       "hovedemneNr": 20,
       "hovedemne": "Grupperet statistik",
       "underemne": "Kumuleret frekvens for grupperede observationer",
-      "hasLessonContext": false,
-      "compatibleFamilyIds": [],
-      "approvedFamilyId": null,
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "grouped-stats.interval-table.v1"
+      ],
+      "approvedFamilyId": "grouped-stats.interval-table.v1",
       "hasMisconceptionHook": false,
-      "hasDynamicWidgetWired": false,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
-        "video"
+        "knowledge_check",
+        "video",
+        "worked_example"
       ],
-      "hasWorkedExample": false,
-      "hasReasoningCheck": false,
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
       "studentCompletionCount": 0
     },
     {
@@ -4934,17 +4954,21 @@
       "hovedemneNr": 20,
       "hovedemne": "Grupperet statistik",
       "underemne": "Intervalmidtpunkt",
-      "hasLessonContext": false,
-      "compatibleFamilyIds": [],
-      "approvedFamilyId": null,
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "grouped-stats.interval-basics.v1"
+      ],
+      "approvedFamilyId": "grouped-stats.interval-basics.v1",
       "hasMisconceptionHook": false,
-      "hasDynamicWidgetWired": false,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
-        "video"
+        "knowledge_check",
+        "video",
+        "worked_example"
       ],
-      "hasWorkedExample": false,
-      "hasReasoningCheck": false,
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
       "studentCompletionCount": 0
     },
     {
@@ -4952,17 +4976,21 @@
       "hovedemneNr": 20,
       "hovedemne": "Grupperet statistik",
       "underemne": "Middelværdi for grupperede observationer",
-      "hasLessonContext": false,
-      "compatibleFamilyIds": [],
-      "approvedFamilyId": null,
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "grouped-stats.interval-table.v1"
+      ],
+      "approvedFamilyId": "grouped-stats.interval-table.v1",
       "hasMisconceptionHook": false,
-      "hasDynamicWidgetWired": false,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
-        "video"
+        "knowledge_check",
+        "video",
+        "worked_example"
       ],
-      "hasWorkedExample": false,
-      "hasReasoningCheck": false,
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
       "studentCompletionCount": 0
     },
     {
@@ -4970,17 +4998,21 @@
       "hovedemneNr": 20,
       "hovedemne": "Grupperet statistik",
       "underemne": "Histogram",
-      "hasLessonContext": false,
-      "compatibleFamilyIds": [],
-      "approvedFamilyId": null,
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "grouped-stats.histogram-read.v1"
+      ],
+      "approvedFamilyId": "grouped-stats.histogram-read.v1",
       "hasMisconceptionHook": false,
-      "hasDynamicWidgetWired": false,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
-        "video"
+        "knowledge_check",
+        "video",
+        "worked_example"
       ],
-      "hasWorkedExample": false,
-      "hasReasoningCheck": false,
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
       "studentCompletionCount": 0
     },
     {
@@ -4988,17 +5020,21 @@
       "hovedemneNr": 20,
       "hovedemne": "Grupperet statistik",
       "underemne": "Forskellen mellem histogram og søjlediagram",
-      "hasLessonContext": false,
-      "compatibleFamilyIds": [],
-      "approvedFamilyId": null,
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "grouped-stats.histogram-read.v1"
+      ],
+      "approvedFamilyId": "grouped-stats.histogram-read.v1",
       "hasMisconceptionHook": false,
       "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
-        "video"
+        "knowledge_check",
+        "video",
+        "worked_example"
       ],
-      "hasWorkedExample": false,
-      "hasReasoningCheck": false,
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
       "studentCompletionCount": 0
     },
     {
@@ -5006,17 +5042,21 @@
       "hovedemneNr": 20,
       "hovedemne": "Grupperet statistik",
       "underemne": "Hvad er en sumkurve?",
-      "hasLessonContext": false,
-      "compatibleFamilyIds": [],
-      "approvedFamilyId": null,
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "grouped-stats.sumkurve-interpolate.v1"
+      ],
+      "approvedFamilyId": "grouped-stats.sumkurve-interpolate.v1",
       "hasMisconceptionHook": false,
       "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
-        "video"
+        "knowledge_check",
+        "video",
+        "worked_example"
       ],
-      "hasWorkedExample": false,
-      "hasReasoningCheck": false,
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
       "studentCompletionCount": 0
     },
     {
@@ -5024,17 +5064,21 @@
       "hovedemneNr": 20,
       "hovedemne": "Grupperet statistik",
       "underemne": "Aflæsning af median på en sumkurve",
-      "hasLessonContext": false,
-      "compatibleFamilyIds": [],
-      "approvedFamilyId": null,
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "grouped-stats.sumkurve-interpolate.v1"
+      ],
+      "approvedFamilyId": "grouped-stats.sumkurve-interpolate.v1",
       "hasMisconceptionHook": false,
-      "hasDynamicWidgetWired": false,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
-        "video"
+        "knowledge_check",
+        "video",
+        "worked_example"
       ],
-      "hasWorkedExample": false,
-      "hasReasoningCheck": false,
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
       "studentCompletionCount": 0
     },
     {
@@ -5042,17 +5086,21 @@
       "hovedemneNr": 20,
       "hovedemne": "Grupperet statistik",
       "underemne": "Aflæsning af kvartiler på en sumkurve",
-      "hasLessonContext": false,
-      "compatibleFamilyIds": [],
-      "approvedFamilyId": null,
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "grouped-stats.sumkurve-interpolate.v1"
+      ],
+      "approvedFamilyId": "grouped-stats.sumkurve-interpolate.v1",
       "hasMisconceptionHook": false,
-      "hasDynamicWidgetWired": false,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
-        "video"
+        "knowledge_check",
+        "video",
+        "worked_example"
       ],
-      "hasWorkedExample": false,
-      "hasReasoningCheck": false,
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
       "studentCompletionCount": 0
     },
     {
@@ -5060,17 +5108,21 @@
       "hovedemneNr": 20,
       "hovedemne": "Grupperet statistik",
       "underemne": "Fraktiler",
-      "hasLessonContext": false,
-      "compatibleFamilyIds": [],
-      "approvedFamilyId": null,
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "grouped-stats.sumkurve-interpolate.v1"
+      ],
+      "approvedFamilyId": "grouped-stats.sumkurve-interpolate.v1",
       "hasMisconceptionHook": false,
-      "hasDynamicWidgetWired": false,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
-        "video"
+        "knowledge_check",
+        "video",
+        "worked_example"
       ],
-      "hasWorkedExample": false,
-      "hasReasoningCheck": false,
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
       "studentCompletionCount": 0
     },
     {
@@ -5078,17 +5130,21 @@
       "hovedemneNr": 20,
       "hovedemne": "Grupperet statistik",
       "underemne": "Bestemmelse af procentandele fra en sumkurve",
-      "hasLessonContext": false,
-      "compatibleFamilyIds": [],
-      "approvedFamilyId": null,
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "grouped-stats.sumkurve-interpolate.v1"
+      ],
+      "approvedFamilyId": "grouped-stats.sumkurve-interpolate.v1",
       "hasMisconceptionHook": false,
-      "hasDynamicWidgetWired": false,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
-        "video"
+        "knowledge_check",
+        "video",
+        "worked_example"
       ],
-      "hasWorkedExample": false,
-      "hasReasoningCheck": false,
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
       "studentCompletionCount": 0
     },
     {
@@ -5096,17 +5152,21 @@
       "hovedemneNr": 20,
       "hovedemne": "Grupperet statistik",
       "underemne": "Procentandel mellem to værdier",
-      "hasLessonContext": false,
-      "compatibleFamilyIds": [],
-      "approvedFamilyId": null,
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "grouped-stats.sumkurve-interpolate.v1"
+      ],
+      "approvedFamilyId": "grouped-stats.sumkurve-interpolate.v1",
       "hasMisconceptionHook": false,
-      "hasDynamicWidgetWired": false,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
-        "video"
+        "knowledge_check",
+        "video",
+        "worked_example"
       ],
-      "hasWorkedExample": false,
-      "hasReasoningCheck": false,
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
       "studentCompletionCount": 0
     },
     {
@@ -5114,17 +5174,21 @@
       "hovedemneNr": 20,
       "hovedemne": "Grupperet statistik",
       "underemne": "Undersøgelse af statistiske påstande",
-      "hasLessonContext": false,
-      "compatibleFamilyIds": [],
-      "approvedFamilyId": null,
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "grouped-stats.sumkurve-interpolate.v1"
+      ],
+      "approvedFamilyId": "grouped-stats.sumkurve-interpolate.v1",
       "hasMisconceptionHook": false,
       "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
-        "video"
+        "knowledge_check",
+        "video",
+        "worked_example"
       ],
-      "hasWorkedExample": false,
-      "hasReasoningCheck": false,
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
       "studentCompletionCount": 0
     },
     {

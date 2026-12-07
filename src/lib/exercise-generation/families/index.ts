@@ -149,6 +149,10 @@ import { statisticsQuartilesQuartileSetFamily } from "./statistics-quartiles-qua
 import { statisticsQuartilesOutlierClassificationFamily } from "./statistics-quartiles-outlier-classification";
 import { statisticsBoxplotReadAndInterpretFamily } from "./statistics-boxplot-read-and-interpret";
 import { statisticsBoxplotCompareTwoFamily } from "./statistics-boxplot-compare-two";
+import { groupedStatsIntervalBasicsFamily } from "./grouped-stats-interval-basics";
+import { groupedStatsIntervalTableFamily } from "./grouped-stats-interval-table";
+import { groupedStatsHistogramReadFamily } from "./grouped-stats-histogram-read";
+import { groupedStatsSumkurveInterpolateFamily } from "./grouped-stats-sumkurve-interpolate";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- heterogeneous over each family's own TParams/TAnswerKey, same necessity as registry.ts's own map.
 const ALL_FAMILIES: ExerciseFamilyDefinition<any, any>[] = [
@@ -318,6 +322,10 @@ const ALL_FAMILIES: ExerciseFamilyDefinition<any, any>[] = [
   statisticsQuartilesOutlierClassificationFamily,
   statisticsBoxplotReadAndInterpretFamily,
   statisticsBoxplotCompareTwoFamily,
+  groupedStatsIntervalBasicsFamily,
+  groupedStatsIntervalTableFamily,
+  groupedStatsHistogramReadFamily,
+  groupedStatsSumkurveInterpolateFamily,
 ];
 
 /** Side-effect import point — every registered family is wired in here,

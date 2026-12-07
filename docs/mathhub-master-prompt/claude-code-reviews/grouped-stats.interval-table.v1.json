@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "familyId": "grouped-stats.interval-table.v1",
+  "generatorVersion": "grouped-stats-interval-table-v1",
+  "contentHash": "3d2875bf56791aba42097b0722b0f5e0fba6a459ffe173d135c2980ca4b09bed",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": ["HF-MAT-C-20-03", "HF-MAT-C-20-04", "HF-MAT-C-20-05", "HF-MAT-C-20-07"],
+  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
+  "reviewer": { "kind": "claude_code_session", "model": "claude-sonnet-5" },
+  "findings": [
+    { "criterion": "manuskript-sammenhæng", "severity": "ok", "note": "Reproducerer manuskriptets egne tre første lektioners taleksempler direkte (20-03: hyppighed(0-10)=3; 20-05: kumuleret ≤20=70%) samt 20-07's egen vægtede middelværdi (hyppigheder 2,5,3 → 16) som boundaryParams." },
+    {
+      "criterion": "notation",
+      "severity": "ok",
+      "note": "Fundet under gennemlæsning (ikke fanget af nogen gate): 'hyppighed'-grenens buildExplanationDa brugte altid det danske flertal 'observationer', selv ved en hyppighed på netop 1 ('1 observationer ligger...') — en reel grammatisk fejl, ikke kun stilistisk. Rettet til at vise ental ('1 observation ligger') specifikt når hyppigheden er 1.",
+      "status": "fixed_during_review"
+    },
+    { "criterion": "dansk sprogkvalitet", "severity": "ok", "note": "Klar dansk i øvrigt; '≈' bruges korrekt for frekvens/middelværdi-resultater, der generelt er irrationale/afrundede." },
+    { "criterion": "hint-kvalitet", "severity": "ok", "note": "Hvert askFor-gren har sit eget relevante hint." },
+    { "criterion": "generel pædagogisk værdi", "severity": "ok", "note": "validateParams kræver, at HVERT interval har mindst én observation, så en genereret tabel altid er meningsfuld at læse (aldrig et interval, der fremstår tomt uden grund)." }
+  ],
+  "mathVerificationSnapshot": { "passed": true, "samplesChecked": 327, "hasIndependentReferenceCheck": true, "boundaryCasesChecked": 3, "mathVerificationStatus": "verified" },
+  "verdict": "approve",
+  "summary": "En grammatisk fejl (ental/flertal for 'observation(er)' ved hyppighed=1), fundet og rettet under review — ingen fejl i selve matematikken.",
+  "knownLimitations": [],
+  "reviewedAt": "2026-12-07T06:00:00.000Z"
+}

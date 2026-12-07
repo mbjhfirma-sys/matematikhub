@@ -226,6 +226,18 @@ export const DYNAMIC_WIDGET_KIND_BY_LESSON: Record<string, DynamicWidgetKind> = 
   "HF-MAT-C-19-16": "numeric",
   "HF-MAT-C-19-19": "numeric",
   "HF-MAT-C-19-20": "numeric",
+  "HF-MAT-C-20-02": "numeric",
+  "HF-MAT-C-20-03": "numeric",
+  "HF-MAT-C-20-04": "numeric",
+  "HF-MAT-C-20-05": "numeric",
+  "HF-MAT-C-20-06": "numeric",
+  "HF-MAT-C-20-07": "numeric",
+  "HF-MAT-C-20-08": "numeric",
+  "HF-MAT-C-20-11": "numeric",
+  "HF-MAT-C-20-12": "numeric",
+  "HF-MAT-C-20-13": "numeric",
+  "HF-MAT-C-20-14": "numeric",
+  "HF-MAT-C-20-15": "numeric",
 };
 
 export const DYNAMIC_WIDGET_LESSON_CODES: readonly string[] = Object.keys(DYNAMIC_WIDGET_KIND_BY_LESSON);

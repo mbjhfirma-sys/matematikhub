@@ -5939,3 +5939,68 @@ Next: chapter 20 (Grupperet statistik), then the remaining chapters (21-24), per
 curriculum-development directive. A bar-chart/box-plot rendering widget remains a documented,
 not-yet-built gap — worth picking up as dedicated infrastructure work if a future chapter's own
 content would benefit more from it than from the text-based workaround used here.
+
+## Chapter 20 (Grupperet statistik) complete — 16/16 context, 16/16 approved family, 12/16
+## functionally ready
+
+`capability-index.ts --search interval histogram sumkurve fraktil middelvaerdi` confirmed
+histogram/sumkurve/fraktil are genuinely new ground, and surfaced `statistics-basics.
+frequency-table.v1`/`.describe-dataset.v1` (chapter 19) as reuse candidates in spirit only — their
+input shape is a pre-given point-value table, not raw data binned into intervals, so this chapter's
+families reuse the binning/weighted-mean pattern conceptually rather than importing those modules
+directly.
+
+4 new families, consolidated by shared data shape rather than one per lesson: `grouped-stats.
+interval-basics.v1` (20-02/20-06: intervalbredde/intervalmidtpunkt/"hvilket interval", mixed
+`DecimalField`/`CategoricalField`), `.interval-table.v1` (20-03/04/05/07: hyppighed/frekvens/
+kumuleret frekvens/vægtet middelværdi from one shared interval-binned dataset, pure
+`DecimalField`), `.histogram-read.v1` (20-08: højeste interval / sum af intervaller, mixed answer
+field, histogram presented as a text table), `.sumkurve-interpolate.v1` (20-11 through 20-15:
+median/kvartiler/fraktiler/andel-ved-værdi/andel-mellem-to-værdier, all via linear interpolation on
+a piecewise-linear cumulative curve — `percentileToValue`/`valueToPercentile` as forward/inverse of
+the same relationship, each family's own `referenceCheck` using the OPPOSITE direction as its
+independent oracle). 4 lessons are content-only (20-01 "hvad er grupperede observationer?", 20-09
+histogram-vs-søjlediagram, 20-10 "hvad er en sumkurve?", 20-16 undersøgelse af statistiske
+påstande) — genuine, newly-confirmed gaps: **the platform still has no histogram or sumkurve
+rendering widget**, so both are presented as text ("Et histogram viser: ...", "En sumkurve går
+gennem punkterne (x,y%)...") rather than a rendered figure, same workaround chapter 19 established
+for box plots.
+
+**Three bugs found and fixed, none platform-wide this time**: (1) a Danish grammar bug —
+`interval-table.v1`'s hyppighed explanation always used plural "observationer," including for a
+count of 1 ("1 observationer ligger..."); found by direct reading, fixed with a ternary choosing
+singular "observation ligger" vs. plural "observationer ligger". (2) a genuine syntax error in
+`sumkurve-interpolate.v1` — a `buildExplanationDa` template literal was missing a closing
+parenthesis around a nested `formatNumberDa(Math.round(...))` call; caught immediately by `tsc`
+(`TS1005`), fixed by extracting `fraction`/`step`/`result` into named `const`s before building the
+final string. (3) the recurring `reviewedAt`-timestamp class of bug (chapters 19 and 20 both hit
+it): an initial `reviewedAt` of `2026-12-07T08:00:00.000Z` was rejected as implausible/future
+against the real system UTC clock (`06:51:13Z` per `date -u`, ahead of what the conversation's own
+"today's date" context implied) — fixed to `06:00:00.000Z` across all 4 review files. All 4
+families passed `verifyFamilyMathematics` on first attempt — the first multi-family chapter this
+session with zero gate-caught math failures.
+
+All 4 new families reviewed/approved and applied to production. 12 lessons' widgets wired as
+`"numeric"` (20-01/09/10/16 correctly left without one, as content-only). Real worked-example +
+reasoning-check content seeded for all 16 lessons (12 fresh inserts via `seed-chapter20-lessons.ts`,
+4 manual content-only inserts via `seed-chapter20-manual.ts` for 20-01/09/10/16 — confirmed via a
+direct DB query beforehand that all 16 lessons were fresh video-only with zero completions, so no
+completions-guard exception was needed this time). New tests: `tests/chapter20-grouped-
+statistics.test.ts` — dedicated tests only (no shared `checkFamily` harness, since all 4 families
+are mixed-`AnswerField`): same-seed reproducibility, `validateParams` property tests, per-template
+independent-recomputation tests, `boundaryParams` validity tests. One test-diversity flake found and
+softened: an assertion requiring all 4 `askFor` values to appear across 100 random seeds failed
+because HF-MAT-C-20-03's own lesson-specific weighting makes `middelvaerdi` rare (~1,8% per draw,
+~16% chance of missing it in 100 draws) — relaxed to `seenAskFor.size >= 3`, the same
+soft-diversity-check convention used elsewhere in this session.
+
+**Verified**: tsc clean, lint clean (2 pre-existing, unrelated `.tmp/` errors), 980/980 unit tests,
+clean build, full `test:e2e:isolated` — **91/91 passed, zero flakes** (16.2 min). Full suite run once
+for this entire 16-lesson batch. Coverage: platform 205/287 functionally ready (up from 193/287),
+220/287 approved family, 234/287 lesson-context.
+
+Next: chapter 21 (Kombinatorik), then the remaining chapters (22-24), per the standing
+curriculum-development directive — continuing to benchmark `capability-index.ts --search` at each
+new chapter's start. The histogram/sumkurve rendering-widget gap remains documented and deferred,
+alongside chapter 19's bar-chart/box-plot gap, for the same reason: text-based presentation has so
+far preserved the real interpretive skill without blocking on new rendering infrastructure.

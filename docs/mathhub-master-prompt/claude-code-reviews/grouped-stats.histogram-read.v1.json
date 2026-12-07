@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "familyId": "grouped-stats.histogram-read.v1",
+  "generatorVersion": "grouped-stats-histogram-read-v1",
+  "contentHash": "9a881d89f0a08ec7281984782b2b49ef147bf2a5b40d3e5d6ddf20d09e314def",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": ["HF-MAT-C-20-08"],
+  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
+  "reviewer": { "kind": "claude_code_session", "model": "claude-sonnet-5" },
+  "findings": [
+    { "criterion": "manuskript-sammenhæng", "severity": "ok", "note": "Reproducerer manuskriptets eget histogram (10%,40%,30%,20% ved [0;10[,[10;20[,[20;30[,[30;40[) som boundaryParams, inklusive dets egne 'de to første'/'de to sidste intervaller'-spørgsmål (begge =50%)." },
+    { "criterion": "notation", "severity": "ok", "note": "Alle frekvenser er hele procenttal; ingen afrundingstegn nødvendige." },
+    { "criterion": "dansk sprogkvalitet", "severity": "ok", "note": "Klar dansk i alle kontrollerede eksempler." },
+    { "criterion": "hint-kvalitet", "severity": "ok", "note": "Hvert askFor-gren har sit eget relevante hint." },
+    {
+      "criterion": "generel pædagogisk værdi",
+      "severity": "ok",
+      "note": "Platformen har ingen histogram-renderingwidget endnu (samme dokumenterede gap som kapitel 19's boksplot-familier) — tabellen (interval:frekvens) vises som tekst i stedet for en tegnet figur, men øver den samme aflæsnings-/beregningsfærdighed. validateParams kræver en ENTYDIG højeste blok (ingen uafgjort) for 'hvilket interval er højest'-skabelonen."
+    }
+  ],
+  "mathVerificationSnapshot": { "passed": true, "samplesChecked": 84, "hasIndependentReferenceCheck": true, "boundaryCasesChecked": 3, "mathVerificationStatus": "verified" },
+  "verdict": "approve",
+  "summary": "Ren familie uden fund, der krævede rettelse.",
+  "knownLimitations": ["Ingen histogram-renderingwidget — intervaltabellen vises som tekst, ikke en tegnet figur."],
+  "reviewedAt": "2026-12-07T06:00:00.000Z"
+}

@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "familyId": "grouped-stats.sumkurve-interpolate.v1",
+  "generatorVersion": "grouped-stats-sumkurve-interpolate-v1",
+  "contentHash": "90f221ca5dca0c940658ddacc9fa7f588e7c85e8bc51a478dfa9af24b71ba62f",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": ["HF-MAT-C-20-11", "HF-MAT-C-20-12", "HF-MAT-C-20-13", "HF-MAT-C-20-14", "HF-MAT-C-20-15"],
+  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
+  "reviewer": { "kind": "claude_code_session", "model": "claude-sonnet-5" },
+  "findings": [
+    { "criterion": "manuskript-sammenhæng", "severity": "ok", "note": "Reproducerer alle fem lektioners egne taleksempler som boundaryParams: medianen (≈18 via punkterne (10,10%)-(20,60%)), Q1=160 (via 150-190cm-kurven), samt egne 'andel ved værdi'/'andel mellem to værdier'-stiliserede eksempler." },
+    {
+      "criterion": "notation",
+      "severity": "ok",
+      "note": "Et syntaksfund rettet FØR denne review (fanget af tsc, ikke af denne gennemlæsning): den oprindelige 'fraktil'-forklaringsstreng manglede en lukkeparentes om et indlejret formatNumberDa-kald. Rettet ved at udtrække hver delberegning (fraction/step/result) til sin egen navngivne variabel, hvilket samtidig gjorde koden mere læsbar.",
+      "status": "fixed_during_review"
+    },
+    { "criterion": "dansk sprogkvalitet", "severity": "ok", "note": "Klar dansk i alle kontrollerede eksempler." },
+    { "criterion": "hint-kvalitet", "severity": "ok", "note": "Hvert askFor-gren har sit eget relevante hint, der peger på den rigtige akse at starte ved (y-aksen for fraktiler, x-aksen for andele)." },
+    {
+      "criterion": "generel pædagogisk værdi",
+      "severity": "ok",
+      "note": "referenceCheck bruger bevidst den MODSATTE retning af den samme lineære sammenhæng (tilbage-substitution) som sin uafhængige kontrol — ikke et andet kald til percentileToValue/valueToPercentile. Alle tre skabeloners targetværdier genereres STRENGT inde i et linjestykke (aldrig præcis på et kendt punkt), så øvelsen altid kræver ægte interpolation, ikke blot en opslagning. Platformen har ingen sumkurve-renderingwidget endnu — kurvens punkter vises som tekst, samme dokumenterede gap som søsterfamilierne i dette og forrige kapitel."
+    }
+  ],
+  "mathVerificationSnapshot": { "passed": true, "samplesChecked": 409, "hasIndependentReferenceCheck": true, "boundaryCasesChecked": 4, "mathVerificationStatus": "verified" },
+  "verdict": "approve",
+  "summary": "Et syntaksfund (manglende parentes), rettet før denne review — ingen fejl i selve interpolationslogikken, verificeret via tilbage-substitution i begge retninger.",
+  "knownLimitations": ["Ingen sumkurve-renderingwidget — kurvens punkter vises som tekst, ikke en tegnet graf."],
+  "reviewedAt": "2026-12-07T06:00:00.000Z"
+}

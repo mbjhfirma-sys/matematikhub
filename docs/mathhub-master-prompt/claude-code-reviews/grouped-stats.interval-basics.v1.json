@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "familyId": "grouped-stats.interval-basics.v1",
+  "generatorVersion": "grouped-stats-interval-basics-v1",
+  "contentHash": "b7bf93991e846cb005737bed506e1072b6c25f2733f3fdcdee0faad0c2f9fd68",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": ["HF-MAT-C-20-02", "HF-MAT-C-20-06"],
+  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
+  "reviewer": { "kind": "claude_code_session", "model": "claude-sonnet-5" },
+  "findings": [
+    { "criterion": "manuskript-sammenhæng", "severity": "ok", "note": "Reproducerer manuskriptets egen venstrelukket/højreåben-konvention direkte, inklusive dens eget navngivne grænsetilfælde (værdien 20 hører til [20;30[, ikke [10;20[) som boundaryParams." },
+    { "criterion": "notation", "severity": "ok", "note": "Alle resultater (bredde, midtpunkt) er eksakte eller halve tal; ingen tilnærmelsestegn nødvendige." },
+    { "criterion": "dansk sprogkvalitet", "severity": "ok", "note": "Klar dansk i alle kontrollerede eksempler." },
+    { "criterion": "hint-kvalitet", "severity": "ok", "note": "Hvert askFor-gren har sit eget relevante hint." },
+    {
+      "criterion": "generel pædagogisk værdi",
+      "severity": "ok",
+      "note": "'hvilket-interval'-skabelonen genererer bevidst ALDRIG en værdi præcis på en grænse ved tilfældig generation (det ville være tvetydigt at verificere automatisk) — det navngivne grænsetilfælde dækkes i stedet eksplicit af boundaryParams, samme præcedens som flere tidligere kapitlers grænsesager."
+    }
+  ],
+  "mathVerificationSnapshot": { "passed": true, "samplesChecked": 166, "hasIndependentReferenceCheck": true, "boundaryCasesChecked": 4, "mathVerificationStatus": "verified" },
+  "verdict": "approve",
+  "summary": "Ren familie uden fund, der krævede rettelse.",
+  "knownLimitations": [],
+  "reviewedAt": "2026-12-07T06:00:00.000Z"
+}
