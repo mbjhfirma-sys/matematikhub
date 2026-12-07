@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "familyId": "probability.complement-rule.v1",
+  "generatorVersion": "probability-complement-rule-v1",
+  "contentHash": "64e26dc68a6fbe3fbdd9cc84d97cc3fe24a50d02db31e8b1fcb543abfa08d4f2",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": ["HF-MAT-C-22-12"],
+  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
+  "reviewer": { "kind": "claude_code_session", "model": "claude-sonnet-5" },
+  "findings": [
+    { "criterion": "manuskript-sammenhæng", "severity": "ok", "note": "Direkte-grenen (terning, vejr, kort, spil, lykkehjul) og 'mindst-én'-grenen (mindst én krone i n kast) matcher manuskriptets egne eksempler, inklusive dets 'prøv selv'-vejr-opgave som boundaryParams." },
+    { "criterion": "dansk sprogkvalitet", "severity": "ok", "note": "'Mindst-én'-forklaringen navngiver eksplicit det modsatte ('INGEN af forsøgene lykkes') før den udregner, hvilket matcher manuskriptets egen pædagogiske rækkefølge." },
+    { "criterion": "notation", "severity": "ok", "note": "P(ikke A) = 1 − P(A)-notationen er konsekvent i direkte-grenen; potensnotationen (1−p)^n i mindst-én-grenen matcher manuskriptets egen." },
+    { "criterion": "hint-kvalitet", "severity": "ok", "note": "To separate hints, hver tilpasset den aktuelle gren (direkte subtraktion vs. find-ingen-succes-først)." },
+    { "criterion": "dansk decimal-notation", "severity": "blocking", "note": "Flere steder i buildPromptDa og buildExplanationDa (begge grene) interpolerede rå decimaltal uden formatNumberDa() — fundet via verifyFamilyMathematics' textQuality-check.", "status": "fixed_during_review" }
+  ],
+  "mathVerificationSnapshot": { "passed": true, "samplesChecked": 84, "hasIndependentReferenceCheck": true, "boundaryCasesChecked": 3, "mathVerificationStatus": "verified" },
+  "verdict": "approve",
+  "summary": "Én blokerende fejl (manglende dansk komma-formatering på flere steder i både direkte- og mindst-én-grenen) fundet og rettet. referenceCheck-oraklen bruger en reelt anderledes mekanisme (repeated multiplication i en loop for mindst-én-grenen, percent-enheds-aritmetik for direkte-grenen) end buildAnswerKey's eget **-operator. Re-verificeret: passed:true, 0 issues.",
+  "knownLimitations": [],
+  "reviewedAt": "2026-12-07T17:24:17.000Z"
+}

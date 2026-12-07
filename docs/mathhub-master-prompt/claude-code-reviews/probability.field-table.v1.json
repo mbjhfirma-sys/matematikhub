@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "familyId": "probability.field-table.v1",
+  "generatorVersion": "probability-field-table-v1",
+  "contentHash": "06aea6b4be90285a4c849804d6cc5ce481c10ed9a3c9f0ee463fe285f6f4cf9e",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": ["HF-MAT-C-22-05", "HF-MAT-C-22-06"],
+  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
+  "reviewer": { "kind": "claude_code_session", "model": "claude-sonnet-5" },
+  "findings": [
+    { "criterion": "manuskript-sammenhæng", "severity": "ok", "note": "Lykkehjul med 'dele ud af 10'-sandsynligheder matcher manuskriptets egne 5/3/2-ud-af-10-eksempler for både 22-05 (sandsynlighedsfelt, direkte aflæsning) og 22-06 (sandsynlighedstabeller, forening af gensidigt udelukkende udfald)." },
+    { "criterion": "dansk sprogkvalitet", "severity": "ok", "note": "Forklaringen for foreningsspørgsmålet understreger eksplicit 'kan ikke indtræffe samtidig (hjulet stopper kun på én farve)', hvilket korrekt begrunder additionen uden at eleven skal gætte hvorfor." },
+    { "criterion": "notation", "severity": "ok", "note": "Tabellen vises som 'navn: sandsynlighed'-par, konsistent med manuskriptets egen tabelform." },
+    { "criterion": "hint-kvalitet", "severity": "ok", "note": "Separate hints for de to opgavetyper (aflæsning vs. addition), der korrekt advarer mod at gange i stedet for at lægge sammen ved foreningsspørgsmål." },
+    { "criterion": "dansk decimal-notation", "severity": "blocking", "note": "buildPromptDa's tabelrækker og buildExplanationDa's enkelt-sandsynlighed/forenings-grene interpolerede oprindeligt rå decimaltal (punktum) uden formatNumberDa() — fundet via verifyFamilyMathematics' textQuality-check.", "status": "fixed_during_review" }
+  ],
+  "mathVerificationSnapshot": { "passed": true, "samplesChecked": 166, "hasIndependentReferenceCheck": true, "boundaryCasesChecked": 4, "mathVerificationStatus": "verified" },
+  "verdict": "approve",
+  "summary": "Én blokerende fejl (manglende dansk komma-formatering i tre steder: buildPromptDa's rows og buildExplanationDa's enkelt- og forenings-grene) fundet og rettet ved at omslutte alle interpolerede sandsynlighedsværdier med formatNumberDa(). Re-verificeret: passed:true, 0 issues.",
+  "knownLimitations": [],
+  "reviewedAt": "2026-12-07T17:24:17.000Z"
+}

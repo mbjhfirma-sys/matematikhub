@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-07T16:33:31.570Z",
+  "generatedAt": "2026-12-07T17:47:03.631Z",
   "notCoveredByThisReport": [
     "Danish text/notation quality (requires human or Claude-Code-review reading of the actual prompts/explanations)",
     "Whether the real interactive visual is genuinely pedagogically appropriate, not just present (requires an actual browser check)",
@@ -5460,18 +5460,21 @@
       "hovedemneNr": 22,
       "hovedemne": "Sandsynlighedsregning",
       "underemne": "Hvad er sandsynlighed?",
-      "hasLessonContext": false,
-      "compatibleFamilyIds": [],
-      "approvedFamilyId": null,
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "probability.favorable-outcomes.v1"
+      ],
+      "approvedFamilyId": "probability.favorable-outcomes.v1",
       "hasMisconceptionHook": false,
       "hasDynamicWidgetWired": false,
       "pipelineStage": "published",
       "blockTypesPresent": [
         "interactive_exercise",
+        "knowledge_check",
         "video"
       ],
       "hasWorkedExample": true,
-      "hasReasoningCheck": false,
+      "hasReasoningCheck": true,
       "studentCompletionCount": 0
     },
     {
@@ -5479,17 +5482,21 @@
       "hovedemneNr": 22,
       "hovedemne": "Sandsynlighedsregning",
       "underemne": "Tilfældige eksperimenter",
-      "hasLessonContext": false,
-      "compatibleFamilyIds": [],
-      "approvedFamilyId": null,
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "probability.outcome-space.v1"
+      ],
+      "approvedFamilyId": "probability.outcome-space.v1",
       "hasMisconceptionHook": false,
       "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
-        "video"
+        "knowledge_check",
+        "video",
+        "worked_example"
       ],
-      "hasWorkedExample": false,
-      "hasReasoningCheck": false,
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
       "studentCompletionCount": 0
     },
     {
@@ -5497,17 +5504,21 @@
       "hovedemneNr": 22,
       "hovedemne": "Sandsynlighedsregning",
       "underemne": "Udfald og udfaldsrum",
-      "hasLessonContext": false,
-      "compatibleFamilyIds": [],
-      "approvedFamilyId": null,
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "probability.outcome-space.v1"
+      ],
+      "approvedFamilyId": "probability.outcome-space.v1",
       "hasMisconceptionHook": false,
-      "hasDynamicWidgetWired": false,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
-        "video"
+        "knowledge_check",
+        "video",
+        "worked_example"
       ],
-      "hasWorkedExample": false,
-      "hasReasoningCheck": false,
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
       "studentCompletionCount": 0
     },
     {
@@ -5515,17 +5526,21 @@
       "hovedemneNr": 22,
       "hovedemne": "Sandsynlighedsregning",
       "underemne": "Hændelser",
-      "hasLessonContext": false,
-      "compatibleFamilyIds": [],
-      "approvedFamilyId": null,
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "probability.favorable-outcomes.v1"
+      ],
+      "approvedFamilyId": "probability.favorable-outcomes.v1",
       "hasMisconceptionHook": false,
-      "hasDynamicWidgetWired": false,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
-        "video"
+        "knowledge_check",
+        "video",
+        "worked_example"
       ],
-      "hasWorkedExample": false,
-      "hasReasoningCheck": false,
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
       "studentCompletionCount": 0
     },
     {
@@ -5533,17 +5548,21 @@
       "hovedemneNr": 22,
       "hovedemne": "Sandsynlighedsregning",
       "underemne": "Sandsynlighedsfelt",
-      "hasLessonContext": false,
-      "compatibleFamilyIds": [],
-      "approvedFamilyId": null,
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "probability.field-table.v1"
+      ],
+      "approvedFamilyId": "probability.field-table.v1",
       "hasMisconceptionHook": false,
-      "hasDynamicWidgetWired": false,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
-        "video"
+        "knowledge_check",
+        "video",
+        "worked_example"
       ],
-      "hasWorkedExample": false,
-      "hasReasoningCheck": false,
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
       "studentCompletionCount": 0
     },
     {
@@ -5551,17 +5570,21 @@
       "hovedemneNr": 22,
       "hovedemne": "Sandsynlighedsregning",
       "underemne": "Sandsynlighedstabeller",
-      "hasLessonContext": false,
-      "compatibleFamilyIds": [],
-      "approvedFamilyId": null,
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "probability.field-table.v1"
+      ],
+      "approvedFamilyId": "probability.field-table.v1",
       "hasMisconceptionHook": false,
-      "hasDynamicWidgetWired": false,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
-        "video"
+        "knowledge_check",
+        "video",
+        "worked_example"
       ],
-      "hasWorkedExample": false,
-      "hasReasoningCheck": false,
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
       "studentCompletionCount": 0
     },
     {
@@ -5569,17 +5592,21 @@
       "hovedemneNr": 22,
       "hovedemne": "Sandsynlighedsregning",
       "underemne": "Beregning af en manglende sandsynlighed",
-      "hasLessonContext": false,
-      "compatibleFamilyIds": [],
-      "approvedFamilyId": null,
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "probability.missing-probability.v1"
+      ],
+      "approvedFamilyId": "probability.missing-probability.v1",
       "hasMisconceptionHook": false,
-      "hasDynamicWidgetWired": false,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
-        "video"
+        "knowledge_check",
+        "video",
+        "worked_example"
       ],
-      "hasWorkedExample": false,
-      "hasReasoningCheck": false,
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
       "studentCompletionCount": 0
     },
     {
@@ -5587,17 +5614,21 @@
       "hovedemneNr": 22,
       "hovedemne": "Sandsynlighedsregning",
       "underemne": "Symmetrisk sandsynlighedsfelt",
-      "hasLessonContext": false,
-      "compatibleFamilyIds": [],
-      "approvedFamilyId": null,
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "probability.symmetric-field.v1"
+      ],
+      "approvedFamilyId": "probability.symmetric-field.v1",
       "hasMisconceptionHook": false,
-      "hasDynamicWidgetWired": false,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
-        "video"
+        "knowledge_check",
+        "video",
+        "worked_example"
       ],
-      "hasWorkedExample": false,
-      "hasReasoningCheck": false,
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
       "studentCompletionCount": 0
     },
     {
@@ -5605,17 +5636,21 @@
       "hovedemneNr": 22,
       "hovedemne": "Sandsynlighedsregning",
       "underemne": "Gunstige og mulige udfald",
-      "hasLessonContext": false,
-      "compatibleFamilyIds": [],
-      "approvedFamilyId": null,
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "probability.favorable-outcomes.v1"
+      ],
+      "approvedFamilyId": "probability.favorable-outcomes.v1",
       "hasMisconceptionHook": false,
-      "hasDynamicWidgetWired": false,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
-        "video"
+        "knowledge_check",
+        "video",
+        "worked_example"
       ],
-      "hasWorkedExample": false,
-      "hasReasoningCheck": false,
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
       "studentCompletionCount": 0
     },
     {
@@ -5623,18 +5658,22 @@
       "hovedemneNr": 22,
       "hovedemne": "Sandsynlighedsregning",
       "underemne": "Teoretisk og frekventiel sandsynlighed",
-      "hasLessonContext": false,
-      "compatibleFamilyIds": [],
-      "approvedFamilyId": null,
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "probability.favorable-outcomes.v1"
+      ],
+      "approvedFamilyId": "probability.favorable-outcomes.v1",
       "hasMisconceptionHook": false,
       "hasDynamicWidgetWired": false,
       "pipelineStage": "published",
       "blockTypesPresent": [
         "interactive_exercise",
-        "video"
+        "knowledge_check",
+        "video",
+        "worked_example"
       ],
-      "hasWorkedExample": false,
-      "hasReasoningCheck": false,
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
       "studentCompletionCount": 2
     },
     {
@@ -5642,17 +5681,21 @@
       "hovedemneNr": 22,
       "hovedemne": "Sandsynlighedsregning",
       "underemne": "Sandsynligheden for enten det ene eller det andet udfald",
-      "hasLessonContext": false,
-      "compatibleFamilyIds": [],
-      "approvedFamilyId": null,
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "probability.addition-rule.v1"
+      ],
+      "approvedFamilyId": "probability.addition-rule.v1",
       "hasMisconceptionHook": false,
-      "hasDynamicWidgetWired": false,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
-        "video"
+        "knowledge_check",
+        "video",
+        "worked_example"
       ],
-      "hasWorkedExample": false,
-      "hasReasoningCheck": false,
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
       "studentCompletionCount": 0
     },
     {
@@ -5660,17 +5703,21 @@
       "hovedemneNr": 22,
       "hovedemne": "Sandsynlighedsregning",
       "underemne": "Den modsatte hændelse",
-      "hasLessonContext": false,
-      "compatibleFamilyIds": [],
-      "approvedFamilyId": null,
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "probability.complement-rule.v1"
+      ],
+      "approvedFamilyId": "probability.complement-rule.v1",
       "hasMisconceptionHook": false,
-      "hasDynamicWidgetWired": false,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
-        "video"
+        "knowledge_check",
+        "video",
+        "worked_example"
       ],
-      "hasWorkedExample": false,
-      "hasReasoningCheck": false,
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
       "studentCompletionCount": 0
     },
     {
@@ -5678,17 +5725,21 @@
       "hovedemneNr": 22,
       "hovedemne": "Sandsynlighedsregning",
       "underemne": "Sandsynligheden for både det ene og det andet udfald",
-      "hasLessonContext": false,
-      "compatibleFamilyIds": [],
-      "approvedFamilyId": null,
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "probability.independent-multiplication.v1"
+      ],
+      "approvedFamilyId": "probability.independent-multiplication.v1",
       "hasMisconceptionHook": false,
-      "hasDynamicWidgetWired": false,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
-        "video"
+        "knowledge_check",
+        "video",
+        "worked_example"
       ],
-      "hasWorkedExample": false,
-      "hasReasoningCheck": false,
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
       "studentCompletionCount": 0
     },
     {
@@ -5696,17 +5747,21 @@
       "hovedemneNr": 22,
       "hovedemne": "Sandsynlighedsregning",
       "underemne": "Gentagne tilfældige forsøg",
-      "hasLessonContext": false,
-      "compatibleFamilyIds": [],
-      "approvedFamilyId": null,
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "probability.repeated-trials.v1"
+      ],
+      "approvedFamilyId": "probability.repeated-trials.v1",
       "hasMisconceptionHook": false,
-      "hasDynamicWidgetWired": false,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
-        "video"
+        "knowledge_check",
+        "video",
+        "worked_example"
       ],
-      "hasWorkedExample": false,
-      "hasReasoningCheck": false,
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
       "studentCompletionCount": 0
     },
     {
@@ -5714,17 +5769,21 @@
       "hovedemneNr": 22,
       "hovedemne": "Sandsynlighedsregning",
       "underemne": "Udfaldstabeller og sandsynlighedstræer",
-      "hasLessonContext": false,
-      "compatibleFamilyIds": [],
-      "approvedFamilyId": null,
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "probability.tree-diagram.v1"
+      ],
+      "approvedFamilyId": "probability.tree-diagram.v1",
       "hasMisconceptionHook": false,
-      "hasDynamicWidgetWired": false,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
-        "video"
+        "knowledge_check",
+        "video",
+        "worked_example"
       ],
-      "hasWorkedExample": false,
-      "hasReasoningCheck": false,
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
       "studentCompletionCount": 0
     },
     {
@@ -5732,17 +5791,21 @@
       "hovedemneNr": 22,
       "hovedemne": "Sandsynlighedsregning",
       "underemne": "Kombinatorik i sandsynlighedsregning",
-      "hasLessonContext": false,
-      "compatibleFamilyIds": [],
-      "approvedFamilyId": null,
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "probability.combinatorial-counting.v1"
+      ],
+      "approvedFamilyId": "probability.combinatorial-counting.v1",
       "hasMisconceptionHook": false,
-      "hasDynamicWidgetWired": false,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
-        "video"
+        "knowledge_check",
+        "video",
+        "worked_example"
       ],
-      "hasWorkedExample": false,
-      "hasReasoningCheck": false,
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
       "studentCompletionCount": 0
     },
     {
@@ -5750,17 +5813,21 @@
       "hovedemneNr": 22,
       "hovedemne": "Sandsynlighedsregning",
       "underemne": "Gennemsnitlig gevinst i et spil",
-      "hasLessonContext": false,
-      "compatibleFamilyIds": [],
-      "approvedFamilyId": null,
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "probability.expected-value.v1"
+      ],
+      "approvedFamilyId": "probability.expected-value.v1",
       "hasMisconceptionHook": false,
-      "hasDynamicWidgetWired": false,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
-        "video"
+        "knowledge_check",
+        "video",
+        "worked_example"
       ],
-      "hasWorkedExample": false,
-      "hasReasoningCheck": false,
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
       "studentCompletionCount": 0
     },
     {

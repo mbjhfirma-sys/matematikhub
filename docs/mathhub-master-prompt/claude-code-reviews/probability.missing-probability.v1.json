@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "familyId": "probability.missing-probability.v1",
+  "generatorVersion": "probability-missing-probability-v1",
+  "contentHash": "c7373ceaec1dadd4576617feae74f79d5eaec46e0d3f3563932e3e5ccddf18e2",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": ["HF-MAT-C-22-07"],
+  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
+  "reviewer": { "kind": "claude_code_session", "model": "claude-sonnet-5" },
+  "findings": [
+    { "criterion": "manuskript-sammenhæng", "severity": "ok", "note": "De tre boundaryParams (45/25/?, 15/20/35/?, 60/20/?) er direkte fra manuskriptets egne eksempler, inklusive dets 'prøv selv'-opgave." },
+    { "criterion": "dansk sprogkvalitet", "severity": "ok", "note": "Begge enheds-grene (procent vs. decimal) er sprogligt klare og konsistente med, hvilken enhed opgaven selv er stillet i — matcher manuskriptets eksplicitte 'bland ikke enhederne'-pointe." },
+    { "criterion": "notation", "severity": "ok", "note": "Procent-grenen bruger '%'-tegnet konsekvent gennem både prompt og forklaring; decimal-grenen bruger rene tal uden '%'." },
+    { "criterion": "hint-kvalitet", "severity": "ok", "note": "To separate hints, hver tilpasset den aktuelle enhed (procent-sum fra 100%, eller decimal-sum fra 1)." },
+    { "criterion": "matematisk korrekthed", "severity": "blocking", "note": "Den oprindelige referenceCheck-oracle (percentUnitComplement) returnerede altid decimal-enheds-værdier uanset asPercent-flaget, mens buildAnswerKey returnerede procent-enheds-værdier når asPercent=true — en reel enheds-mismatch, der gav falske 'mismatch'-rapporter for ca. halvdelen af de genererede instanser. Rettet ved at lade percentUnitComplement selv grene på asPercent og returnere matchende enhed, samt udvide tolerancen til 0.5 for procent-enheden.", "status": "fixed_during_review" },
+    { "criterion": "dansk decimal-notation", "severity": "blocking", "note": "buildPromptDa's decimal-gren (knownPercents[i]/100) og buildExplanationDa's decimal-gren (flere steder) interpolerede rå decimaltal uden formatNumberDa() — fundet via verifyFamilyMathematics' textQuality-check.", "status": "fixed_during_review" }
+  ],
+  "mathVerificationSnapshot": { "passed": true, "samplesChecked": 84, "hasIndependentReferenceCheck": true, "boundaryCasesChecked": 3, "mathVerificationStatus": "verified" },
+  "verdict": "approve",
+  "summary": "To blokerende fejl fundet og rettet: (1) en reel enheds-mismatch i referenceCheck-oraklen mellem procent- og decimal-enhed, og (2) manglende dansk komma-formatering på flere decimaltal i prompt og forklaring. Begge rettet; re-verificeret med 0 mismatches over 200 stikprøver og passed:true fra den deterministiske gate.",
+  "knownLimitations": [],
+  "reviewedAt": "2026-12-07T17:24:17.000Z"
+}

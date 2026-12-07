@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "familyId": "probability.combinatorial-counting.v1",
+  "generatorVersion": "probability-combinatorial-counting-v1",
+  "contentHash": "ae3189ae08d923a5da0b5faaa887d44099b85873a1620eee87cf790e7d524bdf",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": ["HF-MAT-C-22-16"],
+  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
+  "reviewer": { "kind": "claude_code_session", "model": "claude-sonnet-5" },
+  "findings": [
+    { "criterion": "manuskript-sammenhæng", "severity": "ok", "note": "Pose med røde/blå kugler, træk 2 uden tilbagelægning, matcher manuskriptets egne 3-røde/3-blå-eksempel og dets tre varianter (to ens farve, en-af-hver, to ens farve-begge), inklusive boundaryParams der gengiver manuskriptets egne 0.2/0.6/0.4-svar." },
+    { "criterion": "dansk sprogkvalitet", "severity": "ok", "note": "Forklaringen for 'to-ens-farve-begge' kalder eksplicit de to typer par 'disjunkte' og navngiver additionsprincippet, matchende manuskriptets eget ræsonnement." },
+    { "criterion": "notation", "severity": "ok", "note": "K(n,r)-notationen for kombinationer genbruges direkte fra kapitel 21's kombinatorik-modul, samme notation som i probability.repeated-trials.v1 — konsistent tværs af kapitel 22's familier." },
+    { "criterion": "hint-kvalitet", "severity": "ok", "note": "Separat hint for 'en-af-hver', der eksplicit nævner multiplikationsprincippet for de gunstige par versus kombinationsformlen for de mulige — den nøjagtige skelnen, opgaven kræver." },
+    { "criterion": "matematisk korrekthed", "severity": "ok", "note": "referenceCheck bruger en betinget-sandsynligheds-kæde (P(først)·P(anden|først), multiplicerer trinvist som posen skrumper) — en genuint anderledes udledning end buildAnswerKey's egen kombinations-ratio-tilgang (K(gunstige,2)/K(total,2))." },
+    { "criterion": "dansk decimal-notation", "severity": "blocking", "note": "buildExplanationDa interpolerede flere rå favorable/possible-ratioer uden formatNumberDa() — fundet via verifyFamilyMathematics' textQuality-check.", "status": "fixed_during_review" }
+  ],
+  "mathVerificationSnapshot": { "passed": true, "samplesChecked": 84, "hasIndependentReferenceCheck": true, "boundaryCasesChecked": 3, "mathVerificationStatus": "verified" },
+  "verdict": "approve",
+  "summary": "Én blokerende fejl (manglende dansk komma-formatering i buildExplanationDa's sandsynlighedsratioer) fundet og rettet. combinations()-genbruget fra kapitel 21 er direkte den tværkapitel-bro, kurrikulumproduktionsdirektivet bad om. Re-verificeret: passed:true, 0 issues.",
+  "knownLimitations": [],
+  "reviewedAt": "2026-12-07T17:24:17.000Z"
+}

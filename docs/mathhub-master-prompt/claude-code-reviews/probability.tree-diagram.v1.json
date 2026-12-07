@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "familyId": "probability.tree-diagram.v1",
+  "generatorVersion": "probability-tree-diagram-v1",
+  "contentHash": "162e2bcb097196cc1983f0093b752bc8253770186fc9da12ca1f2d922c22cdd6",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": ["HF-MAT-C-22-15"],
+  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
+  "reviewer": { "kind": "claude_code_session", "model": "claude-sonnet-5" },
+  "findings": [
+    { "criterion": "manuskript-sammenhæng", "severity": "ok", "note": "Et to-trins uafhængigt forsøg med ULIGE per-trin-sandsynligheder (0.5, 0.4, 0.3, 0.6, 0.7) matcher manuskriptets eget 0.7/0.3-lykkehjul-eksempel, inklusive dets eksplicitte pointe at man ikke bare kan tælle 2 af 4 blade, når bladene ikke er lige sandsynlige." },
+    { "criterion": "dansk sprogkvalitet", "severity": "ok", "note": "'En-af-hver'-forklaringen navngiver begge de to forskellige veje separat (med deres egen multiplikation) før den lægger dem sammen, matchende manuskriptets egen fremstilling af sandsynlighedstræer." },
+    { "criterion": "notation", "severity": "ok", "note": "'Gang langs en vej' og 'læg flere veje sammen' er konsekvent sprogbrug matchende lektionens egne to centrale regler." },
+    { "criterion": "hint-kvalitet", "severity": "ok", "note": "To separate hints, hver tilpasset den aktuelle gren (gang langs én bestemt vej vs. find begge veje og læg sammen)." },
+    { "criterion": "dansk decimal-notation", "severity": "blocking", "note": "Flere steder i både buildPromptDa og buildExplanationDa interpolerede rå roundTo4-decimaltal uden formatNumberDa() — fundet via verifyFamilyMathematics' textQuality-check.", "status": "fixed_during_review" }
+  ],
+  "mathVerificationSnapshot": { "passed": true, "samplesChecked": 84, "hasIndependentReferenceCheck": true, "boundaryCasesChecked": 3, "mathVerificationStatus": "verified" },
+  "verdict": "approve",
+  "summary": "Én blokerende fejl (manglende dansk komma-formatering på flere steder) fundet og rettet. referenceCheck-oraklen bygger alle 4 blade af træet som en explicit data-struktur og filtrerer/summerer — en reelt anderledes mekanisme end buildAnswerKey's direkte aritmetiske formel. Re-verificeret: passed:true, 0 issues.",
+  "knownLimitations": [],
+  "reviewedAt": "2026-12-07T17:24:17.000Z"
+}

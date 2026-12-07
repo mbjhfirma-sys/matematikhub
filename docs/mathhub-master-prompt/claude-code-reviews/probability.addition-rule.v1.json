@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "familyId": "probability.addition-rule.v1",
+  "generatorVersion": "probability-addition-rule-v1",
+  "contentHash": "6ccc442b6cb515d7fcbe7dffc9d4af275010cb8930c3ec50d83475631ff6c622",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": ["HF-MAT-C-22-11"],
+  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
+  "reviewer": { "kind": "claude_code_session", "model": "claude-sonnet-5" },
+  "findings": [
+    { "criterion": "manuskript-sammenhæng", "severity": "ok", "note": "Disjoint-lykkehjul-scenariet og terning-hændelses-scenariet (med det bevidste overlap ved 'lige' og 'større end fire' i sekseren) matcher manuskriptets eget eksempel og dets advarsel mod dobbelttælling direkte." },
+    { "criterion": "dansk sprogkvalitet", "severity": "ok", "note": "Når betingelserne overlapper, siger forklaringen eksplicit 'kan IKKE blot lægge |A| og |B| sammen' og navngiver det fælles udfald — matcher manuskriptets egen pædagogiske pointe." },
+    { "criterion": "notation", "severity": "ok", "note": "Mængdenotation ({2,4,6} osv.) og P(A eller B)-notation bruges konsekvent i begge scenarier." },
+    { "criterion": "hint-kvalitet", "severity": "ok", "note": "Hintet for terning-scenariet fortæller eleven at skrive A og B op separat og tjekke for overlap, før man lægger sammen — det nøjagtige trin, der forhindrer fejlen." },
+    { "criterion": "dansk decimal-notation", "severity": "blocking", "note": "buildPromptDa (partsA/10, partsB/10) og flere steder i buildExplanationDa interpolerede rå decimaltal uden formatNumberDa() — fundet via verifyFamilyMathematics' textQuality-check.", "status": "fixed_during_review" }
+  ],
+  "mathVerificationSnapshot": { "passed": true, "samplesChecked": 84, "hasIndependentReferenceCheck": true, "boundaryCasesChecked": 3, "mathVerificationStatus": "verified" },
+  "verdict": "approve",
+  "summary": "Én blokerende fejl (manglende dansk komma-formatering på flere steder i prompt og forklaring) fundet og rettet. En tidligere falsk 'MISMATCH'-rapport fra et ad-hoc testscript (der tjekkede et ikke-eksisterende rc.passed-felt i stedet for det rigtige rc.ok) blev identificeret som en testscript-fejl, ikke en familiefejl — familien var allerede matematisk korrekt. Re-verificeret: passed:true, 0 issues.",
+  "knownLimitations": [],
+  "reviewedAt": "2026-12-07T17:24:17.000Z"
+}

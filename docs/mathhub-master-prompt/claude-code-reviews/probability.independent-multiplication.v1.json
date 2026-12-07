@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "familyId": "probability.independent-multiplication.v1",
+  "generatorVersion": "probability-independent-multiplication-v1",
+  "contentHash": "88b7181473c174fa25cb6f395e2968341657f46aeb2881734475c644c443d405",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": ["HF-MAT-C-22-13"],
+  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
+  "reviewer": { "kind": "claude_code_session", "model": "claude-sonnet-5" },
+  "findings": [
+    { "criterion": "manuskript-sammenhæng", "severity": "ok", "note": "Rød/blå-terningescenariet matcher manuskriptets eget to-terninger-eksempel, inklusive boundaryParams for 1/6·1/6=1/36 og 1/2·1/3=1/6." },
+    { "criterion": "dansk sprogkvalitet", "severity": "ok", "note": "Forklaringen gengiver hver terning's egen sandsynlighed separat før den ganger, og nævner eksplicit at uafhængighed er forudsætningen for multiplikationen." },
+    { "criterion": "notation", "severity": "ok", "note": "'OG'-formuleringen i prompten og multiplikationsnotationen i forklaringen er konsistent og matcher manuskriptets egen fremstilling." },
+    { "criterion": "hint-kvalitet", "severity": "ok", "note": "Hintet nævner eksplicit forudsætningen om uafhængighed, ikke bare 'gang dem sammen'." },
+    { "criterion": "dansk decimal-notation", "severity": "blocking", "note": "buildExplanationDa interpolerede flere roundTo4-afrundede decimaltal uden formatNumberDa() — fundet via verifyFamilyMathematics' textQuality-check.", "status": "fixed_during_review" }
+  ],
+  "mathVerificationSnapshot": { "passed": true, "samplesChecked": 83, "hasIndependentReferenceCheck": true, "boundaryCasesChecked": 2, "mathVerificationStatus": "verified" },
+  "verdict": "approve",
+  "summary": "Én blokerende fejl (manglende dansk komma-formatering i buildExplanationDa) fundet og rettet. referenceCheck-oraklen bygger en fuld 36-celle tabel-enumeration (matchende manuskriptets egen 6x6-tabel-forklaring) som en reelt anderledes mekanisme end buildAnswerKey's direkte multiplikation. Re-verificeret: passed:true, 0 issues.",
+  "knownLimitations": [],
+  "reviewedAt": "2026-12-07T17:24:17.000Z"
+}

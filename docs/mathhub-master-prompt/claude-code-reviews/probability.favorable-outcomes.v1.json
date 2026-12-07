@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "familyId": "probability.favorable-outcomes.v1",
+  "generatorVersion": "probability-favorable-outcomes-v1",
+  "contentHash": "98160bdd5b5db8ab676972cdd005a596bd6b6abdac9816fe9f6a1f9b29d3d7fa",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": ["HF-MAT-C-22-04", "HF-MAT-C-22-09"],
+  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
+  "reviewer": { "kind": "claude_code_session", "model": "claude-sonnet-5" },
+  "findings": [
+    { "criterion": "manuskript-sammenhæng", "severity": "ok", "note": "22-04 er korrekt begrænset til terning-scenariet (den lektions egen afgrænsning via SCENARIO_POOL_BY_LESSON), og 22-09 udvider til kugler/kort, matchende den lektions egen bredere P(A)=gunstige/mulige-formel." },
+    { "criterion": "dansk sprogkvalitet", "severity": "ok", "note": "Klar dansk i alle tre scenariegrene; 'lige sandsynlige' bruges konsekvent til at understrege forudsætningen for formlen." },
+    { "criterion": "notation", "severity": "ok", "note": "P(A) = gunstige/mulige-notationen er ens tværs af alle tre scenarier, og procentomregningen er tydeligt markeret som 'cirka' (afrundet)." },
+    { "criterion": "hint-kvalitet", "severity": "ok", "note": "Hintet nævner eksplicit forudsætningen 'kun når grundudfaldene er lige sandsynlige', hvilket er den pointe lektionerne selv lægger vægt på." },
+    { "criterion": "dansk decimal-notation", "severity": "blocking", "note": "buildExplanationDa interpolerede oprindeligt rå JS-decimaltal (punktum i stedet for komma, fx 'P(A) = 3/6 = 0.5') i stedet for at bruge formatNumberDa() — fundet af den reelle verifyFamilyMathematics-gate (textQuality-fejl) under denne sessions chapter-22-arbejde.", "status": "fixed_during_review" }
+  ],
+  "mathVerificationSnapshot": { "passed": true, "samplesChecked": 166, "hasIndependentReferenceCheck": true, "boundaryCasesChecked": 4, "mathVerificationStatus": "verified" },
+  "verdict": "approve",
+  "summary": "Én blokerende fejl (manglende dansk komma-formatering i buildExplanationDa's sandsynligheds- og procent-interpolationer) fundet via den deterministiske math-verification-gate og rettet i denne review ved at omslutte begge værdier med formatNumberDa(). Re-verificeret: passed:true, 0 issues.",
+  "knownLimitations": [],
+  "reviewedAt": "2026-12-07T17:24:17.000Z"
+}

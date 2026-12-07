@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "familyId": "probability.expected-value.v1",
+  "generatorVersion": "probability-expected-value-v1",
+  "contentHash": "d2db79c41f8672a9e954cc22ac542c39660625c369dbab36907a5387e8f02c14",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": ["HF-MAT-C-22-17"],
+  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
+  "reviewer": { "kind": "claude_code_session", "model": "claude-sonnet-5" },
+  "findings": [
+    { "criterion": "manuskript-sammenhæng", "severity": "ok", "note": "3-4-udfalds spil med indsats, udbetalinger og 'dele ud af 10'-sandsynligheder matcher manuskriptets eget 0/10/20 kr-eksempel (indsats 5 kr, sandsynligheder 0.5/0.4/0.1, forventet nettogevinst 1 kr), inklusive dets egen 'prøv selv'-variant med indsats 0 (forventet UDBETALING) som boundaryParams." },
+    { "criterion": "dansk sprogkvalitet", "severity": "ok", "note": "Forklaringen finder først nettogevinsten pr. udfald (udbetaling minus indsats), FØR den ganger med sandsynligheden — samme rækkefølge som manuskriptets egen udledning." },
+    { "criterion": "notation", "severity": "ok", "note": "Σ-notationen i manuskriptets egen formel gengives i prosaform ('gang hver nettogevinst med dens sandsynlighed og læg produkterne sammen'), passende for en elev der endnu ikke har set sumtegn." },
+    { "criterion": "hint-kvalitet", "severity": "ok", "note": "Hintet giver den fulde to-trins metode (find nettogevinst, så gang med sandsynlighed, så læg sammen) uden selv at afsløre tallene." },
+    { "criterion": "matematisk korrekthed", "severity": "ok", "note": "referenceCheck beregner den forventede UDBETALING og trækker indsatsen fra ÉN gang til sidst, mens buildAnswerKey trækker indsatsen fra INDE i hvert led før summering — algebraisk identisk, men en genuint anderledes beregningsorden, som matcher manuskriptets eget 'kan vi kontrollere på en anden måde?'-mellemtrin." },
+    { "criterion": "dansk decimal-notation", "severity": "blocking", "note": "buildPromptDa (parts[i]/10) og buildExplanationDa (terms og products) interpolerede rå decimaltal uden formatNumberDa() — fundet via verifyFamilyMathematics' textQuality-check.", "status": "fixed_during_review" }
+  ],
+  "mathVerificationSnapshot": { "passed": true, "samplesChecked": 83, "hasIndependentReferenceCheck": true, "boundaryCasesChecked": 2, "mathVerificationStatus": "verified" },
+  "verdict": "approve",
+  "summary": "Én blokerende fejl (manglende dansk komma-formatering i prompt og forklaring) fundet og rettet. boundaryParams blev undervejs udvidet fra 1 til 2 instanser (den oprindelige manglede manuskriptets egen indsats-0-variant), opfyldende den etablerede >=2-konvention. Re-verificeret: passed:true, 0 issues.",
+  "knownLimitations": [],
+  "reviewedAt": "2026-12-07T17:24:17.000Z"
+}

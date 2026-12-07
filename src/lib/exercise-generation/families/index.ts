@@ -159,6 +159,18 @@ import { combinatoricsPermutationVsCombinationFamily } from "./combinatorics-per
 import { combinatoricsCombinationFormulaFamily } from "./combinatorics-combination-formula";
 import { combinatoricsPascalsTriangleFamily } from "./combinatorics-pascals-triangle";
 import { combinatoricsMixedWordProblemsFamily } from "./combinatorics-mixed-word-problems";
+import { probabilityOutcomeSpaceFamily } from "./probability-outcome-space";
+import { probabilityFavorableOutcomesFamily } from "./probability-favorable-outcomes";
+import { probabilityFieldTableFamily } from "./probability-field-table";
+import { probabilityMissingProbabilityFamily } from "./probability-missing-probability";
+import { probabilitySymmetricFieldFamily } from "./probability-symmetric-field";
+import { probabilityAdditionRuleFamily } from "./probability-addition-rule";
+import { probabilityComplementRuleFamily } from "./probability-complement-rule";
+import { probabilityIndependentMultiplicationFamily } from "./probability-independent-multiplication";
+import { probabilityRepeatedTrialsFamily } from "./probability-repeated-trials";
+import { probabilityTreeDiagramFamily } from "./probability-tree-diagram";
+import { probabilityCombinatorialCountingFamily } from "./probability-combinatorial-counting";
+import { probabilityExpectedValueFamily } from "./probability-expected-value";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- heterogeneous over each family's own TParams/TAnswerKey, same necessity as registry.ts's own map.
 const ALL_FAMILIES: ExerciseFamilyDefinition<any, any>[] = [
@@ -338,6 +350,18 @@ const ALL_FAMILIES: ExerciseFamilyDefinition<any, any>[] = [
   combinatoricsCombinationFormulaFamily,
   combinatoricsPascalsTriangleFamily,
   combinatoricsMixedWordProblemsFamily,
+  probabilityOutcomeSpaceFamily,
+  probabilityFavorableOutcomesFamily,
+  probabilityFieldTableFamily,
+  probabilityMissingProbabilityFamily,
+  probabilitySymmetricFieldFamily,
+  probabilityAdditionRuleFamily,
+  probabilityComplementRuleFamily,
+  probabilityIndependentMultiplicationFamily,
+  probabilityRepeatedTrialsFamily,
+  probabilityTreeDiagramFamily,
+  probabilityCombinatorialCountingFamily,
+  probabilityExpectedValueFamily,
 ];
 
 /** Side-effect import point — every registered family is wired in here,

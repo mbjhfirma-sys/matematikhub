@@ -6104,3 +6104,114 @@ directive's own stated intent. Then chapters 23-24. After 24, the directive's ow
 resolve remaining functional-curriculum gaps, including the still-undocumented histogram/sumkurve/
 box-plot rendering-widget gap from chapters 19-20. Math B/A content remains explicitly out of scope
 until those manuscripts exist.
+
+## Chapter 22 (Sandsynlighedsregning) complete — 17/17 context, 17/17 approved family, 16/17
+## functionally ready
+
+12 new families, consolidating 14 computational lessons as the directive's own "consolidate where
+mathematically appropriate" instruction asked for: `.outcome-space.v1` (22-03, |U| across 6
+scenarios including the manuscript's own two-coins-ordered-vs-count-heads registration contrast),
+`.favorable-outcomes.v1` (22-04's die-only scope widened to 22-09's die/balls/cards via a
+per-lesson scenario pool — 2 lessons, 1 family), `.field-table.v1` (22-05's sandsynlighedsfelt and
+22-06's sandsynlighedstabeller are the SAME lykkehjul-style skill — read a probability, sum a
+disjoint subset — 2 lessons, 1 family), `.missing-probability.v1` (22-07, the 1-minus-sum
+equation, in both percent and decimal units), `.symmetric-field.v1` (22-08, p=1/n), a SECOND
+`.favorable-outcomes.v1` consumer at 22-09, `.addition-rule.v1` (22-11, with the manuscript's own
+disjoint-vs-overlapping-hændelser contrast), `.complement-rule.v1` (22-12, P(ikke A)=1−P(A), plus
+its "mindst én" application), `.independent-multiplication.v1` (22-13), `.repeated-trials.v1`
+(22-14, directly reusing `combinations()` from chapter 21's shared `src/lib/math/
+combinatorics.ts` — exactly the cross-chapter reuse bridge the directive asked for),
+`.tree-diagram.v1` (22-15, deliberately using UNEQUAL per-branch probabilities so counting leaves
+alone is never sufficient), `.combinatorial-counting.v1` (22-16, also reusing `combinations()`),
+`.expected-value.v1` (22-17, net-gain-weighted sum). Every family's `referenceCheck` uses a
+genuinely different derivation than its own `buildAnswerKey` — closed-form vs. enumeration,
+percent-unit vs. decimal-unit arithmetic, binary search for p where n·p=1 vs. direct 1/n division,
+inclusion-exclusion vs. direct union-enumeration, 36-cell table-enumeration vs. direct
+multiplication, recursive peel-off-front vs. `reduce`, brute-force 2^n binary-sequence enumeration
+vs. the closed-form binomial formula, explicit leaf-data-structure enumeration vs. direct formula,
+conditional-probability-chain vs. combinations-ratio, and expected-payout-minus-fee vs.
+per-outcome net-gain-times-probability sum.
+
+**A repo-wide text-formatting convention (documented since chapter 19, in `src/lib/math/
+format-da.ts`'s own JSDoc) was overlooked across ALL 12 new families on first pass, then caught by
+the real `verifyFamilyMathematics` gate, not by the custom pre-check script written for this
+chapter**: every non-integer decimal interpolated into `promptDa`/`explanationDa`/`hintsDa` text
+must be rounded, then passed through `formatNumberDa()` (dot → comma, hyphen-minus → proper Unicode
+minus) before string interpolation — never interpolated as a raw JS number. 11 of 12 families
+(`outcome-space.v1` only uses integers, so it was unaffected) had at least one raw, un-commafied
+decimal in their generated text; `dump-review-input.ts`'s `mathVerificationSnapshot.passed:false`
+with `stage:"textQuality"` findings caught every instance. Fixed file-by-file (import
+`formatNumberDa`, wrap every interpolated probability/decimal/percent value), re-verified to
+`passed:true, 0 issues` for all 12 before writing any review JSON. Documented here as the reusable
+lesson for future chapters: a custom math-sanity script that only checks numeric equality (as
+written early in this chapter, and useful for catching the real unit-mismatch bug below) can never
+catch this class of bug — only the real gate, via `dump-review-input.ts`, checks text quality.
+
+**A genuine unit-mismatch bug, found by the CUSTOM pre-check script (not the gate) and fixed
+before any review was written**: `missing-probability.v1`'s initial `referenceCheck` oracle
+(`percentUnitComplement`) always returned a decimal-unit value regardless of the family's own
+`asPercent` flag, while `buildAnswerKey` returned a percent-unit value when `asPercent=true` —
+producing a real mismatch on roughly half of all generated instances. Fixed by branching the
+oracle on `asPercent` and widening its tolerance to match percent-unit arithmetic (0.5 instead of
+0.005). Re-verified at 0/200 mismatches across all 12 families before the text-formatting pass
+above.
+
+**A false-alarm "mismatch" report, traced to the test SCRIPT itself, not the family**: an early
+300-sample check against `addition-rule.v1` flagged every single sample as a mismatch; the cause
+was the check script itself reading a nonexistent `rc.passed` field instead of `verifyByRecomputation`'s
+real `rc.ok` field. Re-run with the correct field: 0/300 bad — the family's math was correct the
+whole time.
+
+**Two legacy-content discoveries, confirmed by direct DB reads before planning any insert (never
+assumed), matching the "legacy content, no new family" precedent chapters 19/21 established**:
+HF-MAT-C-22-01 ("Hvad er sandsynlighed?") already carries 10 published legacy blocks (video, a
+`titleDa:"Løst eksempel"` block `coverage-report.ts`'s own `hasWorkedExample` check already
+treats as satisfying a worked example, "Udforsk", "Guidet øvelse", 6×"Selvstændig opgave"), all
+0 completions — needed only the missing `knowledge_check` ("Forstå hvorfor"), via the same
+`seedReasoningOnly()` path chapter 21 established for its own 21-01. HF-MAT-C-22-10 ("Teoretisk og
+frekventiel sandsynlighed") has a bespoke `probability_task` component (3 blocks: video, "Udforsk:
+10 møntkast" with 2 REAL student completions, "Prøv selv: 80 forsøg" with 0) — neither block counts
+as a worked example, so this lesson needed the FULL worked_example+reasoning_check pair, added
+ADDITIVELY alongside the existing, untouched, completed block. Because the generic
+`checkFreshLesson`/`seedFull` guard refuses whenever ANY completion exists on ANY of a lesson's
+existing blocks (even one this insert never touches), `seed-chapter22-manual.ts` defines a third,
+narrower function (`seedFullWithCompletionsExemption`) that checks only for a pre-existing
+worked_example/"Forstå hvorfor" (to avoid a duplicate), documented inline as the same
+completions-guard exemption precedent used for HF-MAT-C-17-07/19-11. Re-confirmed via a direct DB
+read after seeding: the 2 real completions on "Udforsk: 10 møntkast" are untouched.
+
+All 12 families reviewed/approved and applied to production. 14 lessons' widgets wired as
+`"numeric"` (22-01/02/10 correctly left without one, as content-only/legacy). Real worked-example +
+reasoning-check content seeded for all 17 lessons: 14 fresh inserts via
+`seed-chapter22-lessons.ts`, 3 manual inserts via `seed-chapter22-manual.ts` (22-01's
+reasoning-only insert onto its existing legacy content, 22-02's full pair on a clean video-only
+lesson, 22-10's full pair added additively alongside its existing completed legacy content). New
+tests: `tests/chapter22-probability.test.ts` — dedicated per-family tests (every one of the 12
+families has union-typed or scenario-branching params): same-seed reproducibility, `validateParams`
+property tests, per-family independent-recomputation tests written fresh in the test file itself
+(deliberately not reusing each family's own `referenceCheck`, a third verification layer),
+`boundaryParams` validity tests across all 12. 2 lint warnings found during milestone verification
+and cleaned up directly (an unused `ASK_FOR_VALUES`-derived `AskFor` type alias in 3 families, an
+unused `randInt` import in 1) — confirmed via a fresh `dump-review-input.ts` run that neither
+cleanup changed any family's content hash (dead-code removal only, no output change), so none of
+the 12 already-applied approvals needed re-review.
+
+Coverage confirms the expected outcome, not a shortfall: 16/17 functionally ready is the 14 new
+computational lessons PLUS 22-01 (legacy content + new reasoning check) PLUS 22-10 (legacy content
++ new worked example/reasoning check, additive); 22-02 remains content-only (worked example +
+reasoning check, but no interactive practice block of its own), genuinely not functionally ready —
+same documented pattern as chapters 20/21's own content-only lessons, not a bug.
+
+**Verified**: tsc clean, lint clean (same pre-existing, unrelated `.tmp/` scratch-file errors noted
+in prior chapters — `.tmp/` is gitignored and never committed), 1038/1038 unit tests (1000 prior +
+38 new), clean build, full `test:e2e:isolated` — **91/91 passed, zero flakes** (15.7 min). Full
+suite run once for this entire 17-lesson batch, per the standing risk-tiered-verification
+directive. Coverage: platform 231/287 functionally ready (up from 215/287), 249/287 approved
+family (up from 232/287), 263/287 lesson-context (up from 246/287).
+
+Next: chapters 23-24 (Matematiske metoder og eksamensforberedelse, 16 lessons; Supplerende stof, 8
+lessons) — currently 0/16 and 0/8 on every dimension, so these will need their own manuscript read
+and content/lesson-context plan from scratch, same as every prior chapter. After 24, the
+directive's own next phase: resolve remaining functional-curriculum gaps, including the
+still-undocumented histogram/sumkurve/box-plot rendering-widget gap from chapters 19-20. Math B/A
+content remains explicitly out of scope until those manuscripts exist.

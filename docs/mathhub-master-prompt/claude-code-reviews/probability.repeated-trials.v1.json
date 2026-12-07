@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "familyId": "probability.repeated-trials.v1",
+  "generatorVersion": "probability-repeated-trials-v1",
+  "contentHash": "cb2125ff60cfbc299839f27416828c6f64f24d203ad18ca3ce3455553c9f60ca",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": ["HF-MAT-C-22-14"],
+  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
+  "reviewer": { "kind": "claude_code_session", "model": "claude-sonnet-5" },
+  "findings": [
+    { "criterion": "manuskript-sammenhæng", "severity": "ok", "note": "'Bestemt rækkefølge'-grenen (krone-plat-krone) og 'præcis k succeser'-grenen (præcis to kroner, K(3,2)=3 ordnede rækkefølger) matcher manuskriptets egne eksempler direkte, inklusive dets lykkehjul-variant (0.4/0.6) som boundaryParams." },
+    { "criterion": "dansk sprogkvalitet", "severity": "ok", "note": "Forklaringen for 'præcis k'-grenen navngiver eksplicit K(n,k) som antal rækkefølger, FØR den ganger med sandsynligheden for én rækkefølge — den rækkefølge af ræsonnement manuskriptet selv bruger." },
+    { "criterion": "notation", "severity": "ok", "note": "K(n,k)-notationen for kombinationer genbruges direkte fra kapitel 21's kombinatorik-modul, konsistent notation tværs af kapitlerne." },
+    { "criterion": "hint-kvalitet", "severity": "ok", "note": "To separate hints, hver tilpasset den aktuelle gren (direkte multiplikation vs. kombinationsformel-først)." },
+    { "criterion": "matematisk korrekthed", "severity": "ok", "note": "referenceCheck bruger for 'bestemt-rækkefølge' en rekursiv peel-off-front-udledning (anderledes end buildAnswerKey's reduce), og for 'præcis-k' en brute-force 2^n binær-sekvens-enumeration (anderledes end buildAnswerKey's lukkede combinations(n,k)·p^k·(1−p)^(n−k)-formel) — begge genuint uafhængige mekanismer." },
+    { "criterion": "dansk decimal-notation", "severity": "blocking", "note": "buildExplanationDa interpolerede flere rå decimaltal (faktorer, produkt, p, perSequenceProbability, total) uden formatNumberDa() — fundet via verifyFamilyMathematics' textQuality-check.", "status": "fixed_during_review" }
+  ],
+  "mathVerificationSnapshot": { "passed": true, "samplesChecked": 84, "hasIndependentReferenceCheck": true, "boundaryCasesChecked": 3, "mathVerificationStatus": "verified" },
+  "verdict": "approve",
+  "summary": "Én blokerende fejl (manglende dansk komma-formatering på flere steder i buildExplanationDa) fundet og rettet. combinations()-genbruget fra kapitel 21's delte combinatorics-modul er netop den tværkapitel-bro, kurrikulumproduktionsdirektivet bad om. Re-verificeret: passed:true, 0 issues.",
+  "knownLimitations": [],
+  "reviewedAt": "2026-12-07T17:24:17.000Z"
+}

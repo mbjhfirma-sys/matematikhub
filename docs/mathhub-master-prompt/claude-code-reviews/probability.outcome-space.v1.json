@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "familyId": "probability.outcome-space.v1",
+  "generatorVersion": "probability-outcome-space-v1",
+  "contentHash": "4f1540879548702d347aebaf50721e57747704612b39fc2d62720bc5e96a30c5",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": ["HF-MAT-C-22-03"],
+  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
+  "reviewer": { "kind": "claude_code_session", "model": "claude-sonnet-5" },
+  "findings": [
+    { "criterion": "manuskript-sammenhæng", "severity": "ok", "note": "De seks scenarier (terning, mønt, to mønter ordnet, to mønter talt som antal kroner, posefarver, to terninger summeret) dækker manuskriptets egne eksempler direkte, inklusive dets centrale pointe at samme fysiske forsøg (to møntkast) giver forskellige U afhængigt af registreringsmetoden." },
+    { "criterion": "dansk sprogkvalitet", "severity": "ok", "note": "Klar, korrekt dansk; 'two-coins-count-heads'-forklaringen eksplicit siger 'selvom det fysiske forsøg er det samme... giver en anden registrering et andet udfaldsrum', hvilket matcher manuskriptets egen advarsel." },
+    { "criterion": "notation", "severity": "ok", "note": "U-notationen og mængdeskrivning med krøllede paranteser ({1,2,3,4,5,6} osv.) følger manuskriptets egen notation konsekvent." },
+    { "criterion": "hint-kvalitet", "severity": "ok", "note": "Dedikerede hints for de to tricky scenarier (antal-kroner, posefarver) adskilt fra det generelle 'skriv alle udfald op'-hint, så eleven ledes mod den rigtige skelnen i stedet for bare at få svaret." },
+    { "criterion": "matematisk korrekthed", "severity": "ok", "note": "referenceCheck bruger reel enumeration/dedup (fx et Set af summer for to terninger) som en reelt anderledes mekanisme end buildAnswerKey's lukkede-form optælling (12-2+1)." }
+  ],
+  "mathVerificationSnapshot": { "passed": true, "samplesChecked": 85, "hasIndependentReferenceCheck": true, "boundaryCasesChecked": 4, "mathVerificationStatus": "verified" },
+  "verdict": "approve",
+  "summary": "Ingen fejl fundet. Alle heltalsværdier i teksterne, ingen decimaltal, så den danske komma-regel er ikke relevant for denne familie.",
+  "knownLimitations": [],
+  "reviewedAt": "2026-12-07T17:24:17.000Z"
+}
