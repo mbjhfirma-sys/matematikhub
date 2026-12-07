@@ -5,6 +5,43 @@ else in `docs/mathhub-master-prompt/` is historical detail — reuse it, don't r
 don't trust its headline numbers over this file or `MATHHUB_IMPLEMENTATION_LEDGER.md`'s own
 latest entries, which are the two living documents updated every session.
 
+## Right now — read this part first
+
+Last verified: **2026-12-07**. Chapters 01–22 are complete (see the per-chapter table below for
+exact numbers; the long narrative below this point, through "Earlier, per a prior...", is the
+**2026-12-06 and earlier** history — it stops at chapter 13 and was NOT rewritten this session;
+trust the ledger's own tail (chapter entries 14 through 22, then chapter 23's own entry) over it).
+
+**Chapter 23 (Matematiske metoder og eksamensforberedelse) is BEGUN, not yet milestone-complete —
+do this first, before chapter 24 or anything else:**
+1. Run `npm run build` and `npm run test:e2e:isolated` — neither has been run since chapter 23's
+   families/content landed (only `tsc --noEmit`, `lint`, and `npm test` — 1046/1046 — were
+   confirmed).
+2. Re-run `node --env-file=.env --import tsx tools/curriculum-pipeline/coverage-report.ts` and
+   confirm chapter 23 shows 16/16 context, 16/16 approved family (14 lessons reuse an existing
+   family via `compatibleFamilyIds`, 2 — HF-MAT-C-23-14/15 — have their own new family), and
+   **2/16** functionally ready (only 23-14/15 have a wired practice widget; the other 14 are
+   content-only by design — see the ledger's chapter-23 entry for why).
+3. Once confirmed, write the "Chapter 23 complete" ledger entry (replacing/following the current
+   "BEGUN, not yet milestone-verified" one) with the real numbers from step 2 and the full
+   verification line, matching every prior chapter's own closing paragraph format.
+4. Then start chapter 24 (Supplerende stof, 8 lessons, currently 0/8 on every dimension) —
+   manuscript not yet read. Read it from `tools/data/hf-matematik-c-287.json` directly, same
+   process as every prior chapter: DB-state check → capability-index search for reuse → lesson
+   contexts → families (reuse first) → review/approve → seed → widget-wire → test file →
+   milestone verify → coverage regen → ledger entry → commit/push.
+5. After 24: the standing directive's own next phase — resolve remaining functional-curriculum
+   gaps platform-wide, including the still-undocumented histogram/sumkurve/box-plot
+   rendering-widget gap flagged since chapters 19–20's own ledger entries. Math B/A content stays
+   explicitly out of scope until those manuscripts exist.
+
+Everything below "## What this is" is the **2026-12-06** snapshot (chapters 01–13 only) and has
+not been updated for chapters 14–23 — read `docs/mathhub-master-prompt/MATHHUB_IMPLEMENTATION_LEDGER.md`'s
+own tail (search `## Chapter 1[4-9]`, `## Chapter 2[0-3]`) for everything since, until a future
+session rewrites this file's body to match.
+
+---
+
 Last verified: **2026-12-06**. This session (commits `74f5f9a`..`HEAD`, all pushed under the
 standing `CLAUDE.md` commit/push authorization added this session): Priority G batches 5–6;
 chapter 10 lesson-context authorship (18/18) with 2 family-reuse extensions; 2 new approved

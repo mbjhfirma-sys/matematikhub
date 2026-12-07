@@ -6215,3 +6215,80 @@ and content/lesson-context plan from scratch, same as every prior chapter. After
 directive's own next phase: resolve remaining functional-curriculum gaps, including the
 still-undocumented histogram/sumkurve/box-plot rendering-widget gap from chapters 19-20. Math B/A
 content remains explicitly out of scope until those manuscripts exist.
+
+## Chapter 23 (Matematiske metoder og eksamensforberedelse) BEGUN, not yet milestone-verified —
+## 16/16 context, 16/16 functionally seeded, 2 new families
+
+Chapter 23's own manuscript (16 lessons) is qualitatively different from every prior chapter:
+mostly exam/study-skill and methodology content (symbol literacy, formula-collection lookup,
+problem-solving process, proof vs. example, investigative math, modelling-process reflection,
+CAS/spreadsheet tool usage, write-up structure, delprøve 1/2 exam-format rules, oral-exam
+structure, instruction-verb vocabulary, common-error spotting, cross-disciplinary application) —
+not new computational ground. Per the directive's own "reuse before building" instruction, 14 of
+the 16 lessons' actual mathematical substance already belongs to an existing, approved family from
+an earlier chapter (confirmed by matching each lesson's worked examples against the real family
+list, not assumed): `function-notation.evaluate.v1` (23-01), `right-triangle.compute-
+hypotenuse.v1` (23-02, 23-11), `linear-equation.word-problem.v1` (23-03, 23-07),
+`similar-triangles.scale-perimeter-area.v1` (23-04, 23-06), `algebra-expand.distribute.v1`
+(23-05), `logarithm.solve-exponential-equation.v1` (23-08), `regression.linear-fit.v1` (23-09,
+23-12), `percentage-change.apply-factor.v1` (23-10, 23-16), `right-triangle.compute-
+hypotenuse.v1` (23-11, listed again — delprøve-1 worked example reuses the same Pythagoras
+skill), `linear-function.two-point-formula-proof.v1` (23-13), and
+`percentage-change.apply-factor.v1`/`exponential-function.evaluate.v1` together (23-16, which
+needs BOTH to contrast an engangsændring against a gentaget procentvis ændring). These 14 lessons
+got `compatibleFamilyIds` pointing at the reused family (so `coverage-report.ts`'s
+`approvedFamilyId` resolves immediately, since the borrowed family is already approved) plus real,
+manuscript-grounded worked_example + reasoning_check content via `seed-chapter23-manual.ts` — but
+deliberately NO `dynamic-widget-kinds.ts` entry, since wiring a DIFFERENT lesson's practice widget
+onto these would be practicing a tangential skill, not the lesson's own actual point (symbol
+literacy, proof-vs-example, process reflection, etc. are not well captured by re-running someone
+else's numeric generator) — so these 14 stay content-only/not-"functionally-ready" by the strict
+metric, same honest pattern as 18-01/02, 19-01/11, 21-01/02/10, 22-01/02/10.
+
+Two lessons genuinely warranted a brand-new, reusable family, because no existing family covers
+their skill: **HF-MAT-C-23-14** (`methods.instruction-verb-classification.v1` — given a varied
+linear function and one of 7 instruction verbs from the manuscript's own list
+[beregn/aflæs/forklar/begrund/undersøg/udled/bevis], classify which documentation TYPE the verb
+requires — a `CategoricalField`, following the same precedent as `triangle-trig.choose-
+function.v1`) and **HF-MAT-C-23-15** (`methods.spot-the-error.v1` — 5 scenario templates
+reproducing the manuscript's own 5 worked fejl-eksempler verbatim in `boundaryParams`: double
+negative (5−(−3)), equation-balance (3x+4=19), percent growth (200 kr. +10%), function notation
+(f(x)=2x+1, f(3)), Pythagoras leg-vs-hypotenuse (hyp=5, leg=3) — a `DecimalField`, asking for the
+CORRECT rectified result, never the flawed one shown). Both families' `referenceCheck` uses a
+derivation genuinely different from `buildAnswerKey`'s own (a word-family-prefix switch vs. the
+direct per-case `VERB_CASES` lookup; a second algebraic form per scenario, e.g. `(b+a)` instead of
+`(a+b)`, or `√((hyp−leg)(hyp+leg))` instead of `√(hyp²−leg²)`). One real bug caught during review
+and fixed before approval: `instruction-verb-classification.v1`'s `buildPromptDa` interpolated
+`f(x) = ${a}x + ${b}` with no sign-handling for a negative `b` (rendered `"f(x) = 3x + -2"`); fixed
+to the same `lineLabel`-style `+`/`−` convention already used throughout
+`linear-function-monotonicity.ts` and its siblings. Both families verified via
+`dump-review-input.ts` (`passed:true`, 0 issues), reviewed/approved, applied to production; both
+lessons' widgets wired as `"numeric"`; a dedicated `tests/chapter23-methods.test.ts` added (8
+tests: same-seed reproducibility, `validateParams` property tests, independent-recomputation tests
+across all scenarios, a `boundaryParams`-matches-the-manuscript's-own-numbers test) — 8/8 passing.
+
+All 16 lessons seeded with real content (`seed-chapter23-manual.ts` for the 14 content-only
+lessons, `seed-chapter23-lessons.ts`'s `runFreshLessonSeedBatch` for the 2 new-family lessons) —
+confirmed via a direct DB read before AND after seeding (all 16 were genuinely video-only, 0
+completions, before this work; all 16 now carry 3 blocks: video + "Løst eksempel" +
+"Forstå hvorfor", still 0 completions).
+
+**Not yet done for this chapter — the milestone verification is INCOMPLETE, do this next**:
+`npm run build` and `npm run test:e2e:isolated` have not been run since this work landed (only
+`tsc --noEmit`, `lint` on touched source files, and `npm test` — 1046/1046 — have been confirmed
+so far); `tools/curriculum-pipeline/coverage-report.ts` has not been regenerated since before this
+chapter's work, so the real, current per-chapter numbers (expected: chapter 23 at 16/16 context,
+16/16 approved family via the reuse-or-own-family compatibleFamilyIds path, 2/16 functionally
+ready [23-14, 23-15 only]) are not yet confirmed from the tool itself, only reasoned through by
+hand above. Do this before claiming the chapter done, then write the final "Chapter 23 complete"
+entry (replacing/following this one) with the tool's own real numbers and the full verification
+line, matching every prior chapter's own closing paragraph. Already committed and pushed as-is
+(commit `4d22ede`) at the user's explicit request to land safely before a context/token limit, not
+because the chapter was actually finished to the usual milestone bar — the next session (or the
+rest of this one) should treat the 4 bullet points above as the very first thing to do, before
+starting chapter 24.
+
+Next after that: chapter 24 (Supplerende stof, 8 lessons) — currently 0/8 on every dimension, not
+yet read. After 24: resolve remaining functional-curriculum gaps, including the still-undocumented
+histogram/sumkurve/box-plot rendering-widget gap from chapters 19-20. Math B/A content remains
+explicitly out of scope until those manuscripts exist.
