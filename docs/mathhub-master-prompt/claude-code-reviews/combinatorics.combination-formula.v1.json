@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "familyId": "combinatorics.combination-formula.v1",
+  "generatorVersion": "combinatorics-combination-formula-v1",
+  "contentHash": "0accbee2adeb85e20cb5ae45bbbfcd98a11605a14821ca2f60dbe06050847c6b",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": ["HF-MAT-C-21-08", "HF-MAT-C-21-09"],
+  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
+  "reviewer": { "kind": "claude_code_session", "model": "claude-sonnet-5" },
+  "findings": [
+    { "criterion": "manuskript-sammenhæng", "severity": "ok", "note": "Reproducerer manuskriptets egne taleksempler direkte som boundaryParams (21-09: K(6,3)=20; 21-08/21-10: K(5,2)=10) samt begge randtilfælde (K(n,n)=1, K(n,0)=1)." },
+    { "criterion": "matematisk korrekthed", "severity": "ok", "note": "referenceCheck bruger Pascals additionsregel rekursivt (K(n,r)=K(n−1,r−1)+K(n−1,r)) — en reelt anderledes udledning end den delte combinations()-funktions multiplikative genvej." },
+    { "criterion": "randtilfælde-håndtering", "severity": "ok", "note": "validateParams afviser IKKE r=0 eller r=n (lektionen om lektionen om 'ikke undgå gatets egne grænsetilfælde', jf. kapitel 18/19's egne fund) — begge er eksplicit dækket af manuskriptet selv (K(6,6)=1, K(6,0)=1)." },
+    { "criterion": "pædagogisk konsolidering", "severity": "ok", "note": "Én familie dækker begge lektioner via et lektionsvægtet n-interval (21-08: n=3-6, systematisk optælling stadig overskuelig; 21-09: n=5-12, den generelle formel) — samme skalerbare 'reuse candidate'-mønster som tidligere kapitler." },
+    { "criterion": "dansk sprogkvalitet", "severity": "ok", "note": "Forklaringen viser forkortningen af fakulteterne eksplicit (tælleren som et produkt af r faktorer, divideret med r!), som matcher manuskriptets egen 'forkort fakulteterne'-metode." },
+    { "criterion": "notation", "severity": "ok", "note": "K(n,r)-notationen bruges konsekvent, og formlen K(n,r)=n!/(r!·(n−r)!) staves ens i prompt, forklaring og hint." },
+    { "criterion": "hint-kvalitet", "severity": "ok", "note": "Separat hint for randtilfælde (r=0/r=n, altid 1) og den generelle formelanvendelse." }
+  ],
+  "mathVerificationSnapshot": { "passed": true, "samplesChecked": 166, "hasIndependentReferenceCheck": true, "boundaryCasesChecked": 4, "mathVerificationStatus": "verified" },
+  "verdict": "approve",
+  "summary": "Ingen fejl fundet. Konsolideret familie (2 lektioner, lektionsvægtet n-interval) bestod på første forsøg.",
+  "knownLimitations": [],
+  "reviewedAt": "2026-12-07T16:00:00.000Z"
+}

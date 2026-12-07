@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "familyId": "combinatorics.counting-principles.v1",
+  "generatorVersion": "combinatorics-counting-principles-v1",
+  "contentHash": "7b27f65a9853877601f6a79f58452586d5539e000ee02025e58965d3e8f8da66",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": ["HF-MAT-C-21-03", "HF-MAT-C-21-04", "HF-MAT-C-21-05"],
+  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
+  "reviewer": { "kind": "claude_code_session", "model": "claude-sonnet-5" },
+  "findings": [
+    { "criterion": "manuskript-sammenhæng", "severity": "ok", "note": "Reproducerer alle tre lektioners egne taleksempler direkte som boundaryParams (21-03: 4+3=7; 21-04: 3·4=12 og 3·4·2=24; 21-05: 3·2+2·4=14)." },
+    { "criterion": "matematisk korrekthed", "severity": "ok", "note": "referenceCheck for multiplikation/combined bruger produkt-via-gentagen-addition (ingen * operator overhovedet) — en reelt anderledes mekanisme end buildAnswerKey's egen reduce((a,b)=>a*b)." },
+    { "criterion": "pædagogisk konsolidering", "severity": "ok", "note": "Én familie dækker tre lektioner via et askFor, der er FULDT bestemt af catalogueCode (ikke vægtet) — hver lektion tester netop sin egen, adskilte færdighed, ikke en blanding." },
+    { "criterion": "dansk sprogkvalitet", "severity": "ok", "note": "Klar dansk gennemgående; 'combined'-grenens forklaring viser eksplicit begge trin (gang inden i hver gren, læg grenene sammen), som matcher manuskriptets egen pointe om regningsarternes hierarki." },
+    { "criterion": "notation", "severity": "ok", "note": "Ingen formel notation indført i denne familie (additions-/multiplikationsprincippet vises som ren tekst/talregning, jf. manuskriptets egen stil) — intet at kontrollere ud over konsekvent brug af '+' og '·'." },
+    { "criterion": "hint-kvalitet", "severity": "ok", "note": "Hvert askFor (addition/multiplication/combined) har sit eget, specifikke hint." },
+    { "criterion": "generel pædagogisk værdi", "severity": "ok", "note": "validateParams kræver kun strukturel gyldighed (positive heltal, mindst 2 grupper/delvalg/grene) — ingen marginundgåelse, der kunne afvise gatets egne randtilfælde." }
+  ],
+  "mathVerificationSnapshot": { "passed": true, "samplesChecked": 247, "hasIndependentReferenceCheck": true, "boundaryCasesChecked": 4, "mathVerificationStatus": "verified" },
+  "verdict": "approve",
+  "summary": "Ingen fejl fundet. Konsolideret familie (3 lektioner, ét askFor pr. lektion) bestod på første forsøg.",
+  "knownLimitations": [],
+  "reviewedAt": "2026-12-07T16:00:00.000Z"
+}

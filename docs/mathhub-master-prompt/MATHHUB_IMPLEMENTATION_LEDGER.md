@@ -6004,3 +6004,103 @@ curriculum-development directive — continuing to benchmark `capability-index.t
 new chapter's start. The histogram/sumkurve rendering-widget gap remains documented and deferred,
 alongside chapter 19's bar-chart/box-plot gap, for the same reason: text-based presentation has so
 far preserved the real interpretive skill without blocking on new rendering infrastructure.
+
+## Chapter 21 (Kombinatorik) complete — 12/12 context, 12/12 approved family, 10/12 functionally
+## ready
+
+Directive this round explicitly asked that combinatorics be built as a reusable mathematical
+capability, not one-off lesson code — `capability-index.ts --search kombinatorik kombination
+fakultet permutation taelle optaelling additionsprincip multiplikationsprincip pascal` confirmed
+zero prior coverage, so a new shared module, `src/lib/math/combinatorics.ts`, was built first:
+`factorial(n)`, `permutations(n,r)`, `combinations(n,r)` (standard multiplicative shortcut,
+`Math.round`-guarded), `pascalRow(n)`. All four verified against the manuscript's own worked
+numbers before any family code was written against them. This module is intentionally NOT
+chapter-21-specific — it is the shared primitive future probability and binomial-distribution
+content (Math B/A, once those manuscripts exist) is expected to build on, per the directive.
+
+6 new families, consolidated by shared skill rather than one per lesson, per the directive's
+explicit consolidation instruction: `combinatorics.counting-principles.v1` (21-03/04/05 —
+additionsprincippet/multiplikationsprincippet/kombineret, one `askFor` FORCED per lesson via
+`ASK_FOR_BY_LESSON`, not weighted, since each is a genuinely distinct, separately-taught skill, not
+a difficulty spectrum of one skill), `.factorial.v1` (21-06), `.permutation-vs-combination.v1`
+(21-07 — same n,r drawn for both the ordered and unordered branch, mirroring the manuscript's own
+"6 is exactly half of 12" point), `.combination-formula.v1` (21-08 small-n/21-09 general formula,
+lesson-weighted n range, same "one shared shape, lesson-weighted range" precedent as chapter
+14/20's own consolidated families), `.pascals-triangle.v1` (21-11), `.mixed-word-problems.v1`
+(21-12, the chapter's capstone — recognizing which of the four methods a realistic scenario calls
+for, not computing a new kind of number). All 6 are pure `DecimalField` (every quantity here is a
+plain integer count) — simpler than chapters 19/20's mixed-field pattern, no `CategoricalField`
+branch was needed this chapter.
+
+Each family's `referenceCheck` uses a genuinely different derivation from its own `buildAnswerKey`,
+establishing several new independent-oracle patterns this session: a recursive `n!=n·(n−1)!`
+definition against the shared iterative `factorial()`; Pascal's addition-rule recursion
+(`K(n,r)=K(n−1,r−1)+K(n−1,r)`) against the shared multiplicative `combinations()`; the raw
+factorial-ratio formula as a THIRD independent method for `pascals-triangle.v1` (cross-checking
+both this family's own addition-rule construction AND the multiplicative shortcut); "product via
+repeated addition" (no `*` operator at all) for the two counting-principle-based families, grounded
+directly in the manuscript's own "multiplikation er gentagen addition" framing.
+
+**A genuine, not-previously-seen content discovery**: HF-MAT-C-21-01 ("Hvad er kombinatorik?") was
+assumed, going in, to be a clean video-only lesson needing a full worked-example+reasoning-check
+pair, same as 21-02/21-10. A direct DB check (never assumed) found it already carries 9 published
+legacy `interactive_exercise`/`structured_task`/`componentKey:"counting"` blocks from an earlier
+session, including one titled "Løst eksempel" — which `coverage-report.ts`'s own `hasWorkedExample`
+check already treats as satisfying "has a worked example," and all 9 blocks being
+`publicationStatus:"published"` already gave this lesson `pipelineStage:"published"`. The plan was
+corrected: 21-01 needed ONLY a `knowledge_check` ("Forstå hvorfor") block, never a duplicate
+worked_example — implemented as a separate `seedReasoningOnly()` path in `seed-chapter21-
+manual.ts`, distinct from the `seedFull()` path used for the genuinely video-only 21-02/21-10. This
+is the same "legacy content, no new family" pattern chapter 19 established for HF-MAT-C-19-01/19-11.
+
+**Two pedagogical-scale generation-range issues found and fixed during manual example review (not
+math bugs — every family passed `verifyFamilyMathematics` on first attempt, zero gate-caught
+failures)**: `permutation-vs-combination.v1`'s initial `r = randInt(rng, 2, n-1)` for n∈[4,7] could
+draw n=7,r=6 — a 6-factor ordered-count product (5040), unnecessarily long for a lesson about the
+ordered/unordered CONTRAST, not number-crunching stamina; tightened to `r = randInt(rng, 2,
+Math.min(3, n-1))`. `mixed-word-problems.v1`'s initial range for n∈[5,9] could draw n=9,r=8 — an
+8-factor permutation product (362880), equally unnecessary for a lesson about METHOD CHOICE; same
+fix pattern, `r = randInt(rng, 2, Math.min(4, n-1))`. Both re-verified clean after the fix and
+documented as `"fixed_during_review"` findings in their review JSONs, not treated as correctness
+bugs.
+
+**A recurring gotcha rediscovered (3rd time this session)**: an initial `reviewedAt` guess based on
+"today's date per conversation context" was again ahead of the real system UTC clock; fixed to
+`2026-12-07T16:00:00.000Z` (confirmed via `date -u`) across all 6 review files, same class of bug
+as chapters 19 and 20.
+
+All 6 families reviewed/approved and applied to production. 9 lessons' widgets wired as `"numeric"`
+(21-01/02/10 correctly left without one, as content-only/legacy). Real worked-example +
+reasoning-check content seeded for all 12 lessons: 9 fresh inserts via `seed-chapter21-lessons.ts`,
+3 manual inserts via `seed-chapter21-manual.ts` (21-01's reasoning-only insert onto its existing
+legacy content, 21-02/21-10's full worked_example+reasoning_check pair). New tests: `tests/
+chapter21-combinatorics.test.ts` — dedicated per-family tests (not the shared single-shape
+`checkFamily` harness, since 3 of the 6 families have union-typed params keyed on `askFor`):
+same-seed reproducibility, `validateParams` property tests, per-template independent-recomputation
+tests (including the `permutations(n,r) = r! · combinations(n,r)` cross-check for
+`permutation-vs-combination.v1`), `boundaryParams` validity tests. 2 minor lint warnings (unused
+`_context` param on 3 single-lesson families' `generateParams`, an unused `ASK_FOR_VALUES`/`AskFor`
+type-only declaration on 2 others) found during milestone verification and cleaned up directly — TS
+structural typing allows dropping a trailing unused parameter from a function assigned to a wider
+function-type field, so each `generateParams(rng, context)` became `generateParams(rng)` where
+`context` was never read.
+
+Coverage confirms the expected outcome, not a shortfall: 10/12 functionally ready is 9 new
+computational lessons PLUS 21-01 (legacy content + new reasoning check); 21-02/21-10 remain
+content-only, genuinely not functionally ready, matching the SAME pattern chapter 20's own 4
+content-only lessons showed (a lesson with only a worked-example/reasoning-check pair and no
+interactive practice block never reaches `pipelineStage:"published"` on its own) — not a bug,
+documented here so it isn't re-investigated as one next time.
+
+**Verified**: tsc clean, lint clean (same pre-existing, unrelated `.tmp/` scratch-file errors noted
+in prior chapters — `.tmp/` is gitignored and never committed), 1000/1000 unit tests, clean build,
+full `test:e2e:isolated` — **91/91 passed, zero flakes** (14.4 min). Full suite run once for this
+entire 12-lesson batch, per the standing risk-tiered-verification directive. Coverage: platform
+215/287 functionally ready (up from 205/287), 232/287 approved family, 246/287 lesson-context.
+
+Next: chapter 22 (Sandsynlighedsregning, 17 lessons) — expected to draw directly on this chapter's
+new `src/lib/math/combinatorics.ts` module for any counting-based probability content, per the
+directive's own stated intent. Then chapters 23-24. After 24, the directive's own next phase:
+resolve remaining functional-curriculum gaps, including the still-undocumented histogram/sumkurve/
+box-plot rendering-widget gap from chapters 19-20. Math B/A content remains explicitly out of scope
+until those manuscripts exist.

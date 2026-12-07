@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "familyId": "combinatorics.permutation-vs-combination.v1",
+  "generatorVersion": "combinatorics-permutation-vs-combination-v1",
+  "contentHash": "c47fe615ca10311e3ecf6970cccfbe2da69d05cf995e89a48c3240b9490a70c7",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": ["HF-MAT-C-21-07"],
+  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
+  "reviewer": { "kind": "claude_code_session", "model": "claude-sonnet-5" },
+  "findings": [
+    { "criterion": "manuskript-sammenhæng", "severity": "ok", "note": "Reproducerer manuskriptets egen kerne-pointe ('seks er præcis halvdelen af tolv') direkte: samme n,r trækkes for både 'ordnet' og 'kombination', og boundaryParams dækker begge manuskriptets egne taleksempler (n=4,r=2 → 12/6; n=5,r=2 → 20/10)." },
+    { "criterion": "matematisk korrekthed", "severity": "ok", "note": "referenceCheck bruger rå fakultet-brøk (factorial(n)/factorial(n−r)) for 'ordnet' og den multiplikative combinations()-genvej for 'kombination' — begge reelt forskellige kodeveje fra buildAnswerKey's egen 'ordnet-antal divideret med r!'-udregning." },
+    { "criterion": "notation", "severity": "ok", "note": "Fundet under gennemlæsning, rettet før review: det oprindelige genereringsinterval tillod r op til n−1, hvilket for n=7 gav et 6-faktors produkt (5040) — unødigt langt for denne lektions pointe (kontrasten, ikke tal-størrelsen). Interval strammet til r∈[2,3].", "status": "fixed_during_review" },
+    { "criterion": "dansk sprogkvalitet", "severity": "ok", "note": "Klar dansk; 'ordnet' vs. 'kombination' er konsekvent brugt, og forklaringen for 'kombination' viser eksplicit divisionen med r!, som er lektionens egen pointe." },
+    { "criterion": "hint-kvalitet", "severity": "ok", "note": "Separat hint for 'ordnet' (brug multiplikationsprincippet) og 'kombination' (find ordnet antal, dividér med r!)." },
+    { "criterion": "generel pædagogisk værdi", "severity": "ok", "note": "Begge askFor-grene trækker SAMME n,r, så en elev, der øver begge typer over tid, ser direkte, hvordan de to tal hænger sammen." }
+  ],
+  "mathVerificationSnapshot": { "passed": true, "samplesChecked": 85, "hasIndependentReferenceCheck": true, "boundaryCasesChecked": 4, "mathVerificationStatus": "verified" },
+  "verdict": "approve",
+  "summary": "Et genereringsinterval, der gav unødigt lange produkter, strammet under review (ikke en matematisk fejl) — ingen fejl i selve matematikken.",
+  "knownLimitations": [],
+  "reviewedAt": "2026-12-07T16:00:00.000Z"
+}

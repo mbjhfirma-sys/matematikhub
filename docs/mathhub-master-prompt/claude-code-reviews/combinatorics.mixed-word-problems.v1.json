@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "familyId": "combinatorics.mixed-word-problems.v1",
+  "generatorVersion": "combinatorics-mixed-word-problems-v1",
+  "contentHash": "0c4ec1098f1eb314f4e78cca0a7dc3dd8193616e0587a04ecca35b7b00cdff59",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": ["HF-MAT-C-21-12"],
+  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
+  "reviewer": { "kind": "claude_code_session", "model": "claude-sonnet-5" },
+  "findings": [
+    { "criterion": "manuskript-sammenhæng", "severity": "ok", "note": "De fire boundaryParams er manuskriptets egne fire eksempler ordret (café-menu 4·3=12; kort esser/konger 4+4=8; klasseudvalg K(7,2)=21; medaljefordeling 5·4=20)." },
+    { "criterion": "matematisk korrekthed", "severity": "ok", "note": "Alle fire referenceCheck-grene bruger en kodevej, der er forskellig fra den tilsvarende buildAnswerKey-udregning (produkt-via-gentagen-addition, Pascal-rekursion, rå fakultet-brøk) — ingen af dem kalder blot den samme hjælpefunktion to gange." },
+    { "criterion": "notation", "severity": "ok", "note": "Fundet under gennemlæsning, rettet før review: det oprindelige genereringsinterval for kombination/permutation (r op til n−1, n op til 9) kunne give et 8-faktors permutations-produkt (362880) — unødigt stort for denne lektions egen pointe (METODEVALG, ikke tal-størrelse). Interval strammet til r∈[2,4].", "status": "fixed_during_review" },
+    { "criterion": "pædagogisk værdi", "severity": "ok", "note": "Dette er bevidst et METODEVALG-kapstone: hver generering er en ren, entydig instans af ÉN metode (ikke en tvetydig opgave, hvor flere metoder kunne være 'rigtige') — eleven øver at GENKENDE signalordene (disjunkte grupper → addition; sekventielle delvalg → multiplikation; samme rolle → kombination; forskellige roller → ordnet), ikke at gætte mellem konkurrerende fortolkninger." },
+    { "criterion": "dansk sprogkvalitet", "severity": "ok", "note": "Hvert askFor's hint fremhæver netop det signalord (SAMME rolle / FORSKELLIGE roller), eleven skal lære at spotte." },
+    { "criterion": "hint-kvalitet", "severity": "ok", "note": "Hvert askFor (multiplikation/addition/kombination/permutation) har sit eget hint, rettet mod netop det signalord, der afgør metodevalget." }
+  ],
+  "mathVerificationSnapshot": { "passed": true, "samplesChecked": 85, "hasIndependentReferenceCheck": true, "boundaryCasesChecked": 4, "mathVerificationStatus": "verified" },
+  "verdict": "approve",
+  "summary": "Et genereringsinterval, der gav unødigt store tal, strammet under review (ikke en matematisk fejl) — ingen fejl i selve matematikken.",
+  "knownLimitations": [],
+  "reviewedAt": "2026-12-07T16:00:00.000Z"
+}

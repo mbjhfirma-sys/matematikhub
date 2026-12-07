@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "familyId": "combinatorics.factorial.v1",
+  "generatorVersion": "combinatorics-factorial-v1",
+  "contentHash": "623b648992b63ce47309b613a3dcc830437571467e433ad4cd89f134e877dcc0",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": ["HF-MAT-C-21-06"],
+  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
+  "reviewer": { "kind": "claude_code_session", "model": "claude-sonnet-5" },
+  "findings": [
+    { "criterion": "manuskript-sammenhæng", "severity": "ok", "note": "Reproducerer manuskriptets egne eksempler direkte (5!=120, 3!=6, 4!=24) samt begge definitionelle randtilfælde (0!=1, 1!=1) som boundaryParams." },
+    { "criterion": "matematisk korrekthed", "severity": "ok", "note": "referenceCheck bruger en rekursiv definition (n!=n·(n−1)!) — en reelt anderledes udregningsmetode end den delte iterative factorial()-funktion, som buildAnswerKey selv bruger." },
+    { "criterion": "dansk sprogkvalitet", "severity": "ok", "note": "Klar dansk; 0!/1!-forklaringerne er sprogligt adskilt fra den almindelige produktforklaring, så eleven ikke ser et tomt eller misvisende 'produkt af ingen faktorer'." },
+    { "criterion": "notation", "severity": "ok", "note": "Udråbstegnsnotationen (n!) bruges konsekvent, og faktorlisten (fx '5 · 4 · 3 · 2 · 1') følger manuskriptets egen nedadgående rækkefølge." },
+    { "criterion": "hint-kvalitet", "severity": "ok", "note": "Et dedikeret hint for 0!/1! (definition, ikke udregning) adskilt fra det generelle produkt-hint." },
+    { "criterion": "generel pædagogisk værdi", "severity": "ok", "note": "Genereringsintervallet (n=0..7) holder tallene håndterbare og rammer de to definitionelle randtilfælde med rimelig hyppighed (1/8 hver) uden at de kun optræder via boundaryParams." }
+  ],
+  "mathVerificationSnapshot": { "passed": true, "samplesChecked": 85, "hasIndependentReferenceCheck": true, "boundaryCasesChecked": 4, "mathVerificationStatus": "verified" },
+  "verdict": "approve",
+  "summary": "Ingen fejl fundet. Første verificerede familie i et helt nyt matematikdomæne (kombinatorik) denne session, bestod på første forsøg.",
+  "knownLimitations": [],
+  "reviewedAt": "2026-12-07T16:00:00.000Z"
+}

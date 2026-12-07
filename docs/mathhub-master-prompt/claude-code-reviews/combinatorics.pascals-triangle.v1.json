@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "familyId": "combinatorics.pascals-triangle.v1",
+  "generatorVersion": "combinatorics-pascals-triangle-v1",
+  "contentHash": "4bf995abde2a8aacb20e794dee0e57a43aa5fb25bbebed73efe6b6d4f771ca5c",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": ["HF-MAT-C-21-11"],
+  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
+  "reviewer": { "kind": "claude_code_session", "model": "claude-sonnet-5" },
+  "findings": [
+    { "criterion": "manuskript-sammenhæng", "severity": "ok", "note": "Reproducerer manuskriptets egne rækker direkte som boundaryParams (række 4 = 1,4,6,4,1 → K(4,2)=6; række 5 = 1,5,10,10,5,1 → K(5,3)=10) samt begge yderste-er-altid-1-randtilfælde." },
+    { "criterion": "matematisk korrekthed", "severity": "ok", "note": "referenceCheck bruger den rå fakultet-brøk (via factorial()) — en TREDJE, uafhængig udledning ud over BÅDE denne families egen additionsregel-konstruktion OG den delte combinations()-funktions multiplikative genvej, hvilket passer præcis til denne lektions egen pointe (krydstjek additionsregel mod formel)." },
+    { "criterion": "dansk sprogkvalitet", "severity": "ok", "note": "Forklaringen viser eksplicit BÅDE additionsregel-udregningen (fra rækken ovenfor) OG kontrollen via kombinationsformlen, som matcher manuskriptets egen 'kan vi kontrollere det?'-struktur." },
+    { "criterion": "hint-kvalitet", "severity": "ok", "note": "Separat hint for yderste-position (altid 1) vs. den generelle additionsregel." },
+    { "criterion": "notation", "severity": "ok", "note": "K(n,r)-notationen genbruges konsekvent fra de to foregående lektioner, og 'tal nummer r (talt fra 0)' holdes konsekvent gennem prompt og forklaring." },
+    { "criterion": "generel pædagogisk værdi", "severity": "ok", "note": "Opgaven viser altid hele rækken ovenfor eksplicit, så eleven kan anvende additionsreglen direkte uden at skulle genopbygge tidligere rækker selv." }
+  ],
+  "mathVerificationSnapshot": { "passed": true, "samplesChecked": 85, "hasIndependentReferenceCheck": true, "boundaryCasesChecked": 4, "mathVerificationStatus": "verified" },
+  "verdict": "approve",
+  "summary": "Ingen fejl fundet. Bestod på første forsøg.",
+  "knownLimitations": [],
+  "reviewedAt": "2026-12-07T16:00:00.000Z"
+}

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-07T07:20:43.368Z",
+  "generatedAt": "2026-12-07T16:33:31.570Z",
   "notCoveredByThisReport": [
     "Danish text/notation quality (requires human or Claude-Code-review reading of the actual prompts/explanations)",
     "Whether the real interactive visual is genuinely pedagogically appropriate, not just present (requires an actual browser check)",
@@ -5196,18 +5196,21 @@
       "hovedemneNr": 21,
       "hovedemne": "Kombinatorik",
       "underemne": "Hvad er kombinatorik?",
-      "hasLessonContext": false,
-      "compatibleFamilyIds": [],
-      "approvedFamilyId": null,
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "combinatorics.counting-principles.v1"
+      ],
+      "approvedFamilyId": "combinatorics.counting-principles.v1",
       "hasMisconceptionHook": false,
       "hasDynamicWidgetWired": false,
       "pipelineStage": "published",
       "blockTypesPresent": [
         "interactive_exercise",
+        "knowledge_check",
         "video"
       ],
       "hasWorkedExample": true,
-      "hasReasoningCheck": false,
+      "hasReasoningCheck": true,
       "studentCompletionCount": 0
     },
     {
@@ -5215,17 +5218,21 @@
       "hovedemneNr": 21,
       "hovedemne": "Kombinatorik",
       "underemne": "Systematisk optælling",
-      "hasLessonContext": false,
-      "compatibleFamilyIds": [],
-      "approvedFamilyId": null,
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "combinatorics.counting-principles.v1"
+      ],
+      "approvedFamilyId": "combinatorics.counting-principles.v1",
       "hasMisconceptionHook": false,
       "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
-        "video"
+        "knowledge_check",
+        "video",
+        "worked_example"
       ],
-      "hasWorkedExample": false,
-      "hasReasoningCheck": false,
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
       "studentCompletionCount": 0
     },
     {
@@ -5233,17 +5240,21 @@
       "hovedemneNr": 21,
       "hovedemne": "Kombinatorik",
       "underemne": "Additionsprincippet",
-      "hasLessonContext": false,
-      "compatibleFamilyIds": [],
-      "approvedFamilyId": null,
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "combinatorics.counting-principles.v1"
+      ],
+      "approvedFamilyId": "combinatorics.counting-principles.v1",
       "hasMisconceptionHook": false,
-      "hasDynamicWidgetWired": false,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
-        "video"
+        "knowledge_check",
+        "video",
+        "worked_example"
       ],
-      "hasWorkedExample": false,
-      "hasReasoningCheck": false,
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
       "studentCompletionCount": 0
     },
     {
@@ -5251,17 +5262,21 @@
       "hovedemneNr": 21,
       "hovedemne": "Kombinatorik",
       "underemne": "Multiplikationsprincippet",
-      "hasLessonContext": false,
-      "compatibleFamilyIds": [],
-      "approvedFamilyId": null,
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "combinatorics.counting-principles.v1"
+      ],
+      "approvedFamilyId": "combinatorics.counting-principles.v1",
       "hasMisconceptionHook": false,
-      "hasDynamicWidgetWired": false,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
-        "video"
+        "knowledge_check",
+        "video",
+        "worked_example"
       ],
-      "hasWorkedExample": false,
-      "hasReasoningCheck": false,
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
       "studentCompletionCount": 0
     },
     {
@@ -5269,17 +5284,21 @@
       "hovedemneNr": 21,
       "hovedemne": "Kombinatorik",
       "underemne": "Kombination af additions- og multiplikationsprincippet",
-      "hasLessonContext": false,
-      "compatibleFamilyIds": [],
-      "approvedFamilyId": null,
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "combinatorics.counting-principles.v1"
+      ],
+      "approvedFamilyId": "combinatorics.counting-principles.v1",
       "hasMisconceptionHook": false,
-      "hasDynamicWidgetWired": false,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
-        "video"
+        "knowledge_check",
+        "video",
+        "worked_example"
       ],
-      "hasWorkedExample": false,
-      "hasReasoningCheck": false,
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
       "studentCompletionCount": 0
     },
     {
@@ -5287,17 +5306,21 @@
       "hovedemneNr": 21,
       "hovedemne": "Kombinatorik",
       "underemne": "Fakultet",
-      "hasLessonContext": false,
-      "compatibleFamilyIds": [],
-      "approvedFamilyId": null,
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "combinatorics.factorial.v1"
+      ],
+      "approvedFamilyId": "combinatorics.factorial.v1",
       "hasMisconceptionHook": false,
-      "hasDynamicWidgetWired": false,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
-        "video"
+        "knowledge_check",
+        "video",
+        "worked_example"
       ],
-      "hasWorkedExample": false,
-      "hasReasoningCheck": false,
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
       "studentCompletionCount": 0
     },
     {
@@ -5305,17 +5328,21 @@
       "hovedemneNr": 21,
       "hovedemne": "Kombinatorik",
       "underemne": "Rækkefølgens betydning",
-      "hasLessonContext": false,
-      "compatibleFamilyIds": [],
-      "approvedFamilyId": null,
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "combinatorics.permutation-vs-combination.v1"
+      ],
+      "approvedFamilyId": "combinatorics.permutation-vs-combination.v1",
       "hasMisconceptionHook": false,
-      "hasDynamicWidgetWired": false,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
-        "video"
+        "knowledge_check",
+        "video",
+        "worked_example"
       ],
-      "hasWorkedExample": false,
-      "hasReasoningCheck": false,
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
       "studentCompletionCount": 0
     },
     {
@@ -5323,17 +5350,21 @@
       "hovedemneNr": 21,
       "hovedemne": "Kombinatorik",
       "underemne": "Hvad er en kombination?",
-      "hasLessonContext": false,
-      "compatibleFamilyIds": [],
-      "approvedFamilyId": null,
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "combinatorics.combination-formula.v1"
+      ],
+      "approvedFamilyId": "combinatorics.combination-formula.v1",
       "hasMisconceptionHook": false,
-      "hasDynamicWidgetWired": false,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
-        "video"
+        "knowledge_check",
+        "video",
+        "worked_example"
       ],
-      "hasWorkedExample": false,
-      "hasReasoningCheck": false,
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
       "studentCompletionCount": 0
     },
     {
@@ -5341,17 +5372,21 @@
       "hovedemneNr": 21,
       "hovedemne": "Kombinatorik",
       "underemne": "Kombinationsformlen",
-      "hasLessonContext": false,
-      "compatibleFamilyIds": [],
-      "approvedFamilyId": null,
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "combinatorics.combination-formula.v1"
+      ],
+      "approvedFamilyId": "combinatorics.combination-formula.v1",
       "hasMisconceptionHook": false,
-      "hasDynamicWidgetWired": false,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
-        "video"
+        "knowledge_check",
+        "video",
+        "worked_example"
       ],
-      "hasWorkedExample": false,
-      "hasReasoningCheck": false,
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
       "studentCompletionCount": 0
     },
     {
@@ -5359,17 +5394,21 @@
       "hovedemneNr": 21,
       "hovedemne": "Kombinatorik",
       "underemne": "Argumentation for kombinationsformlen",
-      "hasLessonContext": false,
-      "compatibleFamilyIds": [],
-      "approvedFamilyId": null,
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "combinatorics.combination-formula.v1"
+      ],
+      "approvedFamilyId": "combinatorics.combination-formula.v1",
       "hasMisconceptionHook": false,
       "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
-        "video"
+        "knowledge_check",
+        "video",
+        "worked_example"
       ],
-      "hasWorkedExample": false,
-      "hasReasoningCheck": false,
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
       "studentCompletionCount": 0
     },
     {
@@ -5377,17 +5416,21 @@
       "hovedemneNr": 21,
       "hovedemne": "Kombinatorik",
       "underemne": "Pascals trekant",
-      "hasLessonContext": false,
-      "compatibleFamilyIds": [],
-      "approvedFamilyId": null,
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "combinatorics.pascals-triangle.v1"
+      ],
+      "approvedFamilyId": "combinatorics.pascals-triangle.v1",
       "hasMisconceptionHook": false,
-      "hasDynamicWidgetWired": false,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
-        "video"
+        "knowledge_check",
+        "video",
+        "worked_example"
       ],
-      "hasWorkedExample": false,
-      "hasReasoningCheck": false,
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
       "studentCompletionCount": 0
     },
     {
@@ -5395,17 +5438,21 @@
       "hovedemneNr": 21,
       "hovedemne": "Kombinatorik",
       "underemne": "Kombinatoriske problemer i virkeligheden",
-      "hasLessonContext": false,
-      "compatibleFamilyIds": [],
-      "approvedFamilyId": null,
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "combinatorics.mixed-word-problems.v1"
+      ],
+      "approvedFamilyId": "combinatorics.mixed-word-problems.v1",
       "hasMisconceptionHook": false,
-      "hasDynamicWidgetWired": false,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
-        "video"
+        "knowledge_check",
+        "video",
+        "worked_example"
       ],
-      "hasWorkedExample": false,
-      "hasReasoningCheck": false,
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
       "studentCompletionCount": 0
     },
     {

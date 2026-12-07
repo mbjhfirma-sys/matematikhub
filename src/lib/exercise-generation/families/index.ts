@@ -153,6 +153,12 @@ import { groupedStatsIntervalBasicsFamily } from "./grouped-stats-interval-basic
 import { groupedStatsIntervalTableFamily } from "./grouped-stats-interval-table";
 import { groupedStatsHistogramReadFamily } from "./grouped-stats-histogram-read";
 import { groupedStatsSumkurveInterpolateFamily } from "./grouped-stats-sumkurve-interpolate";
+import { combinatoricsCountingPrinciplesFamily } from "./combinatorics-counting-principles";
+import { combinatoricsFactorialFamily } from "./combinatorics-factorial";
+import { combinatoricsPermutationVsCombinationFamily } from "./combinatorics-permutation-vs-combination";
+import { combinatoricsCombinationFormulaFamily } from "./combinatorics-combination-formula";
+import { combinatoricsPascalsTriangleFamily } from "./combinatorics-pascals-triangle";
+import { combinatoricsMixedWordProblemsFamily } from "./combinatorics-mixed-word-problems";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- heterogeneous over each family's own TParams/TAnswerKey, same necessity as registry.ts's own map.
 const ALL_FAMILIES: ExerciseFamilyDefinition<any, any>[] = [
@@ -326,6 +332,12 @@ const ALL_FAMILIES: ExerciseFamilyDefinition<any, any>[] = [
   groupedStatsIntervalTableFamily,
   groupedStatsHistogramReadFamily,
   groupedStatsSumkurveInterpolateFamily,
+  combinatoricsCountingPrinciplesFamily,
+  combinatoricsFactorialFamily,
+  combinatoricsPermutationVsCombinationFamily,
+  combinatoricsCombinationFormulaFamily,
+  combinatoricsPascalsTriangleFamily,
+  combinatoricsMixedWordProblemsFamily,
 ];
 
 /** Side-effect import point — every registered family is wired in here,
