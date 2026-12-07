@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-07T17:47:03.631Z",
+  "generatedAt": "2026-12-07T18:39:54.754Z",
   "notCoveredByThisReport": [
     "Danish text/notation quality (requires human or Claude-Code-review reading of the actual prompts/explanations)",
     "Whether the real interactive visual is genuinely pedagogically appropriate, not just present (requires an actual browser check)",
@@ -5835,17 +5835,21 @@
       "hovedemneNr": 23,
       "hovedemne": "Matematiske metoder og eksamensforberedelse",
       "underemne": "Matematisk symbolsprog",
-      "hasLessonContext": false,
-      "compatibleFamilyIds": [],
-      "approvedFamilyId": null,
-      "hasMisconceptionHook": false,
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "function-notation.evaluate.v1"
+      ],
+      "approvedFamilyId": "function-notation.evaluate.v1",
+      "hasMisconceptionHook": true,
       "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
-        "video"
+        "knowledge_check",
+        "video",
+        "worked_example"
       ],
-      "hasWorkedExample": false,
-      "hasReasoningCheck": false,
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
       "studentCompletionCount": 0
     },
     {
@@ -5853,17 +5857,21 @@
       "hovedemneNr": 23,
       "hovedemne": "Matematiske metoder og eksamensforberedelse",
       "underemne": "Brug af formelsamlingen",
-      "hasLessonContext": false,
-      "compatibleFamilyIds": [],
-      "approvedFamilyId": null,
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "right-triangle.compute-hypotenuse.v1"
+      ],
+      "approvedFamilyId": "right-triangle.compute-hypotenuse.v1",
       "hasMisconceptionHook": false,
       "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
-        "video"
+        "knowledge_check",
+        "video",
+        "worked_example"
       ],
-      "hasWorkedExample": false,
-      "hasReasoningCheck": false,
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
       "studentCompletionCount": 0
     },
     {
@@ -5871,17 +5879,21 @@
       "hovedemneNr": 23,
       "hovedemne": "Matematiske metoder og eksamensforberedelse",
       "underemne": "Matematisk problemløsning",
-      "hasLessonContext": false,
-      "compatibleFamilyIds": [],
-      "approvedFamilyId": null,
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "linear-equation.word-problem.v1"
+      ],
+      "approvedFamilyId": "linear-equation.word-problem.v1",
       "hasMisconceptionHook": false,
       "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
-        "video"
+        "knowledge_check",
+        "video",
+        "worked_example"
       ],
-      "hasWorkedExample": false,
-      "hasReasoningCheck": false,
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
       "studentCompletionCount": 0
     },
     {
@@ -5889,17 +5901,21 @@
       "hovedemneNr": 23,
       "hovedemne": "Matematiske metoder og eksamensforberedelse",
       "underemne": "Matematiske ræsonnementer",
-      "hasLessonContext": false,
-      "compatibleFamilyIds": [],
-      "approvedFamilyId": null,
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "similar-triangles.scale-perimeter-area.v1"
+      ],
+      "approvedFamilyId": "similar-triangles.scale-perimeter-area.v1",
       "hasMisconceptionHook": false,
       "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
-        "video"
+        "knowledge_check",
+        "video",
+        "worked_example"
       ],
-      "hasWorkedExample": false,
-      "hasReasoningCheck": false,
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
       "studentCompletionCount": 0
     },
     {
@@ -5907,17 +5923,21 @@
       "hovedemneNr": 23,
       "hovedemne": "Matematiske metoder og eksamensforberedelse",
       "underemne": "Hvad er et matematisk bevis?",
-      "hasLessonContext": false,
-      "compatibleFamilyIds": [],
-      "approvedFamilyId": null,
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "algebra-expand.distribute.v1"
+      ],
+      "approvedFamilyId": "algebra-expand.distribute.v1",
       "hasMisconceptionHook": false,
       "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
-        "video"
+        "knowledge_check",
+        "video",
+        "worked_example"
       ],
-      "hasWorkedExample": false,
-      "hasReasoningCheck": false,
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
       "studentCompletionCount": 0
     },
     {
@@ -5925,17 +5945,21 @@
       "hovedemneNr": 23,
       "hovedemne": "Matematiske metoder og eksamensforberedelse",
       "underemne": "Undersøgende matematik",
-      "hasLessonContext": false,
-      "compatibleFamilyIds": [],
-      "approvedFamilyId": null,
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "similar-triangles.scale-perimeter-area.v1"
+      ],
+      "approvedFamilyId": "similar-triangles.scale-perimeter-area.v1",
       "hasMisconceptionHook": false,
       "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
-        "video"
+        "knowledge_check",
+        "video",
+        "worked_example"
       ],
-      "hasWorkedExample": false,
-      "hasReasoningCheck": false,
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
       "studentCompletionCount": 0
     },
     {
@@ -5943,17 +5967,21 @@
       "hovedemneNr": 23,
       "hovedemne": "Matematiske metoder og eksamensforberedelse",
       "underemne": "Matematisk modellering trin for trin",
-      "hasLessonContext": false,
-      "compatibleFamilyIds": [],
-      "approvedFamilyId": null,
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "linear-equation.word-problem.v1"
+      ],
+      "approvedFamilyId": "linear-equation.word-problem.v1",
       "hasMisconceptionHook": false,
       "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
-        "video"
+        "knowledge_check",
+        "video",
+        "worked_example"
       ],
-      "hasWorkedExample": false,
-      "hasReasoningCheck": false,
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
       "studentCompletionCount": 0
     },
     {
@@ -5961,17 +5989,21 @@
       "hovedemneNr": 23,
       "hovedemne": "Matematiske metoder og eksamensforberedelse",
       "underemne": "Brug af CAS-værktøjer",
-      "hasLessonContext": false,
-      "compatibleFamilyIds": [],
-      "approvedFamilyId": null,
-      "hasMisconceptionHook": false,
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "logarithm.solve-exponential-equation.v1"
+      ],
+      "approvedFamilyId": "logarithm.solve-exponential-equation.v1",
+      "hasMisconceptionHook": true,
       "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
-        "video"
+        "knowledge_check",
+        "video",
+        "worked_example"
       ],
-      "hasWorkedExample": false,
-      "hasReasoningCheck": false,
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
       "studentCompletionCount": 0
     },
     {
@@ -5979,17 +6011,21 @@
       "hovedemneNr": 23,
       "hovedemne": "Matematiske metoder og eksamensforberedelse",
       "underemne": "Brug af regneark",
-      "hasLessonContext": false,
-      "compatibleFamilyIds": [],
-      "approvedFamilyId": null,
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "regression.linear-fit.v1"
+      ],
+      "approvedFamilyId": "regression.linear-fit.v1",
       "hasMisconceptionHook": false,
       "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
-        "video"
+        "knowledge_check",
+        "video",
+        "worked_example"
       ],
-      "hasWorkedExample": false,
-      "hasReasoningCheck": false,
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
       "studentCompletionCount": 0
     },
     {
@@ -5997,17 +6033,21 @@
       "hovedemneNr": 23,
       "hovedemne": "Matematiske metoder og eksamensforberedelse",
       "underemne": "Korrekt skriftlig matematikbesvarelse",
-      "hasLessonContext": false,
-      "compatibleFamilyIds": [],
-      "approvedFamilyId": null,
-      "hasMisconceptionHook": false,
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "percentage-change.apply-factor.v1"
+      ],
+      "approvedFamilyId": "percentage-change.apply-factor.v1",
+      "hasMisconceptionHook": true,
       "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
-        "video"
+        "knowledge_check",
+        "video",
+        "worked_example"
       ],
-      "hasWorkedExample": false,
-      "hasReasoningCheck": false,
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
       "studentCompletionCount": 0
     },
     {
@@ -6015,17 +6055,21 @@
       "hovedemneNr": 23,
       "hovedemne": "Matematiske metoder og eksamensforberedelse",
       "underemne": "Skriftlig eksamen – delprøve 1",
-      "hasLessonContext": false,
-      "compatibleFamilyIds": [],
-      "approvedFamilyId": null,
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "right-triangle.compute-hypotenuse.v1"
+      ],
+      "approvedFamilyId": "right-triangle.compute-hypotenuse.v1",
       "hasMisconceptionHook": false,
       "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
-        "video"
+        "knowledge_check",
+        "video",
+        "worked_example"
       ],
-      "hasWorkedExample": false,
-      "hasReasoningCheck": false,
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
       "studentCompletionCount": 0
     },
     {
@@ -6033,17 +6077,21 @@
       "hovedemneNr": 23,
       "hovedemne": "Matematiske metoder og eksamensforberedelse",
       "underemne": "Skriftlig eksamen – delprøve 2",
-      "hasLessonContext": false,
-      "compatibleFamilyIds": [],
-      "approvedFamilyId": null,
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "regression.linear-fit.v1"
+      ],
+      "approvedFamilyId": "regression.linear-fit.v1",
       "hasMisconceptionHook": false,
       "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
-        "video"
+        "knowledge_check",
+        "video",
+        "worked_example"
       ],
-      "hasWorkedExample": false,
-      "hasReasoningCheck": false,
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
       "studentCompletionCount": 0
     },
     {
@@ -6051,17 +6099,21 @@
       "hovedemneNr": 23,
       "hovedemne": "Matematiske metoder og eksamensforberedelse",
       "underemne": "Mundtlig eksamen",
-      "hasLessonContext": false,
-      "compatibleFamilyIds": [],
-      "approvedFamilyId": null,
-      "hasMisconceptionHook": false,
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "linear-function.two-point-formula-proof.v1"
+      ],
+      "approvedFamilyId": "linear-function.two-point-formula-proof.v1",
+      "hasMisconceptionHook": true,
       "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
-        "video"
+        "knowledge_check",
+        "video",
+        "worked_example"
       ],
-      "hasWorkedExample": false,
-      "hasReasoningCheck": false,
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
       "studentCompletionCount": 0
     },
     {
@@ -6069,17 +6121,21 @@
       "hovedemneNr": 23,
       "hovedemne": "Matematiske metoder og eksamensforberedelse",
       "underemne": "Forståelse af matematiske opgaveformuleringer",
-      "hasLessonContext": false,
-      "compatibleFamilyIds": [],
-      "approvedFamilyId": null,
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "methods.instruction-verb-classification.v1"
+      ],
+      "approvedFamilyId": "methods.instruction-verb-classification.v1",
       "hasMisconceptionHook": false,
-      "hasDynamicWidgetWired": false,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
-        "video"
+        "knowledge_check",
+        "video",
+        "worked_example"
       ],
-      "hasWorkedExample": false,
-      "hasReasoningCheck": false,
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
       "studentCompletionCount": 0
     },
     {
@@ -6087,17 +6143,21 @@
       "hovedemneNr": 23,
       "hovedemne": "Matematiske metoder og eksamensforberedelse",
       "underemne": "Typiske matematiske fejl",
-      "hasLessonContext": false,
-      "compatibleFamilyIds": [],
-      "approvedFamilyId": null,
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "methods.spot-the-error.v1"
+      ],
+      "approvedFamilyId": "methods.spot-the-error.v1",
       "hasMisconceptionHook": false,
-      "hasDynamicWidgetWired": false,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
-        "video"
+        "knowledge_check",
+        "video",
+        "worked_example"
       ],
-      "hasWorkedExample": false,
-      "hasReasoningCheck": false,
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
       "studentCompletionCount": 0
     },
     {
@@ -6105,17 +6165,22 @@
       "hovedemneNr": 23,
       "hovedemne": "Matematiske metoder og eksamensforberedelse",
       "underemne": "Matematikkens anvendelse i andre fag og professioner",
-      "hasLessonContext": false,
-      "compatibleFamilyIds": [],
-      "approvedFamilyId": null,
-      "hasMisconceptionHook": false,
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "percentage-change.apply-factor.v1",
+        "exponential-function.evaluate.v1"
+      ],
+      "approvedFamilyId": "percentage-change.apply-factor.v1",
+      "hasMisconceptionHook": true,
       "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
-        "video"
+        "knowledge_check",
+        "video",
+        "worked_example"
       ],
-      "hasWorkedExample": false,
-      "hasReasoningCheck": false,
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
       "studentCompletionCount": 0
     },
     {

@@ -6273,20 +6273,22 @@ confirmed via a direct DB read before AND after seeding (all 16 were genuinely v
 completions, before this work; all 16 now carry 3 blocks: video + "Løst eksempel" +
 "Forstå hvorfor", still 0 completions).
 
-**Not yet done for this chapter — the milestone verification is INCOMPLETE, do this next**:
-`npm run build` and `npm run test:e2e:isolated` have not been run since this work landed (only
-`tsc --noEmit`, `lint` on touched source files, and `npm test` — 1046/1046 — have been confirmed
-so far); `tools/curriculum-pipeline/coverage-report.ts` has not been regenerated since before this
-chapter's work, so the real, current per-chapter numbers (expected: chapter 23 at 16/16 context,
-16/16 approved family via the reuse-or-own-family compatibleFamilyIds path, 2/16 functionally
-ready [23-14, 23-15 only]) are not yet confirmed from the tool itself, only reasoned through by
-hand above. Do this before claiming the chapter done, then write the final "Chapter 23 complete"
-entry (replacing/following this one) with the tool's own real numbers and the full verification
-line, matching every prior chapter's own closing paragraph. Already committed and pushed as-is
-(commit `4d22ede`) at the user's explicit request to land safely before a context/token limit, not
-because the chapter was actually finished to the usual milestone bar — the next session (or the
-rest of this one) should treat the 4 bullet points above as the very first thing to do, before
-starting chapter 24.
+**`coverage-report.ts` regenerated and confirmed, 2026-12-07**: chapter 23 is exactly 16/16
+context, 16/16 approved family (14 via the reuse `compatibleFamilyIds` path, 2 — HF-MAT-C-23-14/15
+— via their own new family), **2/16 functionally ready** (23-14/15 only, as expected — the other
+14 are content-only by design, see above). Platform total: **233/287 functionally ready** (up from
+231/287), **265/287 approved family** (up from 249/287), **279/287 lesson-context** (up from
+263/287).
+
+**Still not done for this chapter — do this next, before claiming it complete**: `npm run build`
+and `npm run test:e2e:isolated` have not been run since this work landed (only `tsc --noEmit`,
+`lint` on touched source files, and `npm test` — 1046/1046 — have been confirmed so far). Run
+both, then write the final "Chapter 23 complete" entry (replacing/following this one) with the
+full verification line, matching every prior chapter's own closing paragraph. Already committed
+and pushed as-is (commits `4d22ede`, `42054e7`) at the user's explicit request to land safely
+before a context/token limit, not because the chapter was actually finished to the usual milestone
+bar — the next session (or the rest of this one) should treat `build`/`test:e2e:isolated` as the
+very first thing to do, before starting chapter 24.
 
 Next after that: chapter 24 (Supplerende stof, 8 lessons) — currently 0/8 on every dimension, not
 yet read. After 24: resolve remaining functional-curriculum gaps, including the still-undocumented

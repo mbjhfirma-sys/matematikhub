@@ -17,11 +17,13 @@ do this first, before chapter 24 or anything else:**
 1. Run `npm run build` and `npm run test:e2e:isolated` — neither has been run since chapter 23's
    families/content landed (only `tsc --noEmit`, `lint`, and `npm test` — 1046/1046 — were
    confirmed).
-2. Re-run `node --env-file=.env --import tsx tools/curriculum-pipeline/coverage-report.ts` and
-   confirm chapter 23 shows 16/16 context, 16/16 approved family (14 lessons reuse an existing
-   family via `compatibleFamilyIds`, 2 — HF-MAT-C-23-14/15 — have their own new family), and
-   **2/16** functionally ready (only 23-14/15 have a wired practice widget; the other 14 are
-   content-only by design — see the ledger's chapter-23 entry for why).
+2. ~~Re-run `node --env-file=.env --import tsx tools/curriculum-pipeline/coverage-report.ts`~~ —
+   **done, confirmed 2026-12-07**: chapter 23 is exactly 16/16 context, 16/16 approved family (14
+   lessons reuse an existing family via `compatibleFamilyIds`, 2 — HF-MAT-C-23-14/15 — have their
+   own new family), **2/16** functionally ready (only 23-14/15 have a wired practice widget; the
+   other 14 are content-only by design — see the ledger's chapter-23 entry for why). Platform
+   total: **233/287 functionally ready** (up from 231/287), **265/287 approved family**, **279/287
+   lesson-context**. Step 1 (build + e2e) is still open.
 3. Once confirmed, write the "Chapter 23 complete" ledger entry (replacing/following the current
    "BEGUN, not yet milestone-verified" one) with the real numbers from step 2 and the full
    verification line, matching every prior chapter's own closing paragraph format.
