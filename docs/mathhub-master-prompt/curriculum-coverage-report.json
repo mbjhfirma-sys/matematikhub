@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-12T22:50:58.805Z",
+  "generatedAt": "2026-12-12T23:18:07.385Z",
   "notCoveredByThisReport": [
     "Danish text/notation quality (requires human or Claude-Code-review reading of the actual prompts/explanations)",
     "Whether the real interactive visual is genuinely pedagogically appropriate, not just present (requires an actual browser check)",
@@ -910,9 +910,9 @@
       "compatibleFamilyIds": [
         "linear-equation.cas-workflow.v1"
       ],
-      "approvedFamilyId": null,
+      "approvedFamilyId": "linear-equation.cas-workflow.v1",
       "hasMisconceptionHook": false,
-      "hasDynamicWidgetWired": false,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "published",
       "blockTypesPresent": [
         "interactive_exercise",
@@ -3719,9 +3719,9 @@
       "compatibleFamilyIds": [
         "trigonometry.similar-triangles-ratio.v1"
       ],
-      "approvedFamilyId": null,
+      "approvedFamilyId": "trigonometry.similar-triangles-ratio.v1",
       "hasMisconceptionHook": false,
-      "hasDynamicWidgetWired": false,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -3739,9 +3739,9 @@
       "compatibleFamilyIds": [
         "trigonometry.identify-sides.v1"
       ],
-      "approvedFamilyId": null,
+      "approvedFamilyId": "trigonometry.identify-sides.v1",
       "hasMisconceptionHook": false,
-      "hasDynamicWidgetWired": false,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -3759,9 +3759,9 @@
       "compatibleFamilyIds": [
         "unit-circle.point-coordinates.v1"
       ],
-      "approvedFamilyId": null,
+      "approvedFamilyId": "unit-circle.point-coordinates.v1",
       "hasMisconceptionHook": false,
-      "hasDynamicWidgetWired": false,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -3779,9 +3779,9 @@
       "compatibleFamilyIds": [
         "unit-circle.read-cosine.v1"
       ],
-      "approvedFamilyId": null,
+      "approvedFamilyId": "unit-circle.read-cosine.v1",
       "hasMisconceptionHook": false,
-      "hasDynamicWidgetWired": false,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -3799,9 +3799,9 @@
       "compatibleFamilyIds": [
         "unit-circle.read-sine.v1"
       ],
-      "approvedFamilyId": null,
+      "approvedFamilyId": "unit-circle.read-sine.v1",
       "hasMisconceptionHook": false,
-      "hasDynamicWidgetWired": false,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"
@@ -3819,9 +3819,9 @@
       "compatibleFamilyIds": [
         "unit-circle.tangent-ratio.v1"
       ],
-      "approvedFamilyId": null,
+      "approvedFamilyId": "unit-circle.tangent-ratio.v1",
       "hasMisconceptionHook": false,
-      "hasDynamicWidgetWired": false,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "video"

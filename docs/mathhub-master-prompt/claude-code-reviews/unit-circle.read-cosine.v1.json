@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "familyId": "unit-circle.read-cosine.v1",
+  "generatorVersion": "unit-circle-read-cosine-v1",
+  "contentHash": "d052dc21cc4b37a6db8343fb3bec68ce0e9a9babfbf44a3593f8ac6b0c8a2e81",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": [
+    "HF-MAT-C-17-04"
+  ],
+  "reviewedDifficultyLevels": [
+    "foundational",
+    "standard",
+    "challenge"
+  ],
+  "reviewer": {
+    "kind": "claude_code_session",
+    "model": "claude-sonnet-5"
+  },
+  "findings": [
+    {
+      "criterion": "manuskript-sammenhæng",
+      "severity": "ok",
+      "note": "cos(60°)=0,5 vises med '=' (eksakt), øvrige vinkler med '≈' — matcher manuskriptets egne eksempler (cos(60°)=0,5 eksakt; cos(30°)≈0,87) nøjagtigt."
+    },
+    {
+      "criterion": "dansk sprogkvalitet",
+      "severity": "ok",
+      "note": "Kort, direkte dansk: 'Aflæs cosinus til vinklen — altså x-koordinaten for P', samme formulering som manuskriptets egen definition."
+    },
+    {
+      "criterion": "notation",
+      "severity": "ok",
+      "note": "cos(v°)-notation konsekvent gennem prompt/forklaring/hint; decimaltal går gennem formatNumberDa."
+    },
+    {
+      "criterion": "hint-kvalitet",
+      "severity": "ok",
+      "note": "Hintet minder om AKSEN (vandret/x-akse) uden at afsløre selve værdien — matcher manuskriptets egen aflæsningsmetode (følg punktet lodret ned til x-aksen)."
+    },
+    {
+      "criterion": "matematisk korrekthed",
+      "severity": "ok",
+      "note": "referenceCheck kalder Math.cos direkte på vinklen, en uafhængig evalueringsvej fra pointOnUnitCircle's eget interne Math.cos-kald — samme disciplin som triangle-trig.table-value.v1's 'live Math.sin/cos/tan'-reference."
+    }
+  ],
+  "mathVerificationSnapshot": {
+    "passed": true,
+    "samplesChecked": 85,
+    "hasIndependentReferenceCheck": true,
+    "boundaryCasesChecked": 4,
+    "mathVerificationStatus": "verified"
+  },
+  "verdict": "approve",
+  "summary": "Ingen fejl fundet. passed:true, 0 issues, 85 samples. Delt UnitCircleDiagram-visual (highlight=\"cosine\") viser x-projektionen, genbrugt uændret fra 17-05/17-06/17-03.",
+  "knownLimitations": [],
+  "reviewedAt": "2026-12-12T23:13:44.000Z"
+}

@@ -17,6 +17,12 @@ import { triangleTrigInverseTanFamily } from "../src/lib/exercise-generation/fam
 import { triangleTrigTableValueFamily } from "../src/lib/exercise-generation/families/triangle-trig-table-value";
 import { triangleTrigSolveTriangleFamily } from "../src/lib/exercise-generation/families/triangle-trig-solve-triangle";
 import { triangleTrigPracticalApplicationFamily } from "../src/lib/exercise-generation/families/triangle-trig-practical-application";
+import { trigonometrySimilarTrianglesRatioFamily } from "../src/lib/exercise-generation/families/trigonometry-similar-triangles-ratio";
+import { trigonometryIdentifySidesFamily } from "../src/lib/exercise-generation/families/trigonometry-identify-sides";
+import { unitCirclePointCoordinatesFamily } from "../src/lib/exercise-generation/families/unit-circle-point-coordinates";
+import { unitCircleReadCosineFamily } from "../src/lib/exercise-generation/families/unit-circle-read-cosine";
+import { unitCircleReadSineFamily } from "../src/lib/exercise-generation/families/unit-circle-read-sine";
+import { unitCircleTangentRatioFamily } from "../src/lib/exercise-generation/families/unit-circle-tangent-ratio";
 
 /**
  * Chapter 17 ("Trigonometri i retvinklede trekanter") — all 12 new
@@ -264,4 +270,120 @@ void test("triangle-trig.choose-function.v1: boundaryParams cover all three role
   assert.equal(boundary.length, 3);
   const relationships = new Set(boundary.map((p) => correctRelationship(p.knownRole, p.unknownRole)));
   assert.deepEqual(relationships, new Set(["sin", "cos", "tan"]));
+});
+
+// --- the 2026-12-12 7-family trigonometry/unit-circle/CAS-workflow batch ---
+// (HF-MAT-C-17-01 through 17-06; HF-MAT-C-05-12's CAS-workflow family is
+// tested separately in linear-equations-and-formulas.test.ts, its own
+// chapter's test home.)
+
+checkFamily(trigonometrySimilarTrianglesRatioFamily, (p) => Math.round(((p.opposite * p.scaleFactor) / (p.adjacent * p.scaleFactor)) * 100) / 100, 8);
+
+checkFamily(unitCircleReadCosineFamily, (p) => Math.round(Math.cos((p.angleDegrees * Math.PI) / 180) * 100) / 100, 8);
+
+checkFamily(unitCircleReadSineFamily, (p) => Math.round(Math.sin((p.angleDegrees * Math.PI) / 180) * 100) / 100, 8);
+
+checkFamily(unitCircleTangentRatioFamily, (p) => Math.round(Math.tan((p.angleDegrees * Math.PI) / 180) * 100) / 100, 8);
+
+void test("unit-circle.tangent-ratio.v1: angleDegrees always stays well clear of 90° (kept 10°-70°)", () => {
+  const context = getLessonContext("HF-MAT-C-17-06");
+  for (let i = 0; i < 100; i++) {
+    const rng = createRng(`tangent-range-check:${i}`);
+    const params = unitCircleTangentRatioFamily.generateParams(rng, context);
+    assert.ok(params.angleDegrees >= 10 && params.angleDegrees <= 70, `angleDegrees ${params.angleDegrees} out of the restricted range`);
+  }
+});
+
+void test("unit-circle.tangent-ratio.v1: explanationDa always states the tan(90°) is-undefined fact, regardless of the drawn angle", () => {
+  const context = getLessonContext("HF-MAT-C-17-06");
+  for (let i = 0; i < 20; i++) {
+    const rng = createRng(`tangent-explanation-check:${i}`);
+    const params = unitCircleTangentRatioFamily.generateParams(rng, context);
+    const explanation = unitCircleTangentRatioFamily.buildExplanationDa(params);
+    assert.match(explanation, /IKKE defineret/);
+  }
+});
+
+// --- trigonometry.identify-sides.v1 — CategoricalField, pure side-naming ---
+
+void test("trigonometry.identify-sides.v1: claimed letter always matches an independently derived side name", () => {
+  const context = getLessonContext("HF-MAT-C-17-02");
+  const vertices = ["A", "B", "C"] as const;
+  for (let i = 0; i < 150; i++) {
+    const rng = createRng(`identify-sides-check:${i}`);
+    const params = trigonometryIdentifySidesFamily.generateParams(rng, context);
+    const answerKey = trigonometryIdentifySidesFamily.buildAnswerKey(params);
+    let expected: string;
+    if (params.askingFor === "hypotenuse") expected = params.rightAngleVertex.toLowerCase();
+    else if (params.askingFor === "opposite") expected = params.chosenVertex.toLowerCase();
+    else expected = vertices.filter((v) => v !== params.rightAngleVertex && v !== params.chosenVertex)[0].toLowerCase();
+    assert.deepEqual(answerKey.accepted, [expected], `seed ${i}: ${JSON.stringify(params)}`);
+    const outcome = gradeAnswerField(answerKey, expected);
+    assert.ok(outcome.correct);
+    // Case-insensitivity, matching right-triangle.identify-hypotenuse.v1's own precedent.
+    assert.ok(gradeAnswerField(answerKey, expected.toUpperCase()).correct);
+  }
+});
+
+void test("trigonometry.identify-sides.v1: manuscript's own trekant ABC (ret vinkel ved C) worked example", () => {
+  // "I forhold til A: modstående=a, hosliggende=b, hypotenuse=c.
+  //  I forhold til B: modstående=b, hosliggende=a, hypotenuse=c."
+  const cases: ["A" | "B" | "C", "opposite" | "adjacent" | "hypotenuse", string][] = [
+    ["A", "opposite", "a"],
+    ["A", "adjacent", "b"],
+    ["A", "hypotenuse", "c"],
+    ["B", "opposite", "b"],
+    ["B", "adjacent", "a"],
+    ["B", "hypotenuse", "c"],
+  ];
+  for (const [chosenVertex, askingFor, expectedLetter] of cases) {
+    const params = { rightAngleVertex: "C" as const, chosenVertex, askingFor };
+    const answerKey = trigonometryIdentifySidesFamily.buildAnswerKey(params);
+    assert.deepEqual(answerKey.accepted, [expectedLetter], JSON.stringify(params));
+  }
+});
+
+// --- unit-circle.point-coordinates.v1 — OrderedListField of 2 decimals ---
+
+void test("unit-circle.point-coordinates.v1: answer key is an order-sensitive [x,y] pair matching Math.cos/Math.sin directly", () => {
+  const context = getLessonContext("HF-MAT-C-17-03");
+  for (let i = 0; i < 50; i++) {
+    const rng = createRng(`point-coordinates-check:${i}`);
+    const params = unitCirclePointCoordinatesFamily.generateParams(rng, context);
+    const answerKey = unitCirclePointCoordinatesFamily.buildAnswerKey(params);
+    assert.equal(answerKey.kind, "ordered_list");
+    assert.equal(answerKey.expected.length, 2);
+    const liveX = Math.round(Math.cos((params.angleDegrees * Math.PI) / 180) * 100) / 100;
+    const liveY = Math.round(Math.sin((params.angleDegrees * Math.PI) / 180) * 100) / 100;
+    const outcome = gradeAnswerField(answerKey, [liveX, liveY]);
+    assert.ok(outcome.correct, `seed ${i}: angle ${params.angleDegrees}° — [${liveX},${liveY}]`);
+    // Order matters — swapping x and y must NOT grade as correct whenever they differ.
+    if (Math.abs(liveX - liveY) > 0.02) {
+      assert.ok(!gradeAnswerField(answerKey, [liveY, liveX]).correct, `seed ${i}: swapped [x,y] incorrectly accepted`);
+    }
+  }
+});
+
+void test("unit-circle.point-coordinates.v1: generateParams only ever draws one of the 5 textbook angles (0, 30, 45, 60, 90)", () => {
+  const context = getLessonContext("HF-MAT-C-17-03");
+  const seen = new Set<number>();
+  for (let i = 0; i < 100; i++) {
+    const rng = createRng(`nice-angle-check:${i}`);
+    const params = unitCirclePointCoordinatesFamily.generateParams(rng, context);
+    seen.add(params.angleDegrees);
+  }
+  assert.deepEqual([...seen].sort((a, b) => a - b), [0, 30, 45, 60, 90]);
+});
+
+void test("unit-circle.point-coordinates.v1: boundaryParams cover exactly the 5 textbook angles, each passing its own referenceCheck", () => {
+  const boundary = unitCirclePointCoordinatesFamily.boundaryParams?.() ?? [];
+  assert.deepEqual(
+    boundary.map((p) => p.angleDegrees).sort((a, b) => a - b),
+    [0, 30, 45, 60, 90],
+  );
+  for (const params of boundary) {
+    const answerKey = unitCirclePointCoordinatesFamily.buildAnswerKey(params);
+    const outcome = unitCirclePointCoordinatesFamily.referenceCheck!(params, answerKey);
+    assert.ok(outcome.ok, `angle ${params.angleDegrees}°: ${outcome.detail}`);
+  }
 });

@@ -31,7 +31,7 @@ void test("every registered family declares a non-empty, valid pedagogicalPurpos
   }
 });
 
-void test("honest coverage check: today's families skew heavily toward assessment, not teaching — concept_introduction/interactive_exploration have zero families", () => {
+void test("honest coverage check: today's families still skew heavily toward assessment, not teaching — interactive_exploration still has zero families", () => {
   const families = listFamilies();
   const byType = new Map<PedagogicalActivityType, number>();
   for (const family of families) {
@@ -39,10 +39,15 @@ void test("honest coverage check: today's families skew heavily toward assessmen
       byType.set(type, (byType.get(type) ?? 0) + 1);
     }
   }
-  // This assertion exists to FAIL loudly (not silently drift out of date)
-  // the day a real concept_introduction/interactive_exploration family
-  // gets built — a reminder to update this test's own claim, not a
-  // guard that's supposed to hold forever.
-  assert.equal(byType.get("concept_introduction") ?? 0, 0);
+  // 2026-12-12: the first two real concept_introduction families were
+  // built (trigonometry.similar-triangles-ratio.v1 and
+  // unit-circle.point-coordinates.v1 — both genuinely teach a new idea,
+  // scale-invariant ratios and the (cos v, sin v) point mapping, rather
+  // than only assessing one already taught elsewhere) — updated this
+  // assertion rather than letting it silently drift, per this test's own
+  // original comment. interactive_exploration (a genuinely draggable,
+  // explore-by-manipulating family) still has none; this assertion keeps
+  // the same "fail loudly the day that changes" role for that one type.
+  assert.equal(byType.get("concept_introduction") ?? 0, 2);
   assert.equal(byType.get("interactive_exploration") ?? 0, 0);
 });

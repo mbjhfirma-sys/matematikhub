@@ -1,6 +1,7 @@
 import { GraphicalEquationBoard } from "@/components/lessons/GraphicalEquationBoard";
 import { SingleFunctionGraphBoard } from "@/components/lessons/SingleFunctionGraphBoard";
 import { NumberLineDiagram } from "@/components/lessons/NumberLineDiagram";
+import { UnitCircleDiagram } from "@/components/lessons/UnitCircleDiagram";
 import type { GraphicalSolveParams } from "@/lib/exercise-generation/families/linear-equation-graphical";
 import { formatExpandedForm, type PowerMeaningParams } from "@/lib/exercise-generation/families/power-meaning";
 import type { NumberLineParams } from "@/lib/exercise-generation/families/number-line-integer";
@@ -51,6 +52,22 @@ export function getGeneratedExerciseVisualAid(familyId: string, params: unknown,
     // from the exact same real params, never a generic placeholder.
     const p = params as { a: number; b: number };
     return <SingleFunctionGraphBoard a={p.a} b={p.b} />;
+  }
+  if (familyId === "unit-circle.point-coordinates.v1") {
+    const p = params as { angleDegrees: number };
+    return <UnitCircleDiagram angleDegrees={p.angleDegrees} highlight="point" />;
+  }
+  if (familyId === "unit-circle.read-cosine.v1") {
+    const p = params as { angleDegrees: number };
+    return <UnitCircleDiagram angleDegrees={p.angleDegrees} highlight="cosine" />;
+  }
+  if (familyId === "unit-circle.read-sine.v1") {
+    const p = params as { angleDegrees: number };
+    return <UnitCircleDiagram angleDegrees={p.angleDegrees} highlight="sine" />;
+  }
+  if (familyId === "unit-circle.tangent-ratio.v1") {
+    const p = params as { angleDegrees: number };
+    return <UnitCircleDiagram angleDegrees={p.angleDegrees} highlight="tangent" />;
   }
   return null;
 }

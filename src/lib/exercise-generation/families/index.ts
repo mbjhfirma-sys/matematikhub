@@ -136,6 +136,13 @@ import { triangleTrigInverseTanFamily } from "./triangle-trig-inverse-tan";
 import { triangleTrigTableValueFamily } from "./triangle-trig-table-value";
 import { triangleTrigSolveTriangleFamily } from "./triangle-trig-solve-triangle";
 import { triangleTrigPracticalApplicationFamily } from "./triangle-trig-practical-application";
+import { trigonometrySimilarTrianglesRatioFamily } from "./trigonometry-similar-triangles-ratio";
+import { trigonometryIdentifySidesFamily } from "./trigonometry-identify-sides";
+import { unitCirclePointCoordinatesFamily } from "./unit-circle-point-coordinates";
+import { unitCircleReadCosineFamily } from "./unit-circle-read-cosine";
+import { unitCircleReadSineFamily } from "./unit-circle-read-sine";
+import { unitCircleTangentRatioFamily } from "./unit-circle-tangent-ratio";
+import { linearEquationCasWorkflowFamily } from "./linear-equation-cas-workflow";
 import { triangleConstructionSssFeasibilityFamily } from "./triangle-construction-sss-feasibility";
 import { triangleConstructionSvsFindThirdSideFamily } from "./triangle-construction-svs-find-third-side";
 import { triangleConstructionSsvCountTrianglesFamily } from "./triangle-construction-ssv-count-triangles";
@@ -336,6 +343,13 @@ const ALL_FAMILIES: ExerciseFamilyDefinition<any, any>[] = [
   triangleTrigTableValueFamily,
   triangleTrigSolveTriangleFamily,
   triangleTrigPracticalApplicationFamily,
+  trigonometrySimilarTrianglesRatioFamily,
+  trigonometryIdentifySidesFamily,
+  unitCirclePointCoordinatesFamily,
+  unitCircleReadCosineFamily,
+  unitCircleReadSineFamily,
+  unitCircleTangentRatioFamily,
+  linearEquationCasWorkflowFamily,
   triangleConstructionSssFeasibilityFamily,
   triangleConstructionSvsFindThirdSideFamily,
   triangleConstructionSsvCountTrianglesFamily,

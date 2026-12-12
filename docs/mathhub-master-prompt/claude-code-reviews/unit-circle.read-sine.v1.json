@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "familyId": "unit-circle.read-sine.v1",
+  "generatorVersion": "unit-circle-read-sine-v1",
+  "contentHash": "6fc9b3e7c9d1bde4ff7cf5af37a1b6fe10dd9fff669cc9f9f85a928c1423d92f",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": [
+    "HF-MAT-C-17-05"
+  ],
+  "reviewedDifficultyLevels": [
+    "foundational",
+    "standard",
+    "challenge"
+  ],
+  "reviewer": {
+    "kind": "claude_code_session",
+    "model": "claude-sonnet-5"
+  },
+  "findings": [
+    {
+      "criterion": "manuskript-sammenhæng",
+      "severity": "ok",
+      "note": "sin(30°)=0,5 vises med '=' (eksakt), øvrige med '≈' — matcher manuskriptets egne eksempler (sin(30°)=0,5 eksakt) nøjagtigt. Spejlbilledet af unit-circle.read-cosine.v1, som lektionens eget forhold til 17-04 kræver."
+    },
+    {
+      "criterion": "dansk sprogkvalitet",
+      "severity": "ok",
+      "note": "Samme klare formulering som 17-04's familie, nu for y-koordinaten/sinus."
+    },
+    {
+      "criterion": "notation",
+      "severity": "ok",
+      "note": "sin(v°)-notation konsekvent; decimaltal gennem formatNumberDa."
+    },
+    {
+      "criterion": "hint-kvalitet",
+      "severity": "ok",
+      "note": "Hintet minder om den LODRETTE akse (y-aksen) — korrekt modstykke til 17-04's hint om den vandrette akse."
+    },
+    {
+      "criterion": "matematisk korrekthed",
+      "severity": "ok",
+      "note": "referenceCheck kalder Math.sin direkte, uafhængigt af pointOnUnitCircle's eget interne kald."
+    }
+  ],
+  "mathVerificationSnapshot": {
+    "passed": true,
+    "samplesChecked": 85,
+    "hasIndependentReferenceCheck": true,
+    "boundaryCasesChecked": 4,
+    "mathVerificationStatus": "verified"
+  },
+  "verdict": "approve",
+  "summary": "Ingen fejl fundet. passed:true, 0 issues, 85 samples.",
+  "knownLimitations": [],
+  "reviewedAt": "2026-12-12T23:13:44.000Z"
+}

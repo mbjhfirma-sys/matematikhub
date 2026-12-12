@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "familyId": "unit-circle.tangent-ratio.v1",
+  "generatorVersion": "unit-circle-tangent-ratio-v1",
+  "contentHash": "4a8662c923a1d721379ef7c50e2cdc66e92220e50719ff35697fc7e9e04d72b5",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": [
+    "HF-MAT-C-17-06"
+  ],
+  "reviewedDifficultyLevels": [
+    "foundational",
+    "standard",
+    "challenge"
+  ],
+  "reviewer": {
+    "kind": "claude_code_session",
+    "model": "claude-sonnet-5"
+  },
+  "findings": [
+    {
+      "criterion": "manuskript-sammenhæng",
+      "severity": "ok",
+      "note": "tan(45°)=1 (sin=cos) er et af boundaryParams-eksemplerne, og forklaringen nævner altid 90°-grænsetilfældet (cosinus mod 0, tangens udefineret) — manuskriptets egen pointe — uanset hvilken vinkel der reelt blev trukket."
+    },
+    {
+      "criterion": "dansk sprogkvalitet",
+      "severity": "ok",
+      "note": "'IKKE defineret' med stort for vægt, samme stil som tilgrænsende familiers brug af store bogstaver til at markere en vigtig undtagelse."
+    },
+    {
+      "criterion": "notation",
+      "severity": "ok",
+      "note": "tan(v) = sin(v)/cos(v)-notation konsekvent; alle tal gennem formatNumberDa."
+    },
+    {
+      "criterion": "hint-kvalitet",
+      "severity": "ok",
+      "note": "Hintet giver metoden (aflæs begge, divider) uden selve tallet."
+    },
+    {
+      "criterion": "matematisk korrekthed",
+      "severity": "ok",
+      "note": "Vinklen er bevidst begrænset til 10°-70° (dokumenteret i familiens eget top-kommentar) for at holde den graderede værdi stabil — tan(v) vokser ubegrænset mod 90°, hvor selv små aflæsningsafvigelser giver store absolutte fejl. referenceCheck kalder Math.tan direkte, uafhængigt af tangentOfAngle's egen sin/cos-division."
+    }
+  ],
+  "mathVerificationSnapshot": {
+    "passed": true,
+    "samplesChecked": 86,
+    "hasIndependentReferenceCheck": true,
+    "boundaryCasesChecked": 5,
+    "mathVerificationStatus": "verified"
+  },
+  "verdict": "approve",
+  "summary": "Ingen fejl fundet. passed:true, 0 issues, 86 samples. Forklaringens 90°-faktum er dækket i hver instans's tekst, selvom selve regnespørgsmålet (af god grund) aldrig trækker præcis 90°.",
+  "knownLimitations": [],
+  "reviewedAt": "2026-12-12T23:13:44.000Z"
+}

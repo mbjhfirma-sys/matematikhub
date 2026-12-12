@@ -6806,5 +6806,113 @@ the review file only gained a new finding documenting the fix, math re-verified 
 
 Verified: `npx tsc --noEmit` clean, 1082/1082 unit tests (1081 prior + 1 new).
 
-Next: the real remaining item — the 7-family trigonometry/unit-circle/CAS-workflow gap — plus a
-future decision on HF-MAT-C-01-01's held-back content pair.
+## The 7-family trigonometry/unit-circle/CAS-workflow gap: all 7 families built, tested and
+## approved in production; their lessons' content-pair insertion deliberately deferred — the same
+## chapter-wide progress-percentage regression as HF-MAT-C-01-01, now confirmed for 2 more
+## chapters (2026-12-12/13)
+
+Built 7 new exercise families (HF-MAT-C-05-12's CAS-workflow gap, plus HF-MAT-C-17-01 through
+17-06's trigonometry/unit-circle foundations), per the directive's own explicit constraints:
+
+- **Shared infrastructure built once, reused by all 4 unit-circle lessons** — `src/lib/math/
+  unit-circle.ts` (`pointOnUnitCircle`, `tangentOfAngle`, `degreesToRadians` kept exported on its
+  own for a future radians-based Math B/A lesson to reuse directly) and `src/components/lessons/
+  UnitCircleDiagram.tsx` (one read-only JSXGraph visual, parameterized by `highlight: "point" |
+  "cosine" | "sine" | "tangent"` — never 4 separate visual systems). Wired into the existing
+  `getGeneratedExerciseVisualAid` dispatch (`generated-exercise-visual-aids.tsx`), the same
+  extension point `number-line.integer-arithmetic.v1`/`function-graph.*` already use — no new
+  dispatch mechanism needed.
+- **trigonometry.similar-triangles-ratio.v1** (HF-MAT-C-17-01) — a small/scaled-up right-triangle
+  pair, confirming the ratio stays constant under scaling (the manuscript's own 3-4-5→6-8-10
+  example as a boundary case). `DecimalField`. One real bug caught during math-verification:
+  `referenceCheck`'s own tolerance (0,005) sat exactly on the worst-case 2-decimal rounding error
+  and failed intermittently on floating-point ties — widened to 0,01, re-verified clean.
+- **trigonometry.identify-sides.v1** (HF-MAT-C-17-02) — pure side-naming (which lowercase letter is
+  modstående/hosliggende/hypotenusen for a chosen vertex), no computation at all, matching this
+  lesson's own `excludedConcepts`. `CategoricalField`, same shape as the already-approved
+  `right-triangle.identify-hypotenuse.v1`.
+- **unit-circle.point-coordinates.v1** (HF-MAT-C-17-03) — the ONE family in this batch needing a
+  genuinely new widget: this lesson's own `excludedConcepts` explicitly forbids reducing it to an
+  isolated cosinus-or-sinus reading (that's 17-04/17-05's job), so the answer must be the real
+  `(x,y)` pair, order-sensitive (x and y are not interchangeable, unlike
+  `power-equations.isolate-root.v1`'s order-FREE ± root pair). Reused the existing `ordered_list`
+  answer-kind unchanged — just a new small widget, `GeneratedCoordinatePairExercise.tsx` (new
+  widget kind `"coordinate-pair"`), to collect two inputs instead of one. Restricted to the 5
+  angles (0°/30°/45°/60°/90°) the manuscript's own `workedExamples` actually cover.
+- **unit-circle.read-cosine.v1** / **unit-circle.read-sine.v1** (HF-MAT-C-17-04/05) — straightforward
+  mirror-image `DecimalField` families, x- vs y-coordinate, sharing `UnitCircleDiagram` with
+  `highlight="cosine"`/`"sine"`. Reuse the plain existing `"numeric"` widget kind — no new widget
+  needed for either.
+- **unit-circle.tangent-ratio.v1** (HF-MAT-C-17-06) — `tan(v)=sin(v)/cos(v)`, angle deliberately
+  restricted to 10°-70° (documented in the family's own top comment): `tan(v)` grows unboundedly as
+  `v→90°`, which would make the graded value unstable against ordinary reading precision. The
+  lesson's own "explain why tan(90°) is undefined" ability is covered in every instance's
+  `buildExplanationDa` regardless of the angle actually drawn, rather than adding a second question
+  template only for that one fact.
+- **linear-equation.cas-workflow.v1** (HF-MAT-C-05-12) — two templates matching the manuscript's own
+  two worked examples exactly (`ax+b=c`→one CAS solution; `x²=c`→two), reusing the identical
+  `DecimalField`/`UnorderedSetField`-by-template trick `power-equations.isolate-root.v1` already
+  established — a new widget (`GeneratedCasWorkflowExercise.tsx`, new kind `"cas-workflow"`) only
+  because the discriminant field is named `template`, not `order`. One real notation bug caught
+  during review: `buildExplanationDa`/`buildPromptDa` interpolated negative solutions with JS's raw
+  ASCII hyphen instead of `formatNumberDa`'s Unicode minus, and a multiplication directly followed
+  by a negative factor ("6·−10") read ambiguously without parentheses — fixed (`formatNumberDa`
+  throughout, a new `displayFactor` helper parenthesizing a negative factor) before review/approval.
+
+All 7 reviewed via the free Claude-Code-review QA path (no Anthropic API spend; CLAUDE.md's own
+standing rule) — `docs/mathhub-master-prompt/claude-code-reviews/{familyId}.json`, each `verdict:
+"approve"`, math-verification `passed:true` with a real independent `referenceCheck` for every one.
+Applied to production via `apply-claude-code-reviews.ts --confirm-db=...`
+(`--record-ids=.tmp/approval-record-ids-trig-batch.json`, gitignored scratch, not committed) — all
+7 now read `"approved"` in `exercise_family_approvals`. `tests/chapter17-trigonometry.test.ts` and
+`tests/linear-equations-and-formulas.test.ts` gained the matching coverage (generation
+reproducibility, diversity, `validateParams` properties, independent-value cross-checks, the
+manuscript's own worked examples as explicit regression cases, and — for the two order-sensitive/
+order-free answer shapes — a direct check that a swapped submission is correctly rejected/accepted
+respectively). `tests/pedagogical-purpose.test.ts`'s own "honest coverage check" (deliberately
+written to fail the day a real `concept_introduction` family got built, as a reminder to update
+it, not a permanent guard) now correctly expects 2 such families instead of 0 — updated per its own
+instruction, not weakened.
+
+**The lessons' own worked-example/reasoning-check content pair was deliberately NOT inserted into
+any of these 7 lessons, even though all 7 currently have zero completions of their own** — because
+the SAME chapter-wide `completionPercent` denominator issue HF-MAT-C-01-01 was just deferred for
+(`src/lib/lessons/chapters.ts:187`) was checked and confirmed real here too, for the CONTAINING
+chapters rather than the lessons themselves: chapter "Lineære ligninger" (13 lessons, 78 published
+blocks, 12 real completion rows from other students elsewhere in the chapter) and chapter
+"Trigonometri" (20 lessons, 54 published blocks, 9 real completion rows) each already have genuine,
+non-zero student engagement elsewhere. Inserting a new published `worked_example`+`knowledge_check`
+pair into even a completely untouched lesson inside either chapter would still lower every engaged
+student's DISPLAYED chapter progress, for the exact same reason as HF-MAT-C-01-01 — the formula
+counts every published block in the whole chapter as its denominator, not just the touched lesson's
+own blocks. Confirmed via direct query (`.tmp/check-chapter-wide-completions.ts`, gitignored
+scratch) before deciding, not assumed. Applying the user's own stated fallback from the
+HF-MAT-C-01-01 case consistently: deferred, pending the same future progress-system design decision
+(a per-student denominator snapshot, or excluding blocks added after a student's first chapter
+engagement, or some other resolution) — not attempted unprompted here either.
+
+**What this means concretely**: all 7 lessons now have a real, tested, production-approved
+exercise family ready to serve the moment a lesson actually offers it — Exercise Studio's own
+preview path already works for all 7 today (`practice-dynamic` / `--familyId` preview, which never
+touches `lesson_content_blocks` at all). None of the 7 register as "functionally ready" in
+`coverage-report.ts` yet, because that metric also requires the worked-example/reasoning-check pair
+the paragraph above explains is deliberately held back — this is the SAME kind of "approved family,
+content pair deferred" gap `coverage-report.ts` already classifies HF-MAT-C-01-01 under, now
+shared by 7 more lessons for the identical underlying reason. Coverage totals after this pass:
+**248/287 approved family** (was 241 — this is the real, direct result of this batch), **247/287
+functionally ready** (unchanged — correctly so, since no lesson's actual content pair moved).
+
+Verified: `npx tsc --noEmit` clean, `npm run lint` clean (0 errors/warnings outside pre-existing,
+gitignored `.tmp/` scratch files from earlier sessions), full `npm test` run **1116/1116 passing**
+(1115 prior + this batch's own new tests, plus the 1 pre-existing "honest coverage check" update).
+No e2e run this pass — every new/changed file here is either a pure generation-logic family (unit-
+tested, no browser dependency) or a presentational widget/visual not yet wired to any real lesson's
+`lesson_content_blocks` (the content-pair deferral above means no student-facing page renders any
+of these 7 families' widgets in production yet) — there is nothing a real-browser spec could
+exercise end-to-end until that deferred step happens.
+
+Next: a product/human decision on the now-TWO deferred content-pair situations (HF-MAT-C-01-01, and
+these 7 lessons) — all blocked on the same underlying `completionPercent` chapter-wide-denominator
+question; the standing directive's own next phase ("reusable statistical visualizations" and the
+still-undocumented histogram/sumkurve/box-plot rendering-widget gap flagged since chapters 19-20's
+own ledger entries); Math B/A content stays explicitly out of scope until those manuscripts exist.

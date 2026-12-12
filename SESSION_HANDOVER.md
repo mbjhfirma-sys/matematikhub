@@ -97,9 +97,28 @@ decimal places) and a stricter literal-arithmetic regression test. No DB re-appr
 (content hash didn't move — a known probe-based-hashing blind spot, confirmed, not assumed).
 Coverage unchanged by this sub-episode: **247/287 functionally ready** (same as before it).
 
-**Next, in order**: (1) the 7-family trigonometry/unit-circle/CAS-workflow gap (HF-MAT-C-05-12 +
-17-01 through 17-06) — now in progress; (2) a future product decision on HF-MAT-C-01-01's held-back
-content pair above; (3) the standing directive's own next phase — "reusable statistical
+**Then, the 7-family trigonometry/unit-circle/CAS-workflow gap was completed at the family level
+(2026-12-13)**: HF-MAT-C-05-12's CAS-workflow family and HF-MAT-C-17-01 through 17-06's
+trigonometry/unit-circle families are all built, unit-tested, Claude-Code-reviewed and
+**approved in production** — **248/287 approved family** (was 241). One shared visual
+(`UnitCircleDiagram.tsx` + `src/lib/math/unit-circle.ts`) serves all 4 unit-circle lessons via the
+existing `getGeneratedExerciseVisualAid` dispatch; only one genuinely new family needed its own
+widget (`unit-circle.point-coordinates.v1`'s order-sensitive `(x,y)` pair — `GeneratedCoordinate
+PairExercise.tsx`), plus one more for the CAS-workflow family's own 1-or-2-input shape
+(`GeneratedCasWorkflowExercise.tsx`). Two real bugs caught and fixed during math-verification/
+review: a `referenceCheck` tolerance sitting exactly on a floating-point rounding boundary, and a
+notation bug (raw ASCII minus instead of `formatNumberDa`, an unparenthesized negative multiplication
+factor) in the CAS-workflow family's explanation text.
+**Deliberately NOT done**: inserting the worked-example/reasoning-check content pair into any of
+these 7 lessons — confirmed (not assumed) that both containing chapters ("Lineære ligninger": 12
+real completions; "Trigonometri": 9) already have genuine student engagement elsewhere, so the same
+`completionPercent` chapter-wide-denominator issue HF-MAT-C-01-01 was deferred for would fire again
+here. **247/287 functionally ready — unchanged**, correctly, since no lesson's actual content
+moved; the ledger's own matching entry has the full detail and the exact query used to confirm this.
+
+**Next, in order**: (1) a product/human decision on the now-TWO deferred content-pair situations
+(HF-MAT-C-01-01, and these 7 lessons) — all blocked on the same `completionPercent` chapter-wide-
+denominator question; (2) the standing directive's own next phase — "reusable statistical
 visualizations" and the still-undocumented histogram/sumkurve/box-plot rendering-widget gap flagged
 since chapters 19–20's own ledger entries. Math B/A content stays explicitly out of scope until
 those manuscripts exist.

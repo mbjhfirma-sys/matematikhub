@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "familyId": "trigonometry.identify-sides.v1",
+  "generatorVersion": "trigonometry-identify-sides-v1",
+  "contentHash": "7c48d20ea8b5491a10e92f909cc5ca375effa32a9ee4f9b3c83a27b203382e3b",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": [
+    "HF-MAT-C-17-02"
+  ],
+  "reviewedDifficultyLevels": [
+    "foundational",
+    "standard",
+    "challenge"
+  ],
+  "reviewer": {
+    "kind": "claude_code_session",
+    "model": "claude-sonnet-5"
+  },
+  "findings": [
+    {
+      "criterion": "manuskript-sammenhæng",
+      "severity": "ok",
+      "note": "boundaryParams gengiver manuskriptets eget trekant-ABC-eksempel (ret vinkel ved C) nøjagtigt for begge valgte vinkler (A og B), inklusive at hypotenusen aldrig bytter navn mens kateternavnene bytter plads — manuskriptets egen pointe."
+    },
+    {
+      "criterion": "dansk sprogkvalitet",
+      "severity": "ok",
+      "note": "Spørgsmål og forklaring er kort og præcis dansk fagsprog, uden fyldord — 'ligger over for', 'møder dette hjørne' matcher manuskriptets egne formuleringer."
+    },
+    {
+      "criterion": "notation",
+      "severity": "ok",
+      "note": "Store bogstaver for hjørner, små bogstaver for sider — konsekvent gennem prompt, svar (CategoricalField, caseInsensitive) og forklaring."
+    },
+    {
+      "criterion": "hint-kvalitet",
+      "severity": "ok",
+      "note": "Hintet giver metoden (find hypotenusen først) uden at afsløre selve bogstavet, der søges."
+    },
+    {
+      "criterion": "matematisk korrekthed",
+      "severity": "ok",
+      "note": "referenceCheck genudleder det forventede bogstav fra en uafhængig, direkte geometrisk regel (hvilket hjørne er IKKE et af den rette vinkels to endepunkter) i stedet for at genkalde expectedLetter — samme logik udtrykt forskelligt, så en delt fejl i begge stadig ville blive fanget."
+    }
+  ],
+  "mathVerificationSnapshot": {
+    "passed": true,
+    "samplesChecked": 84,
+    "hasIndependentReferenceCheck": true,
+    "boundaryCasesChecked": 3,
+    "mathVerificationStatus": "verified"
+  },
+  "verdict": "approve",
+  "summary": "Ingen fejl fundet. Ren navngivningslektion uden beregning, matcher manuskriptets eget scope (excludedConcepts udelukker eksplicit al trig-funktionsberegning for denne lektion). passed:true, 0 issues, 84 samples.",
+  "knownLimitations": [],
+  "reviewedAt": "2026-12-12T23:13:44.000Z"
+}

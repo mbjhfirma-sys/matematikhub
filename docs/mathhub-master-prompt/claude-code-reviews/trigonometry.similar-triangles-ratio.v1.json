@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "familyId": "trigonometry.similar-triangles-ratio.v1",
+  "generatorVersion": "trigonometry-similar-triangles-ratio-v1",
+  "contentHash": "468a4b829d1b906c982b73ddea13b694899a33b3cf5cdbb96cc7488c9fc53320",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": [
+    "HF-MAT-C-17-01"
+  ],
+  "reviewedDifficultyLevels": [
+    "foundational",
+    "standard",
+    "challenge"
+  ],
+  "reviewer": {
+    "kind": "claude_code_session",
+    "model": "claude-sonnet-5"
+  },
+  "findings": [
+    {
+      "criterion": "manuskript-sammenhæng",
+      "severity": "ok",
+      "note": "Den genererede opgave genbruger manuskriptets egne 3-4-5-trekant skaleret ×2 (ratio 0,75) direkte som boundaryParams, og hvert generelt eksempel følger samme form: lille trekant, stor trekant (skaleret), beregn og sammenlign forholdet modstående/hosliggende."
+    },
+    {
+      "criterion": "dansk sprogkvalitet",
+      "severity": "ok",
+      "note": "Prompt og forklaring bruger korrekt dansk fagsprog ('modstående katete', 'hosliggende katete') konsistent med HF-MAT-C-17-02's egen navngivning, og decimaltal går gennem formatNumberDa (komma, ikke punktum)."
+    },
+    {
+      "criterion": "notation",
+      "severity": "ok",
+      "note": "Ingen ny notation introduceres (lektionen selv navngiver aldrig sin vinkel) — forholdet skrives konsekvent som 'tæller/nævner = værdi' i både opgave og forklaring."
+    },
+    {
+      "criterion": "hint-kvalitet",
+      "severity": "ok",
+      "note": "Hintet peger direkte på metoden (divider, gør det for begge trekanter, sammenlign) uden at afsløre selve facit-tallet."
+    },
+    {
+      "criterion": "matematisk korrekthed",
+      "severity": "ok",
+      "note": "referenceCheck genberegner forholdet fra den SKALEREDE trekants egne sider ((opposite·k)/(adjacent·k)), en uafhængig bekræftelse af at skalering reelt ikke ændrer forholdet — ikke blot et gentaget opslag af samme division. Fundet og rettet under denne review: referenceCheck's tolerance (0,005) var sat præcis på grænsen af den værst tænkelige afrundingsfejl ved 2 decimaler og fejlede sporadisk pga. floating-point — hævet til 0,01."
+    }
+  ],
+  "mathVerificationSnapshot": {
+    "passed": true,
+    "samplesChecked": 83,
+    "hasIndependentReferenceCheck": true,
+    "boundaryCasesChecked": 2,
+    "mathVerificationStatus": "verified"
+  },
+  "verdict": "approve",
+  "summary": "Én grænsesag fundet og rettet: referenceCheck's tolerance var sat for stramt til egen afrundingslogik og fejlede probabilistisk. Rettet (0,005→0,01), re-verificeret: passed:true, 0 issues, 83 samples.",
+  "knownLimitations": [],
+  "reviewedAt": "2026-12-12T23:13:44.000Z"
+}

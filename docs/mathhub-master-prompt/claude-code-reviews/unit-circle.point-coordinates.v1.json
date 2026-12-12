@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "familyId": "unit-circle.point-coordinates.v1",
+  "generatorVersion": "unit-circle-point-coordinates-v1",
+  "contentHash": "79ee69d0127839f0a29df0b0356176714f06fadc3eb4c046a948cd0fcfbad6e7",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": [
+    "HF-MAT-C-17-03"
+  ],
+  "reviewedDifficultyLevels": [
+    "foundational",
+    "standard",
+    "challenge"
+  ],
+  "reviewer": {
+    "kind": "claude_code_session",
+    "model": "claude-sonnet-5"
+  },
+  "findings": [
+    {
+      "criterion": "manuskript-sammenhæng",
+      "severity": "ok",
+      "note": "Begrænset til de 5 vinkler (0°, 30°, 45°, 60°, 90°) manuskriptets egne workedExamples dækker uden lommeregner — aldrig en vinkel udenfor denne liste."
+    },
+    {
+      "criterion": "dansk sprogkvalitet",
+      "severity": "ok",
+      "note": "Forklaringen skriver koordinatparret som '(x; y)' med semikolon som separator, netop for at undgå den tvetydighed et komma ville give som BÅDE decimalseparator og parseparator — samme konvention manuskriptets egne '(0,866; 0,5)'-eksempler bruger."
+    },
+    {
+      "criterion": "notation",
+      "severity": "ok",
+      "note": "'=' bruges kun for de vinkler, hvor koordinaten er eksakt uden afrunding (0°, 90°); '≈' for 30°/45°/60°, som er irrationale afrundet til 2 decimaler — korrekt skelnet via EXACT_UNIT_CIRCLE_ANGLES."
+    },
+    {
+      "criterion": "hint-kvalitet",
+      "severity": "ok",
+      "note": "Hintet forbinder eksplicit x med cosinus og y med sinus, uden at afsløre tallene."
+    },
+    {
+      "criterion": "matematisk korrekthed",
+      "severity": "ok",
+      "note": "referenceCheck genberegner BÅDE x og y direkte via Math.cos/Math.sin (en separat kaldevej end pointOnUnitCircle, som buildAnswerKey selv bruger), og OrderedListField holder x/y ordensbestemt — en ombyttet (y,x)-indsendelse accepteres korrekt IKKE som rigtig (bekræftet af den tilhørende test), netop fordi x og y her IKKE er ombyttelige, i modsætning til power-equations.isolate-root.v1's ordensfrie ± rødder."
+    }
+  ],
+  "mathVerificationSnapshot": {
+    "passed": true,
+    "samplesChecked": 86,
+    "hasIndependentReferenceCheck": true,
+    "boundaryCasesChecked": 5,
+    "mathVerificationStatus": "verified"
+  },
+  "verdict": "approve",
+  "summary": "Ingen fejl fundet. Lektionens eget excludedConcepts ('aflæsning af cosinus eller sinus ISOLERET' hører til 17-04/17-05) er respekteret ved at kræve BÅDE koordinater i hvert svar. passed:true, 0 issues, 86 samples.",
+  "knownLimitations": [],
+  "reviewedAt": "2026-12-12T23:13:44.000Z"
+}

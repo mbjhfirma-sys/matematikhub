@@ -27,7 +27,9 @@ export type DynamicWidgetKind =
   | "fraction"
   | "power-equation"
   | "expression"
-  | "point-placement";
+  | "point-placement"
+  | "coordinate-pair"
+  | "cas-workflow";
 
 export const DYNAMIC_WIDGET_KIND_BY_LESSON: Record<string, DynamicWidgetKind> = {
   "HF-MAT-C-17-07": "triangle",
@@ -69,6 +71,7 @@ export const DYNAMIC_WIDGET_KIND_BY_LESSON: Record<string, DynamicWidgetKind> = 
   "HF-MAT-C-05-09": "numeric",
   "HF-MAT-C-05-10": "numeric",
   "HF-MAT-C-05-11": "numeric",
+  "HF-MAT-C-05-12": "cas-workflow",
   "HF-MAT-C-05-13": "numeric",
   "HF-MAT-C-06-01": "numeric",
   "HF-MAT-C-06-02": "numeric",
@@ -190,6 +193,12 @@ export const DYNAMIC_WIDGET_KIND_BY_LESSON: Record<string, DynamicWidgetKind> = 
   "HF-MAT-C-16-05": "numeric",
   "HF-MAT-C-16-06": "numeric",
   "HF-MAT-C-16-07": "numeric",
+  "HF-MAT-C-17-01": "numeric",
+  "HF-MAT-C-17-02": "numeric",
+  "HF-MAT-C-17-03": "coordinate-pair",
+  "HF-MAT-C-17-04": "numeric",
+  "HF-MAT-C-17-05": "numeric",
+  "HF-MAT-C-17-06": "numeric",
   "HF-MAT-C-17-08": "numeric",
   "HF-MAT-C-17-09": "numeric",
   "HF-MAT-C-17-11": "numeric",

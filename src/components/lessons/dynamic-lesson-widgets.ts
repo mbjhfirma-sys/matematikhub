@@ -8,6 +8,8 @@ import { GeneratedFractionExercise } from "@/components/lessons/GeneratedFractio
 import { GeneratedPowerEquationExercise } from "@/components/lessons/GeneratedPowerEquationExercise";
 import { GeneratedExpressionExercise } from "@/components/lessons/GeneratedExpressionExercise";
 import { GeneratedPointPlacementExercise } from "@/components/lessons/GeneratedPointPlacementExercise";
+import { GeneratedCoordinatePairExercise } from "@/components/lessons/GeneratedCoordinatePairExercise";
+import { GeneratedCasWorkflowExercise } from "@/components/lessons/GeneratedCasWorkflowExercise";
 import { DYNAMIC_WIDGET_KIND_BY_LESSON, MODE_AWARE_WIDGET_KINDS, type DynamicWidgetKind } from "@/lib/lessons/dynamic-widget-kinds";
 
 type GeneratedWidgetComponent = React.ComponentType<{
@@ -30,6 +32,8 @@ const WIDGET_COMPONENT_BY_KIND: Record<DynamicWidgetKind, GeneratedWidgetCompone
   "power-equation": GeneratedPowerEquationExercise,
   expression: GeneratedExpressionExercise,
   "point-placement": GeneratedPointPlacementExercise,
+  "coordinate-pair": GeneratedCoordinatePairExercise,
+  "cas-workflow": GeneratedCasWorkflowExercise,
 };
 
 /**

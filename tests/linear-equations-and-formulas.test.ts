@@ -16,6 +16,7 @@ import {
   formulaRearrangeIsolatePowerRootFamily,
 } from "../src/lib/exercise-generation/families/formula-rearrange";
 import { formulaModelFromTextFamily } from "../src/lib/exercise-generation/families/formula-model";
+import { linearEquationCasWorkflowFamily } from "../src/lib/exercise-generation/families/linear-equation-cas-workflow";
 
 /**
  * Coverage for the 15 families completing chapters 05 "Lineære
@@ -325,5 +326,95 @@ void test("all 15 new families: validateParams never rejects generateParams's ow
       const params = family.generateParams(rng, context);
       assert.deepEqual(family.validateParams(params), [], `${family.familyId} seed ${i}`);
     }
+  }
+});
+
+// --- linear-equation.cas-workflow.v1 (HF-MAT-C-05-12) — 2026-12-12 batch ---
+// Answer key shape varies by template: a plain DecimalField for "linear"
+// (one CAS solution), an UnorderedSetField of two for "quadratic" (x²=k
+// genuinely has two) — same reuse `power-equations.isolate-root.v1`
+// already established for this exact shape.
+
+void test("linear-equation.cas-workflow.v1: same seed reproduces an identical generated instance", () => {
+  const context = getLessonContext("HF-MAT-C-05-12");
+  for (const seed of ["1", "2", "42", "hello-world", "åøæ"]) {
+    const rngA = createRng(`linear-equation.cas-workflow.v1:${linearEquationCasWorkflowFamily.generatorVersion}:HF-MAT-C-05-12:${seed}`);
+    const rngB = createRng(`linear-equation.cas-workflow.v1:${linearEquationCasWorkflowFamily.generatorVersion}:HF-MAT-C-05-12:${seed}`);
+    assert.deepEqual(linearEquationCasWorkflowFamily.generateParams(rngA, context), linearEquationCasWorkflowFamily.generateParams(rngB, context));
+  }
+});
+
+void test("linear-equation.cas-workflow.v1: property — generateParams's own output always passes validateParams", () => {
+  const context = getLessonContext("HF-MAT-C-05-12");
+  fc.assert(
+    fc.property(fc.string(), (seed) => {
+      const rng = createRng(`property:linear-equation.cas-workflow.v1:${seed}`);
+      const params = linearEquationCasWorkflowFamily.generateParams(rng, context);
+      assert.deepEqual(linearEquationCasWorkflowFamily.validateParams(params), []);
+    }),
+    { numRuns: 200 },
+  );
+});
+
+void test("linear-equation.cas-workflow.v1: both templates occur, and each answer key has the right shape", () => {
+  const context = getLessonContext("HF-MAT-C-05-12");
+  const templatesSeen = new Set<string>();
+  for (let i = 0; i < 100; i++) {
+    const rng = createRng(`shape-check:${i}`);
+    const params = linearEquationCasWorkflowFamily.generateParams(rng, context);
+    templatesSeen.add(params.template);
+    const key = linearEquationCasWorkflowFamily.buildAnswerKey(params);
+    if (params.template === "linear") {
+      assert.equal(key.kind, "decimal");
+      if (key.kind === "decimal") assert.equal(key.expected, params.solutionX);
+    } else {
+      assert.equal(key.kind, "unordered_set");
+      if (key.kind === "unordered_set") assert.equal(key.expected.length, 2);
+    }
+  }
+  assert.deepEqual(templatesSeen, new Set(["linear", "quadratic"]));
+});
+
+void test("linear-equation.cas-workflow.v1: claimed solution(s) always satisfy the equation by back-substitution (referenceCheck)", () => {
+  const context = getLessonContext("HF-MAT-C-05-12");
+  for (let i = 0; i < 100; i++) {
+    const rng = createRng(`reference-check:${i}`);
+    const params = linearEquationCasWorkflowFamily.generateParams(rng, context);
+    const outcome = linearEquationCasWorkflowFamily.referenceCheck!(params, linearEquationCasWorkflowFamily.buildAnswerKey(params));
+    assert.ok(outcome.ok, `seed ${i}: ${JSON.stringify(params)} — ${outcome.detail}`);
+  }
+});
+
+void test("linear-equation.cas-workflow.v1: quadratic template's two solutions both grade correct, submitted in either order", () => {
+  const context = getLessonContext("HF-MAT-C-05-12");
+  for (let i = 0; i < 50; i++) {
+    const rng = createRng(`quadratic-order-check:${i}`);
+    let params = linearEquationCasWorkflowFamily.generateParams(rng, context);
+    while (params.template !== "quadratic") params = linearEquationCasWorkflowFamily.generateParams(rng, context);
+    const key = linearEquationCasWorkflowFamily.buildAnswerKey(params);
+    assert.ok(gradeAnswerField(key, [params.root, -params.root]).correct);
+    assert.ok(gradeAnswerField(key, [-params.root, params.root]).correct);
+    assert.ok(!gradeAnswerField(key, [params.root, params.root]).correct);
+  }
+});
+
+void test("linear-equation.cas-workflow.v1: manuscript's own two worked examples (3x+7=22 -> x=5; x²=16 -> x=±4)", () => {
+  const linearParams = { template: "linear" as const, a: 3, b: 7, c: 22, solutionX: 5 };
+  assert.deepEqual(linearEquationCasWorkflowFamily.validateParams(linearParams), []);
+  assert.deepEqual(linearEquationCasWorkflowFamily.buildAnswerKey(linearParams), { kind: "decimal", expected: 5, decimalPlaces: 0, absoluteTolerance: 0 });
+
+  const quadraticParams = { template: "quadratic" as const, c: 16, root: 4 };
+  assert.deepEqual(linearEquationCasWorkflowFamily.validateParams(quadraticParams), []);
+  const key = linearEquationCasWorkflowFamily.buildAnswerKey(quadraticParams);
+  assert.equal(key.kind, "unordered_set");
+  if (key.kind === "unordered_set") assert.deepEqual(key.expected.map((f) => (f as { expected: number }).expected).sort((a, b) => a - b), [-4, 4]);
+});
+
+void test("linear-equation.cas-workflow.v1: promptDa, explanationDa and hintsDa are all non-empty for both templates", () => {
+  for (const params of linearEquationCasWorkflowFamily.boundaryParams!()) {
+    assert.ok(linearEquationCasWorkflowFamily.buildPromptDa(params).length > 0);
+    assert.ok(linearEquationCasWorkflowFamily.buildExplanationDa(params).length > 0);
+    const hints = linearEquationCasWorkflowFamily.buildHintsDa(params);
+    assert.ok(hints.length >= 1 && hints.every((h) => h.length > 0));
   }
 });

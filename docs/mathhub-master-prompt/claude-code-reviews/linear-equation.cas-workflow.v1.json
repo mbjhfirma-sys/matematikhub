@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "familyId": "linear-equation.cas-workflow.v1",
+  "generatorVersion": "linear-equation-cas-workflow-v1",
+  "contentHash": "b9297b6d839ebaf248614b38f9caccdc2a6bf9c6916ad10bcf02d536e7329636",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": [
+    "HF-MAT-C-05-12"
+  ],
+  "reviewedDifficultyLevels": [
+    "foundational",
+    "standard",
+    "challenge"
+  ],
+  "reviewer": {
+    "kind": "claude_code_session",
+    "model": "claude-sonnet-5"
+  },
+  "findings": [
+    {
+      "criterion": "manuskript-sammenhæng",
+      "severity": "ok",
+      "note": "De to skabeloner matcher manuskriptets egne to workedExamples nøjagtigt i form: 'linear' (ax+b=c, én løsning, som 3x+7=22→x=5) og 'quadratic' (x²=c, to løsninger, som x²=16→x=±4), begge gengivet ordret som boundaryParams."
+    },
+    {
+      "criterion": "dansk sprogkvalitet",
+      "severity": "ok",
+      "note": "'Dokumenteret: ligningen var..., løst med CAS for x, og løsningen er...' spejler direkte manuskriptets egen pointe om at dokumentere løsningen matematisk, ikke blot gengive et skærmbillede af facit."
+    },
+    {
+      "criterion": "notation",
+      "severity": "blocking",
+      "note": "buildExplanationDa/buildPromptDa interpolerede flere negative tal (løsning, rod) med JS's rå ASCII-bindestreg i stedet for formatNumberDa's Unicode-minus, og multiplikation efterfulgt direkte af et negativt tal uden parentes ('6·−10') var visuelt tvetydig. Fundet ved direkte læsning af de genererede eksempler under denne review.",
+      "status": "fixed_during_review"
+    },
+    {
+      "criterion": "hint-kvalitet",
+      "severity": "ok",
+      "note": "To skabelon-specifikke hints: 'angiv ligning og ubekendt' for linear, 'glem ikke den negative' for quadratic — hver rettet mod netop den fejltype lektionens egen conceptsIntroduced advarer om."
+    },
+    {
+      "criterion": "matematisk korrekthed",
+      "severity": "ok",
+      "note": "referenceCheck verificerer løsningen/rødderne ved tilbagesubstitution i selve den (streng-byggede) ligning via verifyEquationBySubstitution — en strukturelt anden vej end den aritmetik, der genererede dem (solutionX trukket direkte fra rng; root²=c konstrueret omvendt)."
+    }
+  ],
+  "mathVerificationSnapshot": {
+    "passed": true,
+    "samplesChecked": 83,
+    "hasIndependentReferenceCheck": true,
+    "boundaryCasesChecked": 2,
+    "mathVerificationStatus": "verified"
+  },
+  "verdict": "approve",
+  "summary": "Én blokerende notationsfejl fundet og rettet under denne review (rå ASCII-minus for negative tal, og en tvetydig '6·−10'-multiplikation uden parentes om den negative faktor) — begge rettet med formatNumberDa/displayFactor, re-verificeret: passed:true, 0 issues, 83 samples.",
+  "knownLimitations": [],
+  "reviewedAt": "2026-12-12T23:13:44.000Z"
+}
