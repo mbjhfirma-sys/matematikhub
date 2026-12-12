@@ -8,6 +8,7 @@ import { createRng } from "./rng";
 import { getFamily } from "./registry";
 import { registerAllFamilies } from "./families/index";
 import { getLessonContext } from "./lesson-contexts";
+import { isFamilyEligibleForLesson } from "./family-eligibility";
 import type { TriangleTaskGivens } from "@/lib/validation/triangle-task";
 import type { TriangleTaskAnswerKey } from "./families/triangle-task";
 
@@ -40,7 +41,7 @@ export async function generateTriangleInstance(catalogueCode: string, seed: stri
   const context = getLessonContext(catalogueCode);
   const family = getFamily<TriangleTaskGivens, TriangleTaskAnswerKey>("triangle-task.sin.right-triangle.v1");
 
-  if (!family.supportedLessonCodes.includes(catalogueCode)) {
+  if (!isFamilyEligibleForLesson(family, catalogueCode)) {
     throw new Error(`${family.familyId} does not support ${catalogueCode}`);
   }
   if (!context.compatibleFamilyIds.includes(family.familyId)) {

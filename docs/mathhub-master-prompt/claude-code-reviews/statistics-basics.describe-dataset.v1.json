@@ -4,7 +4,7 @@
   "generatorVersion": "statistics-basics-describe-dataset-v1",
   "contentHash": "d16965458ec5a2a2520408fb31f40e5c5b224d3219aa614c18b5d8b008af9dfe",
   "reviewPolicyVersion": "claude-code-review-v2",
-  "reviewedLessonCodes": ["HF-MAT-C-19-02", "HF-MAT-C-19-07", "HF-MAT-C-19-09", "HF-MAT-C-19-14"],
+  "reviewedLessonCodes": ["HF-MAT-C-19-02", "HF-MAT-C-19-07", "HF-MAT-C-19-09", "HF-MAT-C-19-14", "HF-MAT-C-24-06"],
   "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
   "reviewer": { "kind": "claude_code_session", "model": "claude-sonnet-5" },
   "findings": [
@@ -17,11 +17,16 @@
     },
     { "criterion": "dansk sprogkvalitet", "severity": "ok", "note": "Klar dansk i alle kontrollerede eksempler." },
     { "criterion": "hint-kvalitet", "severity": "ok", "note": "Hvert askFor-gren har sit eget relevante hint." },
-    { "criterion": "generel pædagogisk værdi", "severity": "ok", "note": "Én familie, fire lektioner — context.catalogueCode-vægtet generation (samme precedent som triangle-basics.area-and-height.v1) lader hver lektion øve sin egen hovedfærdighed, mens alle seks mål forbliver nåelige for variation." }
+    { "criterion": "generel pædagogisk værdi", "severity": "ok", "note": "Én familie, fire lektioner — context.catalogueCode-vægtet generation (samme precedent som triangle-basics.area-and-height.v1) lader hver lektion øve sin egen hovedfærdighed, mens alle seks mål forbliver nåelige for variation." },
+    {
+      "criterion": "manuskript-sammenhæng",
+      "severity": "ok",
+      "note": "2026-12-12 independent-audit correction: HF-MAT-C-24-06 was added to supportedLessonCodes after this family had already been flagged (coverage-report.ts said 'approved family' via compatibleFamilyIds alone, but supportedLessonCodes never listed the lesson, so the actually-wired dynamic widget would have been rejected at runtime for every real student). Verified genuinely compatible before adding, not assumed: 24-06's own manuscript/learning objective is exactly this family's core skill — min/max/count/mean/median/range over a self-collected, unsorted dataset, including the median-vs-mean divergence under an extreme value (the manuscript's own rejsetid example: median 16,5, gennemsnit 20). 5 representative generated examples for 24-06 specifically read for Danish quality and manuscript fit (median/max/VB questions over a raw list) — all correct, no lesson-specific hardcoding anywhere in the family that this new lesson could violate. No weight-map entry added for 24-06 in ASK_FOR_WEIGHTS_BY_LESSON (defaults to uniform across all six descriptors) — deliberate, since this lesson's own objective spans all of them, unlike the other four lessons which each emphasize one."
+    }
   ],
-  "mathVerificationSnapshot": { "passed": true, "samplesChecked": 329, "hasIndependentReferenceCheck": true, "boundaryCasesChecked": 5, "mathVerificationStatus": "verified" },
+  "mathVerificationSnapshot": { "passed": true, "samplesChecked": 410, "hasIndependentReferenceCheck": true, "boundaryCasesChecked": 5, "mathVerificationStatus": "verified" },
   "verdict": "approve",
-  "summary": "Et notationsfund (tilnærmelsestegn for en eksakt middelværdi), fundet og rettet under review — ingen fejl i selve matematikken.",
+  "summary": "Et notationsfund (tilnærmelsestegn for en eksakt middelværdi), fundet og rettet under review — ingen fejl i selve matematikken. 2026-12-12: udvidet til HF-MAT-C-24-06 efter uafhængig verifikation af matematisk/pædagogisk sammenhæng (samme kernefærdighed, ikke en tangential lån).",
   "knownLimitations": [],
-  "reviewedAt": "2026-12-06T20:00:00.000Z"
+  "reviewedAt": "2026-12-12T18:00:00.000Z"
 }

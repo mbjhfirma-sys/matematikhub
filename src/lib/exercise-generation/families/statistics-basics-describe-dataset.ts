@@ -8,17 +8,25 @@ import { formatNumberDa } from "@/lib/math/format-da";
 /**
  * statistics-basics.describe-dataset.v1 — serves HF-MAT-C-19-02
  * ("Ugrupperede observationer"), HF-MAT-C-19-07 ("Middelværdi og
- * gennemsnit"), HF-MAT-C-19-09 ("Median"), and HF-MAT-C-19-14
- * ("Variationsbredde"). Four lessons, one shared skill underneath: given
- * a raw, unsorted dataset, extract a single descriptive statistic
- * (min/max/count/mean/median/range). Reuses `computeMean`/
- * `computeMedian`/`computeRange`/`toSorted` directly from the ALREADY
- * validated, hand-authored `statistics-task.ts` module (shared with the
- * existing `statistics_task` static exercises at HF-MAT-C-19-01/19-11)
- * rather than reimplementing this arithmetic a second time.
- * `context.catalogueCode` weights which askFor values this generator
- * favors per lesson, same precedent as `triangle-basics.area-and-
- * height.v1`.
+ * gennemsnit"), HF-MAT-C-19-09 ("Median"), HF-MAT-C-19-14
+ * ("Variationsbredde"), and HF-MAT-C-24-06 ("Indsamling og analyse af
+ * egne data" — added 2026-12-12, independent-audit correction: this
+ * lesson's own manuscript asks for exactly this family's core skill —
+ * min/max/count/mean/median/range over a self-collected dataset, incl.
+ * median-vs-mean divergence under an extreme value — a genuine reuse, not
+ * a tangential one; verified before adding, not assumed). Five lessons,
+ * one shared skill underneath: given a raw, unsorted dataset, extract a
+ * single descriptive statistic (min/max/count/mean/median/range). Reuses
+ * `computeMean`/`computeMedian`/`computeRange`/`toSorted` directly from
+ * the ALREADY validated, hand-authored `statistics-task.ts` module
+ * (shared with the existing `statistics_task` static exercises at
+ * HF-MAT-C-19-01/19-11) rather than reimplementing this arithmetic a
+ * second time. `context.catalogueCode` weights which askFor values this
+ * generator favors per lesson, same precedent as `triangle-basics.area-
+ * and-height.v1`; HF-MAT-C-24-06 gets no entry in that weight map, so it
+ * defaults to uniform weighting across all six descriptors — correct for
+ * a synthesis lesson whose own learning objective spans all of them, not
+ * just one.
  */
 
 const ASK_FOR_VALUES = ["min", "max", "count", "mean", "median", "range"] as const;
@@ -80,7 +88,7 @@ const MAX_GENERATION_ATTEMPTS = 20;
 export const statisticsBasicsDescribeDatasetFamily: ExerciseFamilyDefinition<DescribeDatasetParams, DecimalField> = {
   familyId: "statistics-basics.describe-dataset.v1",
   generatorVersion: "statistics-basics-describe-dataset-v1",
-  supportedLessonCodes: ["HF-MAT-C-19-02", "HF-MAT-C-19-07", "HF-MAT-C-19-09", "HF-MAT-C-19-14"],
+  supportedLessonCodes: ["HF-MAT-C-19-02", "HF-MAT-C-19-07", "HF-MAT-C-19-09", "HF-MAT-C-19-14", "HF-MAT-C-24-06"],
   requiredConcepts: ["ugrupperede-observationer", "middelvaerdi", "median", "variationsbredde"],
   initialStage: "answer",
   pedagogicalPurpose: ["independent_practice"],

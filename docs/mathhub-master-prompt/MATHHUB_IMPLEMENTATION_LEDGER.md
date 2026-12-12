@@ -6403,3 +6403,154 @@ design (exam methodology, symbol literacy, etc.) and genuine gaps (14 lessons mi
 family entirely, e.g. some of chapter 5/9/14/17/18's remaining items), plus the still-undocumented
 histogram/sumkurve/box-plot rendering-widget gap from chapters 19-20. Math B/A content remains
 explicitly out of scope until those manuscripts exist.
+
+## Independent-audit correction pass (2026-12-12) — shared eligibility mechanism, 3 silently-broken
+## lessons restored, decimal-grading gate hardened, remaining gaps classified by root cause
+
+An independently-authored audit document (pasted into the session, not self-generated) made four
+checkable claims about commit `384cc1d` (chapter 24's own completion commit). Per this project's
+own "understand before changing" discipline, every claim was independently verified against the
+real codebase before anything was changed — none were taken on the audit's word alone, and one
+claim (a "decimal-grading and probability-explanation rounding defect") could NOT be confirmed
+despite a genuine, substantial search, which is recorded honestly below rather than invented a fix
+for.
+
+**Claim 1-3 (HF-MAT-C-24-06 specifically, plus "36 of 273 approved-family mappings fail
+`supportedLessonCodes`", plus "coverage-report.ts and the runtime resolver use inconsistent
+eligibility checks") — all independently CONFIRMED true, root cause fixed, not patched:**
+`coverage-report.ts`'s `buildLessonReport` decided "this lesson has an approved family" by checking
+ONLY whether an approved family appeared in `compatibleFamilyIds` — it never checked that family's
+own `supportedLessonCodes` back, unlike the three real runtime resolvers
+(`instance-store.ts`'s `pickApprovedFamily`/`pickPreviewableFamily`, `preview.ts`'s
+`resolvePreviewInstance`, `generate-and-persist.ts`'s `generateTriangleInstance`), which always
+checked both. A verification script confirmed the exact count independently: **36 of 273**
+coverage-report-reported "approved family" mappings failed the `supportedLessonCodes` check. Of
+those 36, **35 were harmless** — the deliberate, already-documented "reuse a family purely so
+`compatibleFamilyIds` resolves a metric, no widget ever wired" pattern chapters 19-23 established
+for exam-methodology/symbol-literacy/content-only lessons (confirmed: none of the 35 had a dynamic
+widget wired, so the runtime path that actually enforces `supportedLessonCodes` was never reached
+for any of them). The 36th — **HF-MAT-C-24-06**, from this very session's own prior chapter-24
+work — was NOT harmless: it has a real `"numeric"` widget wired in `dynamic-widget-kinds.ts`, so a
+real student opening that lesson's practice step would have hit `generate-and-persist.ts`/
+`preview.ts`'s own `supportedLessonCodes` check and been rejected outright, despite the coverage
+report claiming chapter 24 was 8/8 functionally ready.
+
+**Fixed at the root, not by patching numbers**: a new shared module,
+`src/lib/exercise-generation/family-eligibility.ts`, exports one function
+(`isFamilyEligibleForLesson`) that is now the SINGLE mechanism every call site uses to decide
+"may this family generate for this lesson" — wired into `instance-store.ts` (both functions),
+`generate-and-persist.ts`, `preview.ts`, AND `coverage-report.ts` (previously the one place NOT
+using the shared check). A new regression test, `tests/family-eligibility.test.ts`, pins this
+permanently: a unit test of the function itself, plus a platform-wide check that every lesson with
+a dynamic widget actually wired has at least one `compatibleFamilyIds` entry that is genuinely
+eligible — this is the exact shape of check that would have caught HF-MAT-C-24-06 before it ever
+shipped.
+
+**HF-MAT-C-24-06 itself fixed, not just flagged**: verified genuinely mathematically/pedagogically
+compatible BEFORE adding anything (the directive's own explicit instruction, not skipped) — its own
+manuscript/learning objective ("formulate a statistical problem, collect data, choose descriptors,
+discuss limitations... median vs. mean can diverge under an extreme value") is exactly
+`statistics-basics.describe-dataset.v1`'s core skill (min/max/count/mean/median/range over a raw
+dataset), not a tangential borrow. Added `"HF-MAT-C-24-06"` to the family's `supportedLessonCodes`;
+5 fresh representative examples for this specific lesson read for Danish/manuscript quality (all
+correct); the family's existing review report updated (`reviewedLessonCodes` extended, a new
+finding documenting the verification, contentHash left as-is since it is provably unchanged —
+`computeFamilyContentHash` only probes `supportedLessonCodes[0]`'s context, confirmed by reading
+its source — and `loadReviewReport`'s own `reviewedLessonCodes`-vs-`supportedLessonCodes` subset/
+superset check is what actually forced this to go through a real re-review rather than silently
+staying valid). Applying the updated report was correctly a DB no-op (`UNCHANGED` — content hash and
+decision both already matched what was on file), confirming the fix needed no new database write,
+only the corrected code + review record.
+
+**Claim 4 ("outstanding decimal-grading and probability-explanation rounding defects from a
+previous independent audit") — thoroughly investigated, NOT confirmed to currently exist, logged
+honestly rather than fabricated**: searched the ledger's own "Known defects and open items" and
+"Known Limitations Backlog" sections and every review JSON's `knownLimitations`/`findings` for any
+record of such a defect — found none. Independently audited for the WORST version of this defect
+class directly: wrote a script submitting each family's own `buildAnswerKey` output back through
+`gradeSingleAnswerKey`, mimicking exactly how a real student would type it (Danish decimal comma,
+`"n/d"` fractions, `"x,y"` points, etc.) — **7,531 samples across all 197 registered families, 0
+failures**. No currently-existing decimal-grading defect was found. Rather than stop at "couldn't
+find it," the real gap this investigation surfaced — `math-verification.ts`'s gate had never once
+checked that a family's own CORRECT answer actually grades as correct, only that a deliberately
+WRONG one is rejected — was closed permanently: `deriveCorrectSubmission` + a new check added right
+next to the existing `perturbedWrongSubmission` one in `checkOneInstance`, two new regression tests
+in `tests/math-verification.test.ts` (one pinning a constructed `strictPrecision`-mismatch failure
+case, one confirming the happy path doesn't false-positive), and a full re-run confirming all 197
+families still pass with this stronger gate in place (so no existing approval needed to change).
+This does not retroactively prove the "previous independent audit" referenced something real and
+since-fixed, or that it never existed — only that it cannot be located or reproduced now, and the
+gate is now permanently stronger against the entire class regardless.
+
+**A second, more serious finding, made while investigating claim 2's `supportedLessonCodes`
+mismatches, not asked for by the audit directly**: a full approval-status sweep across all 197
+registered families found 3 — `percentage-change.repeated.v1` (HF-MAT-C-07-09),
+`triangle-basics.median-length.v1` (HF-MAT-C-14-10), `triangle-construction.measure-area-height-
+median.v1` (HF-MAT-C-18-09) — silently sitting at `"stale"` rather than `"approved"`, meaning
+`pickApprovedFamily` had been returning `null` for all three, and any real student opening any of
+their three lessons' practice widgets would have gotten "not approved," no exercise, ever — a real,
+shipped, student-facing regression, not a reporting artifact like claim 2's other 35. `git diff`
+against each family's own original review commit (`55ec9b0`/`eb49be6`/`69f0309`) confirmed the
+family files, their lesson contexts, and every shared validator the content hash covers are
+byte-identical to that commit right now — ruling out later code drift. Root cause, pinned for 2 of
+the 3 by their own review notes: each review fixed a real bug (a float-leak, a `≈`-vs-`=` notation
+issue) DURING the review session, but the `contentHash` recorded in the JSON was captured from the
+PRE-fix `dump-review-input.ts` run and never re-captured after the fix — a one-time review-
+authoring mistake at the time, not drift since. The third (`triangle-basics.median-length.v1`) has
+no such documented in-review fix to explain it; logged honestly as not fully root-caused rather than
+guessed. All 3 families' content re-verified unchanged and still correct (fresh representative
+examples read for each; `verifyFamilyMathematics` passes with 0 issues, identical
+`samplesChecked`/`boundaryCasesChecked` to what was originally recorded) before updating each
+review's `contentHash`/`reviewedAt` and re-applying via `apply-claude-code-reviews.ts`
+(`--confirm-db=` against production) — all 3 now read back `"approved"`. This alone moved 3 real
+lessons from broken to functionally ready, which the before/after coverage-report numbers below
+confirm.
+
+**Remaining functional-curriculum gaps classified by root cause**, per the directive's own explicit
+ask ("not every lesson requires a numeric exercise"), computed from a fresh coverage-report run
+against the 43 lessons still short of functionally-ready (down from 46, after the 3 lessons above
+were restored):
+- **32 content-only by design** — the chapter 19-23 "borrow an existing family purely so
+  `compatibleFamilyIds` resolves, no widget wired, because the lesson's real skill is exam
+  methodology/symbol literacy/process reflection and not well captured by re-running someone else's
+  numeric generator" pattern (30 lessons, unchanged from before), plus 2 more of the SAME pattern
+  via a teaching activity rather than an exercise family specifically
+  (HF-MAT-C-09-02→`function-machine.explore.v1`, HF-MAT-C-13-13→`interest-timeline.compound-
+  growth.v1` — both already explicitly documented this way in `SESSION_HANDOVER.md`'s own prior
+  narrative, confirmed by reading the lesson-context files' own comments, not re-derived). None of
+  these 32 need a numeric widget; they are correctly content-only, not a backlog item.
+- **4 genuinely missing only their content pair** — HF-MAT-C-01-01, 05-07, 05-08, 05-09 each
+  already have an approved family AND a wired widget (confirmed via a direct DB read: each carries
+  only the old generic `video` + several `interactive_exercise` "Øvelse N" blocks, no
+  `worked_example`/`"Forstå hvorfor"` yet) — the exact `processFreshLesson`/`FreshLessonSeed`
+  additive-insert pattern already used for HF-MAT-C-22-10 applies directly, with zero new family or
+  widget work needed. The smallest, lowest-risk, highest-value next increment of real curriculum
+  completion — flagged here as the literal next task, not attempted this pass given this pass's own
+  already-substantial scope.
+- **7 genuinely missing a family, never built** — HF-MAT-C-05-12 (`linear-equation.cas-
+  workflow.v1`, already Known Limitations Backlog item 12) plus HF-MAT-C-17-01 through 17-06 (6
+  lessons: trigonometry's own introductory/unit-circle foundations — `trigonometry.similar-
+  triangles-ratio.v1`, `trigonometry.identify-sides.v1`, `unit-circle.point-coordinates.v1`,
+  `unit-circle.read-cosine.v1`, `unit-circle.read-sine.v1`, `unit-circle.tangent-ratio.v1` — all
+  named in their own lesson contexts' `compatibleFamilyIds` but never actually registered,
+  confirmed via `hasFamily`). This is real, substantial, not-yet-scoped family-construction work —
+  the honest next large increment after the quick 4-lesson content fill above, not attempted this
+  pass.
+
+**Verified, 2026-12-12**: clean `npx tsc --noEmit`, clean `npm run lint` (same pre-existing,
+unrelated `.tmp/` gitignored scratch-file issues), 1079/1079 unit tests (1075 prior + 4 new —
+2 in `family-eligibility.test.ts`, 2 in `math-verification.test.ts`), clean `npm run build`, full
+`npm run test:e2e:isolated` — **91/91 passed, zero flakes** (16.3 min), run once for this entire
+pass given it touches shared runtime-resolution and grading-verification infrastructure.
+
+**Coverage before → after this pass**: 238/287 → **241/287 approved family** (net: −35 honest
+corrections from claim 2's fix, +3 restorations from the stale-approval fix, +1 from HF-MAT-C-24-06
+— relative to the 273/287 chapter-24-commit figure, which was itself inflated by the bug this pass
+fixed), 241/287 → **244/287 functionally ready** (+3, the three restored lessons — chapter 24's own
+8/8 unaffected), 287/287 lesson-context (unchanged — every lesson already had one).
+
+Next: the two concrete, already-scoped increments above — the 4-lesson content fill (fast, no new
+family/widget), then the 7-family trigonometry/unit-circle/CAS-workflow gap (slower, genuinely new
+family-construction work) — followed by the directive's own "reusable statistical visualizations"
+ask (the still-undocumented histogram/sumkurve/box-plot rendering-widget gap from chapters 19-20,
+not yet scoped). Math B/A content remains explicitly out of scope until those manuscripts exist.

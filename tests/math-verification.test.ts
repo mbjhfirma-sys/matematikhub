@@ -117,6 +117,34 @@ void test("verifyFamilyMathematics: a deliberately WRONG answer key is caught by
   assert.equal(result.hasIndependentReferenceCheck, true);
 });
 
+void test("verifyFamilyMathematics: catches a family whose own correct answer is rejected by its own grading precision (the independent-audit's decimal-grading-defect check, 2026-12-12)", () => {
+  // Deliberately mismatched: the family forgot to round its own `expected`
+  // to the `decimalPlaces` it declares (a real, easy-to-make mistake —
+  // e.g. storing a raw division result instead of its rounded display
+  // value) while declaring `strictPrecision: true` (the exact mode the
+  // directive on `DecimalField.strictPrecision` warns is "actively wrong"
+  // to combine with over-precise input). A real student who computes the
+  // true value and types it exactly, as the family's own `expected` IS,
+  // gets rejected for "too many decimals" — reproducing exactly the class
+  // of bug this check was added to catch. None of the OTHER structural
+  // checks (validateParams, text leaks, grader-rejects-a-wrong-answer) can
+  // ever catch this, since the family is internally self-consistent in
+  // every other respect.
+  const mismatched = makeFamily({
+    buildAnswerKey: (p) => ({ kind: "decimal", expected: (p.a + p.b + 1) / 3, decimalPlaces: 2, absoluteTolerance: 0.001, strictPrecision: true }),
+  });
+  const result = verifyFamilyMathematics(mismatched);
+  assert.equal(result.passed, false);
+  assert.ok(result.issues.some((i) => i.stage === "graderSoundness" && i.detail.includes("rejected the family's own correct answer")));
+});
+
+void test("verifyFamilyMathematics: a well-formed decimal family's own correct answer, submitted as a real student would type it, is accepted", () => {
+  const result = verifyFamilyMathematics(makeFamily());
+  assert.equal(result.passed, true);
+  // Baseline family above always has decimalPlaces:0, absoluteTolerance:1e-9, no comma —
+  // confirms the happy path of the new check doesn't false-positive on an ordinary family.
+});
+
 void test("verifyFamilyMathematics: deliberate boundaryParams are exercised in addition to random seeds, and a boundary-only failure is still caught", () => {
   const family = makeFamily({
     // generateParams/validateParams never produce b < 0 — only a

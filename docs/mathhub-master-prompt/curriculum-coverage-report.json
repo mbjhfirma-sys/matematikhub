@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-12T15:45:30.109Z",
+  "generatedAt": "2026-12-12T18:51:36.625Z",
   "notCoveredByThisReport": [
     "Danish text/notation quality (requires human or Claude-Code-review reading of the actual prompts/explanations)",
     "Whether the real interactive visual is genuinely pedagogically appropriate, not just present (requires an actual browser check)",
@@ -1264,8 +1264,8 @@
       "compatibleFamilyIds": [
         "percentage-change.repeated.v1"
       ],
-      "approvedFamilyId": null,
-      "hasMisconceptionHook": false,
+      "approvedFamilyId": "percentage-change.repeated.v1",
+      "hasMisconceptionHook": true,
       "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
@@ -3204,7 +3204,7 @@
       "compatibleFamilyIds": [
         "triangle-basics.angle-sum.v1"
       ],
-      "approvedFamilyId": "triangle-basics.angle-sum.v1",
+      "approvedFamilyId": null,
       "hasMisconceptionHook": false,
       "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
@@ -3292,7 +3292,7 @@
       "compatibleFamilyIds": [
         "triangle-basics.median-length.v1"
       ],
-      "approvedFamilyId": null,
+      "approvedFamilyId": "triangle-basics.median-length.v1",
       "hasMisconceptionHook": false,
       "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
@@ -3603,7 +3603,7 @@
       "compatibleFamilyIds": [
         "right-triangle.verify-pythagoras.v1"
       ],
-      "approvedFamilyId": "right-triangle.verify-pythagoras.v1",
+      "approvedFamilyId": null,
       "hasMisconceptionHook": false,
       "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
@@ -3900,7 +3900,7 @@
       "compatibleFamilyIds": [
         "triangle-task.sin.right-triangle.v1"
       ],
-      "approvedFamilyId": "triangle-task.sin.right-triangle.v1",
+      "approvedFamilyId": null,
       "hasMisconceptionHook": false,
       "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
@@ -4142,7 +4142,7 @@
       "compatibleFamilyIds": [
         "triangle-basics.opposite-side-or-angle.v1"
       ],
-      "approvedFamilyId": "triangle-basics.opposite-side-or-angle.v1",
+      "approvedFamilyId": null,
       "hasMisconceptionHook": false,
       "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
@@ -4164,7 +4164,7 @@
       "compatibleFamilyIds": [
         "triangle-construction.svs-find-third-side.v1"
       ],
-      "approvedFamilyId": "triangle-construction.svs-find-third-side.v1",
+      "approvedFamilyId": null,
       "hasMisconceptionHook": false,
       "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
@@ -4318,7 +4318,7 @@
       "compatibleFamilyIds": [
         "triangle-construction.measure-area-height-median.v1"
       ],
-      "approvedFamilyId": null,
+      "approvedFamilyId": "triangle-construction.measure-area-height-median.v1",
       "hasMisconceptionHook": false,
       "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
@@ -4384,7 +4384,7 @@
       "compatibleFamilyIds": [
         "statistics-basics.describe-dataset.v1"
       ],
-      "approvedFamilyId": "statistics-basics.describe-dataset.v1",
+      "approvedFamilyId": null,
       "hasMisconceptionHook": false,
       "hasDynamicWidgetWired": false,
       "pipelineStage": "published",
@@ -4495,7 +4495,7 @@
       "compatibleFamilyIds": [
         "statistics-basics.frequency-table.v1"
       ],
-      "approvedFamilyId": "statistics-basics.frequency-table.v1",
+      "approvedFamilyId": null,
       "hasMisconceptionHook": false,
       "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
@@ -4605,7 +4605,7 @@
       "compatibleFamilyIds": [
         "statistics-quartiles.quartile-set.v1"
       ],
-      "approvedFamilyId": "statistics-quartiles.quartile-set.v1",
+      "approvedFamilyId": null,
       "hasMisconceptionHook": false,
       "hasDynamicWidgetWired": false,
       "pipelineStage": "published",
@@ -4738,7 +4738,7 @@
       "compatibleFamilyIds": [
         "statistics-boxplot.read-and-interpret.v1"
       ],
-      "approvedFamilyId": "statistics-boxplot.read-and-interpret.v1",
+      "approvedFamilyId": null,
       "hasMisconceptionHook": false,
       "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
@@ -4760,7 +4760,7 @@
       "compatibleFamilyIds": [
         "statistics-quartiles.quartile-set.v1"
       ],
-      "approvedFamilyId": "statistics-quartiles.quartile-set.v1",
+      "approvedFamilyId": null,
       "hasMisconceptionHook": false,
       "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
@@ -4826,7 +4826,7 @@
       "compatibleFamilyIds": [
         "statistics-quartiles.quartile-set.v1"
       ],
-      "approvedFamilyId": "statistics-quartiles.quartile-set.v1",
+      "approvedFamilyId": null,
       "hasMisconceptionHook": false,
       "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
@@ -4848,7 +4848,7 @@
       "compatibleFamilyIds": [
         "grouped-stats.interval-table.v1"
       ],
-      "approvedFamilyId": "grouped-stats.interval-table.v1",
+      "approvedFamilyId": null,
       "hasMisconceptionHook": false,
       "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
@@ -5024,7 +5024,7 @@
       "compatibleFamilyIds": [
         "grouped-stats.histogram-read.v1"
       ],
-      "approvedFamilyId": "grouped-stats.histogram-read.v1",
+      "approvedFamilyId": null,
       "hasMisconceptionHook": false,
       "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
@@ -5046,7 +5046,7 @@
       "compatibleFamilyIds": [
         "grouped-stats.sumkurve-interpolate.v1"
       ],
-      "approvedFamilyId": "grouped-stats.sumkurve-interpolate.v1",
+      "approvedFamilyId": null,
       "hasMisconceptionHook": false,
       "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
@@ -5178,7 +5178,7 @@
       "compatibleFamilyIds": [
         "grouped-stats.sumkurve-interpolate.v1"
       ],
-      "approvedFamilyId": "grouped-stats.sumkurve-interpolate.v1",
+      "approvedFamilyId": null,
       "hasMisconceptionHook": false,
       "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
@@ -5200,7 +5200,7 @@
       "compatibleFamilyIds": [
         "combinatorics.counting-principles.v1"
       ],
-      "approvedFamilyId": "combinatorics.counting-principles.v1",
+      "approvedFamilyId": null,
       "hasMisconceptionHook": false,
       "hasDynamicWidgetWired": false,
       "pipelineStage": "published",
@@ -5222,7 +5222,7 @@
       "compatibleFamilyIds": [
         "combinatorics.counting-principles.v1"
       ],
-      "approvedFamilyId": "combinatorics.counting-principles.v1",
+      "approvedFamilyId": null,
       "hasMisconceptionHook": false,
       "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
@@ -5398,7 +5398,7 @@
       "compatibleFamilyIds": [
         "combinatorics.combination-formula.v1"
       ],
-      "approvedFamilyId": "combinatorics.combination-formula.v1",
+      "approvedFamilyId": null,
       "hasMisconceptionHook": false,
       "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
@@ -5464,7 +5464,7 @@
       "compatibleFamilyIds": [
         "probability.favorable-outcomes.v1"
       ],
-      "approvedFamilyId": "probability.favorable-outcomes.v1",
+      "approvedFamilyId": null,
       "hasMisconceptionHook": false,
       "hasDynamicWidgetWired": false,
       "pipelineStage": "published",
@@ -5486,7 +5486,7 @@
       "compatibleFamilyIds": [
         "probability.outcome-space.v1"
       ],
-      "approvedFamilyId": "probability.outcome-space.v1",
+      "approvedFamilyId": null,
       "hasMisconceptionHook": false,
       "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
@@ -5662,7 +5662,7 @@
       "compatibleFamilyIds": [
         "probability.favorable-outcomes.v1"
       ],
-      "approvedFamilyId": "probability.favorable-outcomes.v1",
+      "approvedFamilyId": null,
       "hasMisconceptionHook": false,
       "hasDynamicWidgetWired": false,
       "pipelineStage": "published",
@@ -5839,8 +5839,8 @@
       "compatibleFamilyIds": [
         "function-notation.evaluate.v1"
       ],
-      "approvedFamilyId": "function-notation.evaluate.v1",
-      "hasMisconceptionHook": true,
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
       "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
@@ -5861,7 +5861,7 @@
       "compatibleFamilyIds": [
         "right-triangle.compute-hypotenuse.v1"
       ],
-      "approvedFamilyId": "right-triangle.compute-hypotenuse.v1",
+      "approvedFamilyId": null,
       "hasMisconceptionHook": false,
       "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
@@ -5883,7 +5883,7 @@
       "compatibleFamilyIds": [
         "linear-equation.word-problem.v1"
       ],
-      "approvedFamilyId": "linear-equation.word-problem.v1",
+      "approvedFamilyId": null,
       "hasMisconceptionHook": false,
       "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
@@ -5905,7 +5905,7 @@
       "compatibleFamilyIds": [
         "similar-triangles.scale-perimeter-area.v1"
       ],
-      "approvedFamilyId": "similar-triangles.scale-perimeter-area.v1",
+      "approvedFamilyId": null,
       "hasMisconceptionHook": false,
       "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
@@ -5927,7 +5927,7 @@
       "compatibleFamilyIds": [
         "algebra-expand.distribute.v1"
       ],
-      "approvedFamilyId": "algebra-expand.distribute.v1",
+      "approvedFamilyId": null,
       "hasMisconceptionHook": false,
       "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
@@ -5949,7 +5949,7 @@
       "compatibleFamilyIds": [
         "similar-triangles.scale-perimeter-area.v1"
       ],
-      "approvedFamilyId": "similar-triangles.scale-perimeter-area.v1",
+      "approvedFamilyId": null,
       "hasMisconceptionHook": false,
       "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
@@ -5971,7 +5971,7 @@
       "compatibleFamilyIds": [
         "linear-equation.word-problem.v1"
       ],
-      "approvedFamilyId": "linear-equation.word-problem.v1",
+      "approvedFamilyId": null,
       "hasMisconceptionHook": false,
       "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
@@ -5993,8 +5993,8 @@
       "compatibleFamilyIds": [
         "logarithm.solve-exponential-equation.v1"
       ],
-      "approvedFamilyId": "logarithm.solve-exponential-equation.v1",
-      "hasMisconceptionHook": true,
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
       "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
@@ -6015,7 +6015,7 @@
       "compatibleFamilyIds": [
         "regression.linear-fit.v1"
       ],
-      "approvedFamilyId": "regression.linear-fit.v1",
+      "approvedFamilyId": null,
       "hasMisconceptionHook": false,
       "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
@@ -6037,8 +6037,8 @@
       "compatibleFamilyIds": [
         "percentage-change.apply-factor.v1"
       ],
-      "approvedFamilyId": "percentage-change.apply-factor.v1",
-      "hasMisconceptionHook": true,
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
       "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
@@ -6059,7 +6059,7 @@
       "compatibleFamilyIds": [
         "right-triangle.compute-hypotenuse.v1"
       ],
-      "approvedFamilyId": "right-triangle.compute-hypotenuse.v1",
+      "approvedFamilyId": null,
       "hasMisconceptionHook": false,
       "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
@@ -6081,7 +6081,7 @@
       "compatibleFamilyIds": [
         "regression.linear-fit.v1"
       ],
-      "approvedFamilyId": "regression.linear-fit.v1",
+      "approvedFamilyId": null,
       "hasMisconceptionHook": false,
       "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
@@ -6103,8 +6103,8 @@
       "compatibleFamilyIds": [
         "linear-function.two-point-formula-proof.v1"
       ],
-      "approvedFamilyId": "linear-function.two-point-formula-proof.v1",
-      "hasMisconceptionHook": true,
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
       "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
@@ -6170,8 +6170,8 @@
         "percentage-change.apply-factor.v1",
         "exponential-function.evaluate.v1"
       ],
-      "approvedFamilyId": "percentage-change.apply-factor.v1",
-      "hasMisconceptionHook": true,
+      "approvedFamilyId": null,
+      "hasMisconceptionHook": false,
       "hasDynamicWidgetWired": false,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [

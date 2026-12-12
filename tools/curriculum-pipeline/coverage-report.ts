@@ -31,6 +31,7 @@ import { getLessonContextOrNull } from "../../src/lib/exercise-generation/lesson
 import { hasFamily, getFamily } from "../../src/lib/exercise-generation/registry";
 import { registerAllFamilies } from "../../src/lib/exercise-generation/families/index";
 import { getFamilyApprovalStatus } from "../../src/lib/exercise-generation/family-approval";
+import { isFamilyEligibleForLesson } from "../../src/lib/exercise-generation/family-eligibility";
 import { getLessonPipelineStage, type PipelineStage } from "../../src/lib/curriculum-pipeline/status";
 import { DYNAMIC_WIDGET_LESSON_CODES } from "../../src/lib/lessons/dynamic-widget-kinds";
 
@@ -82,6 +83,7 @@ async function buildLessonReport(entry: ManuscriptEntry): Promise<LessonReport> 
     for (const familyId of context.compatibleFamilyIds) {
       if (!hasFamily(familyId)) continue;
       const family = getFamily(familyId);
+      if (!isFamilyEligibleForLesson(family, entry.videoId)) continue;
       const status = await getFamilyApprovalStatus(familyId, family.generatorVersion);
       if (status === "approved") {
         approvedFamilyId = familyId;

@@ -2,6 +2,7 @@ import { createRng } from "./rng";
 import { getFamily } from "./registry";
 import { getLessonContext } from "./lesson-contexts";
 import type { ExerciseFamilyDefinition } from "./types";
+import { isFamilyEligibleForLesson } from "./family-eligibility";
 import type { ClientExerciseInstance } from "./instance-store";
 
 /**
@@ -55,7 +56,7 @@ export function resolvePreviewInstance<TParams = unknown, TAnswerKey = unknown>(
 ): { family: ExerciseFamilyDefinition<TParams, TAnswerKey>; params: TParams } {
   const context = getLessonContext(spec.catalogueCode);
   const family = getFamily<TParams, TAnswerKey>(spec.familyId);
-  if (!family.supportedLessonCodes.includes(spec.catalogueCode)) {
+  if (!isFamilyEligibleForLesson(family, spec.catalogueCode)) {
     throw new Error(`${family.familyId} does not support ${spec.catalogueCode}`);
   }
   if (!context.compatibleFamilyIds.includes(family.familyId)) {

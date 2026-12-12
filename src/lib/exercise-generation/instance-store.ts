@@ -9,6 +9,7 @@ import { getFamily, hasFamily } from "./registry";
 import { registerAllFamilies } from "./families/index";
 import { getLessonContext, getLessonContextOrNull } from "./lesson-contexts";
 import { getFamilyApprovalStatus } from "./family-approval";
+import { isFamilyEligibleForLesson } from "./family-eligibility";
 import { deriveDifficultyLevel } from "@/lib/adaptive/difficulty";
 
 registerAllFamilies();
@@ -82,7 +83,7 @@ export async function pickApprovedFamily(catalogueCode: string) {
     // than let the registry's own throwing getFamily crash every explore page.
     if (!hasFamily(familyId)) continue;
     const family = getFamily(familyId);
-    if (!family.supportedLessonCodes.includes(catalogueCode)) continue;
+    if (!isFamilyEligibleForLesson(family, catalogueCode)) continue;
     const status = await getFamilyApprovalStatus(family.familyId, family.generatorVersion);
     if (status === "approved") return family;
   }
@@ -105,7 +106,7 @@ export async function pickPreviewableFamily(catalogueCode: string) {
   for (const familyId of context.compatibleFamilyIds) {
     if (!hasFamily(familyId)) continue;
     const family = getFamily(familyId);
-    if (!family.supportedLessonCodes.includes(catalogueCode)) continue;
+    if (!isFamilyEligibleForLesson(family, catalogueCode)) continue;
     return family;
   }
   return null;

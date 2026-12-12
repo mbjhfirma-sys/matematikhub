@@ -7,40 +7,57 @@ latest entries, which are the two living documents updated every session.
 
 ## Right now — read this part first
 
-Last verified: **2026-12-07**. Chapters 01–22 are complete (see the per-chapter table below for
-exact numbers; the long narrative below this point, through "Earlier, per a prior...", is the
+Last verified: **2026-12-12**. Chapters 01–24 are all complete (see the per-chapter table below
+for exact numbers; the long narrative below this point, through "Earlier, per a prior...", is the
 **2026-12-06 and earlier** history — it stops at chapter 13 and was NOT rewritten this session;
-trust the ledger's own tail (chapter entries 14 through 22, then chapter 23's own entry) over it).
+trust the ledger's own tail — chapter entries 14 through 24, then the 2026-12-12 independent-audit
+correction entry — over it).
 
-**Chapter 23 (Matematiske metoder og eksamensforberedelse) is BEGUN, not yet milestone-complete —
-do this first, before chapter 24 or anything else:**
-1. Run `npm run build` and `npm run test:e2e:isolated` — neither has been run since chapter 23's
-   families/content landed (only `tsc --noEmit`, `lint`, and `npm test` — 1046/1046 — were
-   confirmed).
-2. ~~Re-run `node --env-file=.env --import tsx tools/curriculum-pipeline/coverage-report.ts`~~ —
-   **done, confirmed 2026-12-07**: chapter 23 is exactly 16/16 context, 16/16 approved family (14
-   lessons reuse an existing family via `compatibleFamilyIds`, 2 — HF-MAT-C-23-14/15 — have their
-   own new family), **2/16** functionally ready (only 23-14/15 have a wired practice widget; the
-   other 14 are content-only by design — see the ledger's chapter-23 entry for why). Platform
-   total: **233/287 functionally ready** (up from 231/287), **265/287 approved family**, **279/287
-   lesson-context**. Step 1 (build + e2e) is still open.
-3. Once confirmed, write the "Chapter 23 complete" ledger entry (replacing/following the current
-   "BEGUN, not yet milestone-verified" one) with the real numbers from step 2 and the full
-   verification line, matching every prior chapter's own closing paragraph format.
-4. Then start chapter 24 (Supplerende stof, 8 lessons, currently 0/8 on every dimension) —
-   manuscript not yet read. Read it from `tools/data/hf-matematik-c-287.json` directly, same
-   process as every prior chapter: DB-state check → capability-index search for reuse → lesson
-   contexts → families (reuse first) → review/approve → seed → widget-wire → test file →
-   milestone verify → coverage regen → ledger entry → commit/push.
-5. After 24: the standing directive's own next phase — resolve remaining functional-curriculum
-   gaps platform-wide, including the still-undocumented histogram/sumkurve/box-plot
-   rendering-widget gap flagged since chapters 19–20's own ledger entries. Math B/A content stays
-   explicitly out of scope until those manuscripts exist.
+**Chapters 23 and 24 are both milestone-complete.** Chapter 23: 16/16 context, 16/16 approved
+family, 2/16 functionally ready (14 lessons are content-only by design — exam methodology, not a
+gap). Chapter 24: 8/8 on every dimension — the first chapter in the 21-24 batch to reach 100%
+functionally ready.
+
+**Since then, an independent audit of commit `384cc1d` was received and acted on (ledger's own
+"Independent-audit correction pass (2026-12-12)" entry has the full detail) — read that before
+touching exercise-family approval, `coverage-report.ts`, or the runtime resolvers:**
+- Fixed a real architecture bug: `coverage-report.ts` was computing "approved family" without
+  checking a family's own `supportedLessonCodes` — the one thing the real runtime resolvers always
+  checked. New shared mechanism: `src/lib/exercise-generation/family-eligibility.ts`'s
+  `isFamilyEligibleForLesson`, now used by every call site (`instance-store.ts`, `preview.ts`,
+  `generate-and-persist.ts`, `coverage-report.ts`), pinned by `tests/family-eligibility.test.ts`.
+- This caught one lesson, **HF-MAT-C-24-06**, whose dynamic widget would genuinely have been
+  rejected at runtime for every real student — fixed (verified compatibility first, then added it
+  to `statistics-basics.describe-dataset.v1`'s `supportedLessonCodes`, re-reviewed, re-applied).
+- Found, independently of the audit's own ask, **3 lessons silently broken** the same way but for a
+  different reason: their families' approvals had gone `"stale"` (HF-MAT-C-07-09, 14-10, 18-09).
+  Root-caused (a review-authoring mistake, not later code drift — confirmed via `git diff` against
+  each original review commit), content re-verified, reviews refreshed, re-approved against
+  production. All 3 are functionally ready again.
+- Investigated the audit's "decimal-grading/probability-rounding defect" claim thoroughly (7,531
+  self-grading samples across all 197 families) — found NO currently-existing instance of it, but
+  closed the real gap that search surfaced anyway: `math-verification.ts` never checked a family's
+  own correct answer actually grades as correct, only that a wrong one is rejected. Fixed
+  permanently, with a regression test.
+- Remaining functional-curriculum gaps (43 of 287, down from 46) are now classified by root cause
+  in the ledger: 32 content-only by design (no action needed), 4 missing only a worked-example/
+  reasoning-check content pair (HF-MAT-C-01-01, 05-07, 05-08, 05-09 — fast, no new family/widget
+  needed, same `processFreshLesson` pattern as HF-MAT-C-22-10), 7 missing a family that was never
+  built (HF-MAT-C-05-12's CAS-workflow family, plus HF-MAT-C-17-01 through 17-06's trigonometry/
+  unit-circle foundations — slower, real family-construction work).
+- Platform total after this pass: **244/287 functionally ready**, **241/287 approved family**,
+  **287/287 lesson-context**.
+
+**Next, in order**: (1) the 4-lesson content fill above — fastest, lowest-risk, do it first; (2)
+the 7-family trigonometry/unit-circle/CAS-workflow gap; (3) the standing directive's own next
+phase — "reusable statistical visualizations" and the still-undocumented histogram/sumkurve/
+box-plot rendering-widget gap flagged since chapters 19–20's own ledger entries. Math B/A content
+stays explicitly out of scope until those manuscripts exist.
 
 Everything below "## What this is" is the **2026-12-06** snapshot (chapters 01–13 only) and has
-not been updated for chapters 14–23 — read `docs/mathhub-master-prompt/MATHHUB_IMPLEMENTATION_LEDGER.md`'s
-own tail (search `## Chapter 1[4-9]`, `## Chapter 2[0-3]`) for everything since, until a future
-session rewrites this file's body to match.
+not been updated for chapters 14–24 — read `docs/mathhub-master-prompt/MATHHUB_IMPLEMENTATION_LEDGER.md`'s
+own tail (search `## Chapter 1[4-9]`, `## Chapter 2[0-4]`, then the 2026-12-12 audit-correction
+entry) for everything since, until a future session rewrites this file's body to match.
 
 ---
 

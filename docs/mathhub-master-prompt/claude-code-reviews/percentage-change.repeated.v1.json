@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "familyId": "percentage-change.repeated.v1",
   "generatorVersion": "percentage-change-repeated-v1",
-  "contentHash": "0659d90956082464ac586eb509c1837e09b4610f9909cd9abf05014b14c844f7",
+  "contentHash": "c5ac6a858669d4b04e62c008553d96ef8278555830be0522bcafe8d542eb733d",
   "reviewPolicyVersion": "claude-code-review-v2",
   "reviewedLessonCodes": ["HF-MAT-C-07-09"],
   "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
@@ -16,6 +16,11 @@
       "severity": "blocking",
       "status": "fixed_during_review",
       "note": "RETTET under denne gennemgang (contentHash ovenfor er af den RETTEDE kode): opdaget via den udvidede flydende-komma-lækage-check tilføjet mens percentage-change.apply-factor.v1 blev undersøgt. F₁/F₂ (1+percent/100) var unrounded, så percent2=14 fik forklaringen til at vise 'F₁ · F₂ = 1,2 · 1,1400000000000001' direkte til eleven. Rettet ved at runde begge faktorer før visning."
+    },
+    {
+      "criterion": "manuskript-sammenhæng",
+      "severity": "ok",
+      "note": "2026-12-12 independent-audit correction: this family's approval had gone 'stale' — getFamilyApprovalStatus returned 'stale', not 'approved', even though `git diff` against the original review commit (55ec9b0) shows the family file, its lesson context, and every shared validator it hashes are byte-identical to that commit right now. Root cause, confirmed by inspection rather than assumed: the original review above fixed a blocking float-leak DURING the review session, but the contentHash recorded was captured from the PRE-fix dump-review-input.ts run, never re-run after the fix — a one-time review-authoring mistake at the time, not code drift since. Content re-verified unchanged and still correct (5 fresh representative examples read; math-verification passes with 0 issues); contentHash above corrected to the family's real current hash, restoring 'approved'."
     },
     {
       "criterion": "manuskript-sammenhæng",
@@ -43,5 +48,5 @@
   "verdict": "approve",
   "summary": "Samme flydende-komma-lækagefejl som fundet og rettet i percentage-change.apply-factor.v1, fundet her via den netop udvidede automatiske check. Selve det graderede svar var hele tiden korrekt.",
   "knownLimitations": [],
-  "reviewedAt": "2026-12-03T06:38:06.052Z"
+  "reviewedAt": "2026-12-12T18:45:00.000Z"
 }

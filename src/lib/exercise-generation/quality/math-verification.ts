@@ -195,6 +195,69 @@ function perturbedWrongSubmission(answerKey: unknown): SingleAnswerSubmission | 
   return null;
 }
 
+/**
+ * Independent-audit correction (2026-12-12): this gate used to only ever
+ * confirm a WRONG submission is rejected (`perturbedWrongSubmission`
+ * above) — it never confirmed the actual, exact `buildAnswerKey` output
+ * is itself accepted as correct. That is a real, structurally different
+ * blind spot: a family whose `buildExplanationDa` shows one rounding of
+ * a value while `buildAnswerKey`/the grading `decimalPlaces`/
+ * `absoluteTolerance` disagree with it (or any other answer-key-shape
+ * mismatch between what a family claims is correct and what the shared
+ * grader actually accepts) would sail through `passed: true` forever,
+ * because nothing ever tried submitting the real answer. A dedicated,
+ * repository-wide self-grading audit (7,531 samples across all 197
+ * registered families, every answer kind this function covers) found
+ * zero such failures as of this fix — recorded here as the reason the
+ * check exists, not as a currently-open defect — but the gate is now
+ * permanent, not a one-off script, so a future regression is caught the
+ * moment it's introduced rather than requiring another manual audit.
+ *
+ * Mimics how a real student actually types an answer (Danish decimal
+ * comma for `decimal`, plain "x,y" for `point`, "n/d" for
+ * `exact-fraction`), not the raw internal representation, so this is a
+ * genuine end-to-end check of the same path a real submission goes
+ * through. "ordered_list"/"unordered_set" (nested `AnswerField` items,
+ * no single-string submission shape) and "rubric" (never auto-graded by
+ * design) are the same documented exemption `perturbedWrongSubmission`
+ * already carries — skipped, not guessed.
+ */
+function deriveCorrectSubmission(answerKey: unknown): SingleAnswerSubmission | null {
+  if (typeof answerKey !== "object" || answerKey === null) return null;
+  const kind = (answerKey as { kind?: unknown }).kind;
+  if (kind === "rational") {
+    const k = answerKey as { numerator: number; denominator: number };
+    return `${k.numerator}/${k.denominator}`;
+  }
+  if (kind === "decimal") {
+    const k = answerKey as { expected: number };
+    return String(k.expected).replace(".", ",");
+  }
+  if (kind === "expression") {
+    return (answerKey as { expected: string }).expected;
+  }
+  if (kind === "equation") {
+    const k = answerKey as { lhs: string; rhs: string };
+    return `${k.lhs}=${k.rhs}`;
+  }
+  if (kind === "categorical") {
+    const accepted = (answerKey as { accepted: string[] }).accepted;
+    return accepted.length > 0 ? accepted[0] : null;
+  }
+  if (kind === "exact-fraction") {
+    const k = answerKey as { numerator: number; denominator: number };
+    return `${k.numerator}/${k.denominator}`;
+  }
+  if (kind === "label-set") {
+    return (answerKey as { accepted: string[] }).accepted;
+  }
+  if (kind === "point") {
+    const k = answerKey as { x: number; y: number };
+    return `${k.x},${k.y}`;
+  }
+  return null;
+}
+
 /** One instance's worth of checks, shared between randomly/boundary-
  * generated params — mutates `issues` in place and returns nothing,
  * since every check after a failure is still worth attempting (a family
@@ -244,6 +307,22 @@ function checkOneInstance(family: ExerciseFamilyDefinition<unknown, unknown>, la
       }
     } catch (err) {
       issues.push({ seed: label, stage: "graderSoundness", detail: `grading threw on a malformed submission instead of returning incorrect: ${err instanceof Error ? err.message : String(err)}` });
+    }
+  }
+
+  const correctSubmission = deriveCorrectSubmission(answerKey);
+  if (correctSubmission !== null) {
+    try {
+      const outcome = gradeSingleAnswerKey(answerKey, correctSubmission);
+      if (!outcome.correct) {
+        issues.push({
+          seed: label,
+          stage: "graderSoundness",
+          detail: `grader rejected the family's own correct answer, submitted as a real student would type it (${JSON.stringify(correctSubmission)}) against answer key ${JSON.stringify(answerKey)} — reason: ${outcome.reason ?? "none given"}`,
+        });
+      }
+    } catch (err) {
+      issues.push({ seed: label, stage: "graderSoundness", detail: `grading threw on the family's own correct answer: ${err instanceof Error ? err.message : String(err)}` });
     }
   }
 
