@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-12T23:18:07.385Z",
+  "generatedAt": "2026-12-12T23:30:03.984Z",
   "notCoveredByThisReport": [
     "Danish text/notation quality (requires human or Claude-Code-review reading of the actual prompts/explanations)",
     "Whether the real interactive visual is genuinely pedagogically appropriate, not just present (requires an actual browser check)",

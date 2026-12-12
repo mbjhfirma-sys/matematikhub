@@ -116,6 +116,21 @@ real completions; "Trigonometri": 9) already have genuine student engagement els
 here. **247/287 functionally ready — unchanged**, correctly, since no lesson's actual content
 moved; the ledger's own matching entry has the full detail and the exact query used to confirm this.
 
+**Verification increment (2026-12-13)**: confirmed directly against a fresh
+`curriculum-coverage-report.json` that HF-MAT-C-05-07/08/09 each genuinely read
+`isFunctionallyReady` (hasWorkedExample/hasReasoningCheck/hasDynamicWidgetWired all true,
+`studentCompletionCount: 0`). Also pinned down **exactly why HF-MAT-C-01-01 can't just be retried**:
+beyond the chapter-wide `completionPercent` display concern above, it fails at the mechanism level
+— `checkFreshLesson` refuses the moment it finds ANY completion row on ANY of a lesson's EXISTING
+blocks (20, in this case), regardless of whether the NEW blocks being added start clean (they
+always do). The additive `FreshLessonSeed` pattern was only ever built for, and used on, lessons
+with zero prior engagement (HF-MAT-C-22-10, then 05-07/08/09) — it has no notion of "add blocks
+alongside existing completions, safely." A real fix needs either a narrower completion-check (only
+the new block ids) or the denominator question resolved first — see the ledger's matching entry.
+Targeted tests (`chapter17-trigonometry`, `linear-equations-and-formulas`, `chapter22-probability`,
+`pedagogical-purpose`) + `tsc` re-confirmed clean; no code changed, so the full suite wasn't
+re-required. Coverage unchanged: 248/287 approved family, 247/287 functionally ready, 287/287 context.
+
 **Next, in order**: (1) a product/human decision on the now-TWO deferred content-pair situations
 (HF-MAT-C-01-01, and these 7 lessons) — all blocked on the same `completionPercent` chapter-wide-
 denominator question; (2) the standing directive's own next phase — "reusable statistical

@@ -6916,3 +6916,44 @@ these 7 lessons) — all blocked on the same underlying `completionPercent` chap
 question; the standing directive's own next phase ("reusable statistical visualizations" and the
 still-undocumented histogram/sumkurve/box-plot rendering-widget gap flagged since chapters 19-20's
 own ledger entries); Math B/A content stays explicitly out of scope until those manuscripts exist.
+
+## Verification increment: confirmed HF-MAT-C-05-07/08/09 read functionally-ready; precisely
+## documented the HF-MAT-C-01-01 exception's actual mechanism (2026-12-13)
+
+Confirmed directly against the live `curriculum-coverage-report.json` (regenerated fresh, not
+trusted stale) that the 3-of-4 content-pair fill from commit `2f12751` reads exactly as intended:
+HF-MAT-C-05-07/08/09 each show `hasWorkedExample: true`, `hasReasoningCheck: true`,
+`hasDynamicWidgetWired: true`, a set `approvedFamilyId`, `pipelineStage: "published"`, and
+`studentCompletionCount: 0` — so `isFunctionallyReady` (`hasWorkedExample && hasReasoningCheck &&
+(published || ...)`) evaluates true for all three, as designed.
+
+**HF-MAT-C-01-01's exception, precisely**: it is blocked at the MECHANISM level, not only by the
+chapter-wide `completionPercent` display concern discussed above. `checkFreshLesson`
+(`tools/curriculum-pipeline/migration-engine.ts`) refuses outright the moment it finds ANY
+completion row on ANY of the lesson's EXISTING blocks — a lesson-wide check, unconditional on
+whether the NEW blocks being added themselves start with zero completions (they always do, being
+brand new). HF-MAT-C-01-01 shows `studentCompletionCount: 20` in the coverage report — 20 real
+completion rows sit on its pre-existing video/interactive_exercise blocks, which is exactly what
+trips this gate. The additive `FreshLessonSeed`/`processFreshLesson` pattern (built for, and so far
+only ever used on, a lesson with zero prior engagement — HF-MAT-C-22-10, then 05-07/08/09) is
+therefore structurally the wrong tool for this specific lesson: it has no notion of "add new blocks
+alongside a lesson's own pre-existing completions, leaving those completions and every chapter
+calculation untouched" — it only knows "refuse if there is any history at all." Fixing this needs
+one of: (a) a narrower variant of the gate that checks only the NEW block ids for completions
+(trivially true, since they don't exist yet) rather than every block on the lesson, paired with a
+genuine decision about whether that is pedagogically/display-wise safe given the separate
+`completionPercent` chapter-wide-denominator issue above; or (b) resolving the denominator question
+first, since a narrower gate alone doesn't fix the displayed-progress regression a real insert
+would still cause for every other engaged student in chapter 1. Either way, this is the same single
+underlying product decision the chapter-wide entry above describes — not two separate open
+questions, one mechanism-level symptom of it.
+
+Verified this increment: `npx tsc --noEmit` clean; targeted run of
+`tests/chapter17-trigonometry.test.ts`, `tests/linear-equations-and-formulas.test.ts`,
+`tests/chapter22-probability.test.ts` and `tests/pedagogical-purpose.test.ts` — **193/193 passing**,
+covering every family touched this session plus the probability-explanation and pedagogical-purpose
+fixes. No code changed this increment (pure verification/documentation), so the full suite and a
+fresh coverage-report run were not re-required by the repo's own risk-tiered policy; the coverage
+numbers were re-confirmed directly from the live report anyway, since that was this increment's own
+explicit ask: **248/287 approved family, 247/287 functionally ready, 287/287 context** — unchanged
+from the prior entry, as expected.
