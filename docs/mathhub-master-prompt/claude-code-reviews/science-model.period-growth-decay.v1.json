@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "familyId": "science-model.period-growth-decay.v1",
+  "generatorVersion": "science-model-period-growth-decay-v1",
+  "contentHash": "d182e5a36d0bcb204580ae1a0a12194800eb2397b6bbbf19300e1cccdaab92e8",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": ["HF-MAT-C-24-08"],
+  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
+  "reviewer": { "kind": "claude_code_session", "model": "claude-sonnet-5" },
+  "findings": [
+    { "criterion": "manuskript-sammenhæng", "severity": "ok", "note": "Alle 3 boundaryParams matcher manuskriptets egne to eksempler eksakt: bakterier (200, fordobles hver 3. time) f(6)=800 og find x hvor f(x)=3200 giver x=12; nedbrydning (80 g, halveres hver 2. time) f(4)=20." },
+    { "criterion": "dansk sprogkvalitet", "severity": "blocking", "note": "factor (0,5 for henfald) og Math.pow(factor,k)-resultater (0,5/0,25/0,125/...) blev interpoleret som rå JS-decimaler i forklaringen for henfaldstilfælde. Rettet med formatNumberDa, genbrugt konsekvent for både 'evaluate' og 'solve'-grenen.", "status": "fixed_during_review" },
+    { "criterion": "notation", "severity": "ok", "note": "x/p-eksponenten forklares eksplicit som 'antal perioder', matchende manuskriptets eget pointe om, at eksponenten IKKE er x selv." },
+    { "criterion": "hint-kvalitet", "severity": "ok", "note": "To forskellige hints (evaluate: eksponent-divisionen; solve: genkend potensen), ingen afslører facit." }
+  ],
+  "mathVerificationSnapshot": { "passed": true, "samplesChecked": 84, "hasIndependentReferenceCheck": true, "boundaryCasesChecked": 3, "mathVerificationStatus": "verified" },
+  "verdict": "approve",
+  "summary": "Én blokerende dansk-sprogkvalitet-fejl (rå decimaler for henfaldsfaktoren og dens potenser) fundet og rettet. 'evaluate' verificeres via Math.exp(k·ln(factor)) i stedet for Math.pow; 'solve' verificeres via en KONTINUERT logaritmisk løsning (x=p·log(target/b)/log(factor)) i stedet for buildAnswerKey's 'genkend den eksakte potens'-metode — en genuint anderledes metode, ikke blot en anden kodevej. Hver genereret instans er konstrueret til at give et helt antal perioder (k), så eleven aldrig tvinges til at runde en logaritme, matchende manuskriptets eget '16 er to i fjerde'-greb. Re-verificeret: passed:true, 0 issues, 84 samples, 3 boundary cases.",
+  "knownLimitations": [
+    "Kun eksakte potens-tilfælde genereres (k er altid et helt tal) — et ikke-helt antal perioder (der kræver en logaritme i selve elevens løsning) er bevidst udenfor denne families scope, matchende manuskriptets egen undervisningsmetode for denne lektion."
+  ],
+  "reviewedAt": "2026-12-12T15:28:33.000Z"
+}

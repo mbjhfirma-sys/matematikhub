@@ -161,6 +161,13 @@ import { combinatoricsPascalsTriangleFamily } from "./combinatorics-pascals-tria
 import { combinatoricsMixedWordProblemsFamily } from "./combinatorics-mixed-word-problems";
 import { methodsInstructionVerbClassificationFamily } from "./methods-instruction-verb-classification";
 import { methodsSpotTheErrorFamily } from "./methods-spot-the-error";
+import { budgetDisposableIncomeFamily } from "./budget-disposable-income";
+import { loanInterestPrincipalSplitFamily } from "./loan-interest-principal-split";
+import { annuitySavingsFutureValueFamily } from "./annuity-savings-future-value";
+import { annuityLoanPaymentFamily } from "./annuity-loan-payment";
+import { goldenRatioFamily } from "./golden-ratio";
+import { populationForecastFamily } from "./population-model-linear-vs-exponential-forecast";
+import { scienceModelPeriodGrowthDecayFamily } from "./science-model-period-growth-decay";
 import { probabilityOutcomeSpaceFamily } from "./probability-outcome-space";
 import { probabilityFavorableOutcomesFamily } from "./probability-favorable-outcomes";
 import { probabilityFieldTableFamily } from "./probability-field-table";
@@ -366,6 +373,13 @@ const ALL_FAMILIES: ExerciseFamilyDefinition<any, any>[] = [
   probabilityExpectedValueFamily,
   methodsInstructionVerbClassificationFamily,
   methodsSpotTheErrorFamily,
+  budgetDisposableIncomeFamily,
+  loanInterestPrincipalSplitFamily,
+  annuitySavingsFutureValueFamily,
+  annuityLoanPaymentFamily,
+  goldenRatioFamily,
+  populationForecastFamily,
+  scienceModelPeriodGrowthDecayFamily,
 ];
 
 /** Side-effect import point — every registered family is wired in here,

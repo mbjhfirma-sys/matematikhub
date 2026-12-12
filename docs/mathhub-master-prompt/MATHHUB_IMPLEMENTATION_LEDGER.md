@@ -4410,6 +4410,12 @@ list is the actual backlog, not the individual JSON reports.
     all (unlike the chapter-13 instance that first identified concurrent verification commands as
     one trigger) — confirming the root cause is the broader host-level resource contention already
     named above, not solely "Claude ran something else at the same time."
+25. **`demonstrate-mode-integration.spec.ts`**'s `locator('math-field')` 120s timeout
+    (HF-MAT-C-05-06) — a seventh confirmed, load-dependent-only e2e flake, same signature as the
+    items above: failed only on the chapter-23 milestone full-suite run (90/91, 17.8 min),
+    reproduced 0/1 on an immediate isolated re-run of just this spec (26.1s, well under the 120s
+    timeout). Not caused by, or related to, chapter 23's own content/family changes (this spec
+    exercises chapter 5 equation content, untouched this session).
 
 ### Real defects found and fixed during the chapter 04 ("Algebra og bogstavregning") batch
 
@@ -6216,8 +6222,8 @@ directive's own next phase: resolve remaining functional-curriculum gaps, includ
 still-undocumented histogram/sumkurve/box-plot rendering-widget gap from chapters 19-20. Math B/A
 content remains explicitly out of scope until those manuscripts exist.
 
-## Chapter 23 (Matematiske metoder og eksamensforberedelse) BEGUN, not yet milestone-verified —
-## 16/16 context, 16/16 functionally seeded, 2 new families
+## Chapter 23 (Matematiske metoder og eksamensforberedelse) complete — 16/16 context, 16/16
+## approved family, 2/16 functionally ready (by honest design, see below), 2 new families
 
 Chapter 23's own manuscript (16 lessons) is qualitatively different from every prior chapter:
 mostly exam/study-skill and methodology content (symbol literacy, formula-collection lookup,
@@ -6280,17 +6286,120 @@ context, 16/16 approved family (14 via the reuse `compatibleFamilyIds` path, 2 �
 231/287), **265/287 approved family** (up from 249/287), **279/287 lesson-context** (up from
 263/287).
 
-**Still not done for this chapter — do this next, before claiming it complete**: `npm run build`
-and `npm run test:e2e:isolated` have not been run since this work landed (only `tsc --noEmit`,
-`lint` on touched source files, and `npm test` — 1046/1046 — have been confirmed so far). Run
-both, then write the final "Chapter 23 complete" entry (replacing/following this one) with the
-full verification line, matching every prior chapter's own closing paragraph. Already committed
-and pushed as-is (commits `4d22ede`, `42054e7`) at the user's explicit request to land safely
-before a context/token limit, not because the chapter was actually finished to the usual milestone
-bar — the next session (or the rest of this one) should treat `build`/`test:e2e:isolated` as the
-very first thing to do, before starting chapter 24.
+**Milestone verification completed 2026-12-12** (the one item left open from the prior session):
+clean `npx tsc --noEmit`, clean `npm run lint`, 1046/1046 unit tests (unchanged — chapter 23 added
+no new family-level test file beyond `tests/chapter23-methods.test.ts`'s existing 8), clean
+`npm run build`, full `npm run test:e2e:isolated` — **90/91 passed** (17.8 min); the one failure
+(`demonstrate-mode-integration.spec.ts`, HF-MAT-C-05-06, a `locator('math-field')` 120s timeout)
+touches chapter 5 content untouched by this chapter's own work and is not on the prior documented
+flake list, so it was re-run standalone through the same isolated wrapper before being accepted as
+a flake rather than a regression: **0/1 reproduction, passing in 26.1s** — well under the 120s
+timeout once free of full-suite resource contention, the same load-dependent signature as the
+other 6 documented flakes. This is now the **7th confirmed load-dependent-only e2e flake**; add it
+to Known Limitations Backlog item 2/18 alongside the other 6 next time that list is touched.
 
-Next after that: chapter 24 (Supplerende stof, 8 lessons) — currently 0/8 on every dimension, not
-yet read. After 24: resolve remaining functional-curriculum gaps, including the still-undocumented
+Chapter 23 is now genuinely complete to the same milestone bar every prior chapter met: 16/16
+context, 16/16 approved family, 2/16 functionally ready (by honest design — 14 lessons are
+content-only because their actual skill, exam/study methodology, isn't captured by any numeric
+practice widget; see above). Platform total unchanged from the numbers already confirmed
+2026-12-07: 233/287 functionally ready, 265/287 approved family, 279/287 lesson-context.
+
+Next: chapter 24 (Supplerende stof, 8 lessons) — currently 0/8 on every dimension, not yet read.
+After 24: resolve remaining functional-curriculum gaps, including the still-undocumented
+histogram/sumkurve/box-plot rendering-widget gap from chapters 19-20. Math B/A content remains
+explicitly out of scope until those manuscripts exist.
+
+## Chapter 24 (Supplerende stof) complete — 8/8 context, 8/8 approved family, 8/8 functionally
+## ready (the first chapter in the 21-24 batch to reach 100% on every dimension), 7 new families
+
+Chapter 24's manuscript (8 lessons) is genuinely new computational ground — personal-finance and
+model-comparison topics ("supplerende stof", supplementary material) not covered by any chapter
+0-23 family. Reuse was checked first, per the directive's own mandate: direct inspection of the
+existing 140+-family registry (interest/exponential/linear-function/statistics families) confirmed
+only ONE real reuse opportunity — HF-MAT-C-24-06 ("Beskrivende statistik, opsamling") maps directly
+onto the already-approved `statistics-basics.describe-dataset.v1` via `compatibleFamilyIds`, no new
+family needed. The other 7 lessons each needed a new family:
+
+- **HF-MAT-C-24-01** (`budget.disposable-income.v1`) — disposable income after fixed/variable
+  expenses.
+- **HF-MAT-C-24-02** (`loan.interest-principal-split.v1`) — splitting a fixed `ydelse` into
+  `rente`/`afdrag` across an iterative amortization schedule.
+- **HF-MAT-C-24-03** (`annuity.savings-future-value.v1`) — annuity future value of a repeated
+  savings deposit (two templates: total future value, and a single deposit's own grown value).
+- **HF-MAT-C-24-04** (`annuity.loan-payment.v1`) — the annuity payment formula (computing the fixed
+  `ydelse` from principal/rate/term, and a separate amortization-step template).
+- **HF-MAT-C-24-05** (`golden-ratio.v1`) — solving the golden ratio's defining equation for a scaled
+  variant.
+- **HF-MAT-C-24-07** (`population-model.linear-vs-exponential-forecast.v1`) — comparing a linear vs.
+  exponential population forecast at a given year.
+- **HF-MAT-C-24-08** (`science-model.period-growth-decay.v1`) — period-based exponential growth/decay
+  (e.g. half-life/doubling-time framed problems), with `evaluate` and `solve` templates.
+
+A new shared math module, `src/lib/math/annuity.ts` (`remainingBalanceAfterPayments`,
+`annuityFutureValue`, `annuityPayment`), was written and verified against the manuscript's own
+stated numbers in a standalone check BEFORE any family used it (same precedent as chapter 13's
+`regression.ts`) — zero formula bugs found, all matched to the cent/digit on first attempt.
+
+**Three distinct, real bug classes found and fixed during this chapter, via three different
+detection methods** (documented here because the methods themselves are the reusable lesson):
+
+1. **Raw-decimal text-quality bugs** (5 of 7 families) — a `number` interpolated directly into a
+   Danish-language template instead of routed through `formatNumberDa()`, caught by the automated
+   `verifyFamilyMathematics` gate (`stage: "textQuality"`) itself, not by manual reading. One case
+   (`annuity.loan-payment.v1`) additionally needed pre-rounding `(1+rate)` and the PV denominator to
+   4 decimals before formatting, to avoid tripping `EXCESS_COMMA_DIGITS_PATTERN` on an unrounded
+   float.
+2. **Double-period ("kr..") cosmetic bugs** (multiple files) — `formatKr()` always appends `" kr."`
+   itself, so a template literal ending `${formatKr(x)}.` renders "kr..". This class is NOT caught by
+   `textLeaksCheck`'s three regexes (confirmed by reading its source), so it was first found by
+   manually reading `dump-review-input.ts`'s generated examples. One instance still slipped past a
+   manual source-grep pass (`annuity.loan-payment.v1`'s `buildPromptDa`) and was only caught by
+   writing a proper automated check: a script generating 300 instances per family via `createRng` and
+   regex-scanning the actual rendered `promptDa`/`explanationDa`/`hintsDa` output for a doubled `.`/`,`
+   — 0 issues across all 7 families after the final fix. Lesson for future chapters: a static grep
+   over source text is unreliable for bugs that only appear in dynamically concatenated OUTPUT
+   strings; a runtime multi-seed scan is the trustworthy check.
+3. **A genuine pedagogical-direction bug, not a math bug** — `population-model.linear-vs-
+   exponential-forecast.v1`'s arithmetic was internally correct, but roughly 30% of randomly
+   generated parameter combinations produced a scenario where the exponential model was still
+   BEHIND the linear one at the asked year, contradicting the lesson's own consistent narrative
+   (equal at x=1, exponential ahead from x=2 onward). Found by manually reading generated
+   prompts/explanations, quantified with a quick simulation, fixed with a `validateParams` rejection
+   rule requiring the exponential value to be at or above the linear value at the generated x
+   (the existing `MAX_GENERATION_ATTEMPTS=20` retry loop comfortably tolerates the ~30%
+   per-attempt rejection rate). Pinned as a permanent regression guard in the new test file.
+
+All 7 new families reviewed (hand-written `claude-code-reviews/*.json` reports with real findings,
+`verdict: "approve"`) and applied to production via `apply-claude-code-reviews.ts`, each preceded by
+a `--dry-run` preview. All 8 lessons got real worked-example + reasoning-check content via
+`seed-chapter24-lessons.ts`'s `runFreshLessonSeedBatch`, confirmed via a direct DB read before and
+after (all 8 were genuinely video-only before this work). All 8 lessons' widgets wired as
+`"numeric"` in `dynamic-widget-kinds.ts` — unlike chapter 23's mostly content-only lessons, every
+one of chapter 24's lessons has a real computational practice skill, so every lesson reached
+functionally-ready. New test file: `tests/chapter24-supplerende-stof.test.ts` (29 tests across the 7
+new families: same-seed reproducibility, `fast-check` property tests on `validateParams`,
+independent-recomputation tests against fresh derivations written directly in the test file rather
+than reusing each family's own `referenceCheck`, `boundaryParams` tests pinning the manuscript's own
+numbers, plus the dedicated linear-vs-exponential regression guard) — 29/29 passing.
+
+**Verified, 2026-12-12**: clean `npx tsc --noEmit`, clean `npm run lint` (only the same
+pre-existing, unrelated `.tmp/` gitignored scratch-file errors noted in prior chapters), 1075/1075
+unit tests (1046 prior + 29 new), clean `npm run build`, full `npm run test:e2e:isolated` —
+**91/91 passed, zero flakes** (15.0 min). Full suite run once for this entire 8-lesson/7-family
+batch, per the standing risk-tiered-verification directive, given this introduces a new shared math
+module and new widget wiring.
+
+**`coverage-report.ts` regenerated and confirmed**: chapter 24 is exactly **8/8 context, 8/8
+approved family, 8/8 functionally ready** — the first chapter among the 21-24 batch (and among the
+most recent several chapters generally) to reach 100% functionally ready, because unlike chapters
+21-23's mix of exam-methodology/content-only lessons, every one of chapter 24's 8 lessons has a
+genuine, distinct computational skill. Platform total: **241/287 functionally ready** (up from
+233/287), **273/287 approved family** (up from 265/287), **287/287 lesson-context** (up from
+279/287 — every one of the platform's 287 lessons now has a lesson context).
+
+Next: per the directive's own stated next phase, resolve remaining functional-curriculum gaps
+platform-wide — the 46 lessons still short of functionally-ready are a mix of honest content-only
+design (exam methodology, symbol literacy, etc.) and genuine gaps (14 lessons missing an approved
+family entirely, e.g. some of chapter 5/9/14/17/18's remaining items), plus the still-undocumented
 histogram/sumkurve/box-plot rendering-widget gap from chapters 19-20. Math B/A content remains
 explicitly out of scope until those manuscripts exist.

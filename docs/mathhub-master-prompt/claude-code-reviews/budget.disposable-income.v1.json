@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "familyId": "budget.disposable-income.v1",
+  "generatorVersion": "budget-disposable-income-v1",
+  "contentHash": "25c8d2a98f7c5b597baddf7ea06a80a374586bbac060dce26cee6b6d94cfb725",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": ["HF-MAT-C-24-01"],
+  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
+  "reviewer": { "kind": "claude_code_session", "model": "claude-sonnet-5" },
+  "findings": [
+    { "criterion": "manuskript-sammenhæng", "severity": "ok", "note": "Alle tre skabeloner (afterFixed, afterAll, percentImpact) matcher manuskriptets egen tabel punkt for punkt: indtægt 12.000, faste udgifter 5.700, rådighedsbeløb 6.300; variable udgifter 4.300, rådighedsbeløb 2.000; huslejestigning 5 % giver nyt rådighedsbeløb 1.750. Kategorinavnene (husleje/forsikringer/abonnementer, mad/transport/andre) er de samme som manuskriptets egne." },
+    { "criterion": "dansk sprogkvalitet", "severity": "blocking", "note": "Første generation havde dobbelt punktum efter hver formatKr()-værdi, der stod umiddelbart før et nyt punktum i skabelonen (fx 'indtægt på 11000 kr.. De faste...', og en rå JS-decimal '1.15' i stedet for '1,15' i percentImpact-forklaringen). Rettet ved at fjerne de overflødige punktummer (formatKr afslutter selv med 'kr.') og indføre formatNumberDa for faktoren.", "status": "fixed_during_review" },
+    { "criterion": "notation", "severity": "ok", "note": "Alle kronebeløb går gennem formatKr, ingen rå tal uden enhed i den studerende-facing tekst." },
+    { "criterion": "hint-kvalitet", "severity": "ok", "note": "Hintet for percentImpact peger specifikt på den to-trins metode (ny udgift, så stigning), uden at afsløre facit." }
+  ],
+  "mathVerificationSnapshot": { "passed": true, "samplesChecked": 84, "hasIndependentReferenceCheck": true, "boundaryCasesChecked": 3, "mathVerificationStatus": "verified" },
+  "verdict": "approve",
+  "summary": "Én blokerende dansk-sprogkvalitet-fejl (dobbelt punktum efter formatKr-værdier plus en rå JS-decimal) fundet og rettet. referenceCheck-oraklen genbruger en anderledes gruppering (sum alle poster på én gang) end buildAnswerKey's løbende subtraktion. Re-verificeret: passed:true, 0 issues, 84 samples, 3 boundary cases matchende manuskriptets egne tal.",
+  "knownLimitations": [
+    "percentChange genereres kun som 10 eller 15 % i den tilfældige generering (boundaryParams bruger manuskriptets egne 5 %) — en bredere range ville være en reel, men mindre, udvidelse."
+  ],
+  "reviewedAt": "2026-12-12T15:28:33.000Z"
+}

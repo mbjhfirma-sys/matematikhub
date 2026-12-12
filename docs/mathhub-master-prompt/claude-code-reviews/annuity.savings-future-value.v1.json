@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "familyId": "annuity.savings-future-value.v1",
+  "generatorVersion": "annuity-savings-future-value-v1",
+  "contentHash": "6a44032aac500a572bf2b36cc827c0833dceda53da2be98b09c2df3ac56d2943",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": ["HF-MAT-C-24-03"],
+  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
+  "reviewer": { "kind": "claude_code_session", "model": "claude-sonnet-5" },
+  "findings": [
+    { "criterion": "manuskript-sammenhæng", "severity": "ok", "note": "boundaryParams reproducerer manuskriptets eget 1.000 kr./5 %/3 år-eksempel eksakt: totalFV=3.152,50, og hver indbetalings egen fremskrevne værdi (1.102,50 / 1.050 / 1.000) matcher manuskriptets per-indbetaling-gennemgang." },
+    { "criterion": "dansk sprogkvalitet", "severity": "minor", "note": "Dobbelt punktum efter sidste formatKr-værdi i en række-sammenkædning ('...2900 kr.. Summen...') fundet under den brede 300-seed scanning for dobbelt-tegn-artefakter (ikke kun 5-sample-reviewet). Rettet ved at fjerne det overflødige punktum.", "status": "fixed_during_review" },
+    { "criterion": "notation", "severity": "ok", "note": "Hver indbetalings eget antal fremskrivningsår vises eksplicit i forklaringen, matchende manuskriptets egen pointe om at hver indbetaling får rente i et FORSKELLIGT antal perioder." },
+    { "criterion": "hint-kvalitet", "severity": "ok", "note": "To forskellige hints for de to skabeloner (totalFV vs. singleDeposit), begge peger på metoden uden at afsløre facit." }
+  ],
+  "mathVerificationSnapshot": { "passed": true, "samplesChecked": 85, "hasIndependentReferenceCheck": true, "boundaryCasesChecked": 4, "mathVerificationStatus": "verified" },
+  "verdict": "approve",
+  "summary": "Én mindre dansk-sprogkvalitet-fejl (dobbelt punktum, fundet via en bred 300-seed scanning udover de 5 standard-eksempler) fundet og rettet. referenceCheck for totalFV summerer hver indbetalings egen fremskrevne værdi i en løkke (en anden udregningsvej end den lukkede geometriske-serie-formel buildAnswerKey bruger); for singleDeposit genbruger den Math.exp(k·ln(1+r)) i stedet for Math.pow, samme disciplin som exponential-function.evaluate.v1. annuityFutureValue-modulet selv blev verificeret mod manuskriptets egne tal til kronen før familien blev bygget. Re-verificeret: passed:true, 0 issues, 85 samples, 4 boundary cases.",
+  "knownLimitations": [
+    "Modellerer kun indbetaling ved SLUTNINGEN af hver termin (ikke begyndelsen, som manuskriptet nævner i forbifarten som en variant), og ingen startkapital udover indbetalingerne."
+  ],
+  "reviewedAt": "2026-12-12T15:28:33.000Z"
+}

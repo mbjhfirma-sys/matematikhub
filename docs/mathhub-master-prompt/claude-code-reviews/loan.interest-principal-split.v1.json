@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "familyId": "loan.interest-principal-split.v1",
+  "generatorVersion": "loan-interest-principal-split-v1",
+  "contentHash": "3af3d0de0317cf789b7a46d969c6762d9be572d46d9b2301207b0f8283b12d52",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": ["HF-MAT-C-24-02"],
+  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
+  "reviewer": { "kind": "claude_code_session", "model": "claude-sonnet-5" },
+  "findings": [
+    { "criterion": "manuskript-sammenhæng", "severity": "ok", "note": "Alle seks boundaryParams-kombinationer (askPeriod×askFor) matcher manuskriptets eget 10.000 kr./1 %/1.100 kr.-eksempel til kronen: måned 1 rente 100/afdrag 1.000/restgæld 9.000, måned 2 rente 90/afdrag 1.010/restgæld 7.990." },
+    { "criterion": "dansk sprogkvalitet", "severity": "blocking", "note": "Rå JS-decimal (renten interpoleret som '0.01' i stedet for '0,01') og dobbelt punktum efter hver formatKr-værdi i forklaringen. Rettet med formatNumberDa og ved at fjerne de overflødige afsluttende punktummer.", "status": "fixed_during_review" },
+    { "criterion": "notation", "severity": "ok", "note": "Rente/afdrag/restgæld holdes konsekvent adskilt i både prompt og forklaring, matchende manuskriptets eget pointe om at 'de tre størrelser skal holdes adskilt'." },
+    { "criterion": "hint-kvalitet", "severity": "ok", "note": "Hintet understreger specifikt, at renten beregnes af den AKTUELLE restgæld, ikke det oprindelige lån — den præcise misforståelse, misconception-hooket også fanger." }
+  ],
+  "mathVerificationSnapshot": { "passed": true, "samplesChecked": 87, "hasIndependentReferenceCheck": true, "boundaryCasesChecked": 6, "mathVerificationStatus": "verified" },
+  "verdict": "approve",
+  "summary": "Én blokerende dansk-sprogkvalitet-fejl (rå decimal plus dobbelt punktum) fundet og rettet. referenceCheck-oraklen bruger den lukkede annuitets-saldo-formel (remainingBalanceAfterPayments, direkte potensopløftning) i stedet for den trinvise subtraktions-løkke buildAnswerKey selv bruger — en genuint anderledes udregningsvej, uafhængigt verificeret mod manuskriptets egne tal før familien blev bygget. Re-verificeret: passed:true, 0 issues, 87 samples, 6 boundary cases.",
+  "knownLimitations": [
+    "Modellerer kun et lån, hvor ydelsen aldrig er mindre end renten (afdrag altid positivt) — manuskriptets eget 'hvis vi kun betaler renten'-eksempel (gælden vokser) er bevidst udenfor denne families scope."
+  ],
+  "reviewedAt": "2026-12-12T15:28:33.000Z"
+}

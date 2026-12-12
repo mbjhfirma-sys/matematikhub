@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-07T18:39:54.754Z",
+  "generatedAt": "2026-12-12T15:45:30.109Z",
   "notCoveredByThisReport": [
     "Danish text/notation quality (requires human or Claude-Code-review reading of the actual prompts/explanations)",
     "Whether the real interactive visual is genuinely pedagogically appropriate, not just present (requires an actual browser check)",
@@ -6188,17 +6188,21 @@
       "hovedemneNr": 24,
       "hovedemne": "Supplerende stof",
       "underemne": "Budget og privatøkonomi",
-      "hasLessonContext": false,
-      "compatibleFamilyIds": [],
-      "approvedFamilyId": null,
-      "hasMisconceptionHook": false,
-      "hasDynamicWidgetWired": false,
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "budget.disposable-income.v1"
+      ],
+      "approvedFamilyId": "budget.disposable-income.v1",
+      "hasMisconceptionHook": true,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
-        "video"
+        "knowledge_check",
+        "video",
+        "worked_example"
       ],
-      "hasWorkedExample": false,
-      "hasReasoningCheck": false,
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
       "studentCompletionCount": 0
     },
     {
@@ -6206,17 +6210,21 @@
       "hovedemneNr": 24,
       "hovedemne": "Supplerende stof",
       "underemne": "Lån, renter og afdrag",
-      "hasLessonContext": false,
-      "compatibleFamilyIds": [],
-      "approvedFamilyId": null,
-      "hasMisconceptionHook": false,
-      "hasDynamicWidgetWired": false,
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "loan.interest-principal-split.v1"
+      ],
+      "approvedFamilyId": "loan.interest-principal-split.v1",
+      "hasMisconceptionHook": true,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
-        "video"
+        "knowledge_check",
+        "video",
+        "worked_example"
       ],
-      "hasWorkedExample": false,
-      "hasReasoningCheck": false,
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
       "studentCompletionCount": 0
     },
     {
@@ -6224,17 +6232,21 @@
       "hovedemneNr": 24,
       "hovedemne": "Supplerende stof",
       "underemne": "Annuitetsopsparing",
-      "hasLessonContext": false,
-      "compatibleFamilyIds": [],
-      "approvedFamilyId": null,
-      "hasMisconceptionHook": false,
-      "hasDynamicWidgetWired": false,
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "annuity.savings-future-value.v1"
+      ],
+      "approvedFamilyId": "annuity.savings-future-value.v1",
+      "hasMisconceptionHook": true,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
-        "video"
+        "knowledge_check",
+        "video",
+        "worked_example"
       ],
-      "hasWorkedExample": false,
-      "hasReasoningCheck": false,
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
       "studentCompletionCount": 0
     },
     {
@@ -6242,17 +6254,21 @@
       "hovedemneNr": 24,
       "hovedemne": "Supplerende stof",
       "underemne": "Annuitetslån",
-      "hasLessonContext": false,
-      "compatibleFamilyIds": [],
-      "approvedFamilyId": null,
-      "hasMisconceptionHook": false,
-      "hasDynamicWidgetWired": false,
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "annuity.loan-payment.v1"
+      ],
+      "approvedFamilyId": "annuity.loan-payment.v1",
+      "hasMisconceptionHook": true,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
-        "video"
+        "knowledge_check",
+        "video",
+        "worked_example"
       ],
-      "hasWorkedExample": false,
-      "hasReasoningCheck": false,
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
       "studentCompletionCount": 0
     },
     {
@@ -6260,17 +6276,21 @@
       "hovedemneNr": 24,
       "hovedemne": "Supplerende stof",
       "underemne": "Det gyldne snit",
-      "hasLessonContext": false,
-      "compatibleFamilyIds": [],
-      "approvedFamilyId": null,
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "golden-ratio.v1"
+      ],
+      "approvedFamilyId": "golden-ratio.v1",
       "hasMisconceptionHook": false,
-      "hasDynamicWidgetWired": false,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
-        "video"
+        "knowledge_check",
+        "video",
+        "worked_example"
       ],
-      "hasWorkedExample": false,
-      "hasReasoningCheck": false,
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
       "studentCompletionCount": 0
     },
     {
@@ -6278,17 +6298,21 @@
       "hovedemneNr": 24,
       "hovedemne": "Supplerende stof",
       "underemne": "Indsamling og analyse af egne data",
-      "hasLessonContext": false,
-      "compatibleFamilyIds": [],
-      "approvedFamilyId": null,
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "statistics-basics.describe-dataset.v1"
+      ],
+      "approvedFamilyId": "statistics-basics.describe-dataset.v1",
       "hasMisconceptionHook": false,
-      "hasDynamicWidgetWired": false,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
-        "video"
+        "knowledge_check",
+        "video",
+        "worked_example"
       ],
-      "hasWorkedExample": false,
-      "hasReasoningCheck": false,
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
       "studentCompletionCount": 0
     },
     {
@@ -6296,17 +6320,21 @@
       "hovedemneNr": 24,
       "hovedemne": "Supplerende stof",
       "underemne": "Befolkningsvækst og samfundsudvikling",
-      "hasLessonContext": false,
-      "compatibleFamilyIds": [],
-      "approvedFamilyId": null,
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "population-model.linear-vs-exponential-forecast.v1"
+      ],
+      "approvedFamilyId": "population-model.linear-vs-exponential-forecast.v1",
       "hasMisconceptionHook": false,
-      "hasDynamicWidgetWired": false,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
-        "video"
+        "knowledge_check",
+        "video",
+        "worked_example"
       ],
-      "hasWorkedExample": false,
-      "hasReasoningCheck": false,
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
       "studentCompletionCount": 0
     },
     {
@@ -6314,17 +6342,21 @@
       "hovedemneNr": 24,
       "hovedemne": "Supplerende stof",
       "underemne": "Matematik i naturvidenskaben",
-      "hasLessonContext": false,
-      "compatibleFamilyIds": [],
-      "approvedFamilyId": null,
-      "hasMisconceptionHook": false,
-      "hasDynamicWidgetWired": false,
+      "hasLessonContext": true,
+      "compatibleFamilyIds": [
+        "science-model.period-growth-decay.v1"
+      ],
+      "approvedFamilyId": "science-model.period-growth-decay.v1",
+      "hasMisconceptionHook": true,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
-        "video"
+        "knowledge_check",
+        "video",
+        "worked_example"
       ],
-      "hasWorkedExample": false,
-      "hasReasoningCheck": false,
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
       "studentCompletionCount": 0
     }
   ]

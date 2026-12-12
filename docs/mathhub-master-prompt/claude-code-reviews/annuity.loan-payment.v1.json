@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "familyId": "annuity.loan-payment.v1",
+  "generatorVersion": "annuity-loan-payment-v1",
+  "contentHash": "0a7acb5ffe413ff9267b95d82f0a9dd988c6d6a3138c3f902a1503de69e0a47c",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": ["HF-MAT-C-24-04"],
+  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
+  "reviewer": { "kind": "claude_code_session", "model": "claude-sonnet-5" },
+  "findings": [
+    { "criterion": "manuskript-sammenhæng", "severity": "ok", "note": "Alle 7 boundaryParams (computePayment + 2 perioder × 3 askFor) matcher manuskriptets eget 10.000 kr./5 %/3 år-amortisationseksempel til kronen: ydelse≈3.672,09, år 1 rente 500/afdrag≈3.172,09/restgæld≈6.827,91, år 2 rente≈341,40/afdrag≈3.330,69/restgæld≈3.497,22 — bekræftet direkte mod formlen før familien blev bygget." },
+    { "criterion": "dansk sprogkvalitet", "severity": "blocking", "note": "To separate fund: (1) rå JS-decimaler for renten i både computePayment- og amortizationStep-forklaringen; (2) to steder med dobbelt punktum efter formatKr-værdier — ét i buildPromptDa ('...ydelse på 6186,78 kr.. Beregn...'), som den oprindelige manuelle gennemgang overså, og først fandtes via en bred 300-seed scanning for dobbelt-tegn-artefakter. Begge rettet.", "status": "fixed_during_review" },
+    { "criterion": "notation", "severity": "ok", "note": "Den fastlagte ydelse vises i prompten til amortizationStep (matchende manuskriptets eget to-trins forløb: beregn ydelsen med et værktøj, byg derefter tabellen), så den vurderede færdighed forbliver tabel-aflæsning/-beregning, ikke en gentagelse af formel-udledningen." },
+    { "criterion": "hint-kvalitet", "severity": "ok", "note": "To forskellige hints (formel-fokuseret for computePayment, 'begyndelsen af året'-fokuseret for amortizationStep)." }
+  ],
+  "mathVerificationSnapshot": { "passed": true, "samplesChecked": 88, "hasIndependentReferenceCheck": true, "boundaryCasesChecked": 7, "mathVerificationStatus": "verified" },
+  "verdict": "approve",
+  "summary": "Blokerende dansk-sprogkvalitet-fejl (rå decimaler og to dobbelt-punktum-steder, et af dem fundet kun via den brede automatiserede scanning) fundet og rettet. computePayment verificeres via en NUTIDSVÆRDI-identitet (betaler ydelsen sig reelt hovedstolen tilbage, diskonteret?) i stedet for at gen-udlede ydelsesformlen; amortizationStep verificeres via den lukkede saldo-formel (remainingBalanceAfterPayments) i stedet for buildAnswerKey's trinvise løkke. Re-verificeret: passed:true, 0 issues, 88 samples, 7 boundary cases.",
+  "knownLimitations": [
+    "Ingen gebyrer eller variabel rente modelleret, matchende manuskriptets egen forenkling."
+  ],
+  "reviewedAt": "2026-12-12T15:28:33.000Z"
+}

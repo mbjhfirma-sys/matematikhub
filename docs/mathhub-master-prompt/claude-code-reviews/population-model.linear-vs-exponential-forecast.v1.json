@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "familyId": "population-model.linear-vs-exponential-forecast.v1",
+  "generatorVersion": "population-model-linear-vs-exponential-forecast-v1",
+  "contentHash": "ae62c00479168a2f6f47f07b1045eb43d98939fae12901d4004edd450af28b1e",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": ["HF-MAT-C-24-07"],
+  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
+  "reviewer": { "kind": "claude_code_session", "model": "claude-sonnet-5" },
+  "findings": [
+    { "criterion": "manuskript-sammenhæng", "severity": "ok", "note": "Alle 8 boundaryParams matcher manuskriptets eget 10.000-personers-eksempel (200/år vs. 2 %/år) til personen: x=1 giver 10.200 for begge, x=2 eksponentiel 10.404, x=10 lineær 12.000/eksponentiel≈12.190/forskel≈190, x=30 lineær 16.000/eksponentiel≈18.114." },
+    { "criterion": "pædagogisk korrekthed", "severity": "blocking", "note": "Et tilfældigt genereret eksempel (P0=16000, d=700, rate=2 %, x=25) gav en NEGATIV 'forskel' (eksponentiel−lineær≈−7250), fordi d var uforholdsmæssigt stort relativt til renten — det modsiger lektionens egen konsistente pointe, at den eksponentielle model 'overhaler' og forspringet VOKSER. Fundet ved manuel gennemlæsning af de genererede eksempler (ikke af den automatiske matematik-gate, som kun tjekker intern konsistens, ikke pædagogisk retning). Rettet ved at tilføje en validateParams-betingelse: den eksponentielle værdi skal aldrig være mindre end den lineære ved det spurgte x — matchende manuskriptets eget 'lige fra x=2 er eksponentiel foran'-mønster.", "status": "fixed_during_review" },
+    { "criterion": "dansk sprogkvalitet", "severity": "ok", "note": "Ingen rå decimaler eller dobbelt-tegn-artefakter fundet i en bred 300-seed scanning." },
+    { "criterion": "notation", "severity": "ok", "note": "Modellerne holdes klart mærket LINEÆR/EKSPONENTIEL i både prompt og forklaring." },
+    { "criterion": "hint-kvalitet", "severity": "ok", "note": "Tre forskellige hints, et pr. askFor-værdi, hver forklarer den relevante models opbygning uden at afsløre facit." }
+  ],
+  "mathVerificationSnapshot": { "passed": true, "samplesChecked": 89, "hasIndependentReferenceCheck": true, "boundaryCasesChecked": 8, "mathVerificationStatus": "verified" },
+  "verdict": "approve",
+  "summary": "Et pædagogisk fund (ikke en matematisk fejl i sig selv — begge modellers værdier var korrekt udregnet, men scenariet modsagde lektionens egen pointe) blev fundet ved manuel gennemlæsning af genererede eksempler, UDOVER den automatiske math-verification-gates egen kontrol. Rettet med en direkte validateParams-betingelse. referenceCheck genbruger en additiv løkke for den lineære model og Math.exp(x·ln(1+r)) for den eksponentielle — begge en anden udregningsvej end buildAnswerKey's direkte formler, og mirrorer selve lektionens 'år for år vs. formel'-fortælling. Re-verificeret efter rettelsen: passed:true, 0 issues, 89 samples, 8 boundary cases.",
+  "knownLimitations": [
+    "Ingen reel befolkningsdata eller regression — rent begrebsmæssig sammenligning af to antagede modeller, matchende manuskriptets egen 'tænkte tal'-ramme."
+  ],
+  "reviewedAt": "2026-12-12T15:28:33.000Z"
+}

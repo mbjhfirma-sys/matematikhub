@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "familyId": "golden-ratio.v1",
+  "generatorVersion": "golden-ratio-v1",
+  "contentHash": "b5ed5764fbf3c947c397e870f73fbf8a7161902ac1ad521ad27758ef6f9cdcec",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": ["HF-MAT-C-24-05"],
+  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
+  "reviewer": { "kind": "claude_code_session", "model": "claude-sonnet-5" },
+  "findings": [
+    { "criterion": "manuskript-sammenhæng", "severity": "ok", "note": "k=1 boundaryParams reproducerer manuskriptets eget primære eksempel (x≈1,618) eksakt; k genereres generelt som en positiv heltalslængde, men den underliggende algebra (x²=kx+k², positiv rod x=k·φ) er den SAMME ligning som manuskriptets egen k=1-specialtilfælde." },
+    { "criterion": "dansk sprogkvalitet", "severity": "blocking", "note": "x.toFixed(2) blev brugt direkte tre gange i kontrol-sætningen uden .replace('.', ',') — gav rå JS-decimaler som '14.56' midt i en ellers dansk sætning. Rettet ved at beregne den komma-formaterede streng én gang (xStr) og genbruge den.", "status": "fixed_during_review" },
+    { "criterion": "notation", "severity": "ok", "note": "φ-tallet introduceres korrekt som en konstant (≈1,618), og kontrol-sætningen matcher manuskriptets eget verifikationstrin ((x+k)/x og x/k skal give samme resultat)." },
+    { "criterion": "hint-kvalitet", "severity": "ok", "note": "Hintet understreger specifikt at kun den POSITIVE rod er relevant, fordi x er en længde — matchende manuskriptets eget pointe." }
+  ],
+  "mathVerificationSnapshot": { "passed": true, "samplesChecked": 84, "hasIndependentReferenceCheck": true, "boundaryCasesChecked": 3, "mathVerificationStatus": "verified" },
+  "verdict": "approve",
+  "summary": "Én blokerende dansk-sprogkvalitet-fejl (upakket x.toFixed(2) uden komma-konvertering, tre gange) fundet og rettet. referenceCheck er et ægte 'sæt ind igen'-tjek: den verificerer, at den LAGREDE x faktisk opfylder den definerende ligning (x+k)/x = x/k, uden selv at genbruge kvadratrods-formlen — en strukturelt anderledes kontrol end buildAnswerKey's egen udregning. Re-verificeret: passed:true, 0 issues, 84 samples, 3 boundary cases.",
+  "knownLimitations": [
+    "Kun den lineære 'del i to stykker'-opstilling testes; det gyldne rektangels selvlignende kvadrat-fjernelses-egenskab (manuskriptets eget andet eksempel) demonstreres kun i prosa, ikke som en selvstændig gradérbar skabelon."
+  ],
+  "reviewedAt": "2026-12-12T15:28:33.000Z"
+}
