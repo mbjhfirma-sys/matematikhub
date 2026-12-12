@@ -72,11 +72,19 @@ grading and probability-explanation defect fixes" entry has full detail):
   curriculum coverage): still 244/287 functionally ready, 241/287 approved family, 287/287
   lesson-context.
 
-**Next, in order**: (1) the 4-lesson content fill above — fastest, lowest-risk, do it first; (2)
-the 7-family trigonometry/unit-circle/CAS-workflow gap; (3) the standing directive's own next
-phase — "reusable statistical visualizations" and the still-undocumented histogram/sumkurve/
-box-plot rendering-widget gap flagged since chapters 19–20's own ledger entries. Math B/A content
-stays explicitly out of scope until those manuscripts exist.
+**Then, 3 of the 4-lesson content fill were completed** (`tools/curriculum-pipeline/seed-ch01-
+ch05-content-pairs.ts`): HF-MAT-C-05-07, 05-08, 05-09 each got a manuscript-derived worked_example
++ "Forstå hvorfor" pair and are now functionally ready — **247/287 functionally ready**.
+**HF-MAT-C-01-01 was correctly held back by its own safety gate**: it already has 20 real student
+completions on its existing blocks, and `checkFreshLesson` refuses any additive insert once a
+lesson has real completions, by design. It needs a deliberate human/product decision (not a
+mechanical fix) before any content is added — see the ledger's own entry for the exact options.
+
+**Next, in order**: (1) decide HF-MAT-C-01-01's held-back content pair above; (2) the 7-family
+trigonometry/unit-circle/CAS-workflow gap; (3) the standing directive's own next phase — "reusable
+statistical visualizations" and the still-undocumented histogram/sumkurve/box-plot rendering-
+widget gap flagged since chapters 19–20's own ledger entries. Math B/A content stays explicitly
+out of scope until those manuscripts exist.
 
 Everything below "## What this is" is the **2026-12-06** snapshot (chapters 01–13 only) and has
 not been updated for chapters 14–24 — read `docs/mathhub-master-prompt/MATHHUB_IMPLEMENTATION_LEDGER.md`'s

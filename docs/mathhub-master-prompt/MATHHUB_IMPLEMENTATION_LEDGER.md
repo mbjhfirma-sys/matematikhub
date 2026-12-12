@@ -6699,3 +6699,42 @@ Coverage numbers are unchanged by this pass (244/287 functionally ready, 241/287
 287/287 lesson-context) — this was a correctness/production-safety pass, not a curriculum-coverage
 one. Next: unchanged from above — the 4-lesson content fill, then the 7-family trigonometry/
 unit-circle/CAS-workflow gap, then the statistical-visualizations ask.
+
+## 3 of the 4-lesson content-pair fill completed (2026-12-12) — one genuinely held back by real
+## student data, not forced through
+
+`tools/curriculum-pipeline/seed-ch01-ch05-content-pairs.ts` (new, `runFreshLessonSeedBatch`/
+`FreshLessonSeed` — the additive, zero-new-family/widget mechanism already confirmed for this
+backlog item): authored a worked_example + "Forstå hvorfor" reasoning-check pair for each of the 4
+lessons, every worked-example number taken directly from that lesson's own manuscript-derived
+`workedExamples` in its lesson context, every reasoning check targeting the specific non-obvious
+point that lesson's own `conceptsIntroduced`/`calculationMethodsTaught` flags (not a generic
+"did you get it right" restatement) — e.g. HF-MAT-C-05-08's check is about why BOTH terms inside
+`−(x−2)` flip sign, not just the first; HF-MAT-C-05-09's is about why the constant term on a side
+must also be multiplied by the common denominator, not just the fraction terms.
+
+**HF-MAT-C-05-07, 05-08, 05-09 inserted successfully** — all 3 confirmed via a fresh
+`coverage-report.ts` run: `hasWorkedExample`/`hasReasoningCheck` now both true, `pipelineStage`
+"published" for each. Platform total: 244/287 → **247/287 functionally ready**.
+
+**HF-MAT-C-01-01 was correctly refused by `checkFreshLesson`'s own safety gate**, not forced
+through: it already carries 20 real student completion rows on its existing blocks (it's an early
+chapter-1 lesson, heavily trafficked) — `checkFreshLesson` refuses ANY additive insert once real
+completions exist on ANY of the lesson's blocks, exactly the "never treat real student data as
+disposable" rule working as designed. The prior pass's own classification of this lesson as
+"zero new family/widget work needed, same pattern as HF-MAT-C-22-10" was accurate for the
+MECHANISM but didn't check this specific precondition — a real gap in that earlier audit, found
+only by actually attempting the insert rather than trusting the classification. HF-MAT-C-01-01
+remains **not functionally ready** and needs a deliberately different approach (one of: a human
+decision that inserting purely ADDITIVE new content alongside already-completed blocks is safe
+for THIS specific case despite the gate's general refusal, since the new blocks themselves start
+with zero completions regardless of what the lesson's existing blocks have; or a product decision
+not to add a worked-example/reasoning pair to this lesson at all) — not attempted this pass.
+
+No code changed this increment (pure content-authoring through an already-tested mechanism); `npx
+tsc --noEmit` stayed clean, no new/changed test needed (`checkFreshLesson`/`processFreshLesson`
+already have their own coverage from when this mechanism was first built for HF-MAT-C-22-10).
+
+Next: the real remaining 2 items — the 7-family trigonometry/unit-circle/CAS-workflow gap, then
+the statistical-visualizations ask — plus, now, a decision on HF-MAT-C-01-01's held-back content
+pair above.
