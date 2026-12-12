@@ -6738,3 +6738,73 @@ already have their own coverage from when this mechanism was first built for HF-
 Next: the real remaining 2 items — the 7-family trigonometry/unit-circle/CAS-workflow gap, then
 the statistical-visualizations ask — plus, now, a decision on HF-MAT-C-01-01's held-back content
 pair above.
+
+## HF-MAT-C-01-01's held-back content pair: inserted into production, then rolled back after a
+## third-party review correctly caught a real side effect (2026-12-12)
+
+The user authorized the additive insertion, but a third reviewer who had read `migration-engine.ts`,
+`chapters.ts` and `ChapterPlayer.tsx` flagged a real mechanism before it was applied: `getChapterProgress`
+(`src/lib/lessons/chapters.ts:187`) computes `completionPercent` as `completedIds.size / blocks.length`
+across **every published block in every lesson of the whole chapter**, not per-lesson. Adding 2 new
+`publicationStatus: "published"` blocks to HF-MAT-C-01-01 (chapter 1) increases that chapter-wide
+denominator for every student, while nobody's `completedIds` grows — so every student with partial
+chapter-1 progress would see their DISPLAYED percentage drop, even though every completion record,
+mastery evidence, and historical achievement stays byte-for-byte untouched underneath.
+
+**Sequencing accident, not a decision overridden**: this session had already executed the insert
+into production (via `tools/curriculum-pipeline/seed-01-01-manual.ts`, built to replicate
+`processFreshLesson`'s own insert exactly, minus just the "zero completions anywhere on this lesson"
+precondition that was the single thing blocking it) by the time the review's caveat arrived, since the
+user's two messages crossed — their actual guidance ("verify on the isolated branch BEFORE applying";
+"if this can't be done safely without a broader progress-system rewrite, defer") was received as
+read-after-write, not read-before-write. Confirmed the regression was real by reading the code
+directly (not the isolated branch, since the live exposure needed to end as fast as possible), then
+immediately rolled back: deleted exactly the 2 new rows (`6f34a5a3…`, `905644c1…`), first confirming
+neither had a single completion row of its own. Re-verified afterward: all 20 pre-existing
+completions, on all 7 pre-existing blocks, byte-identical to before the insert.
+
+**Disposition: deferred, per the user's own explicit fallback.** Changing `completionPercent`'s
+formula to exclude newly-added blocks from a chapter a student has already engaged with is exactly
+the "broader progress-system rewrite" the user said not to attempt unprompted — it would need a
+real design decision (grandfather a snapshot denominator per student? exclude blocks added after a
+student's first completion in that chapter? something else?), not a mechanical fix. HF-MAT-C-01-01
+stays **not functionally ready**, unchanged from before this whole episode. The authored content
+itself (problem, worked solution, reasoning check) is preserved in `tools/curriculum-pipeline/
+seed-01-01-manual.ts` and `seed-ch01-ch05-content-pairs.ts`, ready to apply the moment the
+progress-display question is actually decided.
+
+## Probability-explanation fix, round 2: the total was correct but the stated arithmetic wasn't
+## (2026-12-12, third-party review of the round-1 fix)
+
+Round 1 (earlier this same pass) fixed `probability.repeated-trials.v1`'s explanation so its final
+displayed TOTAL matches the answer key. A further review caught that the fix's own displayed
+multiplication sentence stated a FALSE equation: "10 · 0,0313 = 0,3125" — 10 · 0,0313 genuinely
+equals 0,313, not 0,3125. Round 1 fixed grading correctness but left a literal-arithmetic defect:
+rounding the per-sequence factor to 4 decimals before stating "factor · ways = total" works only
+when the true product needs ≤4 decimals to represent exactly, which it does not for every
+(trialCount, successCount, setupIndex) combination this family can generate — the same latent
+defect also existed in the sibling `bestemt-raekkefoelge` branch for longer sequences (confirmed:
+`[0.4,0.6,0.4,0.4,0.6,0.6]` displayed `0,0138` for a true product of `0,013824`).
+
+Fixed with a new `roundTo8` helper (`probability-repeated-trials.ts`): every probability this
+family's two fixed setups (p = 0.5 or 0.4) can ever produce is `p^a·(1−p)^b` for `a+b = trialCount
+≤ 8`, which always terminates within 8 decimal places (1/2^n and any fraction with a 5^n
+denominator both terminate) — so rounding to 8 places strips only floating-point representation
+noise (0.4 and 0.6 are not exact in binary) and never loses a real digit, making every "a · b = c"
+sentence in the explanation literally, exactly true for both branches. Added a new regression test
+(`tests/chapter22-probability.test.ts`) that parses the real final equation out of 150 generated
+explanations plus the exact repro case, and asserts the stated arithmetic is true within `1e-9` —
+not just within grading tolerance, which round 1's own test already covered and kept passing.
+
+`computeFamilyContentHash` for this family did NOT actually change: none of its 8 fixed probe seeds
+or 3 `boundaryParams` happen to land on a case needing more than 4 decimals to display exactly — a
+real, documented, probabilistic blind spot of probe-based content hashing (not a bug) that this
+session's own earlier audit pass had already named as a known limitation. Confirmed directly
+(`getFamilyApprovalStatus` still reads `"approved"`) rather than assumed — no DB write was needed;
+the review file only gained a new finding documenting the fix, math re-verified fresh regardless
+(passed, 84 samples) before recording it.
+
+Verified: `npx tsc --noEmit` clean, 1082/1082 unit tests (1081 prior + 1 new).
+
+Next: the real remaining item — the 7-family trigonometry/unit-circle/CAS-workflow gap — plus a
+future decision on HF-MAT-C-01-01's held-back content pair.

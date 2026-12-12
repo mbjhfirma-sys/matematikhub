@@ -52,6 +52,11 @@
       "criterion": "contentHash-refresh",
       "severity": "ok",
       "note": "2026-12-12 independent-audit correction: contentHash refreshed only. The shared gradeAnswerField decimal-grading fix (a malformed submission like \"20abc\" or \"20/7\" is no longer silently truncated to its valid numeric prefix and accepted) changed that validator's source text, which every family's content hash includes unconditionally — regardless of whether that family uses the decimal answer kind at all. This family's own prompt/explanation/hints/answer-key content is unchanged; verified unchanged by this script reading the same generator code, and re-verified mathematically fresh by apply-claude-code-reviews.ts before any DB write."
+    },
+    {
+      "criterion": "explanation-arithmetic-honesty",
+      "severity": "ok",
+      "note": "2026-12-12 (second independent-audit finding on this same family): the explanation's final multiplication sentence stated a false equation (\"10 · 0,0313 = 0,3125\") even after the first finding's fix made the total itself grade correctly. Fixed by displaying every factor at a precision (roundTo8, which never loses a real digit for this family's two fixed setups — see probability-repeated-trials.ts's own comment) that makes the stated arithmetic literally true, for both askFor branches. computeFamilyContentHash did NOT actually change (none of the 8 fixed probe seeds or 3 boundaryParams happen to generate a case needing more than 4 decimal places to display exactly — a known, documented probabilistic blind spot of probe-based hashing, not a bug) — confirmed directly: getFamilyApprovalStatus still reads \"approved\" with no DB write needed. Math re-verified fresh regardless (passed, 84 samples) before this finding was recorded."
     }
   ],
   "mathVerificationSnapshot": {

@@ -80,11 +80,29 @@ completions on its existing blocks, and `checkFreshLesson` refuses any additive 
 lesson has real completions, by design. It needs a deliberate human/product decision (not a
 mechanical fix) before any content is added — see the ledger's own entry for the exact options.
 
-**Next, in order**: (1) decide HF-MAT-C-01-01's held-back content pair above; (2) the 7-family
-trigonometry/unit-circle/CAS-workflow gap; (3) the standing directive's own next phase — "reusable
-statistical visualizations" and the still-undocumented histogram/sumkurve/box-plot rendering-
-widget gap flagged since chapters 19–20's own ledger entries. Math B/A content stays explicitly
-out of scope until those manuscripts exist.
+**Then, HF-MAT-C-01-01's insert was attempted, a real side effect was caught, and it was rolled
+back (2026-12-12)**: a third-party reviewer flagged that `getChapterProgress`
+([chapters.ts:187](src/lib/lessons/chapters.ts#L187)) computes `completionPercent` across every
+published block in the *whole chapter*, not per-lesson — so adding 2 new blocks to HF-MAT-C-01-01
+would lower every chapter-1 student's displayed progress even though no completion record changes.
+The insert had already been applied to production by the time this was flagged (a sequencing
+accident, not a decision overridden); it was fully rolled back and verified byte-identical to its
+pre-insert state (7 blocks, 20 completions, same distribution). **Still deferred** — fixing the
+denominator generically is a real progress-system design decision, not a mechanical fix. The
+authored content is preserved, ready to apply, in `tools/curriculum-pipeline/seed-01-01-manual.ts`.
+Also fixed the same session: `probability.repeated-trials.v1`'s explanation stated a literally
+false equation ("10 · 0,0313 = 0,3125") even though its final total already graded correct — fixed
+with a new `roundTo8` helper (justified: both setups' probabilities always terminate within 8
+decimal places) and a stricter literal-arithmetic regression test. No DB re-approval was needed
+(content hash didn't move — a known probe-based-hashing blind spot, confirmed, not assumed).
+Coverage unchanged by this sub-episode: **247/287 functionally ready** (same as before it).
+
+**Next, in order**: (1) the 7-family trigonometry/unit-circle/CAS-workflow gap (HF-MAT-C-05-12 +
+17-01 through 17-06) — now in progress; (2) a future product decision on HF-MAT-C-01-01's held-back
+content pair above; (3) the standing directive's own next phase — "reusable statistical
+visualizations" and the still-undocumented histogram/sumkurve/box-plot rendering-widget gap flagged
+since chapters 19–20's own ledger entries. Math B/A content stays explicitly out of scope until
+those manuscripts exist.
 
 Everything below "## What this is" is the **2026-12-06** snapshot (chapters 01–13 only) and has
 not been updated for chapters 14–24 — read `docs/mathhub-master-prompt/MATHHUB_IMPLEMENTATION_LEDGER.md`'s

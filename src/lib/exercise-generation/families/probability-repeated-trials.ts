@@ -57,6 +57,23 @@ function roundTo4(value: number): number {
   return Math.round(value * 10000) / 10000;
 }
 
+/** Display-only precision for an explanation's own literal arithmetic
+ * (2026-12-12 independent-audit finding #2): `roundTo4` is the right
+ * precision for the GRADED answer, but using it on an intermediate
+ * factor and then stating "factor · factor = total" with a 4-decimal
+ * factor and a `roundTo4(unrounded total)` is a FALSE equation whenever
+ * the true product needs more than 4 decimals (10 · 0,0313 = 0,3125 is
+ * not actually true — 10 · 0,0313 = 0,313). Every probability this
+ * family's two setups (p = 0.5 or 0.4) can ever produce is p^a·(1−p)^b
+ * for a+b = trialCount ≤ 8 — always a FINITE decimal needing at most 8
+ * places (1/2^n and fractions with a denominator of 5^n both terminate)
+ * — so rounding to 8 places only strips floating-point representation
+ * noise (0.4 and 0.6 are not exact in binary) without ever losing a real
+ * digit, keeping every "a · b = c" sentence below literally true. */
+function roundTo8(value: number): number {
+  return Math.round(value * 1e8) / 1e8;
+}
+
 /** For "bestemt-raekkefoelge": a recursive derivation (peel one trial off
  * the front, recurse on the rest) — a genuinely different mechanism from
  * `buildAnswerKey`'s own `reduce` accumulation. For "praecis-k-success": a
@@ -137,24 +154,24 @@ export const probabilityRepeatedTrialsFamily: ExerciseFamilyDefinition<RepeatedT
     const setup = SETUPS[params.setupIndex];
     const p = setup.successProbability;
     if (params.askFor === "bestemt-raekkefoelge") {
-      const factors = params.sequence.map((s) => roundTo4(s ? p : 1 - p));
-      const product = roundTo4(factors.reduce((a, b) => a * b, 1));
+      const factors = params.sequence.map((s) => (s ? p : 1 - p));
+      const product = roundTo8(factors.reduce((a, b) => a * b, 1));
       return `Fordi forsøgene er uafhængige, ganger vi sandsynlighederne for hvert trin i den viste rækkefølge: ${factors.map((f) => formatNumberDa(f)).join(" · ")} = ${formatNumberDa(product)}.`;
     }
     const { trialCount, successCount } = params;
     const waysCount = combinations(trialCount, successCount);
-    // Round only for DISPLAY, never before the multiplication that feeds
-    // `total` — rounding `perSequenceProbability` first and then
-    // multiplying by `waysCount` compounds the rounding error (e.g.
-    // trialCount:5, successCount:2, p:0.5 displayed 0,313 against an
-    // answer key of 0,3125 — outside grading tolerance). `total` must be
-    // derived from the same unrounded expression `buildAnswerKey` uses,
-    // exactly like it, rounding once at the end (2026-12-12
-    // independent-audit finding).
-    const perSequenceProbabilityExact = p ** successCount * (1 - p) ** (trialCount - successCount);
-    const perSequenceProbability = roundTo4(perSequenceProbabilityExact);
-    const total = roundTo4(waysCount * perSequenceProbabilityExact);
-    return `Der er K(${trialCount},${successCount}) = ${waysCount} forskellige rækkefølger med præcis ${successCount} succes(er). Hver af disse rækkefølger har samme sandsynlighed, ${formatNumberDa(p)}^${successCount} · ${formatNumberDa(roundTo4(1 - p))}^${trialCount - successCount} = ${formatNumberDa(perSequenceProbability)}. Vi lægger de ${waysCount} rækkefølgers sandsynligheder sammen: ${waysCount} · ${formatNumberDa(perSequenceProbability)} = ${formatNumberDa(total)}.`;
+    // Every number stated in the "a · b = c" sentence below must make
+    // that equation LITERALLY true — not just each side separately close
+    // to the right ballpark. Rounding `perSequenceProbability` to 4
+    // decimals and then stating "10 · 0,0313 = 0,3125" is a false
+    // equation (10 · 0,0313 is actually 0,313) even though the final
+    // 0,3125 itself is correct against the answer key (2026-12-12
+    // independent-audit finding #2, found right after fixing finding #1
+    // above). `roundTo8` only strips floating-point noise, never a real
+    // digit (see its own comment), so every number here is exact.
+    const perSequenceProbability = roundTo8(p ** successCount * (1 - p) ** (trialCount - successCount));
+    const total = roundTo8(waysCount * perSequenceProbability);
+    return `Der er K(${trialCount},${successCount}) = ${waysCount} forskellige rækkefølger med præcis ${successCount} succes(er). Hver af disse rækkefølger har samme sandsynlighed, ${formatNumberDa(p)}^${successCount} · ${formatNumberDa(1 - p)}^${trialCount - successCount} = ${formatNumberDa(perSequenceProbability)}. Vi lægger de ${waysCount} rækkefølgers sandsynligheder sammen: ${waysCount} · ${formatNumberDa(perSequenceProbability)} = ${formatNumberDa(total)}.`;
   },
 
   buildHintsDa(params) {

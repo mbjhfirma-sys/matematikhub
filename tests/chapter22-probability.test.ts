@@ -452,6 +452,38 @@ void test("probability.repeated-trials.v1: the explanation's own displayed total
   }
 });
 
+void test("probability.repeated-trials.v1: every number stated in the explanation's own final multiplication is LITERALLY true arithmetic, not just separately close to the right ballpark (2026-12-12 independent-audit finding #2: \"10 · 0,0313 = 0,3125\" is a false equation — 10 · 0,0313 is actually 0,313 — even though 0,3125 itself was already correct against the answer key)", () => {
+  const extractFinalEquation = (explanationDa: string): { factors: number[]; result: number } => {
+    const match = explanationDa.match(/([\d.,]+(?:\s*·\s*[\d.,]+)*)\s*=\s*(-?[\d.,]+)\.$/);
+    assert.ok(match, `explanation should end in "a · b · ... = result.": ${explanationDa}`);
+    const factors = match![1].split("·").map((f) => Number(f.trim().replace(",", ".")));
+    const result = Number(match![2].replace(",", "."));
+    return { factors, result };
+  };
+
+  const context = getLessonContext("HF-MAT-C-22-14");
+  for (let i = 0; i < 150; i++) {
+    const rng = createRng(`repeated-trials-literal-arithmetic-check:${i}`);
+    const params = probabilityRepeatedTrialsFamily.generateParams(rng, context);
+    const explanation = probabilityRepeatedTrialsFamily.buildExplanationDa(params);
+    const { factors, result } = extractFinalEquation(explanation);
+    const trueProduct = factors.reduce((a, b) => a * b, 1);
+    assert.ok(
+      Math.abs(trueProduct - result) < 1e-9,
+      `seed ${i}, ${JSON.stringify(params)}: stated equation is false — ${factors.join(" · ")} actually equals ${trueProduct}, not the displayed ${result}. Explanation: ${explanation}`,
+    );
+  }
+
+  // The exact repro from the audit: 10 · 0,0313 = 0,3125 must no longer
+  // appear — the per-sequence factor itself must now be precise enough
+  // that 10 times it genuinely equals the displayed total.
+  const repro = { askFor: "praecis-k-success" as const, setupIndex: 0, trialCount: 5, successCount: 2 };
+  const explanation = probabilityRepeatedTrialsFamily.buildExplanationDa(repro);
+  assert.doesNotMatch(explanation, /0,0313/, "the old, insufficiently-precise rounding must not reappear");
+  const { factors, result } = extractFinalEquation(explanation);
+  assert.ok(Math.abs(factors.reduce((a, b) => a * b, 1) - result) < 1e-9);
+});
+
 // probability.tree-diagram.v1
 void test("probability.tree-diagram.v1: same seed reproduces an identical generated instance", () => {
   const context = getLessonContext("HF-MAT-C-22-15");
