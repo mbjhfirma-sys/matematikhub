@@ -2,11 +2,20 @@
   "schemaVersion": 1,
   "familyId": "right-triangle.composite-figures.v1",
   "generatorVersion": "right-triangle-composite-figures-v1",
-  "contentHash": "76ba6ff688583f473a8e25b863e17b4a1d8405615e864437b587e402a4b9e06e",
+  "contentHash": "b8a4b6f00e345e3d640ef6583f91f7690352bfa5f37ff22d4bbd58ec61328d99",
   "reviewPolicyVersion": "claude-code-review-v2",
-  "reviewedLessonCodes": ["HF-MAT-C-16-06"],
-  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
-  "reviewer": { "kind": "claude_code_session", "model": "claude-sonnet-5" },
+  "reviewedLessonCodes": [
+    "HF-MAT-C-16-06"
+  ],
+  "reviewedDifficultyLevels": [
+    "foundational",
+    "standard",
+    "challenge"
+  ],
+  "reviewer": {
+    "kind": "claude_code_session",
+    "model": "claude-sonnet-5"
+  },
   "findings": [
     {
       "criterion": "manuskript-sammenhæng",
@@ -19,15 +28,34 @@
       "note": "To ting fundet og rettet under review: (1) samme tilnærmelsestegn-for-eksakte-resultater-fejl som søsterfamilierne (nu rettet for både d og L separat); (2) trin 2's mellemværdi d² blev oprindeligt udregnet via at kvadrere den afrundede d (samme fejlklasse som similar-triangles.unknown-side.v1's egen rettede fejl denne session) — rettet FØR denne gennemlæsning til at vise d² som de rå heltal længde²+bredde² direkte, aldrig en genkvadreret, afrundet d.",
       "status": "fixed_during_review"
     },
-    { "criterion": "notation", "severity": "ok", "note": "referenceCheck genudregner den direkte 3-leddede formel (√(længde²+bredde²+højde²)) uafhængigt af de to viste trin." },
-    { "criterion": "hint-kvalitet", "severity": "ok", "note": "To-trins hint matcher manuskriptets egen fremgangsmåde (find bundens diagonal først, brug den derefter som katete)." },
+    {
+      "criterion": "notation",
+      "severity": "ok",
+      "note": "referenceCheck genudregner den direkte 3-leddede formel (√(længde²+bredde²+højde²)) uafhængigt af de to viste trin."
+    },
+    {
+      "criterion": "hint-kvalitet",
+      "severity": "ok",
+      "note": "To-trins hint matcher manuskriptets egen fremgangsmåde (find bundens diagonal først, brug den derefter som katete)."
+    },
     {
       "criterion": "generel pædagogisk værdi",
       "severity": "ok",
       "note": "Omkring halvdelen af instanserne bruger kuraterede 'kasser' bygget fra indlejrede Pythagoras-tripler (giver et rent L), matchende manuskriptets egen stil; resten tillader et genuint irrationelt, afrundet svar."
+    },
+    {
+      "criterion": "contentHash-refresh",
+      "severity": "ok",
+      "note": "2026-12-12 independent-audit correction: contentHash refreshed only. The shared gradeAnswerField decimal-grading fix (a malformed submission like \"20abc\" or \"20/7\" is no longer silently truncated to its valid numeric prefix and accepted) changed that validator's source text, which every family's content hash includes unconditionally — regardless of whether that family uses the decimal answer kind at all. This family's own prompt/explanation/hints/answer-key content is unchanged; verified unchanged by this script reading the same generator code, and re-verified mathematically fresh by apply-claude-code-reviews.ts before any DB write."
     }
   ],
-  "mathVerificationSnapshot": { "passed": true, "samplesChecked": 83, "hasIndependentReferenceCheck": true, "boundaryCasesChecked": 2, "mathVerificationStatus": "verified" },
+  "mathVerificationSnapshot": {
+    "passed": true,
+    "samplesChecked": 83,
+    "hasIndependentReferenceCheck": true,
+    "boundaryCasesChecked": 2,
+    "mathVerificationStatus": "verified"
+  },
   "verdict": "approve",
   "summary": "To tekstkvalitetsfejl fundet og rettet under arbejdet med denne familie (tilnærmelsestegn for eksakte resultater; en afrundet mellemværdi der kunne være blevet genbrugt) — ingen matematiske fejl i selve svaret, som altid udregnes uafhængigt af de viste mellemtrin.",
   "knownLimitations": [],

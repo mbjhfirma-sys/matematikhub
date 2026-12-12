@@ -2,10 +2,16 @@
   "schemaVersion": 1,
   "familyId": "percentage-points.vs-relative.v1",
   "generatorVersion": "percentage-points-vs-relative-v1",
-  "contentHash": "ef3bb81cb7012ed51cb3b7d4089321a81ac9616ff41b7705652c988047e30a32",
+  "contentHash": "c40c6a29d4ecd58f63ed1dae65b340ff8453ad0d2eff6491ca8a79db2910e94e",
   "reviewPolicyVersion": "claude-code-review-v2",
-  "reviewedLessonCodes": ["HF-MAT-C-07-10"],
-  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
+  "reviewedLessonCodes": [
+    "HF-MAT-C-07-10"
+  ],
+  "reviewedDifficultyLevels": [
+    "foundational",
+    "standard",
+    "challenge"
+  ],
   "reviewer": {
     "kind": "claude_code_session",
     "model": "claude-sonnet-5"
@@ -30,6 +36,11 @@
       "criterion": "hint-kvalitet",
       "severity": "ok",
       "note": "Peger specifikt på hvilken metode der skal bruges (direkte subtraktion vs. division med den oprindelige), uden at afsløre facit."
+    },
+    {
+      "criterion": "contentHash-refresh",
+      "severity": "ok",
+      "note": "2026-12-12 independent-audit correction: contentHash refreshed only. The shared gradeAnswerField decimal-grading fix (a malformed submission like \"20abc\" or \"20/7\" is no longer silently truncated to its valid numeric prefix and accepted) changed that validator's source text, which every family's content hash includes unconditionally — regardless of whether that family uses the decimal answer kind at all. This family's own prompt/explanation/hints/answer-key content is unchanged; verified unchanged by this script reading the same generator code, and re-verified mathematically fresh by apply-claude-code-reviews.ts before any DB write."
     }
   ],
   "mathVerificationSnapshot": {

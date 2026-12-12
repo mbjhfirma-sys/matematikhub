@@ -2,31 +2,59 @@
   "schemaVersion": 1,
   "familyId": "regression.exponential-fit.v1",
   "generatorVersion": "regression-exponential-fit-v1",
-  "contentHash": "e9bb524e611a4b4f54d47df09e95c508a910929aea7bf476c4848137dc5a4bb4",
+  "contentHash": "e874a60bd304fd68c1926c12aeee743f6b99ffa43e0baf3e227c5b1253c31a5f",
   "reviewPolicyVersion": "claude-code-review-v2",
-  "reviewedLessonCodes": ["HF-MAT-C-13-05"],
-  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
-  "reviewer": { "kind": "claude_code_session", "model": "claude-sonnet-5" },
+  "reviewedLessonCodes": [
+    "HF-MAT-C-13-05"
+  ],
+  "reviewedDifficultyLevels": [
+    "foundational",
+    "standard",
+    "challenge"
+  ],
+  "reviewer": {
+    "kind": "claude_code_session",
+    "model": "claude-sonnet-5"
+  },
   "findings": [
     {
       "criterion": "manuskript-sammenhæng",
       "severity": "ok",
       "note": "boundaryParams dækker manuskriptets eget celletal-eksempel ordret (a≈1,20057, b≈100,13). src/lib/math/regression.ts's exponentialRegression (log-linearisering) blev bygget og verificeret mod netop disse tal FØR denne familie blev skrevet."
     },
-    { "criterion": "dansk sprogkvalitet", "severity": "ok", "note": "Klar dansk; ingen rå float-lækager i 83 kontrollerede eksempler." },
+    {
+      "criterion": "dansk sprogkvalitet",
+      "severity": "ok",
+      "note": "Klar dansk; ingen rå float-lækager i 83 kontrollerede eksempler."
+    },
     {
       "criterion": "notation",
       "severity": "ok",
       "note": "En ægte eksponentiel tilpasning på støjfyldte heltalsdata reducerer IKKE til et rent facit som den lineære søster (bekræftet numerisk), så en generøs, eksplicit testet tolerance bruges i stedet for at forvente eksakthed — en bevidst designbeslutning, ikke en svaghed."
     },
-    { "criterion": "hint-kvalitet", "severity": "ok", "note": "Hvert af de tre skabeloners hints beskriver metoden uden at afsløre facit." },
+    {
+      "criterion": "hint-kvalitet",
+      "severity": "ok",
+      "note": "Hvert af de tre skabeloners hints beskriver metoden uden at afsløre facit."
+    },
     {
       "criterion": "generel pædagogisk værdi",
       "severity": "ok",
       "note": "referenceCheck genudleder log-linearisering fra bunden (ikke et genkald af exponentialRegression) som ægte anden kilde. validateParams afviser bevidst næsten-flade eller ekstreme tilpasninger (a≤1,01 eller a≥2), så genererede instanser altid viser en klar, undervisningsmæssigt meningsfuld vækst/fald-tendens."
+    },
+    {
+      "criterion": "contentHash-refresh",
+      "severity": "ok",
+      "note": "2026-12-12 independent-audit correction: contentHash refreshed only. The shared gradeAnswerField decimal-grading fix (a malformed submission like \"20abc\" or \"20/7\" is no longer silently truncated to its valid numeric prefix and accepted) changed that validator's source text, which every family's content hash includes unconditionally — regardless of whether that family uses the decimal answer kind at all. This family's own prompt/explanation/hints/answer-key content is unchanged; verified unchanged by this script reading the same generator code, and re-verified mathematically fresh by apply-claude-code-reviews.ts before any DB write."
     }
   ],
-  "mathVerificationSnapshot": { "passed": true, "samplesChecked": 83, "hasIndependentReferenceCheck": true, "boundaryCasesChecked": 2, "mathVerificationStatus": "verified" },
+  "mathVerificationSnapshot": {
+    "passed": true,
+    "samplesChecked": 83,
+    "hasIndependentReferenceCheck": true,
+    "boundaryCasesChecked": 2,
+    "mathVerificationStatus": "verified"
+  },
   "verdict": "approve",
   "summary": "Ren familie uden fund, der krævede rettelse. Anden familie i kodebasen med ægte regression, verificeret mod manuskriptets egne tal.",
   "knownLimitations": [

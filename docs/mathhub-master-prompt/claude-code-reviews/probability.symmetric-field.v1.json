@@ -2,19 +2,60 @@
   "schemaVersion": 1,
   "familyId": "probability.symmetric-field.v1",
   "generatorVersion": "probability-symmetric-field-v1",
-  "contentHash": "5b67f78e42f53a85234e57dfc299ce5c5dad28019312cf00660956836161f9ef",
+  "contentHash": "6264da43422c5cf0d073d354d97b6c6494570250457a50291daaa9826e9fe23e",
   "reviewPolicyVersion": "claude-code-review-v2",
-  "reviewedLessonCodes": ["HF-MAT-C-22-08"],
-  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
-  "reviewer": { "kind": "claude_code_session", "model": "claude-sonnet-5" },
-  "findings": [
-    { "criterion": "manuskript-sammenhæng", "severity": "ok", "note": "Terning (n=6), 8-felts lykkehjul og 20-korts bunke matcher manuskriptets egne symmetriske felt-eksempler, inklusive 'prøv selv'-opgaven med n=20." },
-    { "criterion": "dansk sprogkvalitet", "severity": "ok", "note": "Forklaringen gengiver manuskriptets egen udledning (n·p=1, altså p=1/n) i naturligt dansk." },
-    { "criterion": "notation", "severity": "ok", "note": "p=1/n-formlen og dens anvendelse er konsistent gennem prompt, forklaring og hint." },
-    { "criterion": "hint-kvalitet", "severity": "ok", "note": "Hintet gengiver formlen direkte med det konkrete n indsat, en passende støtte uden at afsløre svaret." },
-    { "criterion": "dansk decimal-notation", "severity": "blocking", "note": "buildExplanationDa interpolerede p=roundTo4(1/n) (op til 4 decimaler, fx 0.1667) med et rått JS-punktum i stedet for formatNumberDa() — fundet via verifyFamilyMathematics' textQuality-check.", "status": "fixed_during_review" }
+  "reviewedLessonCodes": [
+    "HF-MAT-C-22-08"
   ],
-  "mathVerificationSnapshot": { "passed": true, "samplesChecked": 84, "hasIndependentReferenceCheck": true, "boundaryCasesChecked": 3, "mathVerificationStatus": "verified" },
+  "reviewedDifficultyLevels": [
+    "foundational",
+    "standard",
+    "challenge"
+  ],
+  "reviewer": {
+    "kind": "claude_code_session",
+    "model": "claude-sonnet-5"
+  },
+  "findings": [
+    {
+      "criterion": "manuskript-sammenhæng",
+      "severity": "ok",
+      "note": "Terning (n=6), 8-felts lykkehjul og 20-korts bunke matcher manuskriptets egne symmetriske felt-eksempler, inklusive 'prøv selv'-opgaven med n=20."
+    },
+    {
+      "criterion": "dansk sprogkvalitet",
+      "severity": "ok",
+      "note": "Forklaringen gengiver manuskriptets egen udledning (n·p=1, altså p=1/n) i naturligt dansk."
+    },
+    {
+      "criterion": "notation",
+      "severity": "ok",
+      "note": "p=1/n-formlen og dens anvendelse er konsistent gennem prompt, forklaring og hint."
+    },
+    {
+      "criterion": "hint-kvalitet",
+      "severity": "ok",
+      "note": "Hintet gengiver formlen direkte med det konkrete n indsat, en passende støtte uden at afsløre svaret."
+    },
+    {
+      "criterion": "dansk decimal-notation",
+      "severity": "blocking",
+      "note": "buildExplanationDa interpolerede p=roundTo4(1/n) (op til 4 decimaler, fx 0.1667) med et rått JS-punktum i stedet for formatNumberDa() — fundet via verifyFamilyMathematics' textQuality-check.",
+      "status": "fixed_during_review"
+    },
+    {
+      "criterion": "contentHash-refresh",
+      "severity": "ok",
+      "note": "2026-12-12 independent-audit correction: contentHash refreshed only. The shared gradeAnswerField decimal-grading fix (a malformed submission like \"20abc\" or \"20/7\" is no longer silently truncated to its valid numeric prefix and accepted) changed that validator's source text, which every family's content hash includes unconditionally — regardless of whether that family uses the decimal answer kind at all. This family's own prompt/explanation/hints/answer-key content is unchanged; verified unchanged by this script reading the same generator code, and re-verified mathematically fresh by apply-claude-code-reviews.ts before any DB write."
+    }
+  ],
+  "mathVerificationSnapshot": {
+    "passed": true,
+    "samplesChecked": 84,
+    "hasIndependentReferenceCheck": true,
+    "boundaryCasesChecked": 3,
+    "mathVerificationStatus": "verified"
+  },
   "verdict": "approve",
   "summary": "Én blokerende fejl (manglende dansk komma-formatering af p i buildExplanationDa) fundet og rettet. referenceCheck-oraklen (binær søgning efter p, hvor n·p=1) er en genuint anderledes mekanisme end buildAnswerKey's direkte 1/n-division, og den var tidligere ryddet op for dødt/forkert navngivet kode i samme session. Re-verificeret: passed:true, 0 issues.",
   "knownLimitations": [],

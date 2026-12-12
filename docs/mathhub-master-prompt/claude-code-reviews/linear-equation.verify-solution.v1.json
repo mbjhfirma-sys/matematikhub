@@ -2,10 +2,16 @@
   "schemaVersion": 1,
   "familyId": "linear-equation.verify-solution.v1",
   "generatorVersion": "linear-equation-verify-v1",
-  "contentHash": "ce765bba4c335f71a10a6529c0b4ec09a4c98094a6a3089767bf09b3b6da34d6",
+  "contentHash": "1159d1368e891c1f713da28d6adb30c37b2926ac5ea8728ad0d9cbc502afcf16",
   "reviewPolicyVersion": "claude-code-review-v2",
-  "reviewedLessonCodes": ["HF-MAT-C-05-10"],
-  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
+  "reviewedLessonCodes": [
+    "HF-MAT-C-05-10"
+  ],
+  "reviewedDifficultyLevels": [
+    "foundational",
+    "standard",
+    "challenge"
+  ],
   "reviewer": {
     "kind": "claude_code_session",
     "model": "claude-sonnet-5"
@@ -30,6 +36,11 @@
       "criterion": "hint-kvalitet",
       "severity": "ok",
       "note": "Peger på selve substitutionsmetoden uden at afsløre den numeriske værdi."
+    },
+    {
+      "criterion": "contentHash-refresh",
+      "severity": "ok",
+      "note": "2026-12-12 independent-audit correction: contentHash refreshed only. The shared gradeAnswerField decimal-grading fix (a malformed submission like \"20abc\" or \"20/7\" is no longer silently truncated to its valid numeric prefix and accepted) changed that validator's source text, which every family's content hash includes unconditionally — regardless of whether that family uses the decimal answer kind at all. This family's own prompt/explanation/hints/answer-key content is unchanged; verified unchanged by this script reading the same generator code, and re-verified mathematically fresh by apply-claude-code-reviews.ts before any DB write."
     }
   ],
   "mathVerificationSnapshot": {

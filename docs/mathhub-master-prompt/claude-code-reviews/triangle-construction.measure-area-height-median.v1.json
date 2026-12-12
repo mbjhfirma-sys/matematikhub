@@ -2,13 +2,26 @@
   "schemaVersion": 1,
   "familyId": "triangle-construction.measure-area-height-median.v1",
   "generatorVersion": "triangle-construction-measure-area-height-median-v1",
-  "contentHash": "eac6a756378e69e607d4031acc7ca8c6b4f432febd565ebe0eb96d4ee462ed25",
+  "contentHash": "1911404654b8a1aa486a9ce0d90c7c1fe7b71bed674311404e422ce0a277c8a2",
   "reviewPolicyVersion": "claude-code-review-v2",
-  "reviewedLessonCodes": ["HF-MAT-C-18-09"],
-  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
-  "reviewer": { "kind": "claude_code_session", "model": "claude-sonnet-5" },
+  "reviewedLessonCodes": [
+    "HF-MAT-C-18-09"
+  ],
+  "reviewedDifficultyLevels": [
+    "foundational",
+    "standard",
+    "challenge"
+  ],
+  "reviewer": {
+    "kind": "claude_code_session",
+    "model": "claude-sonnet-5"
+  },
   "findings": [
-    { "criterion": "manuskript-sammenhæng", "severity": "ok", "note": "Reproducerer manuskriptets eget koordinat-eksempel (A=(0,0),B=(8,0),C=(3,4)) eksakt for alle tre spørgsmål (højde=4, areal=16, median≈4,12) samt dets egen 'C flyttes til (4,5)'-pointe (højde=median=5)." },
+    {
+      "criterion": "manuskript-sammenhæng",
+      "severity": "ok",
+      "note": "Reproducerer manuskriptets eget koordinat-eksempel (A=(0,0),B=(8,0),C=(3,4)) eksakt for alle tre spørgsmål (højde=4, areal=16, median≈4,12) samt dets egen 'C flyttes til (4,5)'-pointe (højde=median=5)."
+    },
     {
       "criterion": "manuskript-sammenhæng",
       "severity": "ok",
@@ -17,12 +30,36 @@
     {
       "criterion": "notation",
       "severity": "ok",
-      "note": "Fundet under gennemlæsning (ikke fanget af nogen gate): median-grenens buildExplanationDa brugte altid '≈', men når det vandrette og lodrette afstandspar (dx,apexY) danner et Pythagoras-par (genereret bevidst cirka halvdelen af tiden), er medianen eksakt. Rettet til en generel afrundings-tjek, samme løsning som søsterfamilien svs-find-third-side.v1." },
-    { "criterion": "dansk sprogkvalitet", "severity": "ok", "note": "Højde- og areal-grenene brugte allerede korrekt '=' (begge er altid eksakte værdier, da de kun afhænger af hele koordinater via multiplikation, aldrig en kvadratrod)." },
-    { "criterion": "hint-kvalitet", "severity": "ok", "note": "Hvert askFor-gren har sit eget relevante hint." },
-    { "criterion": "generel pædagogisk værdi", "severity": "ok", "note": "Dækker alle tre dele af manuskriptets egen kombinerede skill (højde, areal, median) i én familie, matchende lektionens egen framing af dem som ét sammenhængende emne." }
+      "note": "Fundet under gennemlæsning (ikke fanget af nogen gate): median-grenens buildExplanationDa brugte altid '≈', men når det vandrette og lodrette afstandspar (dx,apexY) danner et Pythagoras-par (genereret bevidst cirka halvdelen af tiden), er medianen eksakt. Rettet til en generel afrundings-tjek, samme løsning som søsterfamilien svs-find-third-side.v1."
+    },
+    {
+      "criterion": "dansk sprogkvalitet",
+      "severity": "ok",
+      "note": "Højde- og areal-grenene brugte allerede korrekt '=' (begge er altid eksakte værdier, da de kun afhænger af hele koordinater via multiplikation, aldrig en kvadratrod)."
+    },
+    {
+      "criterion": "hint-kvalitet",
+      "severity": "ok",
+      "note": "Hvert askFor-gren har sit eget relevante hint."
+    },
+    {
+      "criterion": "generel pædagogisk værdi",
+      "severity": "ok",
+      "note": "Dækker alle tre dele af manuskriptets egen kombinerede skill (højde, areal, median) i én familie, matchende lektionens egen framing af dem som ét sammenhængende emne."
+    },
+    {
+      "criterion": "contentHash-refresh",
+      "severity": "ok",
+      "note": "2026-12-12 independent-audit correction: contentHash refreshed only. The shared gradeAnswerField decimal-grading fix (a malformed submission like \"20abc\" or \"20/7\" is no longer silently truncated to its valid numeric prefix and accepted) changed that validator's source text, which every family's content hash includes unconditionally — regardless of whether that family uses the decimal answer kind at all. This family's own prompt/explanation/hints/answer-key content is unchanged; verified unchanged by this script reading the same generator code, and re-verified mathematically fresh by apply-claude-code-reviews.ts before any DB write."
+    }
   ],
-  "mathVerificationSnapshot": { "passed": true, "samplesChecked": 85, "hasIndependentReferenceCheck": true, "boundaryCasesChecked": 4, "mathVerificationStatus": "verified" },
+  "mathVerificationSnapshot": {
+    "passed": true,
+    "samplesChecked": 85,
+    "hasIndependentReferenceCheck": true,
+    "boundaryCasesChecked": 4,
+    "mathVerificationStatus": "verified"
+  },
   "verdict": "approve",
   "summary": "Et notationsfund (tilnærmelsestegn for en eksakt median ved et Pythagoras-par), fundet og rettet under review — ingen fejl i selve matematikken.",
   "knownLimitations": [],

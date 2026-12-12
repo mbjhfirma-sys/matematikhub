@@ -2,20 +2,64 @@
   "schemaVersion": 1,
   "familyId": "combinatorics.pascals-triangle.v1",
   "generatorVersion": "combinatorics-pascals-triangle-v1",
-  "contentHash": "4bf995abde2a8aacb20e794dee0e57a43aa5fb25bbebed73efe6b6d4f771ca5c",
+  "contentHash": "2a62d69d6ddb5856a16020567be21d8096074a84bb6b0d57d244b10becdf0544",
   "reviewPolicyVersion": "claude-code-review-v2",
-  "reviewedLessonCodes": ["HF-MAT-C-21-11"],
-  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
-  "reviewer": { "kind": "claude_code_session", "model": "claude-sonnet-5" },
-  "findings": [
-    { "criterion": "manuskript-sammenhæng", "severity": "ok", "note": "Reproducerer manuskriptets egne rækker direkte som boundaryParams (række 4 = 1,4,6,4,1 → K(4,2)=6; række 5 = 1,5,10,10,5,1 → K(5,3)=10) samt begge yderste-er-altid-1-randtilfælde." },
-    { "criterion": "matematisk korrekthed", "severity": "ok", "note": "referenceCheck bruger den rå fakultet-brøk (via factorial()) — en TREDJE, uafhængig udledning ud over BÅDE denne families egen additionsregel-konstruktion OG den delte combinations()-funktions multiplikative genvej, hvilket passer præcis til denne lektions egen pointe (krydstjek additionsregel mod formel)." },
-    { "criterion": "dansk sprogkvalitet", "severity": "ok", "note": "Forklaringen viser eksplicit BÅDE additionsregel-udregningen (fra rækken ovenfor) OG kontrollen via kombinationsformlen, som matcher manuskriptets egen 'kan vi kontrollere det?'-struktur." },
-    { "criterion": "hint-kvalitet", "severity": "ok", "note": "Separat hint for yderste-position (altid 1) vs. den generelle additionsregel." },
-    { "criterion": "notation", "severity": "ok", "note": "K(n,r)-notationen genbruges konsekvent fra de to foregående lektioner, og 'tal nummer r (talt fra 0)' holdes konsekvent gennem prompt og forklaring." },
-    { "criterion": "generel pædagogisk værdi", "severity": "ok", "note": "Opgaven viser altid hele rækken ovenfor eksplicit, så eleven kan anvende additionsreglen direkte uden at skulle genopbygge tidligere rækker selv." }
+  "reviewedLessonCodes": [
+    "HF-MAT-C-21-11"
   ],
-  "mathVerificationSnapshot": { "passed": true, "samplesChecked": 85, "hasIndependentReferenceCheck": true, "boundaryCasesChecked": 4, "mathVerificationStatus": "verified" },
+  "reviewedDifficultyLevels": [
+    "foundational",
+    "standard",
+    "challenge"
+  ],
+  "reviewer": {
+    "kind": "claude_code_session",
+    "model": "claude-sonnet-5"
+  },
+  "findings": [
+    {
+      "criterion": "manuskript-sammenhæng",
+      "severity": "ok",
+      "note": "Reproducerer manuskriptets egne rækker direkte som boundaryParams (række 4 = 1,4,6,4,1 → K(4,2)=6; række 5 = 1,5,10,10,5,1 → K(5,3)=10) samt begge yderste-er-altid-1-randtilfælde."
+    },
+    {
+      "criterion": "matematisk korrekthed",
+      "severity": "ok",
+      "note": "referenceCheck bruger den rå fakultet-brøk (via factorial()) — en TREDJE, uafhængig udledning ud over BÅDE denne families egen additionsregel-konstruktion OG den delte combinations()-funktions multiplikative genvej, hvilket passer præcis til denne lektions egen pointe (krydstjek additionsregel mod formel)."
+    },
+    {
+      "criterion": "dansk sprogkvalitet",
+      "severity": "ok",
+      "note": "Forklaringen viser eksplicit BÅDE additionsregel-udregningen (fra rækken ovenfor) OG kontrollen via kombinationsformlen, som matcher manuskriptets egen 'kan vi kontrollere det?'-struktur."
+    },
+    {
+      "criterion": "hint-kvalitet",
+      "severity": "ok",
+      "note": "Separat hint for yderste-position (altid 1) vs. den generelle additionsregel."
+    },
+    {
+      "criterion": "notation",
+      "severity": "ok",
+      "note": "K(n,r)-notationen genbruges konsekvent fra de to foregående lektioner, og 'tal nummer r (talt fra 0)' holdes konsekvent gennem prompt og forklaring."
+    },
+    {
+      "criterion": "generel pædagogisk værdi",
+      "severity": "ok",
+      "note": "Opgaven viser altid hele rækken ovenfor eksplicit, så eleven kan anvende additionsreglen direkte uden at skulle genopbygge tidligere rækker selv."
+    },
+    {
+      "criterion": "contentHash-refresh",
+      "severity": "ok",
+      "note": "2026-12-12 independent-audit correction: contentHash refreshed only. The shared gradeAnswerField decimal-grading fix (a malformed submission like \"20abc\" or \"20/7\" is no longer silently truncated to its valid numeric prefix and accepted) changed that validator's source text, which every family's content hash includes unconditionally — regardless of whether that family uses the decimal answer kind at all. This family's own prompt/explanation/hints/answer-key content is unchanged; verified unchanged by this script reading the same generator code, and re-verified mathematically fresh by apply-claude-code-reviews.ts before any DB write."
+    }
+  ],
+  "mathVerificationSnapshot": {
+    "passed": true,
+    "samplesChecked": 85,
+    "hasIndependentReferenceCheck": true,
+    "boundaryCasesChecked": 4,
+    "mathVerificationStatus": "verified"
+  },
   "verdict": "approve",
   "summary": "Ingen fejl fundet. Bestod på første forsøg.",
   "knownLimitations": [],

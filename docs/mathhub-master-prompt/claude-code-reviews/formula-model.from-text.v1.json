@@ -2,10 +2,17 @@
   "schemaVersion": 1,
   "familyId": "formula-model.from-text.v1",
   "generatorVersion": "formula-model-v1",
-  "contentHash": "f406047127acfdc190c499d0c31c12272f8eb383763c88e91626ccfbf35f9156",
+  "contentHash": "daeb251435b75528466ac1942937266e86c617df9a073fb9ae93090deaf69292",
   "reviewPolicyVersion": "claude-code-review-v2",
-  "reviewedLessonCodes": ["HF-MAT-C-06-06", "HF-MAT-C-10-01"],
-  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
+  "reviewedLessonCodes": [
+    "HF-MAT-C-06-06",
+    "HF-MAT-C-10-01"
+  ],
+  "reviewedDifficultyLevels": [
+    "foundational",
+    "standard",
+    "challenge"
+  ],
   "reviewer": {
     "kind": "claude_code_session",
     "model": "claude-sonnet-5"
@@ -30,6 +37,11 @@
       "criterion": "hint-kvalitet",
       "severity": "ok",
       "note": "Hintet er generaliseret til at være fortegns-neutralt ('læg det til ELLER træk det fra') efter taxa-skabelonens tilføjelse — korrekt, da det oprindelige hint ('træk det fra') ville have været direkte misvisende for den stigende taxa-sag."
+    },
+    {
+      "criterion": "contentHash-refresh",
+      "severity": "ok",
+      "note": "2026-12-12 independent-audit correction: contentHash refreshed only. The shared gradeAnswerField decimal-grading fix (a malformed submission like \"20abc\" or \"20/7\" is no longer silently truncated to its valid numeric prefix and accepted) changed that validator's source text, which every family's content hash includes unconditionally — regardless of whether that family uses the decimal answer kind at all. This family's own prompt/explanation/hints/answer-key content is unchanged; verified unchanged by this script reading the same generator code, and re-verified mathematically fresh by apply-claude-code-reviews.ts before any DB write."
     }
   ],
   "mathVerificationSnapshot": {

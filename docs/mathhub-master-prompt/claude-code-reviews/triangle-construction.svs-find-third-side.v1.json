@@ -2,24 +2,61 @@
   "schemaVersion": 1,
   "familyId": "triangle-construction.svs-find-third-side.v1",
   "generatorVersion": "triangle-construction-svs-find-third-side-v1",
-  "contentHash": "8b352bb9acf407383533c028c70229e835d0579e59da10eafc0840f2b8e5540a",
+  "contentHash": "85e41d5ff4676e2d4c9522445ee9c6b3f3198238119b3ff7b7f8f566849984c8",
   "reviewPolicyVersion": "claude-code-review-v2",
-  "reviewedLessonCodes": ["HF-MAT-C-18-04", "HF-MAT-C-18-11"],
-  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
-  "reviewer": { "kind": "claude_code_session", "model": "claude-sonnet-5" },
+  "reviewedLessonCodes": [
+    "HF-MAT-C-18-04",
+    "HF-MAT-C-18-11"
+  ],
+  "reviewedDifficultyLevels": [
+    "foundational",
+    "standard",
+    "challenge"
+  ],
+  "reviewer": {
+    "kind": "claude_code_session",
+    "model": "claude-sonnet-5"
+  },
   "findings": [
-    { "criterion": "manuskript-sammenhæng", "severity": "ok", "note": "Reproducerer manuskriptets egen SVS-konstruktion (AB=8,AC=5,A=60°→BC≈7) og 18-11's egen dokumentationseksempel (AB=7,AC=6,A=50°→BC≈5,57) som boundaryParams." },
+    {
+      "criterion": "manuskript-sammenhæng",
+      "severity": "ok",
+      "note": "Reproducerer manuskriptets egen SVS-konstruktion (AB=8,AC=5,A=60°→BC≈7) og 18-11's egen dokumentationseksempel (AB=7,AC=6,A=50°→BC≈5,57) som boundaryParams."
+    },
     {
       "criterion": "notation",
       "severity": "ok",
       "note": "Fundet under gennemlæsning (ikke fanget af nogen gate): buildExplanationDa brugte altid '≈' for BC, men ved en inkluderet vinkel på 90° og et Pythagoras-par af sider (fx 3,4) bliver BC eksakt (5). Rettet til en generel afrundings-tjek (sammenligner den rå værdi med dens 2-decimalers afrunding), ikke kun en snæver heltals-tjek.",
       "status": "fixed_during_review"
     },
-    { "criterion": "dansk sprogkvalitet", "severity": "ok", "note": "Klar dansk i alle kontrollerede eksempler." },
-    { "criterion": "hint-kvalitet", "severity": "ok", "note": "Hintet forklarer, hvordan den mellemliggende vinkel identificeres, uden selv at udregne svaret." },
-    { "criterion": "generel pædagogisk værdi", "severity": "ok", "note": "referenceCheck bruger cosinusrelationen som en ÆGTE uafhængig kontrol af koordinat-udregningen (vist aldrig for eleven, da den ligger uden for HF Matematik C's kernestof — bekræftet via den officielle HF Matematik B-læreplan, der stadig kun dækker retvinklet trekants-trigonometri)." }
+    {
+      "criterion": "dansk sprogkvalitet",
+      "severity": "ok",
+      "note": "Klar dansk i alle kontrollerede eksempler."
+    },
+    {
+      "criterion": "hint-kvalitet",
+      "severity": "ok",
+      "note": "Hintet forklarer, hvordan den mellemliggende vinkel identificeres, uden selv at udregne svaret."
+    },
+    {
+      "criterion": "generel pædagogisk værdi",
+      "severity": "ok",
+      "note": "referenceCheck bruger cosinusrelationen som en ÆGTE uafhængig kontrol af koordinat-udregningen (vist aldrig for eleven, da den ligger uden for HF Matematik C's kernestof — bekræftet via den officielle HF Matematik B-læreplan, der stadig kun dækker retvinklet trekants-trigonometri)."
+    },
+    {
+      "criterion": "contentHash-refresh",
+      "severity": "ok",
+      "note": "2026-12-12 independent-audit correction: contentHash refreshed only. The shared gradeAnswerField decimal-grading fix (a malformed submission like \"20abc\" or \"20/7\" is no longer silently truncated to its valid numeric prefix and accepted) changed that validator's source text, which every family's content hash includes unconditionally — regardless of whether that family uses the decimal answer kind at all. This family's own prompt/explanation/hints/answer-key content is unchanged; verified unchanged by this script reading the same generator code, and re-verified mathematically fresh by apply-claude-code-reviews.ts before any DB write."
+    }
   ],
-  "mathVerificationSnapshot": { "passed": true, "samplesChecked": 165, "hasIndependentReferenceCheck": true, "boundaryCasesChecked": 3, "mathVerificationStatus": "verified" },
+  "mathVerificationSnapshot": {
+    "passed": true,
+    "samplesChecked": 165,
+    "hasIndependentReferenceCheck": true,
+    "boundaryCasesChecked": 3,
+    "mathVerificationStatus": "verified"
+  },
   "verdict": "approve",
   "summary": "Et notationsfund (tilnærmelsestegn for et eksakt resultat ved 90° med et Pythagoras-par), fundet og rettet under review — ingen fejl i selve matematikken.",
   "knownLimitations": [],

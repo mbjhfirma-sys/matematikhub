@@ -2,27 +2,59 @@
   "schemaVersion": 1,
   "familyId": "linear-function.compare-models.v1",
   "generatorVersion": "linear-function-compare-models-v1",
-  "contentHash": "f776fc6228e91be8e127df67e58e09039b0b7903ba21f019b548ab2dd5d6da66",
+  "contentHash": "a9bf1c594a6b567de4e41e50117136e2ca272f4403d84978ab01f16579b71cc0",
   "reviewPolicyVersion": "claude-code-review-v2",
-  "reviewedLessonCodes": ["HF-MAT-C-10-18"],
-  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
-  "reviewer": { "kind": "claude_code_session", "model": "claude-sonnet-5" },
+  "reviewedLessonCodes": [
+    "HF-MAT-C-10-18"
+  ],
+  "reviewedDifficultyLevels": [
+    "foundational",
+    "standard",
+    "challenge"
+  ],
+  "reviewer": {
+    "kind": "claude_code_session",
+    "model": "claude-sonnet-5"
+  },
   "findings": [
     {
       "criterion": "manuskript-sammenhæng",
       "severity": "ok",
       "note": "Rammesætningen (to abonnementer, månedspris plus pris pr. enhed) matcher manuskriptets eget worked example struktur for struktur; boundaryParams reproducerer det eksakte eksempel (10x+40 vs 5x+70 → x=6, 100 kr.)."
     },
-    { "criterion": "dansk sprogkvalitet", "severity": "ok", "note": "Klart dansk." },
-    { "criterion": "notation", "severity": "ok", "note": "Korrekt." },
-    { "criterion": "hint-kvalitet", "severity": "ok", "note": "Peger på at sætte prisudtrykkene lig med hinanden." },
+    {
+      "criterion": "dansk sprogkvalitet",
+      "severity": "ok",
+      "note": "Klart dansk."
+    },
+    {
+      "criterion": "notation",
+      "severity": "ok",
+      "note": "Korrekt."
+    },
+    {
+      "criterion": "hint-kvalitet",
+      "severity": "ok",
+      "note": "Peger på at sætte prisudtrykkene lig med hinanden."
+    },
     {
       "criterion": "generel pædagogisk værdi",
       "severity": "ok",
       "note": "buildExplanationDa forklarer EKSPLICIT hvilket abonnement der er billigst før/efter skæringspunktet (ikke kun selve x-værdien) — den strukturelle påstand bag dette (lavere b ⟺ højere a, for at en skæring overhovedet findes ved positiv x) er en nødvendig matematisk konsekvens af generatorens egne constraints, ikke en antagelse der kan vise sig forkert; verificeret manuelt mod flere genererede eksempler."
+    },
+    {
+      "criterion": "contentHash-refresh",
+      "severity": "ok",
+      "note": "2026-12-12 independent-audit correction: contentHash refreshed only. The shared gradeAnswerField decimal-grading fix (a malformed submission like \"20abc\" or \"20/7\" is no longer silently truncated to its valid numeric prefix and accepted) changed that validator's source text, which every family's content hash includes unconditionally — regardless of whether that family uses the decimal answer kind at all. This family's own prompt/explanation/hints/answer-key content is unchanged; verified unchanged by this script reading the same generator code, and re-verified mathematically fresh by apply-claude-code-reviews.ts before any DB write."
     }
   ],
-  "mathVerificationSnapshot": { "passed": true, "samplesChecked": 82, "hasIndependentReferenceCheck": true, "boundaryCasesChecked": 1, "mathVerificationStatus": "verified" },
+  "mathVerificationSnapshot": {
+    "passed": true,
+    "samplesChecked": 82,
+    "hasIndependentReferenceCheck": true,
+    "boundaryCasesChecked": 1,
+    "mathVerificationStatus": "verified"
+  },
   "verdict": "approve",
   "summary": "Ny familie, korrekt. Beregningsmæssigt samme skæringsformel som intersection-point.v1, men egen familie pga. den afgørende forskellige rammesætning (ordpro­blem, sammenligning af to modeller) og forklaring (hvilken model er størst hvor), jf. filens egen docstring. Testet med den delte checkFamily-harness (minDiversity sat lavere end de andre, 5, da både a1/a2 og b1/b2 skal være positive og forskellige, hvilket er en strammere constraint).",
   "knownLimitations": [],

@@ -2,18 +2,55 @@
   "schemaVersion": 1,
   "familyId": "loan.interest-principal-split.v1",
   "generatorVersion": "loan-interest-principal-split-v1",
-  "contentHash": "3af3d0de0317cf789b7a46d969c6762d9be572d46d9b2301207b0f8283b12d52",
+  "contentHash": "8efb8b383e16c1c226a11a02af2d54cffaf7883af9899f8ab7460bcdd3baa158",
   "reviewPolicyVersion": "claude-code-review-v2",
-  "reviewedLessonCodes": ["HF-MAT-C-24-02"],
-  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
-  "reviewer": { "kind": "claude_code_session", "model": "claude-sonnet-5" },
-  "findings": [
-    { "criterion": "manuskript-sammenhæng", "severity": "ok", "note": "Alle seks boundaryParams-kombinationer (askPeriod×askFor) matcher manuskriptets eget 10.000 kr./1 %/1.100 kr.-eksempel til kronen: måned 1 rente 100/afdrag 1.000/restgæld 9.000, måned 2 rente 90/afdrag 1.010/restgæld 7.990." },
-    { "criterion": "dansk sprogkvalitet", "severity": "blocking", "note": "Rå JS-decimal (renten interpoleret som '0.01' i stedet for '0,01') og dobbelt punktum efter hver formatKr-værdi i forklaringen. Rettet med formatNumberDa og ved at fjerne de overflødige afsluttende punktummer.", "status": "fixed_during_review" },
-    { "criterion": "notation", "severity": "ok", "note": "Rente/afdrag/restgæld holdes konsekvent adskilt i både prompt og forklaring, matchende manuskriptets eget pointe om at 'de tre størrelser skal holdes adskilt'." },
-    { "criterion": "hint-kvalitet", "severity": "ok", "note": "Hintet understreger specifikt, at renten beregnes af den AKTUELLE restgæld, ikke det oprindelige lån — den præcise misforståelse, misconception-hooket også fanger." }
+  "reviewedLessonCodes": [
+    "HF-MAT-C-24-02"
   ],
-  "mathVerificationSnapshot": { "passed": true, "samplesChecked": 87, "hasIndependentReferenceCheck": true, "boundaryCasesChecked": 6, "mathVerificationStatus": "verified" },
+  "reviewedDifficultyLevels": [
+    "foundational",
+    "standard",
+    "challenge"
+  ],
+  "reviewer": {
+    "kind": "claude_code_session",
+    "model": "claude-sonnet-5"
+  },
+  "findings": [
+    {
+      "criterion": "manuskript-sammenhæng",
+      "severity": "ok",
+      "note": "Alle seks boundaryParams-kombinationer (askPeriod×askFor) matcher manuskriptets eget 10.000 kr./1 %/1.100 kr.-eksempel til kronen: måned 1 rente 100/afdrag 1.000/restgæld 9.000, måned 2 rente 90/afdrag 1.010/restgæld 7.990."
+    },
+    {
+      "criterion": "dansk sprogkvalitet",
+      "severity": "blocking",
+      "note": "Rå JS-decimal (renten interpoleret som '0.01' i stedet for '0,01') og dobbelt punktum efter hver formatKr-værdi i forklaringen. Rettet med formatNumberDa og ved at fjerne de overflødige afsluttende punktummer.",
+      "status": "fixed_during_review"
+    },
+    {
+      "criterion": "notation",
+      "severity": "ok",
+      "note": "Rente/afdrag/restgæld holdes konsekvent adskilt i både prompt og forklaring, matchende manuskriptets eget pointe om at 'de tre størrelser skal holdes adskilt'."
+    },
+    {
+      "criterion": "hint-kvalitet",
+      "severity": "ok",
+      "note": "Hintet understreger specifikt, at renten beregnes af den AKTUELLE restgæld, ikke det oprindelige lån — den præcise misforståelse, misconception-hooket også fanger."
+    },
+    {
+      "criterion": "contentHash-refresh",
+      "severity": "ok",
+      "note": "2026-12-12 independent-audit correction: contentHash refreshed only. The shared gradeAnswerField decimal-grading fix (a malformed submission like \"20abc\" or \"20/7\" is no longer silently truncated to its valid numeric prefix and accepted) changed that validator's source text, which every family's content hash includes unconditionally — regardless of whether that family uses the decimal answer kind at all. This family's own prompt/explanation/hints/answer-key content is unchanged; verified unchanged by this script reading the same generator code, and re-verified mathematically fresh by apply-claude-code-reviews.ts before any DB write."
+    }
+  ],
+  "mathVerificationSnapshot": {
+    "passed": true,
+    "samplesChecked": 87,
+    "hasIndependentReferenceCheck": true,
+    "boundaryCasesChecked": 6,
+    "mathVerificationStatus": "verified"
+  },
   "verdict": "approve",
   "summary": "Én blokerende dansk-sprogkvalitet-fejl (rå decimal plus dobbelt punktum) fundet og rettet. referenceCheck-oraklen bruger den lukkede annuitets-saldo-formel (remainingBalanceAfterPayments, direkte potensopløftning) i stedet for den trinvise subtraktions-løkke buildAnswerKey selv bruger — en genuint anderledes udregningsvej, uafhængigt verificeret mod manuskriptets egne tal før familien blev bygget. Re-verificeret: passed:true, 0 issues, 87 samples, 6 boundary cases.",
   "knownLimitations": [

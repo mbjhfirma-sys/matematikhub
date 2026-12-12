@@ -2,33 +2,61 @@
   "schemaVersion": 1,
   "familyId": "linear-function.equation-from-slope-point.v1",
   "generatorVersion": "linear-function-equation-from-slope-point-v1",
-  "contentHash": "41e32775c1172d6c7af51af52d497e059175fde2e57d581c818d087e5b6b24b8",
+  "contentHash": "953cc3981054cfb2c380648efa28b308ee88af63ee4f3f2cf101257f662f6599",
   "reviewPolicyVersion": "claude-code-review-v2",
-  "reviewedLessonCodes": ["HF-MAT-C-10-10"],
-  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
-  "reviewer": { "kind": "claude_code_session", "model": "claude-sonnet-5" },
+  "reviewedLessonCodes": [
+    "HF-MAT-C-10-10"
+  ],
+  "reviewedDifficultyLevels": [
+    "foundational",
+    "standard",
+    "challenge"
+  ],
+  "reviewer": {
+    "kind": "claude_code_session",
+    "model": "claude-sonnet-5"
+  },
   "findings": [
     {
       "criterion": "manuskript-sammenhæng",
       "severity": "ok",
       "note": "Samme tilbagesubstitutionsberegning som intercept-from-point.v1, men med den fulde forskrift som svar (matcher denne lektions egen distinguishing ability, jf. filens docstring) — begge manuskript-eksempler gengivet i boundaryParams."
     },
-    { "criterion": "dansk sprogkvalitet", "severity": "ok", "note": "Klart dansk." },
+    {
+      "criterion": "dansk sprogkvalitet",
+      "severity": "ok",
+      "note": "Klart dansk."
+    },
     {
       "criterion": "notation",
       "severity": "blocking",
       "status": "fixed_during_review",
       "note": "RETTET under denne gennemgang (contentHash ovenfor er af den RETTEDE kode): samme interne-streng-lækage som equation-from-two-points.v1 ('f(x) = 2*x+5' direkte til eleven) — rettet med en separat lineLabel-visningsfunktion."
     },
-    { "criterion": "hint-kvalitet", "severity": "ok", "note": "Peger på substitution og isolation af b uden at afsløre facit." },
+    {
+      "criterion": "hint-kvalitet",
+      "severity": "ok",
+      "note": "Peger på substitution og isolation af b uden at afsløre facit."
+    },
     {
       "criterion": "generel pædagogisk værdi",
       "severity": "blocking",
       "status": "fixed_during_review",
       "note": "RETTET under denne gennemgang: buildMisconceptionFeedbackDa ('brugte y1 direkte som b') sammenlignede oprindeligt elevens rå streng med en FAST formateret forventet streng via normaliseret STRENG-lighed — ville IKKE opdage den samme fejl, hvis eleven formaterede udtrykket anderledes (fx '9+2x' eller '(2x)+(9)' i stedet for den interne '2*x+9'-form). Rettet til at bruge verifyExpressionEquivalence (samme symbolske lighedsmotor som selve gradingen bruger) i stedet for strengsammenligning. Regressionstest tilføjet i tests/chapter10-linear-functions.test.ts, der specifikt bekræfter dette med en bevidst anderledes formateret (parentetiseret, omvendt rækkefølge) streng."
+    },
+    {
+      "criterion": "contentHash-refresh",
+      "severity": "ok",
+      "note": "2026-12-12 independent-audit correction: contentHash refreshed only. The shared gradeAnswerField decimal-grading fix (a malformed submission like \"20abc\" or \"20/7\" is no longer silently truncated to its valid numeric prefix and accepted) changed that validator's source text, which every family's content hash includes unconditionally — regardless of whether that family uses the decimal answer kind at all. This family's own prompt/explanation/hints/answer-key content is unchanged; verified unchanged by this script reading the same generator code, and re-verified mathematically fresh by apply-claude-code-reviews.ts before any DB write."
     }
   ],
-  "mathVerificationSnapshot": { "passed": true, "samplesChecked": 83, "hasIndependentReferenceCheck": true, "boundaryCasesChecked": 2, "mathVerificationStatus": "verified" },
+  "mathVerificationSnapshot": {
+    "passed": true,
+    "samplesChecked": 83,
+    "hasIndependentReferenceCheck": true,
+    "boundaryCasesChecked": 2,
+    "mathVerificationStatus": "verified"
+  },
   "verdict": "approve",
   "summary": "Ny familie. Ét visningsfund og ét reelt funktionelt fund (misconception-hook'en virkede kun for én bestemt strengformatering) er begge rettet under denne gennemgang, med en regressionstest tilføjet for det sidste.",
   "knownLimitations": [],

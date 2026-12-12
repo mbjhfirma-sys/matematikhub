@@ -2,27 +2,70 @@
   "schemaVersion": 1,
   "familyId": "linear-function.model-from-context.v1",
   "generatorVersion": "linear-function-model-from-context-v1",
-  "contentHash": "2aa8b9e9ba7fbd063806bf032e727fe082d8e5a971826099630b0c42118a1b57",
+  "contentHash": "2d4832496264362588166d9797f50cc4d7319cd7c1ae64f9a278a78158dc9655",
   "reviewPolicyVersion": "claude-code-review-v2",
-  "reviewedLessonCodes": ["HF-MAT-C-10-17"],
-  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
-  "reviewer": { "kind": "claude_code_session", "model": "claude-sonnet-5" },
+  "reviewedLessonCodes": [
+    "HF-MAT-C-10-17",
+    "HF-MAT-C-13-01"
+  ],
+  "reviewedDifficultyLevels": [
+    "foundational",
+    "standard",
+    "challenge"
+  ],
+  "reviewer": {
+    "kind": "claude_code_session",
+    "model": "claude-sonnet-5"
+  },
   "findings": [
     {
       "criterion": "manuskript-sammenhæng",
       "severity": "ok",
       "note": "Begge skabeloner (forward/inverse) matcher manuskriptets eget taxa-eksempel og dets eksplicitte 'brug modellen begge veje'-pointe eksakt (startpris 45, 8 kr./km → 125 kr. ved 8 km; 155 kr. → 11 km — begge gengivet i boundaryParams)."
     },
-    { "criterion": "dansk sprogkvalitet", "severity": "ok", "note": "Klart dansk; 'inverse'-spørgsmålets 'hvor mange km kan du HØJST køre' matcher den naturlige danske formulering af et budget-spørgsmål." },
-    { "criterion": "notation", "severity": "ok", "note": "Korrekt." },
-    { "criterion": "hint-kvalitet", "severity": "ok", "note": "To separate hints (ét pr. skabelon) peger på henholdsvis indsættelse og ligningsløsning, uden at afsløre facit." },
+    {
+      "criterion": "dansk sprogkvalitet",
+      "severity": "ok",
+      "note": "Klart dansk; 'inverse'-spørgsmålets 'hvor mange km kan du HØJST køre' matcher den naturlige danske formulering af et budget-spørgsmål."
+    },
+    {
+      "criterion": "notation",
+      "severity": "ok",
+      "note": "Korrekt."
+    },
+    {
+      "criterion": "hint-kvalitet",
+      "severity": "ok",
+      "note": "To separate hints (ét pr. skabelon) peger på henholdsvis indsættelse og ligningsløsning, uden at afsløre facit."
+    },
     {
       "criterion": "generel pædagogisk værdi",
       "severity": "ok",
       "note": "Bevidst adskilt fra formula-model.from-text.v1 (udvidet denne session til HF-MAT-C-10-01): den familie tester KUN at opstille formlen; denne familie tester at BRUGE en allerede identificeret model i begge retninger, hvilket er denne lektions egen distinguishing ability (jf. dens expectedAbilities)."
+    },
+    {
+      "criterion": "contentHash-refresh",
+      "severity": "ok",
+      "note": "2026-12-12 independent-audit correction: contentHash refreshed only. The shared gradeAnswerField decimal-grading fix (a malformed submission like \"20abc\" or \"20/7\" is no longer silently truncated to its valid numeric prefix and accepted) changed that validator's source text, which every family's content hash includes unconditionally — regardless of whether that family uses the decimal answer kind at all. This family's own prompt/explanation/hints/answer-key content is unchanged; verified unchanged by this script reading the same generator code, and re-verified mathematically fresh by apply-claude-code-reviews.ts before any DB write."
+    },
+    {
+      "criterion": "reviewedLessonCodes-coverage",
+      "severity": "ok",
+      "note": "2026-12-12 independent-audit correction (side-effect discovery): this family's supportedLessonCodes was deliberately extended to include HF-MAT-C-13-01 in a prior session (see the family's own file-header comment for the compatibility reasoning), but reviewedLessonCodes was never updated to match — a pure review-bookkeeping gap, not a compatibility question (the extension's own reasoning already establishes the shared ability is identical). Surfaced only because today's unrelated gradeAnswerField hash refresh (apply-claude-code-reviews.ts --dry-run) would otherwise have been unable to re-approve this family at all, permanently stranding it as \"stale\" in production. Closed here by adding the missing code; no new review of content was needed or performed."
+    },
+    {
+      "criterion": "mathVerificationSnapshot-refresh",
+      "severity": "ok",
+      "note": "2026-12-12: samplesChecked grew from 83 to 164 purely because reviewedLessonCodes now covers both of this family's supportedLessonCodes (the fix just above) — more lesson-code probes, same passing result. passed/hasIndependentReferenceCheck/boundaryCasesChecked/mathVerificationStatus are unchanged."
     }
   ],
-  "mathVerificationSnapshot": { "passed": true, "samplesChecked": 83, "hasIndependentReferenceCheck": true, "boundaryCasesChecked": 2, "mathVerificationStatus": "verified" },
+  "mathVerificationSnapshot": {
+    "passed": true,
+    "samplesChecked": 164,
+    "hasIndependentReferenceCheck": true,
+    "boundaryCasesChecked": 2,
+    "mathVerificationStatus": "verified"
+  },
   "verdict": "approve",
   "summary": "Ny familie, korrekt. referenceCheck genberegner enten startFee+rate*x (forward) eller (value-startFee)/rate (inverse) via compute-engine. Testet med den delte checkFamily-harness (independentValue grener korrekt på template).",
   "knownLimitations": [],

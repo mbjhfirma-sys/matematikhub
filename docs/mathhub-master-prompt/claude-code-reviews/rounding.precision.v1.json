@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "familyId": "rounding.precision.v1",
   "generatorVersion": "rounding-precision-v1",
-  "contentHash": "cd4f68247ae45314b822ca709dae59ccba10315f5bcb5d4fc3836d4375c38781",
+  "contentHash": "7546a4af28f956eea289027e885b949f5cdfe1000fb8bae574e3c6963a6dc530",
   "reviewPolicyVersion": "claude-code-review-v2",
   "reviewedLessonCodes": [
     "HF-MAT-C-01-07"
@@ -41,6 +41,11 @@
       "criterion": "generel pædagogisk værdi",
       "severity": "minor",
       "note": "De 5 faste review-eksempler rammer igen kun 'rund ned'-tilfældet — men dette er nu uden betydning for den matematiske korrekthed, fordi familien siden sidste gennemgang har fået: (a) STRICT PRECISION-bedømmelse (afviser nu eksplicit et urundet eller for-præcist svar, ikke kun stikprøve-tjek), og (b) 5 BEVIDST konstruerede grænsetilfælde (boundaryParams: 2,995→3,00, 1,995→2,0, 9,995→10,00, 0,000, og præcis cifferet 5) som math-verification.ts nu altid tjekker uafhængigt af de tilfældige review-eksempler."
+    },
+    {
+      "criterion": "contentHash-refresh",
+      "severity": "ok",
+      "note": "2026-12-12 independent-audit correction: contentHash refreshed only. The shared gradeAnswerField decimal-grading fix (a malformed submission like \"20abc\" or \"20/7\" is no longer silently truncated to its valid numeric prefix and accepted) changed that validator's source text, which every family's content hash includes unconditionally — regardless of whether that family uses the decimal answer kind at all. This family's own prompt/explanation/hints/answer-key content is unchanged; verified unchanged by this script reading the same generator code, and re-verified mathematically fresh by apply-claude-code-reviews.ts before any DB write."
     }
   ],
   "mathVerificationSnapshot": {

@@ -2,27 +2,59 @@
   "schemaVersion": 1,
   "familyId": "exponential-function.table-complete.v1",
   "generatorVersion": "exponential-function-table-complete-v1",
-  "contentHash": "6104c9a7ee5da1828c9033359a86ff84a17330d165e25dc1f43966ba4fab663b",
+  "contentHash": "7ff258caf451945b2d9b830b4181259661d6d02e9758081abc4c99b6cae95dd1",
   "reviewPolicyVersion": "claude-code-review-v2",
-  "reviewedLessonCodes": ["HF-MAT-C-11-07"],
-  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
-  "reviewer": { "kind": "claude_code_session", "model": "claude-sonnet-5" },
+  "reviewedLessonCodes": [
+    "HF-MAT-C-11-07"
+  ],
+  "reviewedDifficultyLevels": [
+    "foundational",
+    "standard",
+    "challenge"
+  ],
+  "reviewer": {
+    "kind": "claude_code_session",
+    "model": "claude-sonnet-5"
+  },
   "findings": [
     {
       "criterion": "manuskript-sammenhæng",
       "severity": "ok",
       "note": "boundaryParams dækker manuskriptets eget b=80,a=1,5-eksempel (80,120,180,270,405) nøjagtigt, inklusive den celle til venstre for x=0 (division i stedet for multiplikation)."
     },
-    { "criterion": "dansk sprogkvalitet", "severity": "ok", "note": "Klar dansk, konsekvent tabelformat." },
-    { "criterion": "notation", "severity": "ok", "note": "Eksponenten i blankX er altid et enkelt ciffer 0-4 (aldrig negativ eller sammensat) — bare '^0'..'^4' er gyldig syntaks for compute-engine-parseren uden klammer, bekræftet direkte; ingen risiko for den klamme-mangel-fejl fundet i søsterfamilierne nedenfor." },
-    { "criterion": "hint-kvalitet", "severity": "ok", "note": "Hintet peger på nabocelle-metoden (gang/dividér) i stedet for at genberegne hele potensen — matcher manuskriptets eget 'uden at beregne hver eneste potens forfra'." },
+    {
+      "criterion": "dansk sprogkvalitet",
+      "severity": "ok",
+      "note": "Klar dansk, konsekvent tabelformat."
+    },
+    {
+      "criterion": "notation",
+      "severity": "ok",
+      "note": "Eksponenten i blankX er altid et enkelt ciffer 0-4 (aldrig negativ eller sammensat) — bare '^0'..'^4' er gyldig syntaks for compute-engine-parseren uden klammer, bekræftet direkte; ingen risiko for den klamme-mangel-fejl fundet i søsterfamilierne nedenfor."
+    },
+    {
+      "criterion": "hint-kvalitet",
+      "severity": "ok",
+      "note": "Hintet peger på nabocelle-metoden (gang/dividér) i stedet for at genberegne hele potensen — matcher manuskriptets eget 'uden at beregne hver eneste potens forfra'."
+    },
     {
       "criterion": "generel pædagogisk værdi",
       "severity": "ok",
       "note": "Misconception-hook målretter specifikt manuskriptets eget centrale skel (FORHOLD konstant, ikke forskel) — en reel, specifik fejltype, ikke en generisk besked."
+    },
+    {
+      "criterion": "contentHash-refresh",
+      "severity": "ok",
+      "note": "2026-12-12 independent-audit correction: contentHash refreshed only. The shared gradeAnswerField decimal-grading fix (a malformed submission like \"20abc\" or \"20/7\" is no longer silently truncated to its valid numeric prefix and accepted) changed that validator's source text, which every family's content hash includes unconditionally — regardless of whether that family uses the decimal answer kind at all. This family's own prompt/explanation/hints/answer-key content is unchanged; verified unchanged by this script reading the same generator code, and re-verified mathematically fresh by apply-claude-code-reviews.ts before any DB write."
     }
   ],
-  "mathVerificationSnapshot": { "passed": true, "samplesChecked": 83, "hasIndependentReferenceCheck": true, "boundaryCasesChecked": 2, "mathVerificationStatus": "verified" },
+  "mathVerificationSnapshot": {
+    "passed": true,
+    "samplesChecked": 83,
+    "hasIndependentReferenceCheck": true,
+    "boundaryCasesChecked": 2,
+    "mathVerificationStatus": "verified"
+  },
   "verdict": "approve",
   "summary": "Ren familie uden fund, der krævede rettelse. Manuskriptets eget worked example er dækket ordret via boundaryParams.",
   "knownLimitations": [

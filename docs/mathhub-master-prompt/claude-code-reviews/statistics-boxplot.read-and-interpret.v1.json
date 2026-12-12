@@ -2,25 +2,63 @@
   "schemaVersion": 1,
   "familyId": "statistics-boxplot.read-and-interpret.v1",
   "generatorVersion": "statistics-boxplot-read-and-interpret-v1",
-  "contentHash": "b7af035dac08e62c75565c5592a99bfc8c0bb2ba07c6c6fb59408cd3efe9b3f3",
+  "contentHash": "bcf228120896d8168c97ce1bf71e11991c1e5dde4410d8fa3afd8ac071d60462",
   "reviewPolicyVersion": "claude-code-review-v2",
-  "reviewedLessonCodes": ["HF-MAT-C-19-19"],
-  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
-  "reviewer": { "kind": "claude_code_session", "model": "claude-sonnet-5" },
+  "reviewedLessonCodes": [
+    "HF-MAT-C-19-19"
+  ],
+  "reviewedDifficultyLevels": [
+    "foundational",
+    "standard",
+    "challenge"
+  ],
+  "reviewer": {
+    "kind": "claude_code_session",
+    "model": "claude-sonnet-5"
+  },
   "findings": [
-    { "criterion": "manuskript-sammenhæng", "severity": "ok", "note": "Reproducerer manuskriptets egne tal (min=2,Q1=4,m=6,Q3=9,max=14 → KB=5,VB=12) og 19-19's eget skostørrelse-eksempel (min=35,Q1=38,m=40,Q3=42,max=45) som boundaryParams." },
-    { "criterion": "notation", "severity": "ok", "note": "Alle resultater er hele tal (differencer af hele tal); ingen afrundingstegn nødvendige." },
-    { "criterion": "dansk sprogkvalitet", "severity": "ok", "note": "Klar dansk i alle kontrollerede eksempler." },
-    { "criterion": "hint-kvalitet", "severity": "ok", "note": "'mindst-halvdelen-paastand'-hintet peger mod den rigtige begrundelse (medianens egen definition) uden at afsløre, at svaret altid er 'sand'." },
+    {
+      "criterion": "manuskript-sammenhæng",
+      "severity": "ok",
+      "note": "Reproducerer manuskriptets egne tal (min=2,Q1=4,m=6,Q3=9,max=14 → KB=5,VB=12) og 19-19's eget skostørrelse-eksempel (min=35,Q1=38,m=40,Q3=42,max=45) som boundaryParams."
+    },
+    {
+      "criterion": "notation",
+      "severity": "ok",
+      "note": "Alle resultater er hele tal (differencer af hele tal); ingen afrundingstegn nødvendige."
+    },
+    {
+      "criterion": "dansk sprogkvalitet",
+      "severity": "ok",
+      "note": "Klar dansk i alle kontrollerede eksempler."
+    },
+    {
+      "criterion": "hint-kvalitet",
+      "severity": "ok",
+      "note": "'mindst-halvdelen-paastand'-hintet peger mod den rigtige begrundelse (medianens egen definition) uden at afsløre, at svaret altid er 'sand'."
+    },
     {
       "criterion": "generel pædagogisk værdi",
       "severity": "ok",
       "note": "Dokumenteret, bevidst gap: platformen har ingen boksplot-renderingwidget endnu (se ledger og denne lektions egen context-fil), så de fem værdier præsenteres som tekst i stedet for en tegnet figur — stadig den samme fortolknings-/beregningsfærdighed, blot uden selve den visuelle aflæsning. 'mindst-halvdelen-paastand'-skabelonen er et genuint, altid-sandt faktum efter medianens egen definition, ikke en tilfældighed afhængig af de konkrete tal."
+    },
+    {
+      "criterion": "contentHash-refresh",
+      "severity": "ok",
+      "note": "2026-12-12 independent-audit correction: contentHash refreshed only. The shared gradeAnswerField decimal-grading fix (a malformed submission like \"20abc\" or \"20/7\" is no longer silently truncated to its valid numeric prefix and accepted) changed that validator's source text, which every family's content hash includes unconditionally — regardless of whether that family uses the decimal answer kind at all. This family's own prompt/explanation/hints/answer-key content is unchanged; verified unchanged by this script reading the same generator code, and re-verified mathematically fresh by apply-claude-code-reviews.ts before any DB write."
     }
   ],
-  "mathVerificationSnapshot": { "passed": true, "samplesChecked": 84, "hasIndependentReferenceCheck": true, "boundaryCasesChecked": 3, "mathVerificationStatus": "verified" },
+  "mathVerificationSnapshot": {
+    "passed": true,
+    "samplesChecked": 84,
+    "hasIndependentReferenceCheck": true,
+    "boundaryCasesChecked": 3,
+    "mathVerificationStatus": "verified"
+  },
   "verdict": "approve",
   "summary": "Ren familie uden fund, der krævede rettelse.",
-  "knownLimitations": ["Ingen boksplot-renderingwidget — de fem værdier vises som tekst, ikke en tegnet figur."],
+  "knownLimitations": [
+    "Ingen boksplot-renderingwidget — de fem værdier vises som tekst, ikke en tegnet figur."
+  ],
   "reviewedAt": "2026-12-06T20:00:00.000Z"
 }

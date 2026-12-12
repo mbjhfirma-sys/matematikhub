@@ -2,27 +2,60 @@
   "schemaVersion": 1,
   "familyId": "triangle-basics.area-and-height.v1",
   "generatorVersion": "triangle-basics-area-and-height-v1",
-  "contentHash": "f735d3ff3cb938fade695b5ff3f14bdf85946bb7299c071571db0d21a9ea4b8f",
+  "contentHash": "db7a21d0ff8a460ccdb30b4e6c9b155407a3f2d5d06c1f5fb2020bb4e047a681",
   "reviewPolicyVersion": "claude-code-review-v2",
-  "reviewedLessonCodes": ["HF-MAT-C-14-08", "HF-MAT-C-14-09"],
-  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
-  "reviewer": { "kind": "claude_code_session", "model": "claude-sonnet-5" },
+  "reviewedLessonCodes": [
+    "HF-MAT-C-14-08",
+    "HF-MAT-C-14-09"
+  ],
+  "reviewedDifficultyLevels": [
+    "foundational",
+    "standard",
+    "challenge"
+  ],
+  "reviewer": {
+    "kind": "claude_code_session",
+    "model": "claude-sonnet-5"
+  },
   "findings": [
     {
       "criterion": "manuskript-sammenhæng",
       "severity": "ok",
       "note": "Genanvendelse mellem HF-MAT-C-14-08 og -09 undersøgt konkret, ikke antaget: 14-09's eget taleksempel ('BC=8, højden AH=3 → areal 12 cm²') er NETOP T=½gh, i den SAMME retning 14-08 allerede lærer — en ny familie ville have duplikeret denne aritmetik under et andet navn. find-area og find-height er begge direkte fra 14-08's eget manuskript (som selv viser både forward og 'regne baglæns')."
     },
-    { "criterion": "dansk sprogkvalitet", "severity": "ok", "note": "Klar dansk i alle 5 kontrollerede eksempler, inkl. korrekt afrunding til 1 decimal ved halve kvadratcentimeter (67,5 cm²)." },
-    { "criterion": "notation", "severity": "ok", "note": "Ingen LaTeX-udtryk; referenceCheck genudregner begge retninger (½gh og 2T/g) uafhængigt af buildAnswerKey." },
-    { "criterion": "hint-kvalitet", "severity": "ok", "note": "Hver skabelons eget hint peger på den rigtige form af formlen (direkte vs. isoleret for h)." },
+    {
+      "criterion": "dansk sprogkvalitet",
+      "severity": "ok",
+      "note": "Klar dansk i alle 5 kontrollerede eksempler, inkl. korrekt afrunding til 1 decimal ved halve kvadratcentimeter (67,5 cm²)."
+    },
+    {
+      "criterion": "notation",
+      "severity": "ok",
+      "note": "Ingen LaTeX-udtryk; referenceCheck genudregner begge retninger (½gh og 2T/g) uafhængigt af buildAnswerKey."
+    },
+    {
+      "criterion": "hint-kvalitet",
+      "severity": "ok",
+      "note": "Hver skabelons eget hint peger på den rigtige form af formlen (direkte vs. isoleret for h)."
+    },
     {
       "criterion": "generel pædagogisk værdi",
       "severity": "ok",
       "note": "Skabelonvægtning er kontekst-afhængig (context.catalogueCode): 14-08 trækker mod find-area (70/30), 14-09 mod find-height (30/70) — begge skabeloner er dog altid nåelige fra begge lektioner, så diversitets-testen ikke afhænger af konteksten."
+    },
+    {
+      "criterion": "contentHash-refresh",
+      "severity": "ok",
+      "note": "2026-12-12 independent-audit correction: contentHash refreshed only. The shared gradeAnswerField decimal-grading fix (a malformed submission like \"20abc\" or \"20/7\" is no longer silently truncated to its valid numeric prefix and accepted) changed that validator's source text, which every family's content hash includes unconditionally — regardless of whether that family uses the decimal answer kind at all. This family's own prompt/explanation/hints/answer-key content is unchanged; verified unchanged by this script reading the same generator code, and re-verified mathematically fresh by apply-claude-code-reviews.ts before any DB write."
     }
   ],
-  "mathVerificationSnapshot": { "passed": true, "samplesChecked": 165, "hasIndependentReferenceCheck": true, "boundaryCasesChecked": 3, "mathVerificationStatus": "verified" },
+  "mathVerificationSnapshot": {
+    "passed": true,
+    "samplesChecked": 165,
+    "hasIndependentReferenceCheck": true,
+    "boundaryCasesChecked": 3,
+    "mathVerificationStatus": "verified"
+  },
   "verdict": "approve",
   "summary": "Ren familie uden fund, der krævede rettelse. Dækker begge lektioner ægte (165 kontrollerede stikprøver bekræfter, at begge supportedLessonCodes faktisk gennemløbes af math-verification-gaten).",
   "knownLimitations": [

@@ -2,11 +2,21 @@
   "schemaVersion": 1,
   "familyId": "logarithm.solve-exponential-equation.v1",
   "generatorVersion": "logarithm-solve-exponential-equation-v1",
-  "contentHash": "6192c8f89f014b07900363db595e84287f8389b718684a36d88cb7ba050ab239",
+  "contentHash": "04c30d97cf073e74dd2738500d30a6b12b02d249f57c216798c70816e4f5f25d",
   "reviewPolicyVersion": "claude-code-review-v2",
-  "reviewedLessonCodes": ["HF-MAT-C-12-04", "HF-MAT-C-12-05"],
-  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
-  "reviewer": { "kind": "claude_code_session", "model": "claude-sonnet-5" },
+  "reviewedLessonCodes": [
+    "HF-MAT-C-12-04",
+    "HF-MAT-C-12-05"
+  ],
+  "reviewedDifficultyLevels": [
+    "foundational",
+    "standard",
+    "challenge"
+  ],
+  "reviewer": {
+    "kind": "claude_code_session",
+    "model": "claude-sonnet-5"
+  },
   "findings": [
     {
       "criterion": "manuskript-sammenhæng",
@@ -24,14 +34,29 @@
       "severity": "ok",
       "note": "referenceCheck bruger \\log (LaTeX-formen) fra starten for begge skabeloner — anvendt proaktivt efter kapitel 11's egen bar-'log'-lektion, ikke genopdaget. Ingen klamme-mangel-fejl (al eksponent-brug her er bar 'x' i prompt-tekst, aldrig substitueret ind i en matematik-parser-streng)."
     },
-    { "criterion": "hint-kvalitet", "severity": "ok", "note": "'with-b'-hintet peger specifikt på det EKSTRA trin (isolér potensen ved division med b FØRST), som 'pure'-skabelonen ikke har." },
+    {
+      "criterion": "hint-kvalitet",
+      "severity": "ok",
+      "note": "'with-b'-hintet peger specifikt på det EKSTRA trin (isolér potensen ved division med b FØRST), som 'pure'-skabelonen ikke har."
+    },
     {
       "criterion": "generel pædagogisk værdi",
       "severity": "ok",
       "note": "Misconception-hook målretter specifikt manuskriptets eget eksplicit nævnte forkerte metode (dividér samlet procentændring med årlig rate) for 'with-b'-skabelonen — en reel, navngivet fejltype, ikke en generisk besked."
+    },
+    {
+      "criterion": "contentHash-refresh",
+      "severity": "ok",
+      "note": "2026-12-12 independent-audit correction: contentHash refreshed only. The shared gradeAnswerField decimal-grading fix (a malformed submission like \"20abc\" or \"20/7\" is no longer silently truncated to its valid numeric prefix and accepted) changed that validator's source text, which every family's content hash includes unconditionally — regardless of whether that family uses the decimal answer kind at all. This family's own prompt/explanation/hints/answer-key content is unchanged; verified unchanged by this script reading the same generator code, and re-verified mathematically fresh by apply-claude-code-reviews.ts before any DB write."
     }
   ],
-  "mathVerificationSnapshot": { "passed": true, "samplesChecked": 164, "hasIndependentReferenceCheck": true, "boundaryCasesChecked": 2, "mathVerificationStatus": "verified" },
+  "mathVerificationSnapshot": {
+    "passed": true,
+    "samplesChecked": 164,
+    "hasIndependentReferenceCheck": true,
+    "boundaryCasesChecked": 2,
+    "mathVerificationStatus": "verified"
+  },
   "verdict": "approve",
   "summary": "Ét reelt fund rettet under denne gennemgang: samme rå-float-lækage-mønster som power-rule.v1, fanget og rettet umiddelbart. referenceCheck's egen \\log-syntaks var korrekt fra starten, i modsætning til kapitel 11's doubling-/halving-constant.v1, hvor den samme fejl først blev fundet efter at være skrevet forkert.",
   "knownLimitations": [

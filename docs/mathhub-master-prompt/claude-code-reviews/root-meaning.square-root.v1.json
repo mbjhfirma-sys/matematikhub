@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "familyId": "root-meaning.square-root.v1",
   "generatorVersion": "root-meaning-square-root-v1",
-  "contentHash": "66670e8c3073daa433b6efa96e9ace461143da7159453002ffe975c7b0e910c8",
+  "contentHash": "3b09fe14bbf5d4725ea9a7b452ba96a30674c0866b2e65bbd4970fe7f58b7adb",
   "reviewPolicyVersion": "claude-code-review-v2",
   "reviewedLessonCodes": [
     "HF-MAT-C-03-04"
@@ -41,6 +41,11 @@
       "criterion": "generel pædagogisk værdi",
       "severity": "minor",
       "note": "3 af de 5 faste review-seeds gav tilfældigvis identisk √9 — en stikprøve-tilfældighed (11 reelle værdier i generatorens pulje, k=2..12), ikke en reel mangel på variation i produktion, hvor seeds er helt tilfældige pr. elev-instans."
+    },
+    {
+      "criterion": "contentHash-refresh",
+      "severity": "ok",
+      "note": "2026-12-12 independent-audit correction: contentHash refreshed only. The shared gradeAnswerField decimal-grading fix (a malformed submission like \"20abc\" or \"20/7\" is no longer silently truncated to its valid numeric prefix and accepted) changed that validator's source text, which every family's content hash includes unconditionally — regardless of whether that family uses the decimal answer kind at all. This family's own prompt/explanation/hints/answer-key content is unchanged; verified unchanged by this script reading the same generator code, and re-verified mathematically fresh by apply-claude-code-reviews.ts before any DB write."
     }
   ],
   "mathVerificationSnapshot": {

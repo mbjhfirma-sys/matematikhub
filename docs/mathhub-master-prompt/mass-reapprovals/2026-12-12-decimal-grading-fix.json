@@ -1,0 +1,794 @@
+{
+  "writtenAt": "2026-12-12T19:42:56.515Z",
+  "targetDatabase": "ep-wandering-cherry-aes8ah88-pooler.c-2.us-east-2.aws.neon.tech",
+  "insertedRows": [
+    {
+      "familyId": "algebra-basics.combine-like-terms.v1",
+      "id": "e6bf356c-1f03-4e39-b4b0-efc360843155"
+    },
+    {
+      "familyId": "algebra-basics.identify-terms.v1",
+      "id": "57a6dd60-cfd9-4116-bfd1-65bbe6cb0046"
+    },
+    {
+      "familyId": "algebra-basics.substitute-value.v1",
+      "id": "c6d7e56e-94f0-40ab-bc62-d2009201ec9d"
+    },
+    {
+      "familyId": "algebra-basics.variable-meaning.v1",
+      "id": "e579ef6f-1bcb-4df9-9052-54ece56a7c81"
+    },
+    {
+      "familyId": "algebra-expand.binomial-product.v1",
+      "id": "fb1f3d3a-2648-4233-8ac5-2cdb3b3fa01d"
+    },
+    {
+      "familyId": "algebra-expand.distribute.v1",
+      "id": "f1c3d83c-85ee-43fd-b316-e3be094fc921"
+    },
+    {
+      "familyId": "algebra-expand.negative-sign.v1",
+      "id": "87309b1d-3b38-4073-9eca-7d19bb6429a6"
+    },
+    {
+      "familyId": "angle-basics.classify.v1",
+      "id": "416b34ad-d88b-40c4-bc12-aee0b2ebe814"
+    },
+    {
+      "familyId": "annuity.loan-payment.v1",
+      "id": "f845e0fc-c021-4f82-a526-0226b881d899"
+    },
+    {
+      "familyId": "annuity.savings-future-value.v1",
+      "id": "6a867135-708b-4fb0-a8e5-7d35940cb148"
+    },
+    {
+      "familyId": "basic-arithmetic.four-operations.v1",
+      "id": "59f22367-b3a8-433d-bfa7-7aae9651e2d3"
+    },
+    {
+      "familyId": "budget.disposable-income.v1",
+      "id": "fd23959a-4a4b-45e6-a234-f0c2f541d5dd"
+    },
+    {
+      "familyId": "circle-basics.area-and-circumference.v1",
+      "id": "73cbd54b-a222-4e9f-a383-4475245399b1"
+    },
+    {
+      "familyId": "combinatorics.combination-formula.v1",
+      "id": "029f4341-b2ba-4449-8326-893848a1131b"
+    },
+    {
+      "familyId": "combinatorics.counting-principles.v1",
+      "id": "4a3b3d7c-7258-4d7b-8d44-9a790e574f38"
+    },
+    {
+      "familyId": "combinatorics.factorial.v1",
+      "id": "ab1f4ad4-44d9-4f25-81ab-51be3afdfec5"
+    },
+    {
+      "familyId": "combinatorics.mixed-word-problems.v1",
+      "id": "c1c6e201-ee18-4e7a-98e7-1ec82794c880"
+    },
+    {
+      "familyId": "combinatorics.pascals-triangle.v1",
+      "id": "324fb6c4-226d-4db1-8e22-145fc885019f"
+    },
+    {
+      "familyId": "combinatorics.permutation-vs-combination.v1",
+      "id": "ceac7466-fdb8-4f96-beb6-af9d81f9fe37"
+    },
+    {
+      "familyId": "coordinate-system.plot-point.v1",
+      "id": "3a35d881-35c6-4276-841f-c4d9ef760f1b"
+    },
+    {
+      "familyId": "exponential-function.classify-monotonicity.v1",
+      "id": "ad24f591-56f4-4fe5-a83f-20fc8358ec73"
+    },
+    {
+      "familyId": "exponential-function.doubling-constant.v1",
+      "id": "437ff228-5a38-4321-9c90-5f2c888fc2f7"
+    },
+    {
+      "familyId": "exponential-function.doubling-halving-proof.v1",
+      "id": "8ad234ad-48be-4537-a02b-99fee4a04be4"
+    },
+    {
+      "familyId": "exponential-function.equation-from-two-points.v1",
+      "id": "600f34f5-1347-4efb-a96e-b5dbc8457138"
+    },
+    {
+      "familyId": "exponential-function.evaluate.v1",
+      "id": "bc653491-8c00-4b2f-99dc-85d3d8f9c59f"
+    },
+    {
+      "familyId": "exponential-function.factor-from-two-points.v1",
+      "id": "bb61c7f7-4e49-4196-91b3-52cebd65383e"
+    },
+    {
+      "familyId": "exponential-function.graph-construct.v1",
+      "id": "e2f9e944-a2af-4bcd-9ed0-e60d3e3fbb3e"
+    },
+    {
+      "familyId": "exponential-function.growth-factor.v1",
+      "id": "1ecca67e-fb77-4049-bf82-33df329ad90b"
+    },
+    {
+      "familyId": "exponential-function.growth-over-interval.v1",
+      "id": "9a73d5e7-16e0-4e43-a828-93a27796e4db"
+    },
+    {
+      "familyId": "exponential-function.halving-constant.v1",
+      "id": "467ea107-8fbb-4194-a706-f5b50bbf2b39"
+    },
+    {
+      "familyId": "exponential-function.initial-value-from-point.v1",
+      "id": "1a61268d-e838-445b-8f31-8ae75bd4ac8c"
+    },
+    {
+      "familyId": "exponential-function.model-from-context.v1",
+      "id": "6a49cf05-92fe-4e24-af8c-3a6ce297902f"
+    },
+    {
+      "familyId": "exponential-function.table-complete.v1",
+      "id": "55e4550b-592b-4bf6-8225-66375f3156d7"
+    },
+    {
+      "familyId": "formula-basics.identify-components.v1",
+      "id": "7a897fce-f682-4fab-8475-0338a7c8be64"
+    },
+    {
+      "familyId": "formula-basics.substitute.v1",
+      "id": "edf569ad-77fd-4343-a021-1e23977a4b10"
+    },
+    {
+      "familyId": "formula-model.from-text.v1",
+      "id": "2328dc58-6094-422d-9348-49901221dca7"
+    },
+    {
+      "familyId": "formula-rearrange.isolate-fraction.v1",
+      "id": "a26c0ed2-e509-467c-8aa6-10fb47eb70d7"
+    },
+    {
+      "familyId": "formula-rearrange.isolate-linear.v1",
+      "id": "8d243916-95ce-485f-9c49-c3872aa7281c"
+    },
+    {
+      "familyId": "formula-rearrange.isolate-power-root.v1",
+      "id": "829aad84-3fea-4b0f-bbd1-4c7a4681bebe"
+    },
+    {
+      "familyId": "fraction-algebra.simplify.v1",
+      "id": "81883478-5a44-4ccb-a4d5-419567a7925b"
+    },
+    {
+      "familyId": "fraction-arithmetic.addition.v1",
+      "id": "2e0bedd4-31da-4505-9e5e-5dafc9e42b0c"
+    },
+    {
+      "familyId": "fraction-arithmetic.division.v1",
+      "id": "c910de2c-a459-4fc2-a8a4-81d0631a609d"
+    },
+    {
+      "familyId": "fraction-arithmetic.multiplication.v1",
+      "id": "0efa4b4e-fdfc-43fa-8e4a-ed095cae860a"
+    },
+    {
+      "familyId": "fraction-arithmetic.subtraction.v1",
+      "id": "bf9f6f5c-9451-46f5-8734-06f00e0b2a54"
+    },
+    {
+      "familyId": "fraction-meaning.visualize.v1",
+      "id": "a7157f68-61ec-4e7a-a77b-07597362f12c"
+    },
+    {
+      "familyId": "fraction-simplify.reduce.v1",
+      "id": "9105dbb9-8386-4b2e-a200-14ee16cd6ea1"
+    },
+    {
+      "familyId": "function-graph.construct.v1",
+      "id": "4543c038-3ff2-45df-b97f-8e23ef16d6c4"
+    },
+    {
+      "familyId": "function-graph.find-input.v1",
+      "id": "5a4c6d39-85a4-419b-9fcf-17ba4c68001a"
+    },
+    {
+      "familyId": "function-graph.intercepts.v1",
+      "id": "903c1d5f-2c77-4dd3-9805-cfe7acc2f21c"
+    },
+    {
+      "familyId": "function-graph.read-value.v1",
+      "id": "d0b0fe8c-313c-455e-87c9-caca963ed8da"
+    },
+    {
+      "familyId": "function-intersection.find-point.v1",
+      "id": "3e923934-24ae-455b-a41e-01006dc92115"
+    },
+    {
+      "familyId": "function-model.domain-boundary.v1",
+      "id": "0cb01b4d-478e-4423-ab9e-7bc943e95c69"
+    },
+    {
+      "familyId": "function-notation.evaluate.v1",
+      "id": "d03f8162-7779-40bf-b58a-868186dd5e9b"
+    },
+    {
+      "familyId": "function-table.complete.v1",
+      "id": "52e7c242-bff6-45fc-84b1-cde0657e50e6"
+    },
+    {
+      "familyId": "function-values.evaluate.v1",
+      "id": "df1ae384-91f9-48a7-9652-fa7910de68bb"
+    },
+    {
+      "familyId": "geometry-basics.lines-relationship.v1",
+      "id": "38912bdc-4840-41c6-ba99-d38463e989e5"
+    },
+    {
+      "familyId": "golden-ratio.v1",
+      "id": "bb653aa2-54d5-41ea-8825-4a6fbb3a0227"
+    },
+    {
+      "familyId": "grouped-stats.histogram-read.v1",
+      "id": "32f2960d-05f9-445b-af03-44198bf0641b"
+    },
+    {
+      "familyId": "grouped-stats.interval-basics.v1",
+      "id": "5e7f0f24-2bfe-4ca4-8c79-d3290b2b939e"
+    },
+    {
+      "familyId": "grouped-stats.interval-table.v1",
+      "id": "ae4a74b8-d3ac-4723-b27b-a18ea0795ecc"
+    },
+    {
+      "familyId": "grouped-stats.sumkurve-interpolate.v1",
+      "id": "436d27b1-da1c-4765-96f6-9aede5787526"
+    },
+    {
+      "familyId": "interest-basics.compute-interest.v1",
+      "id": "8e6ea1dc-98a6-4c1c-8540-4f996e81ed26"
+    },
+    {
+      "familyId": "interest-compare.two-accounts.v1",
+      "id": "4ebfd7b6-7ecb-4ee1-90a7-56bc9cb4a303"
+    },
+    {
+      "familyId": "interest-compound.year-by-year.v1",
+      "id": "1fb8d312-1757-4308-ba03-1e1bcb684d22"
+    },
+    {
+      "familyId": "interest-formula.capital-growth.v1",
+      "id": "d538de5d-3424-4d8a-8e95-2ae9f5534a62"
+    },
+    {
+      "familyId": "interest-formula.find-periods.v1",
+      "id": "da470c2a-9267-411a-84ac-de1850e21cca"
+    },
+    {
+      "familyId": "interest-formula.find-rate.v1",
+      "id": "5f902848-6914-4aa1-adff-1d0a43c2b3e4"
+    },
+    {
+      "familyId": "interest-formula.find-starting-capital.v1",
+      "id": "161ba7f8-4635-432c-978b-32c9af3df7bf"
+    },
+    {
+      "familyId": "interest-formula.one-step-rollforward.v1",
+      "id": "132a5de7-1db5-4489-b7b0-a89a51458c40"
+    },
+    {
+      "familyId": "interest-rate.convert-periods.v1",
+      "id": "21de47e4-83fa-44b6-948a-43c630fb2757"
+    },
+    {
+      "familyId": "interest-rate.negative-rate.v1",
+      "id": "c7d561ea-afee-4e35-abfe-e4dd02dcae52"
+    },
+    {
+      "familyId": "linear-equation.both-sides.v1",
+      "id": "e6145c11-c579-49c8-9b41-397f83693462"
+    },
+    {
+      "familyId": "linear-equation.fractions.v1",
+      "id": "4dfd3e96-7a0e-45ec-bea4-41697e8d1fd5"
+    },
+    {
+      "familyId": "linear-equation.graphical-solve.v1",
+      "id": "a1d29f02-b52a-43a4-ab86-4d232a3de75b"
+    },
+    {
+      "familyId": "linear-equation.identify-solution.v1",
+      "id": "ea08715b-949e-441a-9dbd-c411b9ee88e6"
+    },
+    {
+      "familyId": "linear-equation.one-step-additive.v1",
+      "id": "f8925bf8-4544-48c1-ada3-ab3c60575158"
+    },
+    {
+      "familyId": "linear-equation.one-step-multiplicative.v1",
+      "id": "a3079e5e-8ccf-4e16-8d8a-4816a24eedf4"
+    },
+    {
+      "familyId": "linear-equation.parentheses.v1",
+      "id": "ba1f8670-5b3c-411e-96f0-23d9fefb6d75"
+    },
+    {
+      "familyId": "linear-equation.recognize-form.v1",
+      "id": "467b6e2f-ed6f-4363-bfd8-5121ae91cff3"
+    },
+    {
+      "familyId": "linear-equation.two-step.v1",
+      "id": "f10d3a74-8122-4035-b395-0870c47ba295"
+    },
+    {
+      "familyId": "linear-equation.verify-solution.v1",
+      "id": "e320fde5-0837-45e7-b76f-6bc1ae072729"
+    },
+    {
+      "familyId": "linear-equation.word-problem.v1",
+      "id": "1449dbcc-5aca-486a-ae55-4231b3f5bf97"
+    },
+    {
+      "familyId": "linear-function.classify-monotonicity.v1",
+      "id": "86bce1b3-663c-4327-90ff-bc4dbced7d04"
+    },
+    {
+      "familyId": "linear-function.compare-models.v1",
+      "id": "e9586a10-5ef1-45eb-89cb-8f592cd6b5ce"
+    },
+    {
+      "familyId": "linear-function.equation-from-slope-point.v1",
+      "id": "9f56235d-21ad-4983-a16a-831b0c6c2f12"
+    },
+    {
+      "familyId": "linear-function.equation-from-two-points.v1",
+      "id": "90d6c59a-c1d7-4cb9-b227-51f90b73fc3a"
+    },
+    {
+      "familyId": "linear-function.intercept-from-point.v1",
+      "id": "1dc0583b-e97c-46e1-9671-f39f95712eb8"
+    },
+    {
+      "familyId": "linear-function.intersection-point.v1",
+      "id": "e676818c-95b2-4d35-8101-eadd1f60b0cf"
+    },
+    {
+      "familyId": "linear-function.model-from-context.v1",
+      "id": "6c9c3f98-2b66-4ad9-9353-e8c4cc1be383"
+    },
+    {
+      "familyId": "linear-function.parallel-line.v1",
+      "id": "6684b118-190d-4fac-991a-bb4b6faa1b8c"
+    },
+    {
+      "familyId": "linear-function.point-on-graph-check.v1",
+      "id": "7360ebce-c513-4f79-ab17-620dd17953e3"
+    },
+    {
+      "familyId": "linear-function.rate-of-change.v1",
+      "id": "aa1a2c7b-a918-42ac-a5f5-d9036a895a97"
+    },
+    {
+      "familyId": "linear-function.read-graph.v1",
+      "id": "750022c5-e76d-428d-8104-2bb1599249ba"
+    },
+    {
+      "familyId": "linear-function.slope-from-points.v1",
+      "id": "351d6799-a879-4592-add2-3ec74b822b66"
+    },
+    {
+      "familyId": "linear-function.two-point-formula-proof.v1",
+      "id": "8967b548-2366-491d-9156-c714c6bcef6d"
+    },
+    {
+      "familyId": "linear-function.zero.v1",
+      "id": "8d0a377c-b709-44ea-b686-fa18b4595a17"
+    },
+    {
+      "familyId": "loan.interest-principal-split.v1",
+      "id": "e23379e8-06d7-4847-b22e-5ba019a4f647"
+    },
+    {
+      "familyId": "logarithm.evaluate.v1",
+      "id": "eda52c4d-f189-492f-a1a1-3701553d19f7"
+    },
+    {
+      "familyId": "logarithm.model-evaluate-and-solve.v1",
+      "id": "187be932-b813-442b-88ad-dfecc489cd6f"
+    },
+    {
+      "familyId": "logarithm.power-rule.v1",
+      "id": "b51b7014-d42b-4cf7-b7cf-1232adcca04d"
+    },
+    {
+      "familyId": "logarithm.solve-exponential-equation.v1",
+      "id": "a743cc4c-283d-40c6-bf32-66edc21539b9"
+    },
+    {
+      "familyId": "methods.instruction-verb-classification.v1",
+      "id": "045aa13d-5791-4344-96c7-3a127470d098"
+    },
+    {
+      "familyId": "methods.spot-the-error.v1",
+      "id": "1e4e8547-d20a-4e4b-b213-c4fd86da9d97"
+    },
+    {
+      "familyId": "negative-numbers.sign-rules.v1",
+      "id": "4f70eaf8-5ee4-4781-950d-4050af06914c"
+    },
+    {
+      "familyId": "number-line.integer-arithmetic.v1",
+      "id": "81c819e0-2aa8-4de4-bd83-0b184d0f8cd7"
+    },
+    {
+      "familyId": "number-representations.convert.v1",
+      "id": "f772fa59-765b-4605-92be-14b1df675259"
+    },
+    {
+      "familyId": "number-sets.classify.v1",
+      "id": "a76002d9-e657-447e-941f-e01503856a77"
+    },
+    {
+      "familyId": "order-of-operations.evaluate.v1",
+      "id": "1065c6f6-c30b-4d18-a3bb-dd4a7a6c71e7"
+    },
+    {
+      "familyId": "percentage-basics.convert.v1",
+      "id": "6eff6d0e-778a-4c5b-8c7c-d717bfe482f4"
+    },
+    {
+      "familyId": "percentage-calculate.find-original.v1",
+      "id": "69d0e2f4-1f2d-442f-b71e-83fade60d056"
+    },
+    {
+      "familyId": "percentage-calculate.of-quantity.v1",
+      "id": "bc3666d0-1211-4329-a8e1-e8905e568ad5"
+    },
+    {
+      "familyId": "percentage-calculate.share.v1",
+      "id": "13b78dbe-3cbb-468d-bc37-af6ae4ee7146"
+    },
+    {
+      "familyId": "percentage-change.apply-factor.v1",
+      "id": "6c11d96d-1ff2-443f-990d-6727bdb94125"
+    },
+    {
+      "familyId": "percentage-change.find-rate.v1",
+      "id": "e3835892-8919-4980-8070-6123a54f82bb"
+    },
+    {
+      "familyId": "percentage-change.repeated.v1",
+      "id": "ed829bf1-e891-417d-bc28-ae7544ee347f"
+    },
+    {
+      "familyId": "percentage-points.vs-relative.v1",
+      "id": "01519055-f952-4d27-88f4-90c3f1ad55f4"
+    },
+    {
+      "familyId": "percentage-rate.growth-factor.v1",
+      "id": "39b674d4-e4a7-4848-811c-f01005679d5d"
+    },
+    {
+      "familyId": "percentage-rate.growth-rate.v1",
+      "id": "de218617-7b1b-458e-bcd2-5d1a2d3a41c5"
+    },
+    {
+      "familyId": "population-model.linear-vs-exponential-forecast.v1",
+      "id": "a3bb8a8a-1059-4a5b-9a8a-85d36e48f446"
+    },
+    {
+      "familyId": "power-equations.isolate-root.v1",
+      "id": "24062d3a-c436-4ddf-af94-944741219a25"
+    },
+    {
+      "familyId": "power-exponents.zero-negative.v1",
+      "id": "43c6e706-357a-4f90-ae99-8b479974137d"
+    },
+    {
+      "familyId": "power-meaning.evaluate.v1",
+      "id": "45b695f1-7beb-418a-97b1-e3bdedc8efd8"
+    },
+    {
+      "familyId": "power-rules.simplify.v1",
+      "id": "2c5f87ee-ab65-4317-89ec-08b408d0a2cd"
+    },
+    {
+      "familyId": "probability.addition-rule.v1",
+      "id": "71961a1d-eb59-48ec-b1c0-c9a960b15bb8"
+    },
+    {
+      "familyId": "probability.combinatorial-counting.v1",
+      "id": "2150b13a-1f17-4421-b57e-154ec270c4c6"
+    },
+    {
+      "familyId": "probability.complement-rule.v1",
+      "id": "5b938529-4f96-424c-aca6-07313f818a53"
+    },
+    {
+      "familyId": "probability.expected-value.v1",
+      "id": "a3eae7a5-ea01-4b67-82c0-04270666b4ac"
+    },
+    {
+      "familyId": "probability.favorable-outcomes.v1",
+      "id": "505e6b3d-c5d0-4186-9a7f-0e30b281b1d3"
+    },
+    {
+      "familyId": "probability.field-table.v1",
+      "id": "f0b50fc3-f75f-4e72-8fef-346d1389efb8"
+    },
+    {
+      "familyId": "probability.independent-multiplication.v1",
+      "id": "43eff20b-6314-47e0-9a78-bb4a84eca820"
+    },
+    {
+      "familyId": "probability.missing-probability.v1",
+      "id": "7f2f1d92-b517-4959-9f9e-31c96068dffa"
+    },
+    {
+      "familyId": "probability.outcome-space.v1",
+      "id": "37399986-c09d-41fa-9e45-8e698419a448"
+    },
+    {
+      "familyId": "probability.repeated-trials.v1",
+      "id": "f48bc50b-3f10-4aa3-aefe-31a0bdbb713c"
+    },
+    {
+      "familyId": "probability.symmetric-field.v1",
+      "id": "5b8ed0c1-15ef-4585-b0f1-ec1454571d1a"
+    },
+    {
+      "familyId": "probability.tree-diagram.v1",
+      "id": "9a221e64-f74c-44bc-a34c-6daec38537c5"
+    },
+    {
+      "familyId": "quadrilateral-basics.area.v1",
+      "id": "a3847ee9-6af6-4b76-89f8-9256aca59279"
+    },
+    {
+      "familyId": "regression.assess-fit.v1",
+      "id": "b19dc4b3-e191-4fec-b631-67aa62efe72f"
+    },
+    {
+      "familyId": "regression.classify-linear-or-exponential.v1",
+      "id": "352b7e05-4ec0-4377-bd76-368537da40e5"
+    },
+    {
+      "familyId": "regression.data-table-point.v1",
+      "id": "244f25a3-8553-43b3-ad66-22b6d8b4a5a2"
+    },
+    {
+      "familyId": "regression.deviation.v1",
+      "id": "6b02564b-c2bf-474f-b96d-021a3ba8e013"
+    },
+    {
+      "familyId": "regression.exponential-fit.v1",
+      "id": "001fa6cf-d077-47b1-8fe8-7248b4782390"
+    },
+    {
+      "familyId": "regression.forecast.v1",
+      "id": "cc9192ef-e92a-4c04-9ab9-1c5b0024d887"
+    },
+    {
+      "familyId": "regression.interpolate-or-extrapolate.v1",
+      "id": "e25a06c6-63b2-4327-b9d6-e2a44f9a27f7"
+    },
+    {
+      "familyId": "regression.linear-fit.v1",
+      "id": "eb3187f2-760b-462e-a9ae-36a3cc7a3b77"
+    },
+    {
+      "familyId": "regression.sum-squared-deviations.v1",
+      "id": "2e064cd4-94c4-47b6-94b6-d49ae0821ca3"
+    },
+    {
+      "familyId": "right-triangle.composite-figures.v1",
+      "id": "090e13d6-d623-433e-ba90-1d339acf5812"
+    },
+    {
+      "familyId": "right-triangle.compute-hypotenuse.v1",
+      "id": "eaf580a7-3298-4dd0-904e-b7bebb5a653f"
+    },
+    {
+      "familyId": "right-triangle.compute-leg.v1",
+      "id": "abb54618-1d57-44d0-85fb-a848870e1977"
+    },
+    {
+      "familyId": "right-triangle.identify-hypotenuse.v1",
+      "id": "62059a76-6d54-48e2-9121-e9bd958244a9"
+    },
+    {
+      "familyId": "right-triangle.practical-application.v1",
+      "id": "7f2cfef4-cd8b-46b9-bd64-17831ad70d73"
+    },
+    {
+      "familyId": "right-triangle.verify-pythagoras.v1",
+      "id": "689aadad-8d43-4430-af17-ab4af71b78ba"
+    },
+    {
+      "familyId": "root-meaning.nth-root.v1",
+      "id": "c1ac16a5-94fe-43f2-a297-8b56ef9bad6a"
+    },
+    {
+      "familyId": "root-meaning.square-root.v1",
+      "id": "223f8ef6-5cd0-4c48-a5dc-d3545b9dd2fc"
+    },
+    {
+      "familyId": "rounding.precision.v1",
+      "id": "9031536d-5777-49a6-a7e0-646133f9ef93"
+    },
+    {
+      "familyId": "science-model.period-growth-decay.v1",
+      "id": "c9220219-891f-42fe-9be9-6a995cc013e2"
+    },
+    {
+      "familyId": "scientific-notation.convert.v1",
+      "id": "ae4eee45-a38e-4399-90b5-d645db2ab3c0"
+    },
+    {
+      "familyId": "similar-triangles.corresponding-side.v1",
+      "id": "78f66795-dbbe-487a-a28f-1ce0a7b27410"
+    },
+    {
+      "familyId": "similar-triangles.recognize.v1",
+      "id": "3736e519-2ad0-4ec8-a383-67f9a40a70db"
+    },
+    {
+      "familyId": "similar-triangles.scale-factor.v1",
+      "id": "6276eb6f-475d-4d9b-9570-3ebcde0b4c46"
+    },
+    {
+      "familyId": "similar-triangles.scale-perimeter-area.v1",
+      "id": "847ee4f9-ffe6-4950-ba47-495475767526"
+    },
+    {
+      "familyId": "similar-triangles.shadow-height.v1",
+      "id": "90d8c406-84bb-42c3-9d78-e9c243e87c72"
+    },
+    {
+      "familyId": "similar-triangles.unknown-side.v1",
+      "id": "cad0ac36-5909-4c22-a647-f99df867d040"
+    },
+    {
+      "familyId": "solid-basics.volume-and-surface-area.v1",
+      "id": "9c66edde-da57-4206-8673-a536b25d8b46"
+    },
+    {
+      "familyId": "statistics-basics.describe-dataset.v1",
+      "id": "dee27314-7a9c-45e4-9729-bed0bb43ddda"
+    },
+    {
+      "familyId": "statistics-basics.frequency-table.v1",
+      "id": "b75bc2f7-3dbb-4dd7-88ac-9404b3df5b3f"
+    },
+    {
+      "familyId": "statistics-basics.mean-vs-median.v1",
+      "id": "2c378a26-53c8-417b-aabe-3b163e7b9f70"
+    },
+    {
+      "familyId": "statistics-boxplot.compare-two.v1",
+      "id": "ca9505fe-8b06-4a1b-85fb-703be0b3c1c4"
+    },
+    {
+      "familyId": "statistics-boxplot.read-and-interpret.v1",
+      "id": "282800ac-e0af-4984-8d5a-20d79a8540e9"
+    },
+    {
+      "familyId": "statistics-quartiles.outlier-classification.v1",
+      "id": "6f0a339c-7a29-4272-8636-47e10a45baa6"
+    },
+    {
+      "familyId": "statistics-quartiles.quartile-set.v1",
+      "id": "adfd3f64-b9aa-4c9d-bdfd-01e9e774ce55"
+    },
+    {
+      "familyId": "triangle-basics.angle-bisector.v1",
+      "id": "a150cd15-a62e-40fb-a3cc-827e26491794"
+    },
+    {
+      "familyId": "triangle-basics.angle-sum.v1",
+      "id": "1004bf7c-b2d3-4440-9866-a2c3714882a4"
+    },
+    {
+      "familyId": "triangle-basics.area-and-height.v1",
+      "id": "50ae2ec1-0996-4a2c-99ed-39f5683f3c6e"
+    },
+    {
+      "familyId": "triangle-basics.median-length.v1",
+      "id": "b7f82449-626e-4499-8090-c078e95163d4"
+    },
+    {
+      "familyId": "triangle-basics.opposite-side-or-angle.v1",
+      "id": "7bca52f8-bfa7-403f-bf20-475635901521"
+    },
+    {
+      "familyId": "triangle-basics.perimeter.v1",
+      "id": "1874f0ff-f981-4087-87dd-e3d21749c450"
+    },
+    {
+      "familyId": "triangle-basics.perpendicular-bisector-distance.v1",
+      "id": "c4d0fdb0-4c48-4110-a873-af2bbfe9a9ef"
+    },
+    {
+      "familyId": "triangle-construction.composite-quadrilateral-area.v1",
+      "id": "46ca89d6-f8c5-49bf-9e14-5ddaf8358371"
+    },
+    {
+      "familyId": "triangle-construction.measure-area-height-median.v1",
+      "id": "5bf9148f-4683-4924-9c1e-0ba08684104f"
+    },
+    {
+      "familyId": "triangle-construction.right-triangle-remaining-parts.v1",
+      "id": "a332d368-8333-4915-977f-61ced1f467db"
+    },
+    {
+      "familyId": "triangle-construction.sss-feasibility.v1",
+      "id": "f9c83b0c-e0e8-412c-8079-c98925bdbcea"
+    },
+    {
+      "familyId": "triangle-construction.ssv-count-triangles.v1",
+      "id": "c215e1c0-19a7-45e8-8413-721167fb000b"
+    },
+    {
+      "familyId": "triangle-construction.svs-find-third-side.v1",
+      "id": "343f727d-b625-479b-8381-5ca545946d66"
+    },
+    {
+      "familyId": "triangle-task.cos.right-triangle.v1",
+      "id": "900a6453-eae6-4e7b-a4eb-480a3476e6d3"
+    },
+    {
+      "familyId": "triangle-task.sin.right-triangle.v1",
+      "id": "4363618d-06bf-4743-9ffa-14380f8a2dd9"
+    },
+    {
+      "familyId": "triangle-task.tan.right-triangle.v1",
+      "id": "3735534f-d7d9-41a4-bd95-7c60d6d1f9e2"
+    },
+    {
+      "familyId": "triangle-trig.choose-function.v1",
+      "id": "7048f550-1350-492a-9a5f-fea584d80738"
+    },
+    {
+      "familyId": "triangle-trig.compute-side-cos.v1",
+      "id": "6e465a58-48de-48cb-acd4-c3bb49aa5d6f"
+    },
+    {
+      "familyId": "triangle-trig.compute-side-sin.v1",
+      "id": "e872aa43-1110-46eb-bf77-86cfea1b5d6e"
+    },
+    {
+      "familyId": "triangle-trig.compute-side-tan.v1",
+      "id": "a3cc73b2-3878-477b-8b7d-d0831fbf8581"
+    },
+    {
+      "familyId": "triangle-trig.inverse-cos.v1",
+      "id": "c96649c1-08de-4e4b-90a0-ed33b43506d3"
+    },
+    {
+      "familyId": "triangle-trig.inverse-sin.v1",
+      "id": "a7d63235-a05e-4b9c-acf8-1037c9114033"
+    },
+    {
+      "familyId": "triangle-trig.inverse-tan.v1",
+      "id": "5172adc2-0aa1-4338-a7ff-1277fc0f8092"
+    },
+    {
+      "familyId": "triangle-trig.practical-application.v1",
+      "id": "b320240b-5a29-4cbc-a900-2d730ddd8b64"
+    },
+    {
+      "familyId": "triangle-trig.solve-triangle.v1",
+      "id": "4b8bbde6-f5bd-4f51-8fdf-ebe716a57183"
+    },
+    {
+      "familyId": "triangle-trig.table-value.v1",
+      "id": "d68a8b65-19b7-41ba-ab27-b05337e1a216"
+    },
+    {
+      "familyId": "triangle-types.classify.v1",
+      "id": "6d1cb1ba-381d-4d50-a80f-db2d68e60ad6"
+    }
+  ]
+}

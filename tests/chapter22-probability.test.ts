@@ -422,6 +422,36 @@ void test("probability.repeated-trials.v1: both branches match an independent re
   }
 });
 
+void test("probability.repeated-trials.v1: the explanation's own displayed total always grades as correct against the answer key (2026-12-12 independent-audit finding: rounding the per-sequence probability BEFORE multiplying by waysCount compounded the rounding error — trialCount:5, successCount:2, setupIndex:0 displayed \"0,313\" against an answer key of 0,3125, outside grading tolerance)", () => {
+  const extractDisplayedTotal = (explanationDa: string): number => {
+    const match = explanationDa.match(/=\s*(-?[\d.,]+)\.$/);
+    assert.ok(match, `explanation should end in "= <total>.": ${explanationDa}`);
+    return Number(match![1].replace(",", "."));
+  };
+
+  // The exact two repro cases from the audit.
+  for (const params of [
+    { askFor: "praecis-k-success" as const, setupIndex: 0, trialCount: 5, successCount: 2 },
+    { askFor: "praecis-k-success" as const, setupIndex: 1, trialCount: 5, successCount: 2 },
+  ]) {
+    const answerKey = probabilityRepeatedTrialsFamily.buildAnswerKey(params);
+    const displayedTotal = extractDisplayedTotal(probabilityRepeatedTrialsFamily.buildExplanationDa(params));
+    const outcome = gradeAnswerField(answerKey, displayedTotal);
+    assert.ok(outcome.correct, `${JSON.stringify(params)}: displayed total ${displayedTotal} graded incorrect against answer key ${JSON.stringify(answerKey)}`);
+  }
+
+  // A broader generated sweep, both askFor branches.
+  const context = getLessonContext("HF-MAT-C-22-14");
+  for (let i = 0; i < 150; i++) {
+    const rng = createRng(`repeated-trials-explanation-check:${i}`);
+    const params = probabilityRepeatedTrialsFamily.generateParams(rng, context);
+    const answerKey = probabilityRepeatedTrialsFamily.buildAnswerKey(params);
+    const displayedTotal = extractDisplayedTotal(probabilityRepeatedTrialsFamily.buildExplanationDa(params));
+    const outcome = gradeAnswerField(answerKey, displayedTotal);
+    assert.ok(outcome.correct, `seed ${i}, ${JSON.stringify(params)}: displayed total ${displayedTotal} graded incorrect against answer key ${JSON.stringify(answerKey)}`);
+  }
+});
+
 // probability.tree-diagram.v1
 void test("probability.tree-diagram.v1: same seed reproduces an identical generated instance", () => {
   const context = getLessonContext("HF-MAT-C-22-15");

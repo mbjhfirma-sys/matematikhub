@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "familyId": "power-exponents.zero-negative.v1",
   "generatorVersion": "power-exponents-v1",
-  "contentHash": "105787b9b80c6310141b35d5dc91bf2c62ddfd562896338d32f79692027b4268",
+  "contentHash": "b779bb9d88fa4bcbd2c191489691f607e66fd07bd7059fadb983b23d012f92fc",
   "reviewPolicyVersion": "claude-code-review-v2",
   "reviewedLessonCodes": [
     "HF-MAT-C-03-03"
@@ -37,6 +37,11 @@
       "criterion": "hint-kvalitet",
       "severity": "ok",
       "note": "Hintet for negativt grundtal er korrekt og uafhængigt af den rettede fejl i forklaringen."
+    },
+    {
+      "criterion": "contentHash-refresh",
+      "severity": "ok",
+      "note": "2026-12-12 independent-audit correction: contentHash refreshed only. The shared gradeAnswerField decimal-grading fix (a malformed submission like \"20abc\" or \"20/7\" is no longer silently truncated to its valid numeric prefix and accepted) changed that validator's source text, which every family's content hash includes unconditionally — regardless of whether that family uses the decimal answer kind at all. This family's own prompt/explanation/hints/answer-key content is unchanged; verified unchanged by this script reading the same generator code, and re-verified mathematically fresh by apply-claude-code-reviews.ts before any DB write."
     }
   ],
   "mathVerificationSnapshot": {

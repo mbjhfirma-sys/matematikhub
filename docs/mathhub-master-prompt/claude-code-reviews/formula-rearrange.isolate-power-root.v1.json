@@ -2,10 +2,16 @@
   "schemaVersion": 1,
   "familyId": "formula-rearrange.isolate-power-root.v1",
   "generatorVersion": "formula-rearrange-v1",
-  "contentHash": "626f766789fbd2d4202a709644b3758e784c624516ce9246cb5ae708a8defc2a",
+  "contentHash": "f05d6063ac4d64dda01c921f596b018d1c87c5cd54526736596af719af5671c3",
   "reviewPolicyVersion": "claude-code-review-v2",
-  "reviewedLessonCodes": ["HF-MAT-C-06-05"],
-  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
+  "reviewedLessonCodes": [
+    "HF-MAT-C-06-05"
+  ],
+  "reviewedDifficultyLevels": [
+    "foundational",
+    "standard",
+    "challenge"
+  ],
   "reviewer": {
     "kind": "claude_code_session",
     "model": "claude-sonnet-5"
@@ -36,6 +42,11 @@
       "severity": "minor",
       "status": "fixed_during_review",
       "note": "RETTET under denne gennemgang: samme Known Limitations Backlog item 7 som isolate-fraction.v1 (2 helt fikserede templates, ingen variation). Rettet ved at tilføje 2 nye templates, hvoraf én ('kinetic-energy') specifikt tester en kombination af begge delfærdigheder — en reel udvidelse af, hvad familien tester, ikke blot gentagelse af samme mønster med nye bogstaver."
+    },
+    {
+      "criterion": "contentHash-refresh",
+      "severity": "ok",
+      "note": "2026-12-12 independent-audit correction: contentHash refreshed only. The shared gradeAnswerField decimal-grading fix (a malformed submission like \"20abc\" or \"20/7\" is no longer silently truncated to its valid numeric prefix and accepted) changed that validator's source text, which every family's content hash includes unconditionally — regardless of whether that family uses the decimal answer kind at all. This family's own prompt/explanation/hints/answer-key content is unchanged; verified unchanged by this script reading the same generator code, and re-verified mathematically fresh by apply-claude-code-reviews.ts before any DB write."
     }
   ],
   "mathVerificationSnapshot": {

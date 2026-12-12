@@ -2,18 +2,54 @@
   "schemaVersion": 1,
   "familyId": "methods.spot-the-error.v1",
   "generatorVersion": "methods-spot-the-error-v1",
-  "contentHash": "6760115e30ee0c036495ada726a46ad8986aab554de8c1a29b96d3a4ce13532b",
+  "contentHash": "8ae49d8da71f37de3139fae7afca6775b2e2e61ec63ffd94b5b60a87cc5a8b7c",
   "reviewPolicyVersion": "claude-code-review-v2",
-  "reviewedLessonCodes": ["HF-MAT-C-23-15"],
-  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
-  "reviewer": { "kind": "claude_code_session", "model": "claude-sonnet-5" },
-  "findings": [
-    { "criterion": "manuskript-sammenhæng", "severity": "ok", "note": "De 5 scenarier (dobbelt-negativ, ligningsbalance, procent-fejl, funktionsnotation, Pythagoras katete-vs-hypotenuse) er direkte fra manuskriptets egne 5 eksempler, og boundaryParams gengiver manuskriptets egne tal eksakt (5−(−3)=8, 3x+4=19→x=5, 200 op 10%→220, f(x)=2x+1→f(3)=7, hyp=5/katete=3→4)." },
-    { "criterion": "dansk sprogkvalitet", "severity": "ok", "note": "flawedPromptDa og buildExplanationDa's 5 grene er hver skrevet specifikt til deres fejltype, ikke en delt skabelon, og bruger naturligt dansk matematiksprog." },
-    { "criterion": "notation", "severity": "ok", "note": "Alle decimalværdier (procent-grenen) går gennem formatNumberDa før interpolation i prompt/explanation; grep-sweep efter rå roundTo4(...)-kald direkte i template-strenge gav 0 match." },
-    { "criterion": "hint-kvalitet", "severity": "ok", "note": "Hvert af de 5 hints peger på den relevante REGEL (fortegn, ligningsbalance, procent-til-decimal, funktionsindsættelse, Pythagoras-isolation) uden at afsløre det rettede facit." }
+  "reviewedLessonCodes": [
+    "HF-MAT-C-23-15"
   ],
-  "mathVerificationSnapshot": { "passed": true, "samplesChecked": 86, "hasIndependentReferenceCheck": true, "boundaryCasesChecked": 5, "mathVerificationStatus": "verified" },
+  "reviewedDifficultyLevels": [
+    "foundational",
+    "standard",
+    "challenge"
+  ],
+  "reviewer": {
+    "kind": "claude_code_session",
+    "model": "claude-sonnet-5"
+  },
+  "findings": [
+    {
+      "criterion": "manuskript-sammenhæng",
+      "severity": "ok",
+      "note": "De 5 scenarier (dobbelt-negativ, ligningsbalance, procent-fejl, funktionsnotation, Pythagoras katete-vs-hypotenuse) er direkte fra manuskriptets egne 5 eksempler, og boundaryParams gengiver manuskriptets egne tal eksakt (5−(−3)=8, 3x+4=19→x=5, 200 op 10%→220, f(x)=2x+1→f(3)=7, hyp=5/katete=3→4)."
+    },
+    {
+      "criterion": "dansk sprogkvalitet",
+      "severity": "ok",
+      "note": "flawedPromptDa og buildExplanationDa's 5 grene er hver skrevet specifikt til deres fejltype, ikke en delt skabelon, og bruger naturligt dansk matematiksprog."
+    },
+    {
+      "criterion": "notation",
+      "severity": "ok",
+      "note": "Alle decimalværdier (procent-grenen) går gennem formatNumberDa før interpolation i prompt/explanation; grep-sweep efter rå roundTo4(...)-kald direkte i template-strenge gav 0 match."
+    },
+    {
+      "criterion": "hint-kvalitet",
+      "severity": "ok",
+      "note": "Hvert af de 5 hints peger på den relevante REGEL (fortegn, ligningsbalance, procent-til-decimal, funktionsindsættelse, Pythagoras-isolation) uden at afsløre det rettede facit."
+    },
+    {
+      "criterion": "contentHash-refresh",
+      "severity": "ok",
+      "note": "2026-12-12 independent-audit correction: contentHash refreshed only. The shared gradeAnswerField decimal-grading fix (a malformed submission like \"20abc\" or \"20/7\" is no longer silently truncated to its valid numeric prefix and accepted) changed that validator's source text, which every family's content hash includes unconditionally — regardless of whether that family uses the decimal answer kind at all. This family's own prompt/explanation/hints/answer-key content is unchanged; verified unchanged by this script reading the same generator code, and re-verified mathematically fresh by apply-claude-code-reviews.ts before any DB write."
+    }
+  ],
+  "mathVerificationSnapshot": {
+    "passed": true,
+    "samplesChecked": 86,
+    "hasIndependentReferenceCheck": true,
+    "boundaryCasesChecked": 5,
+    "mathVerificationStatus": "verified"
+  },
   "verdict": "approve",
   "summary": "Ingen blokerende fejl fundet. referenceCheck genimplementerer hver af de 5 scenariers korrekte resultat med en uafhængig udtryksform (fx (b+a) i stedet for (a+b), eller √((hyp−leg)(hyp+leg)) i stedet for √(hyp²−leg²)) frem for at genbruge correctResult()'s egen formulering. 86 samples og 5 boundary cases (ét pr. scenarie, med manuskriptets egne tal) verificeret: passed:true, 0 issues.",
   "knownLimitations": [

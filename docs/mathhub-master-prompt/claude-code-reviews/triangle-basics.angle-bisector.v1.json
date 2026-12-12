@@ -2,23 +2,59 @@
   "schemaVersion": 1,
   "familyId": "triangle-basics.angle-bisector.v1",
   "generatorVersion": "triangle-basics-angle-bisector-v1",
-  "contentHash": "e3c82cf0c7b338e5bb54b1ca8e1fa56be048ecd26a9391d7889d7a6155627697",
+  "contentHash": "f6ecd386697cb3174799811c6c6154d1d31400a8990eb1c40cd9d37bb86966d2",
   "reviewPolicyVersion": "claude-code-review-v2",
-  "reviewedLessonCodes": ["HF-MAT-C-14-11"],
-  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
-  "reviewer": { "kind": "claude_code_session", "model": "claude-sonnet-5" },
+  "reviewedLessonCodes": [
+    "HF-MAT-C-14-11"
+  ],
+  "reviewedDifficultyLevels": [
+    "foundational",
+    "standard",
+    "challenge"
+  ],
+  "reviewer": {
+    "kind": "claude_code_session",
+    "model": "claude-sonnet-5"
+  },
   "findings": [
     {
       "criterion": "manuskript-sammenhæng",
       "severity": "ok",
       "note": "Targeterer det ene eksakte taleksempel manuskriptet selv driller ('hvad er halvdelen af 80 grader?', 'prøv med 115 grader') — ikke passer-og-lineal-KONSTRUKTIONSMETODEN, som er en procedure at udføre med fysiske/dynamiske geometriværktøjer, ikke et enkelt kontrollerbart tal. Tillader bevidst ulige gradtal (115°→57,5°), nøjagtig som manuskriptets eget eksempel."
     },
-    { "criterion": "dansk sprogkvalitet", "severity": "ok", "note": "Klar dansk i alle 5 kontrollerede eksempler; korrekt komma-decimal for de halve grader (20,5°, 5,5°, 84,5°)." },
-    { "criterion": "notation", "severity": "ok", "note": "Ingen LaTeX-udtryk; referenceCheck genudregner angleDegrees/2 uafhængigt." },
-    { "criterion": "hint-kvalitet", "severity": "ok", "note": "Hintet beskriver metoden (divider med 2) uden selv at udregne svaret." },
-    { "criterion": "generel pædagogisk værdi", "severity": "ok", "note": "boundaryParams dækker manuskriptets egne to taleksempler (80°, 115°) direkte plus en lav grænse (11°)." }
+    {
+      "criterion": "dansk sprogkvalitet",
+      "severity": "ok",
+      "note": "Klar dansk i alle 5 kontrollerede eksempler; korrekt komma-decimal for de halve grader (20,5°, 5,5°, 84,5°)."
+    },
+    {
+      "criterion": "notation",
+      "severity": "ok",
+      "note": "Ingen LaTeX-udtryk; referenceCheck genudregner angleDegrees/2 uafhængigt."
+    },
+    {
+      "criterion": "hint-kvalitet",
+      "severity": "ok",
+      "note": "Hintet beskriver metoden (divider med 2) uden selv at udregne svaret."
+    },
+    {
+      "criterion": "generel pædagogisk værdi",
+      "severity": "ok",
+      "note": "boundaryParams dækker manuskriptets egne to taleksempler (80°, 115°) direkte plus en lav grænse (11°)."
+    },
+    {
+      "criterion": "contentHash-refresh",
+      "severity": "ok",
+      "note": "2026-12-12 independent-audit correction: contentHash refreshed only. The shared gradeAnswerField decimal-grading fix (a malformed submission like \"20abc\" or \"20/7\" is no longer silently truncated to its valid numeric prefix and accepted) changed that validator's source text, which every family's content hash includes unconditionally — regardless of whether that family uses the decimal answer kind at all. This family's own prompt/explanation/hints/answer-key content is unchanged; verified unchanged by this script reading the same generator code, and re-verified mathematically fresh by apply-claude-code-reviews.ts before any DB write."
+    }
   ],
-  "mathVerificationSnapshot": { "passed": true, "samplesChecked": 84, "hasIndependentReferenceCheck": true, "boundaryCasesChecked": 3, "mathVerificationStatus": "verified" },
+  "mathVerificationSnapshot": {
+    "passed": true,
+    "samplesChecked": 84,
+    "hasIndependentReferenceCheck": true,
+    "boundaryCasesChecked": 3,
+    "mathVerificationStatus": "verified"
+  },
   "verdict": "approve",
   "summary": "Ren familie uden fund, der krævede rettelse.",
   "knownLimitations": [

@@ -2,32 +2,60 @@
   "schemaVersion": 1,
   "familyId": "logarithm.power-rule.v1",
   "generatorVersion": "logarithm-power-rule-v1",
-  "contentHash": "e3a42afe9e7a04f67a3e919ee70d58641ad3f1fe0fe69df26d600678870f5f04",
+  "contentHash": "f3791ec407da5277e46ecb8250a147aba45cd07e2fd931288ca00ac4cdd44b48",
   "reviewPolicyVersion": "claude-code-review-v2",
-  "reviewedLessonCodes": ["HF-MAT-C-12-03"],
-  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
-  "reviewer": { "kind": "claude_code_session", "model": "claude-sonnet-5" },
+  "reviewedLessonCodes": [
+    "HF-MAT-C-12-03"
+  ],
+  "reviewedDifficultyLevels": [
+    "foundational",
+    "standard",
+    "challenge"
+  ],
+  "reviewer": {
+    "kind": "claude_code_session",
+    "model": "claude-sonnet-5"
+  },
   "findings": [
     {
       "criterion": "manuskript-sammenhæng",
       "severity": "ok",
       "note": "boundaryParams dækker manuskriptets eget log(10^3)=3-eksempel (operationerne ophæver hinanden) og 'prøv selv'-opgaven log(5^-2). explanationDa viser begge beregningsveje (direkte og via reglen) side om side, nøjagtig som manuskriptets eget 'regn to veje, se de stemmer'-mønster."
     },
-    { "criterion": "dansk sprogkvalitet", "severity": "ok", "note": "Klar dansk." },
+    {
+      "criterion": "dansk sprogkvalitet",
+      "severity": "ok",
+      "note": "Klar dansk."
+    },
     {
       "criterion": "notation",
       "severity": "blocking",
       "status": "fixed_during_review",
       "note": "RETTET under denne gennemgang (contentHash ovenfor er af den RETTEDE kode): buildExplanationDa viste a^x råt (fx '0.16666666666666666' for en negativ eksponent) i stedet for afrundet/komma-formateret — samme rå-float-lækage-mønster allerede fundet og rettet flere gange i kapitel 11, denne gang fanget direkte af math-verification-gatet ved første kørsel (ikke genopdaget fra bunden). Rettet med .toFixed(6).replace('.',',')."
     },
-    { "criterion": "hint-kvalitet", "severity": "ok", "note": "Hintet beskriver selve metoden (flyt eksponenten ned som faktor) uden at afsløre facit." },
+    {
+      "criterion": "hint-kvalitet",
+      "severity": "ok",
+      "note": "Hintet beskriver selve metoden (flyt eksponenten ned som faktor) uden at afsløre facit."
+    },
     {
       "criterion": "generel pædagogisk værdi",
       "severity": "ok",
       "note": "referenceCheck genbruger den DIREKTE beregningsvej (Math.log10(Math.pow(a,x))) som en ægte uafhængig anden kilde til reglens egen x·log(a) — ikke en gentagelse af generatorens egen logik. Misconception-hook målretter specifikt fortegnstab for negativ eksponent."
+    },
+    {
+      "criterion": "contentHash-refresh",
+      "severity": "ok",
+      "note": "2026-12-12 independent-audit correction: contentHash refreshed only. The shared gradeAnswerField decimal-grading fix (a malformed submission like \"20abc\" or \"20/7\" is no longer silently truncated to its valid numeric prefix and accepted) changed that validator's source text, which every family's content hash includes unconditionally — regardless of whether that family uses the decimal answer kind at all. This family's own prompt/explanation/hints/answer-key content is unchanged; verified unchanged by this script reading the same generator code, and re-verified mathematically fresh by apply-claude-code-reviews.ts before any DB write."
     }
   ],
-  "mathVerificationSnapshot": { "passed": true, "samplesChecked": 83, "hasIndependentReferenceCheck": true, "boundaryCasesChecked": 2, "mathVerificationStatus": "verified" },
+  "mathVerificationSnapshot": {
+    "passed": true,
+    "samplesChecked": 83,
+    "hasIndependentReferenceCheck": true,
+    "boundaryCasesChecked": 2,
+    "mathVerificationStatus": "verified"
+  },
   "verdict": "approve",
   "summary": "Ét reelt fund rettet under denne gennemgang: en rå-float-lækage i den direkte-beregningsvej-visning, fanget umiddelbart af det samme math-verification-gate, der fandt 9 lignende fund i kapitel 11 — denne gang rettet uden at skulle genopdage årsagen.",
   "knownLimitations": [

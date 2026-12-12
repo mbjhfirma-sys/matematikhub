@@ -2,10 +2,16 @@
   "schemaVersion": 1,
   "familyId": "function-graph.intercepts.v1",
   "generatorVersion": "function-graph-intercepts-v1",
-  "contentHash": "3b7128972a84d788cf09397aff310a1595cab4276b0edb59cc1c8271ac65cbdc",
+  "contentHash": "b57f43aecacf2c70a85753224289bdee3d0b07d5ebbf5d3b85d4c39152147d3a",
   "reviewPolicyVersion": "claude-code-review-v2",
-  "reviewedLessonCodes": ["HF-MAT-C-09-12"],
-  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
+  "reviewedLessonCodes": [
+    "HF-MAT-C-09-12"
+  ],
+  "reviewedDifficultyLevels": [
+    "foundational",
+    "standard",
+    "challenge"
+  ],
   "reviewer": {
     "kind": "claude_code_session",
     "model": "claude-sonnet-5"
@@ -31,6 +37,11 @@
       "criterion": "hint-kvalitet",
       "severity": "ok",
       "note": "Peger på metoden (sæt f(x)=0 / sæt x=0) uden at afsløre facit."
+    },
+    {
+      "criterion": "contentHash-refresh",
+      "severity": "ok",
+      "note": "2026-12-12 independent-audit correction: contentHash refreshed only. The shared gradeAnswerField decimal-grading fix (a malformed submission like \"20abc\" or \"20/7\" is no longer silently truncated to its valid numeric prefix and accepted) changed that validator's source text, which every family's content hash includes unconditionally — regardless of whether that family uses the decimal answer kind at all. This family's own prompt/explanation/hints/answer-key content is unchanged; verified unchanged by this script reading the same generator code, and re-verified mathematically fresh by apply-claude-code-reviews.ts before any DB write."
     }
   ],
   "mathVerificationSnapshot": {

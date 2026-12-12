@@ -2,27 +2,59 @@
   "schemaVersion": 1,
   "familyId": "exponential-function.evaluate.v1",
   "generatorVersion": "exponential-function-evaluate-v1",
-  "contentHash": "0f76c956c68cc3c8c6b4fa457eab54124c433971d33b34c6ed20eac004cdccc9",
+  "contentHash": "0b1020e3e657c772fb16eb08d01a99358534324a6c81a568621727276921c160",
   "reviewPolicyVersion": "claude-code-review-v2",
-  "reviewedLessonCodes": ["HF-MAT-C-11-06"],
-  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
-  "reviewer": { "kind": "claude_code_session", "model": "claude-sonnet-5" },
+  "reviewedLessonCodes": [
+    "HF-MAT-C-11-06"
+  ],
+  "reviewedDifficultyLevels": [
+    "foundational",
+    "standard",
+    "challenge"
+  ],
+  "reviewer": {
+    "kind": "claude_code_session",
+    "model": "claude-sonnet-5"
+  },
   "findings": [
     {
       "criterion": "manuskript-sammenhæng",
       "severity": "ok",
       "note": "Directly parallels manuskriptets eget 2.000 kr./5 %/f(3)-eksempel (beregn potensen FØRST, gang derefter med b) og dækker begge retninger (voksende/aftagende, jf. manuskriptets 10.000 kr.-maskine-eksempel)."
     },
-    { "criterion": "dansk sprogkvalitet", "severity": "ok", "note": "Konsekvent 'kr.'-enhed i prompt og forklaring, matcher manuskriptets eget krav om at fortolke resultatet med den rigtige enhed." },
-    { "criterion": "notation", "severity": "ok", "note": "Ingen rå float-lækager i 83 kontrollerede eksempler." },
+    {
+      "criterion": "dansk sprogkvalitet",
+      "severity": "ok",
+      "note": "Konsekvent 'kr.'-enhed i prompt og forklaring, matcher manuskriptets eget krav om at fortolke resultatet med den rigtige enhed."
+    },
+    {
+      "criterion": "notation",
+      "severity": "ok",
+      "note": "Ingen rå float-lækager i 83 kontrollerede eksempler."
+    },
     {
       "criterion": "hint-kvalitet",
       "severity": "ok",
       "note": "Hintet understreger eksplicit 'x som EKSPONENT' — den specifikke fejl manuskriptet selv kalder ud (at gange b·a·x i stedet for b·a^x)."
     },
-    { "criterion": "generel pædagogisk værdi", "severity": "ok", "note": "ExpressionField-parallellen til buildPromptDa/hints er konsistent; beregningsrækkefølgen vises trinvist i explanationDa (potens FØRST, derefter gang)." }
+    {
+      "criterion": "generel pædagogisk værdi",
+      "severity": "ok",
+      "note": "ExpressionField-parallellen til buildPromptDa/hints er konsistent; beregningsrækkefølgen vises trinvist i explanationDa (potens FØRST, derefter gang)."
+    },
+    {
+      "criterion": "contentHash-refresh",
+      "severity": "ok",
+      "note": "2026-12-12 independent-audit correction: contentHash refreshed only. The shared gradeAnswerField decimal-grading fix (a malformed submission like \"20abc\" or \"20/7\" is no longer silently truncated to its valid numeric prefix and accepted) changed that validator's source text, which every family's content hash includes unconditionally — regardless of whether that family uses the decimal answer kind at all. This family's own prompt/explanation/hints/answer-key content is unchanged; verified unchanged by this script reading the same generator code, and re-verified mathematically fresh by apply-claude-code-reviews.ts before any DB write."
+    }
   ],
-  "mathVerificationSnapshot": { "passed": true, "samplesChecked": 83, "hasIndependentReferenceCheck": true, "boundaryCasesChecked": 2, "mathVerificationStatus": "verified" },
+  "mathVerificationSnapshot": {
+    "passed": true,
+    "samplesChecked": 83,
+    "hasIndependentReferenceCheck": true,
+    "boundaryCasesChecked": 2,
+    "mathVerificationStatus": "verified"
+  },
   "verdict": "approve",
   "summary": "Ren familie uden fund, der krævede rettelse. God parallel til manuskriptets rente-eksempel, inklusive den specifikke b·a·x-fejltype.",
   "knownLimitations": [

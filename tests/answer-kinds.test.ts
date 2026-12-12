@@ -18,6 +18,19 @@ void test("decimal: within tolerance, including the half-ULP rounding allowance"
   assert.equal(gradeAnswerField(field, 3.2).correct, false);
 });
 
+void test("decimal: non-strict (approximate-answer) grading still rejects a garbage tail outright, instead of silently truncating to parseFloat's valid numeric prefix (2026-12-12 independent-audit finding: \"20abc\" and \"20/7\" both graded correct against an expected 20)", () => {
+  const field: AnswerField = { kind: "decimal", expected: 20, decimalPlaces: 0, absoluteTolerance: 0 };
+  assert.equal(gradeAnswerField(field, "20").correct, true, "a genuinely well-formed submission must still be accepted");
+  assert.equal(gradeAnswerField(field, "20abc").correct, false, "a garbage tail must not be silently truncated away");
+  assert.equal(gradeAnswerField(field, "20/7").correct, false, "a fraction-looking string must not be truncated to its numeric prefix");
+  assert.equal(gradeAnswerField(field, "").correct, false, "empty input must not be accepted");
+  // Legitimate Danish decimal notation, and the usual approximate-answer
+  // tolerance, must both keep working exactly as before.
+  const toleranceField: AnswerField = { kind: "decimal", expected: 3.14, decimalPlaces: 2, absoluteTolerance: 1e-9 };
+  assert.equal(gradeAnswerField(toleranceField, "3,14").correct, true);
+  assert.equal(gradeAnswerField(toleranceField, "-3,14").correct, false, "wrong value, not malformed — must stay a normal incorrect, not an error");
+});
+
 void test("decimal: strictPrecision — the reusable rounding/precision contract (subscription-based QA directive §2's own worked example: \"Afrund 4,461 til 2 decimaler\")", () => {
   const field: AnswerField = { kind: "decimal", expected: 4.46, decimalPlaces: 2, absoluteTolerance: 0, strictPrecision: true };
   assert.equal(gradeAnswerField(field, "4,46").correct, true, "the correctly-rounded answer must be accepted");

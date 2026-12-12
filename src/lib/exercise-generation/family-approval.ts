@@ -182,7 +182,7 @@ export async function recordAutomatedQaDecision(
      * every pre-existing call site keeps its exact prior behavior. */
     source?: AutomatedApprovalSource;
   },
-) {
+): Promise<{ id: string }> {
   if (!hasFamily(familyId)) throw new Error(`cannot record a decision for "${familyId}": no such family is currently registered`);
   const family = getFamily(familyId);
   if (family.generatorVersion !== generatorVersion) {
@@ -190,7 +190,7 @@ export async function recordAutomatedQaDecision(
   }
   const source = input.source ?? "automated";
   const contentHash = computeFamilyContentHash(family);
-  await db.insert(exerciseFamilyApprovals).values({
+  const [inserted] = await db.insert(exerciseFamilyApprovals).values({
     familyId,
     generatorVersion,
     decision: input.decision,
@@ -201,5 +201,6 @@ export async function recordAutomatedQaDecision(
     mathVerification: input.mathVerification,
     aiReviewFindings: input.aiReviewFindings,
     aiModel: input.aiModel,
-  });
+  }).returning({ id: exerciseFamilyApprovals.id });
+  return { id: inserted.id };
 }

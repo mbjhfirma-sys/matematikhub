@@ -48,6 +48,30 @@ touching exercise-family approval, `coverage-report.ts`, or the runtime resolver
 - Platform total after this pass: **244/287 functionally ready**, **241/287 approved family**,
   **287/287 lesson-context**.
 
+**Then, a second independent review (also 2026-12-12) reported two more specific, reproducible
+defects against commit `2096379` — both confirmed true, both fixed** (ledger's own "Decimal-
+grading and probability-explanation defect fixes" entry has full detail):
+- `gradeAnswerField`'s non-strict decimal grading used plain `parseFloat`, which silently truncated
+  a malformed submission like `"20abc"` or `"20/7"` to its valid numeric prefix and graded it
+  correct. Fixed by routing it through the same full-string Danish-decimal validator
+  `strictPrecision` mode already used.
+- `probability.repeated-trials.v1`'s explanation text rounded an intermediate value before the
+  final multiplication, so its own displayed answer could fail its own grading (confirmed:
+  `0,313` displayed vs. `0,3125` expected). Fixed to round only once, at the end, matching
+  `buildAnswerKey`. Also added the missing probability-of-red to the lykkehjul setup's prompt.
+- **Side effect, not a new ask**: `computeFamilyContentHash` hashes `gradeAnswerField`'s source
+  text into *every* family's hash unconditionally, so the decimal-grading fix alone would have
+  silently stale'd (and stopped serving) all 197 then-approved families' widgets. Handled as a
+  mechanical, non-AI, fully-verified mass re-approval (dry-run on the isolated branch first, then
+  production) — see `docs/mathhub-master-prompt/mass-reapprovals/2026-12-12-decimal-grading-fix.json`
+  for the exact inserted-row ids if a rollback is ever needed (the forward operation only ever
+  `INSERT`s, so every prior approval row is untouched regardless). Also found and fixed 3
+  pre-existing, unrelated `reviewedLessonCodes` coverage gaps that this dry-run surfaced (not
+  caused by it) — see the ledger entry.
+- Coverage numbers are unchanged by this pass (it was correctness/production-safety work, not
+  curriculum coverage): still 244/287 functionally ready, 241/287 approved family, 287/287
+  lesson-context.
+
 **Next, in order**: (1) the 4-lesson content fill above — fastest, lowest-risk, do it first; (2)
 the 7-family trigonometry/unit-circle/CAS-workflow gap; (3) the standing directive's own next
 phase — "reusable statistical visualizations" and the still-undocumented histogram/sumkurve/

@@ -2,11 +2,22 @@
   "schemaVersion": 1,
   "familyId": "exponential-function.doubling-constant.v1",
   "generatorVersion": "exponential-function-doubling-constant-v1",
-  "contentHash": "1e73591c94e68ddf6c48c807e8b91c6967009adec576cd11fb1c612ae6923ee0",
+  "contentHash": "8c169ad9c171fcc52180ba12d4f36ed382eac3de16a9f4773eedddd420b9c600",
   "reviewPolicyVersion": "claude-code-review-v2",
-  "reviewedLessonCodes": ["HF-MAT-C-11-13", "HF-MAT-C-11-14", "HF-MAT-C-11-15"],
-  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
-  "reviewer": { "kind": "claude_code_session", "model": "claude-sonnet-5" },
+  "reviewedLessonCodes": [
+    "HF-MAT-C-11-13",
+    "HF-MAT-C-11-14",
+    "HF-MAT-C-11-15"
+  ],
+  "reviewedDifficultyLevels": [
+    "foundational",
+    "standard",
+    "challenge"
+  ],
+  "reviewer": {
+    "kind": "claude_code_session",
+    "model": "claude-sonnet-5"
+  },
   "findings": [
     {
       "criterion": "manuskript-sammenhæng",
@@ -25,17 +36,31 @@
       "status": "fixed_during_review",
       "note": "RETTET under denne gennemgang: 'formula'-skabelonens referenceCheck sendte en BAR streng 'log(2)/log(a)' gennem compute-engine-LaTeX-parseren. Denne parser har intet begreb om et flerbogstavs funktionsnavn uden backslash — bare 'log' parses som tre implicit multiplicerede enkeltbogstav-variable (l·o·g), som derefter GÅR UD af forholdet, uden at nogen reel logaritme er beregnet (bekræftet direkte: 'log(2)/log(1,17)' evaluerer tavst til det meningsløse 2/1,17≈1,71, hvilket den 'uafhængige' kontrol fejlagtigt sammenlignede med det korrekte facit ≈4,41 og konkluderede 'ikke uafhængigt bekræftet' for ALLE formula-stikprøver). Rettet ved at bruge '\\\\log' (LaTeX-formen, med backslash) i stedet for bar 'log' — matematisk ækvivalent facit, da logaritme-grundtallet altid går ud af et forhold log(x)/log(y) uanset grundtal."
     },
-    { "criterion": "hint-kvalitet", "severity": "ok", "note": "Begge skabeloners hints beskriver metoden uden at afsløre facit." },
+    {
+      "criterion": "hint-kvalitet",
+      "severity": "ok",
+      "note": "Begge skabeloners hints beskriver metoden uden at afsløre facit."
+    },
     {
       "criterion": "generel pædagogisk værdi",
       "severity": "ok",
       "note": "Misconception-hook ('from-values') målretter specifikt y-differens forvekslet med x-afstand — en reel, specifik fejltype."
+    },
+    {
+      "criterion": "contentHash-refresh",
+      "severity": "ok",
+      "note": "2026-12-12 independent-audit correction: contentHash refreshed only. The shared gradeAnswerField decimal-grading fix (a malformed submission like \"20abc\" or \"20/7\" is no longer silently truncated to its valid numeric prefix and accepted) changed that validator's source text, which every family's content hash includes unconditionally — regardless of whether that family uses the decimal answer kind at all. This family's own prompt/explanation/hints/answer-key content is unchanged; verified unchanged by this script reading the same generator code, and re-verified mathematically fresh by apply-claude-code-reviews.ts before any DB write."
     }
   ],
-  "mathVerificationSnapshot": { "passed": true, "samplesChecked": 245, "hasIndependentReferenceCheck": true, "boundaryCasesChecked": 2, "mathVerificationStatus": "verified" },
+  "mathVerificationSnapshot": {
+    "passed": true,
+    "samplesChecked": 245,
+    "hasIndependentReferenceCheck": true,
+    "boundaryCasesChecked": 2,
+    "mathVerificationStatus": "verified"
+  },
   "verdict": "approve",
-  "summary": "To reelle fund rettet under denne gennemgang: en notations-fejl i negative x-visninger og en alvorlig fejl i referenceCheck's egen 'log'-syntaks, som havde gjort den uafhængige verifikation af HELE 'formula'-skabelonen meningsløs (den sammenlignede facit mod en regnefejl, ikke mod en reel logaritme). Begge rettet og reverificeret rent over alle 3 understøttede lektioner (245 stikprøver)."
-  ,
+  "summary": "To reelle fund rettet under denne gennemgang: en notations-fejl i negative x-visninger og en alvorlig fejl i referenceCheck's egen 'log'-syntaks, som havde gjort den uafhængige verifikation af HELE 'formula'-skabelonen meningsløs (den sammenlignede facit mod en regnefejl, ikke mod en reel logaritme). Begge rettet og reverificeret rent over alle 3 understøttede lektioner (245 stikprøver).",
   "knownLimitations": [
     "'from-values'-skabelonen viser altid PRÆCIS to konsistente fordoblings-intervaller — aldrig et inkonsistent sæt, der ville kræve en helt anden (ikke-eksponentiel) graf. Det matcher lektionens eget læringsmål (bekræfte konstantheden), men betyder, at denne familie ikke selv træner 'er dette overhovedet en eksponentiel udvikling' (det er table-complete.v1's eget forhold-er-konstant-fokus)."
   ],

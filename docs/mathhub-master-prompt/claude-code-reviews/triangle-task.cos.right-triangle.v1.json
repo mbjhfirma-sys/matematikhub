@@ -2,25 +2,63 @@
   "schemaVersion": 1,
   "familyId": "triangle-task.cos.right-triangle.v1",
   "generatorVersion": "triangle-task-cos-v1",
-  "contentHash": "995ad676f7aa0d53d28ad1202e5c660092bb7814936ab28b971eeb5b97af074c",
+  "contentHash": "0eaac86b63fce07c430fa06ca6f07654bdd7b2e256e5e72725c0dffad1aeb33d",
   "reviewPolicyVersion": "claude-code-review-v2",
-  "reviewedLessonCodes": ["HF-MAT-C-17-08"],
-  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
-  "reviewer": { "kind": "claude_code_session", "model": "claude-sonnet-5" },
+  "reviewedLessonCodes": [
+    "HF-MAT-C-17-08"
+  ],
+  "reviewedDifficultyLevels": [
+    "foundational",
+    "standard",
+    "challenge"
+  ],
+  "reviewer": {
+    "kind": "claude_code_session",
+    "model": "claude-sonnet-5"
+  },
   "findings": [
     {
       "criterion": "manuskript-sammenhæng",
       "severity": "ok",
       "note": "Direkte genbrug af src/lib/validation/triangle-task.ts (samme modul som den allerede godkendte triangle-task.sin.right-triangle.v1), kun en ny, cosinus-begrænset familie ovenpå — ingen ny matematik. correctRelationship/solveTriangleTask bekræftet at generalisere korrekt over sin/cos/tan ved direkte læsning, ikke antaget."
     },
-    { "criterion": "dansk sprogkvalitet", "severity": "ok", "note": "Klar dansk i alle 5 kontrollerede eksempler — genbruger den allerede godkendte explainTriangleTask-tekst uændret." },
-    { "criterion": "notation", "severity": "ok", "note": "Ingen LaTeX-udtryk; referenceCheck genudregner uafhængigt via rå Math.cos, samme mønster som søsterfamilien (sin)." },
-    { "criterion": "hint-kvalitet", "severity": "ok", "note": "Hintet er korrekt omskrevet til cosinus." },
-    { "criterion": "generel pædagogisk værdi", "severity": "ok", "note": "Fast hjørne-konvention (C ret, A kendt) matcher manuskriptets eget illustrerede eksempel, samme valg som søsterfamilien." }
+    {
+      "criterion": "dansk sprogkvalitet",
+      "severity": "ok",
+      "note": "Klar dansk i alle 5 kontrollerede eksempler — genbruger den allerede godkendte explainTriangleTask-tekst uændret."
+    },
+    {
+      "criterion": "notation",
+      "severity": "ok",
+      "note": "Ingen LaTeX-udtryk; referenceCheck genudregner uafhængigt via rå Math.cos, samme mønster som søsterfamilien (sin)."
+    },
+    {
+      "criterion": "hint-kvalitet",
+      "severity": "ok",
+      "note": "Hintet er korrekt omskrevet til cosinus."
+    },
+    {
+      "criterion": "generel pædagogisk værdi",
+      "severity": "ok",
+      "note": "Fast hjørne-konvention (C ret, A kendt) matcher manuskriptets eget illustrerede eksempel, samme valg som søsterfamilien."
+    },
+    {
+      "criterion": "contentHash-refresh",
+      "severity": "ok",
+      "note": "2026-12-12 independent-audit correction: contentHash refreshed only. The shared gradeAnswerField decimal-grading fix (a malformed submission like \"20abc\" or \"20/7\" is no longer silently truncated to its valid numeric prefix and accepted) changed that validator's source text, which every family's content hash includes unconditionally — regardless of whether that family uses the decimal answer kind at all. This family's own prompt/explanation/hints/answer-key content is unchanged; verified unchanged by this script reading the same generator code, and re-verified mathematically fresh by apply-claude-code-reviews.ts before any DB write."
+    }
   ],
-  "mathVerificationSnapshot": { "passed": true, "samplesChecked": 81, "hasIndependentReferenceCheck": true, "boundaryCasesChecked": 0, "mathVerificationStatus": "verified" },
+  "mathVerificationSnapshot": {
+    "passed": true,
+    "samplesChecked": 81,
+    "hasIndependentReferenceCheck": true,
+    "boundaryCasesChecked": 0,
+    "mathVerificationStatus": "verified"
+  },
   "verdict": "approve",
   "summary": "Ren familie uden fund, der krævede rettelse — ren genbrug af et allerede godkendt, testet modul.",
-  "knownLimitations": ["Ingen boundaryParams defineret — samme som den allerede godkendte søsterfamilie triangle-task.sin.right-triangle.v1, ikke en ny mangel introduceret her."],
+  "knownLimitations": [
+    "Ingen boundaryParams defineret — samme som den allerede godkendte søsterfamilie triangle-task.sin.right-triangle.v1, ikke en ny mangel introduceret her."
+  ],
   "reviewedAt": "2026-12-06T00:00:00.000Z"
 }

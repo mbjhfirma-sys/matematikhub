@@ -2,19 +2,59 @@
   "schemaVersion": 1,
   "familyId": "triangle-basics.perimeter.v1",
   "generatorVersion": "triangle-basics-perimeter-v1",
-  "contentHash": "f67368b9e521863d89a394a33ba266b7b7e21eaf0df278634389d56eaeee0737",
+  "contentHash": "708ff57e88da6368cad80bd50161e7c61492421825b6aebe658757764da2a336",
   "reviewPolicyVersion": "claude-code-review-v2",
-  "reviewedLessonCodes": ["HF-MAT-C-14-07"],
-  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
-  "reviewer": { "kind": "claude_code_session", "model": "claude-sonnet-5" },
-  "findings": [
-    { "criterion": "manuskript-sammenhæng", "severity": "ok", "note": "To skabeloner, begge direkte fra manuskriptets egne to taleksempler: find-perimeter (O=a+b+c, forward) og find-missing-side (omkreds og to sider kendt, find den tredje — O's egen inverse, '7+9+c=24' i manuskriptet)." },
-    { "criterion": "dansk sprogkvalitet", "severity": "ok", "note": "Klar dansk i alle 5 kontrollerede eksempler." },
-    { "criterion": "notation", "severity": "ok", "note": "Ingen LaTeX-udtryk; referenceCheck genudregner summen/differencen uafhængigt." },
-    { "criterion": "hint-kvalitet", "severity": "ok", "note": "Hvert skabelons eget hint matcher dens egen retning (sum vs. sum-og-træk-fra)." },
-    { "criterion": "generel pædagogisk værdi", "severity": "ok", "note": "Alle genererede trekanter (begge skabeloner) overholder trekant-uligheden via en lokal isValidTriangleSides-tjek — ingen opgave beskriver en geometrisk umulig trekant, i tråd med dette kapitels realismekrav." }
+  "reviewedLessonCodes": [
+    "HF-MAT-C-14-07"
   ],
-  "mathVerificationSnapshot": { "passed": true, "samplesChecked": 84, "hasIndependentReferenceCheck": true, "boundaryCasesChecked": 3, "mathVerificationStatus": "verified" },
+  "reviewedDifficultyLevels": [
+    "foundational",
+    "standard",
+    "challenge"
+  ],
+  "reviewer": {
+    "kind": "claude_code_session",
+    "model": "claude-sonnet-5"
+  },
+  "findings": [
+    {
+      "criterion": "manuskript-sammenhæng",
+      "severity": "ok",
+      "note": "To skabeloner, begge direkte fra manuskriptets egne to taleksempler: find-perimeter (O=a+b+c, forward) og find-missing-side (omkreds og to sider kendt, find den tredje — O's egen inverse, '7+9+c=24' i manuskriptet)."
+    },
+    {
+      "criterion": "dansk sprogkvalitet",
+      "severity": "ok",
+      "note": "Klar dansk i alle 5 kontrollerede eksempler."
+    },
+    {
+      "criterion": "notation",
+      "severity": "ok",
+      "note": "Ingen LaTeX-udtryk; referenceCheck genudregner summen/differencen uafhængigt."
+    },
+    {
+      "criterion": "hint-kvalitet",
+      "severity": "ok",
+      "note": "Hvert skabelons eget hint matcher dens egen retning (sum vs. sum-og-træk-fra)."
+    },
+    {
+      "criterion": "generel pædagogisk værdi",
+      "severity": "ok",
+      "note": "Alle genererede trekanter (begge skabeloner) overholder trekant-uligheden via en lokal isValidTriangleSides-tjek — ingen opgave beskriver en geometrisk umulig trekant, i tråd med dette kapitels realismekrav."
+    },
+    {
+      "criterion": "contentHash-refresh",
+      "severity": "ok",
+      "note": "2026-12-12 independent-audit correction: contentHash refreshed only. The shared gradeAnswerField decimal-grading fix (a malformed submission like \"20abc\" or \"20/7\" is no longer silently truncated to its valid numeric prefix and accepted) changed that validator's source text, which every family's content hash includes unconditionally — regardless of whether that family uses the decimal answer kind at all. This family's own prompt/explanation/hints/answer-key content is unchanged; verified unchanged by this script reading the same generator code, and re-verified mathematically fresh by apply-claude-code-reviews.ts before any DB write."
+    }
+  ],
+  "mathVerificationSnapshot": {
+    "passed": true,
+    "samplesChecked": 84,
+    "hasIndependentReferenceCheck": true,
+    "boundaryCasesChecked": 3,
+    "mathVerificationStatus": "verified"
+  },
   "verdict": "approve",
   "summary": "Ren familie uden fund, der krævede rettelse.",
   "knownLimitations": [

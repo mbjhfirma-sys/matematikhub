@@ -2,11 +2,20 @@
   "schemaVersion": 1,
   "familyId": "right-triangle.practical-application.v1",
   "generatorVersion": "right-triangle-practical-application-v1",
-  "contentHash": "a0d94978f559f74705cbd256d7c6a07572bcfa3760283512b473deb654e1e49a",
+  "contentHash": "87cae34a2bdc8672be345e300b2238c4724e5950abc3f3b6fe9b5f811d6dd234",
   "reviewPolicyVersion": "claude-code-review-v2",
-  "reviewedLessonCodes": ["HF-MAT-C-16-07"],
-  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
-  "reviewer": { "kind": "claude_code_session", "model": "claude-sonnet-5" },
+  "reviewedLessonCodes": [
+    "HF-MAT-C-16-07"
+  ],
+  "reviewedDifficultyLevels": [
+    "foundational",
+    "standard",
+    "challenge"
+  ],
+  "reviewer": {
+    "kind": "claude_code_session",
+    "model": "claude-sonnet-5"
+  },
   "findings": [
     {
       "criterion": "manuskript-sammenhæng",
@@ -19,11 +28,34 @@
       "note": "Samme tilnærmelsestegn-for-eksakte-resultater-fejl som søsterfamilierne fundet og rettet med samme løsning, bekræftet i alle 5 gentestede eksempler (fx '√576 = 24 m', ikke '≈').",
       "status": "fixed_during_review"
     },
-    { "criterion": "notation", "severity": "ok", "note": "`\\sqrt{...}`-syntaks genanvendt; referenceCheck genudregner begge templates uafhængigt." },
-    { "criterion": "hint-kvalitet", "severity": "ok", "note": "Hvert templates eget hint navngiver explicit, hvilken opgivet størrelse er hypotenusen." },
-    { "criterion": "generel pædagogisk værdi", "severity": "ok", "note": "boundaryParams reproducerer manuskriptets egne tre taleksempler (h=4; diagonal=170; stige=10)." }
+    {
+      "criterion": "notation",
+      "severity": "ok",
+      "note": "`\\sqrt{...}`-syntaks genanvendt; referenceCheck genudregner begge templates uafhængigt."
+    },
+    {
+      "criterion": "hint-kvalitet",
+      "severity": "ok",
+      "note": "Hvert templates eget hint navngiver explicit, hvilken opgivet størrelse er hypotenusen."
+    },
+    {
+      "criterion": "generel pædagogisk værdi",
+      "severity": "ok",
+      "note": "boundaryParams reproducerer manuskriptets egne tre taleksempler (h=4; diagonal=170; stige=10)."
+    },
+    {
+      "criterion": "contentHash-refresh",
+      "severity": "ok",
+      "note": "2026-12-12 independent-audit correction: contentHash refreshed only. The shared gradeAnswerField decimal-grading fix (a malformed submission like \"20abc\" or \"20/7\" is no longer silently truncated to its valid numeric prefix and accepted) changed that validator's source text, which every family's content hash includes unconditionally — regardless of whether that family uses the decimal answer kind at all. This family's own prompt/explanation/hints/answer-key content is unchanged; verified unchanged by this script reading the same generator code, and re-verified mathematically fresh by apply-claude-code-reviews.ts before any DB write."
+    }
   ],
-  "mathVerificationSnapshot": { "passed": true, "samplesChecked": 84, "hasIndependentReferenceCheck": true, "boundaryCasesChecked": 3, "mathVerificationStatus": "verified" },
+  "mathVerificationSnapshot": {
+    "passed": true,
+    "samplesChecked": 84,
+    "hasIndependentReferenceCheck": true,
+    "boundaryCasesChecked": 3,
+    "mathVerificationStatus": "verified"
+  },
   "verdict": "approve",
   "summary": "Én notationsfejl fundet og rettet under review (samme tilnærmelsestegn-fejl som de øvrige kapitel-16-familier) — ingen matematiske fejl i selve svaret.",
   "knownLimitations": [

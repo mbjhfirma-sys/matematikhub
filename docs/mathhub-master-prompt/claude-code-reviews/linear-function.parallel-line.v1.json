@@ -2,27 +2,59 @@
   "schemaVersion": 1,
   "familyId": "linear-function.parallel-line.v1",
   "generatorVersion": "linear-function-parallel-line-v1",
-  "contentHash": "f69a2aba3d58e6fd0596760c868abd2cee1e25cc477ac6772263ca297dd069ac",
+  "contentHash": "58fb25254218f44b5c81f0e595f7fa4989d6255f5d35f9b94afddf3f98450d7e",
   "reviewPolicyVersion": "claude-code-review-v2",
-  "reviewedLessonCodes": ["HF-MAT-C-10-14"],
-  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
-  "reviewer": { "kind": "claude_code_session", "model": "claude-sonnet-5" },
+  "reviewedLessonCodes": [
+    "HF-MAT-C-10-14"
+  ],
+  "reviewedDifficultyLevels": [
+    "foundational",
+    "standard",
+    "challenge"
+  ],
+  "reviewer": {
+    "kind": "claude_code_session",
+    "model": "claude-sonnet-5"
+  },
   "findings": [
     {
       "criterion": "manuskript-sammenhæng",
       "severity": "ok",
       "note": "Foregrunder korrekt 'parallel ⟹ samme a' som selve pointen (prompten navngiver den kendte linje og kræver, at eleven overfører a), i stedet for bare at bede om en back-substitution med a allerede isoleret — adskiller sig bevidst fra intercept-from-point.v1's rammesætning, selvom den endelige udregning er identisk (dokumenteret i filens egen docstring)."
     },
-    { "criterion": "dansk sprogkvalitet", "severity": "ok", "note": "Klart dansk." },
-    { "criterion": "notation", "severity": "ok", "note": "Korrekt; negativ ax parentetiseres i forklaringen, samme konvention som intercept-from-point.ts." },
-    { "criterion": "hint-kvalitet", "severity": "ok", "note": "Peger på 'samme a, nyt punkt giver ny b' uden at afsløre facit." },
+    {
+      "criterion": "dansk sprogkvalitet",
+      "severity": "ok",
+      "note": "Klart dansk."
+    },
+    {
+      "criterion": "notation",
+      "severity": "ok",
+      "note": "Korrekt; negativ ax parentetiseres i forklaringen, samme konvention som intercept-from-point.ts."
+    },
+    {
+      "criterion": "hint-kvalitet",
+      "severity": "ok",
+      "note": "Peger på 'samme a, nyt punkt giver ny b' uden at afsløre facit."
+    },
     {
       "criterion": "generel pædagogisk værdi",
       "severity": "ok",
       "note": "buildMisconceptionFeedbackDa fanger specifikt genbrug af den KENDTE linjes egen b (den 'parallel = samme linje'-fejlopfattelse) — kun når det reelt adskiller sig fra facit."
+    },
+    {
+      "criterion": "contentHash-refresh",
+      "severity": "ok",
+      "note": "2026-12-12 independent-audit correction: contentHash refreshed only. The shared gradeAnswerField decimal-grading fix (a malformed submission like \"20abc\" or \"20/7\" is no longer silently truncated to its valid numeric prefix and accepted) changed that validator's source text, which every family's content hash includes unconditionally — regardless of whether that family uses the decimal answer kind at all. This family's own prompt/explanation/hints/answer-key content is unchanged; verified unchanged by this script reading the same generator code, and re-verified mathematically fresh by apply-claude-code-reviews.ts before any DB write."
     }
   ],
-  "mathVerificationSnapshot": { "passed": true, "samplesChecked": 83, "hasIndependentReferenceCheck": true, "boundaryCasesChecked": 2, "mathVerificationStatus": "verified" },
+  "mathVerificationSnapshot": {
+    "passed": true,
+    "samplesChecked": 83,
+    "hasIndependentReferenceCheck": true,
+    "boundaryCasesChecked": 2,
+    "mathVerificationStatus": "verified"
+  },
   "verdict": "approve",
   "summary": "Ny familie, korrekt. boundaryParams's to håndskrevne randtilfælde er verificeret (y=a·x+bNew holder eksakt for begge). Testet med den delte checkFamily-harness.",
   "knownLimitations": [],

@@ -2,11 +2,20 @@
   "schemaVersion": 1,
   "familyId": "similar-triangles.scale-perimeter-area.v1",
   "generatorVersion": "similar-triangles-scale-perimeter-area-v1",
-  "contentHash": "249a480ed3847ab5e58d87cfb7db3b4f6c2072386e04c6585362434d513f7657",
+  "contentHash": "83ae2956c82b2a0ab3754366d7636bc77fd648cebd59db9a3a40e10de33012c5",
   "reviewPolicyVersion": "claude-code-review-v2",
-  "reviewedLessonCodes": ["HF-MAT-C-15-06"],
-  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
-  "reviewer": { "kind": "claude_code_session", "model": "claude-sonnet-5" },
+  "reviewedLessonCodes": [
+    "HF-MAT-C-15-06"
+  ],
+  "reviewedDifficultyLevels": [
+    "foundational",
+    "standard",
+    "challenge"
+  ],
+  "reviewer": {
+    "kind": "claude_code_session",
+    "model": "claude-sonnet-5"
+  },
   "findings": [
     {
       "criterion": "manuskript-sammenhæng",
@@ -19,11 +28,34 @@
       "note": "Fundet og rettet under review (ikke af den automatiske textQuality-gate): buildPromptDa brugte altid artiklen 'den' uanset størrelse — korrekt for 'omkreds' (fælleskøn: den omkreds), men en ægte grammatisk fejl for 'areal' (intetkøn: DET areal, ikke DEN areal). Rettet til at vælge artiklen (den/det) efter størrelsen, bekræftet i al 5 gentestede eksempler ('Det NYE areal'/'det oprindelige areal' vs. 'Den NYE omkreds'/'den oprindelige omkreds').",
       "status": "fixed_during_review"
     },
-    { "criterion": "notation", "severity": "ok", "note": "Ingen LaTeX-udtryk; referenceCheck genudregner givenValue·k^potens (eller division) uafhængigt. k trækkes fra en eksakt liste, så k² altid er eksakt til 2 decimaler — ingen sammensat afrundingsfejl mulig her, i modsætning til de to øvrige familier, hvor k er en generisk brøk." },
-    { "criterion": "hint-kvalitet", "severity": "ok", "note": "Hintet forklarer HVORFOR arealet skaleres med k² (to dimensioner), ikke kun at det gør." },
-    { "criterion": "generel pædagogisk værdi", "severity": "ok", "note": "boundaryParams reproducerer manuskriptets egne tre taleksempler (12→24, 6→24, 40→10)." }
+    {
+      "criterion": "notation",
+      "severity": "ok",
+      "note": "Ingen LaTeX-udtryk; referenceCheck genudregner givenValue·k^potens (eller division) uafhængigt. k trækkes fra en eksakt liste, så k² altid er eksakt til 2 decimaler — ingen sammensat afrundingsfejl mulig her, i modsætning til de to øvrige familier, hvor k er en generisk brøk."
+    },
+    {
+      "criterion": "hint-kvalitet",
+      "severity": "ok",
+      "note": "Hintet forklarer HVORFOR arealet skaleres med k² (to dimensioner), ikke kun at det gør."
+    },
+    {
+      "criterion": "generel pædagogisk værdi",
+      "severity": "ok",
+      "note": "boundaryParams reproducerer manuskriptets egne tre taleksempler (12→24, 6→24, 40→10)."
+    },
+    {
+      "criterion": "contentHash-refresh",
+      "severity": "ok",
+      "note": "2026-12-12 independent-audit correction: contentHash refreshed only. The shared gradeAnswerField decimal-grading fix (a malformed submission like \"20abc\" or \"20/7\" is no longer silently truncated to its valid numeric prefix and accepted) changed that validator's source text, which every family's content hash includes unconditionally — regardless of whether that family uses the decimal answer kind at all. This family's own prompt/explanation/hints/answer-key content is unchanged; verified unchanged by this script reading the same generator code, and re-verified mathematically fresh by apply-claude-code-reviews.ts before any DB write."
+    }
   ],
-  "mathVerificationSnapshot": { "passed": true, "samplesChecked": 84, "hasIndependentReferenceCheck": true, "boundaryCasesChecked": 3, "mathVerificationStatus": "verified" },
+  "mathVerificationSnapshot": {
+    "passed": true,
+    "samplesChecked": 84,
+    "hasIndependentReferenceCheck": true,
+    "boundaryCasesChecked": 3,
+    "mathVerificationStatus": "verified"
+  },
   "verdict": "approve",
   "summary": "Én dansk grammatikfejl fundet og rettet under review (forkert køn på artiklen for 'areal' i promptDa) — ingen matematiske fejl.",
   "knownLimitations": [],

@@ -2,13 +2,26 @@
   "schemaVersion": 1,
   "familyId": "triangle-trig.inverse-sin.v1",
   "generatorVersion": "triangle-trig-inverse-sin-v1",
-  "contentHash": "1be8e8f1255b03fa592578d41c0ce7453c8e35771ae0b6d0ee684405d1b97146",
+  "contentHash": "7bf3089dcc7a7f72ae47390c2ad621bdf7b66078cabe619ce5e97fa77679c807",
   "reviewPolicyVersion": "claude-code-review-v2",
-  "reviewedLessonCodes": ["HF-MAT-C-17-15"],
-  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
-  "reviewer": { "kind": "claude_code_session", "model": "claude-sonnet-5" },
+  "reviewedLessonCodes": [
+    "HF-MAT-C-17-15"
+  ],
+  "reviewedDifficultyLevels": [
+    "foundational",
+    "standard",
+    "challenge"
+  ],
+  "reviewer": {
+    "kind": "claude_code_session",
+    "model": "claude-sonnet-5"
+  },
   "findings": [
-    { "criterion": "manuskript-sammenhæng", "severity": "ok", "note": "Isoleret 'find vinklen via invers sinus' (asin), given de to kateter/hypotenuse der udgør sinus-forholdet." },
+    {
+      "criterion": "manuskript-sammenhæng",
+      "severity": "ok",
+      "note": "Isoleret 'find vinklen via invers sinus' (asin), given de to kateter/hypotenuse der udgør sinus-forholdet."
+    },
     {
       "criterion": "notation",
       "severity": "ok",
@@ -21,10 +34,29 @@
       "note": "Fundet under review: buildExplanationDa brugte altid '≈', men asin(0,5)=30° er eksakt (Nivens sætning: sin er kun rationel ved 30° i (0°,90°)). Rettet til at vise '=' eksakt ved 30°, '≈' ellers.",
       "status": "fixed_during_review"
     },
-    { "criterion": "hint-kvalitet", "severity": "ok", "note": "Hintet peger korrekt på invers sinus (sin⁻¹), ikke almindelig sinus." },
-    { "criterion": "generel pædagogisk værdi", "severity": "ok", "note": "Dækker både 'find vinkel A' og 'find vinkel B' retninger symmetrisk." }
+    {
+      "criterion": "hint-kvalitet",
+      "severity": "ok",
+      "note": "Hintet peger korrekt på invers sinus (sin⁻¹), ikke almindelig sinus."
+    },
+    {
+      "criterion": "generel pædagogisk værdi",
+      "severity": "ok",
+      "note": "Dækker både 'find vinkel A' og 'find vinkel B' retninger symmetrisk."
+    },
+    {
+      "criterion": "contentHash-refresh",
+      "severity": "ok",
+      "note": "2026-12-12 independent-audit correction: contentHash refreshed only. The shared gradeAnswerField decimal-grading fix (a malformed submission like \"20abc\" or \"20/7\" is no longer silently truncated to its valid numeric prefix and accepted) changed that validator's source text, which every family's content hash includes unconditionally — regardless of whether that family uses the decimal answer kind at all. This family's own prompt/explanation/hints/answer-key content is unchanged; verified unchanged by this script reading the same generator code, and re-verified mathematically fresh by apply-claude-code-reviews.ts before any DB write."
+    }
   ],
-  "mathVerificationSnapshot": { "passed": true, "samplesChecked": 84, "hasIndependentReferenceCheck": true, "boundaryCasesChecked": 3, "mathVerificationStatus": "verified" },
+  "mathVerificationSnapshot": {
+    "passed": true,
+    "samplesChecked": 84,
+    "hasIndependentReferenceCheck": true,
+    "boundaryCasesChecked": 3,
+    "mathVerificationStatus": "verified"
+  },
   "verdict": "approve",
   "summary": "Et designfund (tautologisk referenceCheck, rettet til genuin tilbage-substitution) og en notationsfejl (tilnærmelsestegn for eksakte resultater), begge fundet og rettet — ingen fejl i selve matematikken.",
   "knownLimitations": [],

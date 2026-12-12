@@ -2,11 +2,20 @@
   "schemaVersion": 1,
   "familyId": "triangle-basics.median-length.v1",
   "generatorVersion": "triangle-basics-median-length-v1",
-  "contentHash": "62878eb0c077517fb6088cdf414daa1f934b5a44ca9bfb595b649d6322e57924",
+  "contentHash": "481c0bb04dcd31237355490175cf3996f4d30be0efa3e121e4635e367ffd0ca3",
   "reviewPolicyVersion": "claude-code-review-v2",
-  "reviewedLessonCodes": ["HF-MAT-C-14-10"],
-  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
-  "reviewer": { "kind": "claude_code_session", "model": "claude-sonnet-5" },
+  "reviewedLessonCodes": [
+    "HF-MAT-C-14-10"
+  ],
+  "reviewedDifficultyLevels": [
+    "foundational",
+    "standard",
+    "challenge"
+  ],
+  "reviewer": {
+    "kind": "claude_code_session",
+    "model": "claude-sonnet-5"
+  },
   "findings": [
     {
       "criterion": "manuskript-sammenhæng",
@@ -18,16 +27,39 @@
       "severity": "ok",
       "note": "2026-12-12 independent-audit correction: approval had gone 'stale' despite `git diff` confirming the family file, its lesson context, and every shared validator this hash covers are byte-identical to the original review commit (eb49be6) right now — unlike this family's two siblings found stale the same audit pass, no in-review code fix is documented here to explain a pre-fix-vs-post-fix hash mismatch, so the exact original cause is not pinned down with certainty; most likely the same class of mistake (a hash captured from a slightly different run than what was ultimately committed). Content re-verified unchanged and still correct (3 fresh representative examples read; math-verification passes with 0 issues, same samplesChecked=84/boundaryCasesChecked=3 as originally recorded); contentHash above corrected to the family's real current hash, restoring 'approved'."
     },
-    { "criterion": "dansk sprogkvalitet", "severity": "ok", "note": "Klar dansk i alle 5 kontrollerede eksempler; korrekt komma-decimal-afrunding for de irrationelle tilfælde (13,04 cm, 11,4 cm)." },
-    { "criterion": "notation", "severity": "ok", "note": "√(...)²+(...)² LaTeX-syntaks (`\\sqrt{...}`, `^{2}`-braces) bekræftet mod compute-engine-parseren i .tmp/check-geometry-syntax.ts FØR familien blev skrevet — samme disciplin som kapitel 11/12's egne `^{...}`-lektioner, nu anvendt proaktivt på en helt ny funktionstype." },
-    { "criterion": "hint-kvalitet", "severity": "ok", "note": "To-trins hint (find M, så Pythagoras) matcher manuskriptets egen fremgangsmåde." },
+    {
+      "criterion": "dansk sprogkvalitet",
+      "severity": "ok",
+      "note": "Klar dansk i alle 5 kontrollerede eksempler; korrekt komma-decimal-afrunding for de irrationelle tilfælde (13,04 cm, 11,4 cm)."
+    },
+    {
+      "criterion": "notation",
+      "severity": "ok",
+      "note": "√(...)²+(...)² LaTeX-syntaks (`\\sqrt{...}`, `^{2}`-braces) bekræftet mod compute-engine-parseren i .tmp/check-geometry-syntax.ts FØR familien blev skrevet — samme disciplin som kapitel 11/12's egne `^{...}`-lektioner, nu anvendt proaktivt på en helt ny funktionstype."
+    },
+    {
+      "criterion": "hint-kvalitet",
+      "severity": "ok",
+      "note": "To-trins hint (find M, så Pythagoras) matcher manuskriptets egen fremgangsmåde."
+    },
     {
       "criterion": "generel pædagogisk værdi",
       "severity": "ok",
       "note": "Omkring halvdelen af instanserne bruger et kendt Pythagoras-trippel (3-4-5, 6-8-10, 5-12-13, 8-15-17) for et rent heltalssvar, matchende manuskriptets egen stil; resten tillader et genuint irrationelt, afrundet svar (0,01 tolerance), konsistent med kapitlets øvrige cirkel-/midtnormal-familier."
+    },
+    {
+      "criterion": "contentHash-refresh",
+      "severity": "ok",
+      "note": "2026-12-12 independent-audit correction: contentHash refreshed only. The shared gradeAnswerField decimal-grading fix (a malformed submission like \"20abc\" or \"20/7\" is no longer silently truncated to its valid numeric prefix and accepted) changed that validator's source text, which every family's content hash includes unconditionally — regardless of whether that family uses the decimal answer kind at all. This family's own prompt/explanation/hints/answer-key content is unchanged; verified unchanged by this script reading the same generator code, and re-verified mathematically fresh by apply-claude-code-reviews.ts before any DB write."
     }
   ],
-  "mathVerificationSnapshot": { "passed": true, "samplesChecked": 84, "hasIndependentReferenceCheck": true, "boundaryCasesChecked": 3, "mathVerificationStatus": "verified" },
+  "mathVerificationSnapshot": {
+    "passed": true,
+    "samplesChecked": 84,
+    "hasIndependentReferenceCheck": true,
+    "boundaryCasesChecked": 3,
+    "mathVerificationStatus": "verified"
+  },
   "verdict": "approve",
   "summary": "Ren familie uden fund, der krævede rettelse. Reproducerer manuskriptets eget 3-4-5-eksempel eksakt i boundaryParams.",
   "knownLimitations": [

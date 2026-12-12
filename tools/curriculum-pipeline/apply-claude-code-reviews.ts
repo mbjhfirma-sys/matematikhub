@@ -24,8 +24,14 @@
  * ("COMPLETE EDUCATIONAL REVIEWS..." directive) was too easy to satisfy
  * by accident.
  *
+ * 2026-12-12 independent-audit correction: `--record-ids=<path>` writes a
+ * JSON manifest of exactly the rows this run inserted (familyId + the
+ * real DB row id, from `recordAutomatedQaDecision`'s own `.returning()`)
+ * — a precise, race-free rollback target for a mass re-approval, instead
+ * of reconstructing "which rows are new" from a timestamp window alone.
+ *
  * Usage:
- *   node --env-file=.env --import tsx tools/curriculum-pipeline/apply-claude-code-reviews.ts --confirm-db=<hostname> [--dry-run] [--override-human-review] [familyId ...]
+ *   node --env-file=.env --import tsx tools/curriculum-pipeline/apply-claude-code-reviews.ts --confirm-db=<hostname> [--dry-run] [--override-human-review] [--record-ids=<path>] [familyId ...]
  *   (no familyId arguments: processes every family with a report file on disk; --dry-run never needs --confirm-db)
  */
 import { registerAllFamilies } from "../../src/lib/exercise-generation/families/index";
@@ -79,7 +85,7 @@ async function processFamily(familyId: string, options: ProcessOptions) {
     return { familyId, outcome: approved ? ("would_approve" as const) : ("would_flag" as const), reason: mathResult.passed ? `claude_code_review_${report.verdict}` : "math_verification_failed" };
   }
 
-  await recordAutomatedQaDecision(familyId, family.generatorVersion, {
+  const { id } = await recordAutomatedQaDecision(familyId, family.generatorVersion, {
     decision,
     source: "claude_code_review",
     mathVerification: mathResult,
@@ -87,13 +93,14 @@ async function processFamily(familyId: string, options: ProcessOptions) {
     aiModel: report.reviewer.model,
     notes,
   });
-  return { familyId, outcome: decision === "approved" ? ("approved" as const) : ("needs_changes" as const), reason: mathResult.passed ? `claude_code_review_${report.verdict}` : "math_verification_failed" };
+  return { familyId, outcome: decision === "approved" ? ("approved" as const) : ("needs_changes" as const), reason: mathResult.passed ? `claude_code_review_${report.verdict}` : "math_verification_failed", insertedId: id };
 }
 
 async function main() {
   const args = process.argv.slice(2);
   const options: ProcessOptions = { dryRun: args.includes("--dry-run"), overrideHumanReview: args.includes("--override-human-review") };
   const requested = args.filter((a) => !a.startsWith("--"));
+  const recordIdsPath = args.find((a) => a.startsWith("--record-ids="))?.slice("--record-ids=".length);
 
   registerAllFamilies();
   const targets = requested.length > 0 ? requested : listReviewedFamilyIds();
@@ -107,15 +114,26 @@ async function main() {
   console.log(`Applying Claude Code reviews for ${targets.length} famil${targets.length === 1 ? "y" : "ies"}...\n`);
 
   const counts: Record<string, number> = {};
+  // Exact inserted-row provenance, for a precise rollback (never relying on
+  // a timestamp window alone) — only populated for rows this run actually
+  // wrote (not dry-run, not "unchanged").
+  const insertedRows: { familyId: string; id: string }[] = [];
   for (const familyId of targets) {
     const result = await processFamily(familyId, options);
     counts[result.outcome] = (counts[result.outcome] ?? 0) + 1;
     const label = { approved: "APPROVED", would_approve: "WOULD APPROVE", needs_changes: "FLAGGED", would_flag: "WOULD FLAG", unchanged: "UNCHANGED", blocked_by_human: "BLOCKED", rejected: "REJECTED", error: "ERROR" }[result.outcome] ?? result.outcome.toUpperCase();
     console.log(`${label.padEnd(14)}${familyId} — ${result.reason}`);
+    if ("insertedId" in result && result.insertedId) insertedRows.push({ familyId, id: result.insertedId });
   }
 
   console.log(`\n${"=".repeat(60)}`);
   console.log(Object.entries(counts).map(([k, v]) => `${v} ${k}`).join(", ") + `. Total: ${targets.length}.`);
+
+  if (recordIdsPath && insertedRows.length > 0) {
+    const { writeFileSync } = await import("node:fs");
+    writeFileSync(recordIdsPath, JSON.stringify({ writtenAt: new Date().toISOString(), targetDatabase: maskedDatabaseTarget(), insertedRows }, null, 2) + "\n", "utf8");
+    console.log(`\nRecorded ${insertedRows.length} inserted row id(s) to ${recordIdsPath}`);
+  }
 }
 
 main();

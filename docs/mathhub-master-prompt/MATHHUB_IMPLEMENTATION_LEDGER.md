@@ -6554,3 +6554,148 @@ family/widget), then the 7-family trigonometry/unit-circle/CAS-workflow gap (slo
 family-construction work) — followed by the directive's own "reusable statistical visualizations"
 ask (the still-undocumented histogram/sumkurve/box-plot rendering-widget gap from chapters 19-20,
 not yet scoped). Math B/A content remains explicitly out of scope until those manuscripts exist.
+
+## Decimal-grading and probability-explanation defect fixes (2026-12-12) — a 197-family production
+## re-approval, forced by the shared-validator content-hash design, with a precise rollback path
+
+A second independent reviewer, working directly from commit `2096379` (the previous pass above),
+reported two specific, reproducible defects with exact repro inputs rather than general claims.
+Both were independently reproduced against the actual code before any fix, per this project's own
+"verify before acting" discipline — neither was taken on faith:
+
+1. **Decimal grading accepted malformed input.** `gradeAnswerField`'s non-`strictPrecision`
+   "decimal" branch (`src/lib/curriculum-pipeline/answer-kinds.ts`) parsed a student's string with
+   plain `parseFloat`, which silently reads only a value's valid numeric prefix and ignores a
+   garbage tail. Reproduced exactly as reported: against `{kind:"decimal", expected:20,
+   decimalPlaces:0, absoluteTolerance:0}`, both `"20abc"` and `"20/7"` graded `correct:true`.
+   `gradeStrictDecimal` (the `strictPrecision:true` path) already guarded against this via
+   `parseStrictDanishDecimal`'s full-string regex validation — the ordinary tolerant path never
+   got the same treatment. Fixed by routing the non-strict path's string input through the same
+   `parseStrictDanishDecimal` validator before applying the usual approximate-answer tolerance —
+   legitimate Danish decimal notation and the existing rounding/tolerance slack are both preserved
+   exactly; only a non-numeric tail is now rejected. Regression test added
+   (`tests/answer-kinds.test.ts`).
+
+2. **Probability-explanation text could fail its own grading.** `probability.repeated-trials.v1`'s
+   `buildExplanationDa` (`"praecis-k-success"` branch) rounded the per-sequence probability to 4
+   decimals *before* multiplying by the way-count, compounding the rounding error relative to
+   `buildAnswerKey`'s own unrounded-then-rounded-once computation. Reproduced exactly as reported:
+   `{setupIndex:0, trialCount:5, successCount:2}` → answer key `0,3125`, explanation displayed
+   `0,313` (outside the `±0,00015` grading tolerance); `{setupIndex:1, ...}` → key `0,3456`,
+   displayed `0,346`. A student who correctly copied the explanation's own final number would be
+   marked wrong. Fixed by deriving `total` from the same unrounded expression `buildAnswerKey`
+   uses, rounding only once, at display time — matching that function exactly. Also fixed the
+   separately-reported, and confirmed, omission that setup 1's lykkehjul never states its 0,4/0,6
+   split anywhere a student can see it (the lesson's own manuscript states "lykkehjul (0,4 rød /
+   0,6 blå)" explicitly in its worked example) — the fair-coin setup doesn't need this ("fair"
+   already implies 1/2), but the lykkehjul setup's label now states it too. Regression test added
+   (`tests/chapter22-probability.test.ts`): extracts the explanation's own displayed final number
+   for every `generateParams` output across 150 seeds plus both exact repro cases, and asserts it
+   actually grades `correct:true` against the real answer key — the literal real-world failure
+   mode, not just an internal-arithmetic check.
+
+**The side effect this pass actually spent most of its time on.** `computeFamilyContentHash`
+(`content-hash.ts`) hashes `gradeAnswerField.toString()` unconditionally into *every* registered
+family's content hash, regardless of which answer kind that family uses — this is deliberate,
+documented design (a shared-validator change must force re-review everywhere it could matter), not
+a bug. But it meant fix #1 above changed the computed hash for all 197 currently-approved families
+at once, and `pickApprovedFamily`/`pickPreviewableFamily` never serve a "stale" family to a
+student — so shipping fix #1 without also refreshing every family's recorded approval would have
+silently taken down every approved lesson's dynamic practice widget platform-wide the moment the
+new code went live, with no automatic recovery.
+
+Handled as a mechanical, verified, non-AI operation (no paid API calls — exactly the standing
+"no paid AI API calls for routine... review" rule): a script recomputed each family's real current
+`computeFamilyContentHash` and wrote it into that family's own `claude-code-reviews/*.json` file
+(197 files, each gaining one `contentHash-refresh` finding documenting why); this does not
+constitute a new review — none of the 197 files' actual reviewed content (prompt/explanation/
+hints/answer-key, the only things any review ever judged) changed, only the shared validator's own
+source text did. `apply-claude-code-reviews.ts --dry-run` then re-verifies every family's
+mathematics completely fresh (the one unconditional authority, never trusted from the report) and
+only re-records "approved" where that passes — exactly the existing, already-trusted publish gate,
+run at larger scale than before.
+
+**A second, genuinely pre-existing problem surfaced only because of this dry run, not caused by
+it**: 3 families (`linear-function.slope-from-points.v1`, `.intercept-from-point.v1`,
+`.model-from-context.v1`) were rejected with `lesson_code_coverage_incomplete` — each had been
+deliberately extended, in an earlier session, to `supportedLessonCodes` a second lesson code (every
+extension's own compatibility reasoning is already documented in that family's file-header
+comment), but `reviewedLessonCodes` in the stored review was never updated to match — a pure
+review-bookkeeping gap, not a compatibility question. All 3 were already `"approved"` in
+production *before* today's fix; they would have gone `"stale"` with no automatic repair path the
+moment fix #1 shipped, since `apply-claude-code-reviews.ts` refuses to touch a family its own
+coverage check rejects. Closed by adding the missing code to each file's `reviewedLessonCodes` (no
+new content review needed — the extension was already verified compatible when it was made) and
+refreshing each file's `mathVerificationSnapshot.samplesChecked` (81→162, 81→162, 83→164 — more
+lesson-code probes once both codes are reviewed, same passing result otherwise unchanged).
+
+**Safeguards performed, in order, before touching production** (per this session's own explicit
+exchange with the user — nothing below was assumed):
+- Confirmed via a direct read-only query that production's 197 approved families are *exactly*
+  the 197 families with a review-report file on disk, every one's latest record already
+  `claude_code_review`-sourced and `approved` — so this operation could only ever re-confirm
+  already-approved families, never newly approve one that wasn't already live.
+- Independently recomputed `computeFamilyContentHash` fresh for all 197 and diffed against each
+  file's stored value: 0 mismatches.
+- `recordAutomatedQaDecision` (`family-approval.ts`) now returns the inserted row's real id
+  (`.returning({id: ...})` — small, additive, backward-compatible: the 2 existing callers ignore
+  it exactly as before). `apply-claude-code-reviews.ts` gained a `--record-ids=<path>` flag that
+  writes a JSON manifest of exactly `{familyId, id}` for every row it actually inserts — precise
+  rollback provenance from the real `INSERT`'s own return value, never reconstructed from a
+  timestamp window. A companion rollback script (kept in `.tmp/`, gitignored, not part of the
+  shipped tool surface — this is an incident-response script, not a reusable one) reads that
+  manifest and deletes exactly those ids, restoring whatever row was previously latest per family;
+  since the forward operation only ever `INSERT`s (never updates/deletes), every pre-existing
+  approval row is preserved regardless of whether rollback is ever used.
+- Rehearsed the entire forward-write AND the exact-id rollback for real against the isolated
+  `TEST_DATABASE_URL` branch (never production) before touching production once: wrote, read back
+  197/197 "approved" (not stale), confirmed `pickApprovedFamily` resolves the real runtime path,
+  confirmed a second dry-run is idempotent (197 "unchanged"), then rehearsed `--record-ids` end to
+  end on one deliberately-reset family (captured id, confirmed the row exists with that exact id),
+  then rehearsed the rollback script against that same id (confirmed deletion), then restored it.
+- Confirmed with the user (the application has no Vercel/production deployment — it runs locally
+  against the real Neon database directly, so there was no separate "deploy" step to coordinate)
+  before writing to production, per this repository's standing "database migrations/writes against
+  production require the user's explicit, literal instruction in that exact moment" rule.
+- Ran the real (non-dry-run) write against production with `--confirm-db=<the live DATABASE_URL's
+  exact hostname>` and `--record-ids=docs/mathhub-master-prompt/mass-reapprovals/2026-12-12-
+  decimal-grading-fix.json` (committed — a durable, reviewable rollback manifest, not a throwaway
+  scratch file) — **never** `--override-human-review` (not needed: no human-sourced approval
+  exists among these 197, confirmed by the same read-only audit above). Result: **197 approved**,
+  manifest recorded with 197 unique ids for 197 unique families.
+- Immediately re-verified all 197 read back `"approved"` (not stale) against production via
+  `getFamilyApprovalStatus`, and exercised the real `pickApprovedFamily` resolver against
+  production for a representative cross-section (both fixes' own lessons, the 3 restored
+  `reviewedLessonCodes` lessons, last session's 3 stale-restore lessons, and 2 unrelated chapters)
+  — all resolved correctly; the one lesson that didn't (`HF-MAT-C-19-01`) was confirmed via the
+  coverage report to be a pre-existing, unrelated eligibility gap (that lesson's compatible family
+  simply doesn't list it in `supportedLessonCodes`), not a regression from this pass.
+- Confirmed by tracing every write call in this path (`family-approval.ts`,
+  `apply-claude-code-reviews.ts`) that the only table ever touched is
+  `exercise_family_approvals` — no student progress, exercise instance, or attempt data of any
+  kind is read or written anywhere in this operation.
+
+**Verified, 2026-12-12 (second pass)**: clean `npx tsc --noEmit`, clean `npm run lint` (only
+pre-existing `.tmp/` gitignored scratch-file issues, same as last pass), 1081/1081 unit tests
+(1079 prior + 2 new), clean `npm run build`, full `npm run test:e2e:isolated` — **91/91 passed,
+zero flakes** (16.7 min), run once more given this pass also touched the shared grading
+dispatcher and the approval-publishing tool.
+
+The first full isolated e2e run this pass genuinely failed 12 tests — not a code regression, but
+this session's own earlier isolated-branch rehearsal (proving the mass-reapproval write and its
+rollback both work, deliberately run against `TEST_DATABASE_URL`, never production) leaving 167
+families "approved" on that branch afterward. `tools/run-e2e-isolated.ts` points at a persistent
+Neon branch, not a fresh one per run, and a number of specs' own fixtures assume a family starts
+`"unreviewed"` before their own test-scoped approve/teardown cycle — my leftover rows broke that
+assumption for exactly the families those specs touch. Root-caused (not just patched around) by
+inspecting the branch directly: it held 167 rows, all `claude_code_review`/`claude-code-session`,
+all timestamped within the minute of that rehearsal, confirming they were mine and nothing else.
+Deleted (branch returned to 0 rows — its actual original baseline), then every one of the 28
+originally-failing tests was re-run individually and passed, then the full suite was re-run clean.
+Nothing about this affected production — the rehearsal and its cleanup only ever touched
+`TEST_DATABASE_URL`.
+
+Coverage numbers are unchanged by this pass (244/287 functionally ready, 241/287 approved family,
+287/287 lesson-context) — this was a correctness/production-safety pass, not a curriculum-coverage
+one. Next: unchanged from above — the 4-lesson content fill, then the 7-family trigonometry/
+unit-circle/CAS-workflow gap, then the statistical-visualizations ask.

@@ -2,11 +2,20 @@
   "schemaVersion": 1,
   "familyId": "exponential-function.equation-from-two-points.v1",
   "generatorVersion": "exponential-function-equation-from-two-points-v1",
-  "contentHash": "abcb8d759cdf40471f9de5b7652ac298b201250badd80bb1f9166851d081d49a",
+  "contentHash": "cbdcc4ce3f6ae87dc80723281eecaefa1e3ade7e703cf00070021920fa35d034",
   "reviewPolicyVersion": "claude-code-review-v2",
-  "reviewedLessonCodes": ["HF-MAT-C-11-11"],
-  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
-  "reviewer": { "kind": "claude_code_session", "model": "claude-sonnet-5" },
+  "reviewedLessonCodes": [
+    "HF-MAT-C-11-11"
+  ],
+  "reviewedDifficultyLevels": [
+    "foundational",
+    "standard",
+    "challenge"
+  ],
+  "reviewer": {
+    "kind": "claude_code_session",
+    "model": "claude-sonnet-5"
+  },
   "findings": [
     {
       "criterion": "manuskript-sammenhæng",
@@ -25,14 +34,29 @@
       "status": "fixed_during_review",
       "note": "RETTET under denne gennemgang: referenceCheck substituerede et konkret x-tal ind i forskriftens eksponent ved at omslutte det i '(...)' ('^x'.replace(x,'(2)')→'^(2)'). Compute-engine-LaTeX-parseren afviser ALTID en parentes-gruppe direkte efter '^' — uafhængigt af fortegn (bekræftet direkte: selv '2^(2)' er ugyldigt, ikke kun negative tal) — hvilket gjorde den uafhængige verifikation ugyldig for praktisk taget ALLE stikprøver (82 af 82). Rettet ved at substituere med '{...}'-klammer i stedet for '(...)'."
     },
-    { "criterion": "hint-kvalitet", "severity": "ok", "note": "Hintet beskriver begge trin (find a via rod, derefter b via ét punkt) uden at afsløre facit." },
+    {
+      "criterion": "hint-kvalitet",
+      "severity": "ok",
+      "note": "Hintet beskriver begge trin (find a via rod, derefter b via ét punkt) uden at afsløre facit."
+    },
     {
       "criterion": "generel pædagogisk værdi",
       "severity": "ok",
       "note": "ExpressionField-svar (hele forskriften) er den rigtige svarform her — matcher linear-function.equation-from-two-points.v1's eget etablerede designmønster for den analoge lineære lektion."
+    },
+    {
+      "criterion": "contentHash-refresh",
+      "severity": "ok",
+      "note": "2026-12-12 independent-audit correction: contentHash refreshed only. The shared gradeAnswerField decimal-grading fix (a malformed submission like \"20abc\" or \"20/7\" is no longer silently truncated to its valid numeric prefix and accepted) changed that validator's source text, which every family's content hash includes unconditionally — regardless of whether that family uses the decimal answer kind at all. This family's own prompt/explanation/hints/answer-key content is unchanged; verified unchanged by this script reading the same generator code, and re-verified mathematically fresh by apply-claude-code-reviews.ts before any DB write."
     }
   ],
-  "mathVerificationSnapshot": { "passed": true, "samplesChecked": 82, "hasIndependentReferenceCheck": true, "boundaryCasesChecked": 1, "mathVerificationStatus": "verified" },
+  "mathVerificationSnapshot": {
+    "passed": true,
+    "samplesChecked": 82,
+    "hasIndependentReferenceCheck": true,
+    "boundaryCasesChecked": 1,
+    "mathVerificationStatus": "verified"
+  },
   "verdict": "approve",
   "summary": "To reelle fund rettet under denne gennemgang, hvoraf notations-fundet var det mest alvorlige (gjorde den uafhængige verifikation ugyldig for praktisk taget alle stikprøver, ikke kun en delmængde). Selve den matematiske METODE (a via rod, b via indsættelse) var korrekt gennem hele gennemgangen — fejlene lå i QA-infrastrukturens egen streng-substitution, ikke i den undervisningsmæssige logik.",
   "knownLimitations": [

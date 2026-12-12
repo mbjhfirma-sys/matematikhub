@@ -2,18 +2,31 @@
   "schemaVersion": 1,
   "familyId": "exponential-function.graph-construct.v1",
   "generatorVersion": "exponential-function-graph-construct-v1",
-  "contentHash": "d44697c16f2a4189325c8c0fec377ff30819bc5106cc51ca5f350cf3ef6a1e6a",
+  "contentHash": "d57590db1d0366976f37acad27b2396f38e1b78b8986566b9811668475d31689",
   "reviewPolicyVersion": "claude-code-review-v2",
-  "reviewedLessonCodes": ["HF-MAT-C-11-08"],
-  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
-  "reviewer": { "kind": "claude_code_session", "model": "claude-sonnet-5" },
+  "reviewedLessonCodes": [
+    "HF-MAT-C-11-08"
+  ],
+  "reviewedDifficultyLevels": [
+    "foundational",
+    "standard",
+    "challenge"
+  ],
+  "reviewer": {
+    "kind": "claude_code_session",
+    "model": "claude-sonnet-5"
+  },
   "findings": [
     {
       "criterion": "manuskript-sammenhæng",
       "severity": "ok",
       "note": "Dækker negativ x (division i stedet for multiplikation), direkte matchende manuskriptets eget pointe om, at grafen nærmer sig x-aksen uden at ramme den. Genbruger GeneratedPointPlacementExercise (samme widget som function-graph.construct.v1 og coordinate-system.plot-point.v1)."
     },
-    { "criterion": "dansk sprogkvalitet", "severity": "ok", "note": "Klar dansk." },
+    {
+      "criterion": "dansk sprogkvalitet",
+      "severity": "ok",
+      "note": "Klar dansk."
+    },
     {
       "criterion": "notation",
       "severity": "blocking",
@@ -26,14 +39,29 @@
       "status": "fixed_during_review",
       "note": "RETTET under en TIDLIGERE gennemgang samme session: referenceCheck byggede eksponenten som bart '^${targetX}' uden klammer. Compute-engine-LaTeX-parseren accepterer ikke dette for negativ targetX (bekræftet direkte: parses til en ugyldig 'Superminus'-struktur, ikke et tal) — den uafhængige matematik-verifikation fejlede derfor for ca. 36 % af stikprøverne (30 af 83), alle med negativ targetX. Rettet ved at klamme eksponenten: '^{${targetX}}'. Samme tidligere gennemgang rettede også boundaryParams' egen grænsesag (targetX 2→1, dengang mod den — som nu viste sig forkerte — grænse på 8)."
     },
-    { "criterion": "hint-kvalitet", "severity": "ok", "note": "To-trins hint (beregn f(x), derefter: x-koordinaten er den indsatte værdi) adresserer direkte den klassiske (f(x),x)-ombytningsfejl." },
+    {
+      "criterion": "hint-kvalitet",
+      "severity": "ok",
+      "note": "To-trins hint (beregn f(x), derefter: x-koordinaten er den indsatte værdi) adresserer direkte den klassiske (f(x),x)-ombytningsfejl."
+    },
     {
       "criterion": "generel pædagogisk værdi",
       "severity": "ok",
       "note": "Misconception-hook genbruger samme (f(x),x)-ombytningsmønster som function-graph.construct.v1 allerede etablerede — konsistent fejltypedækning, ikke en ny opfindelse."
+    },
+    {
+      "criterion": "contentHash-refresh",
+      "severity": "ok",
+      "note": "2026-12-12 independent-audit correction: contentHash refreshed only. The shared gradeAnswerField decimal-grading fix (a malformed submission like \"20abc\" or \"20/7\" is no longer silently truncated to its valid numeric prefix and accepted) changed that validator's source text, which every family's content hash includes unconditionally — regardless of whether that family uses the decimal answer kind at all. This family's own prompt/explanation/hints/answer-key content is unchanged; verified unchanged by this script reading the same generator code, and re-verified mathematically fresh by apply-claude-code-reviews.ts before any DB write."
     }
   ],
-  "mathVerificationSnapshot": { "passed": true, "samplesChecked": 83, "hasIndependentReferenceCheck": true, "boundaryCasesChecked": 2, "mathVerificationStatus": "verified" },
+  "mathVerificationSnapshot": {
+    "passed": true,
+    "samplesChecked": 83,
+    "hasIndependentReferenceCheck": true,
+    "boundaryCasesChecked": 2,
+    "mathVerificationStatus": "verified"
+  },
   "verdict": "approve",
   "summary": "Endnu et reelt, potentielt elev-synligt fund rettet under denne (anden) gennemgang: den tidligere gennemgangs egen antagelse om board-grænsen (8) var selv forkert — den faktiske grænse er 6, læst direkte fra widget-koden i stedet for antaget. validateParams tillod derfor stadig nogle reelt uløselige targetY=7/8-instanser. Den tidligere gennemgangs to fund (klamme-mangel i referenceCheck; en forkert boundaryParams-grænsesag) er stadig korrekt rettet.",
   "knownLimitations": [

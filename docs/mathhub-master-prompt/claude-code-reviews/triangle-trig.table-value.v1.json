@@ -2,13 +2,26 @@
   "schemaVersion": 1,
   "familyId": "triangle-trig.table-value.v1",
   "generatorVersion": "triangle-trig-table-value-v1",
-  "contentHash": "e1936a3f9e022402d35c25a842b0ecb9b328c83e6ca3f4240b0ca30f17d65958",
+  "contentHash": "f285d91a24668b8d2b9043e7a871e5c6786c72bf589df6013a6407837700b6b2",
   "reviewPolicyVersion": "claude-code-review-v2",
-  "reviewedLessonCodes": ["HF-MAT-C-17-18"],
-  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
-  "reviewer": { "kind": "claude_code_session", "model": "claude-sonnet-5" },
+  "reviewedLessonCodes": [
+    "HF-MAT-C-17-18"
+  ],
+  "reviewedDifficultyLevels": [
+    "foundational",
+    "standard",
+    "challenge"
+  ],
+  "reviewer": {
+    "kind": "claude_code_session",
+    "model": "claude-sonnet-5"
+  },
   "findings": [
-    { "criterion": "manuskript-sammenhæng", "severity": "ok", "note": "Dækker manuskriptets egne tre mærkevinkler (30°, 45°, 60°) for alle tre funktioner, med de eksakte værdier (0,5; √2/2; √3/2; 1; 1/√3; √3)." },
+    {
+      "criterion": "manuskript-sammenhæng",
+      "severity": "ok",
+      "note": "Dækker manuskriptets egne tre mærkevinkler (30°, 45°, 60°) for alle tre funktioner, med de eksakte værdier (0,5; √2/2; √3/2; 1; 1/√3; √3)."
+    },
     {
       "criterion": "notation",
       "severity": "ok",
@@ -21,10 +34,29 @@
       "note": "Fundet under review: både buildPromptDa og buildExplanationDa brugte altid '≈' for tabelværdier, men sin(30°)=0,5 og tan(45°)=1 er eksakte (ikke afrundede) værdier. Rettet til at vise '=' når tableValueRaw===0,5 eller ===1, '≈' ellers (fx √2/2, √3/2, √3, 1/√3 er alle genuint irrationelle decimaltal).",
       "status": "fixed_during_review"
     },
-    { "criterion": "hint-kvalitet", "severity": "ok", "note": "Hintet henviser korrekt til enhedscirklen/mærkevinklerne uden at afsløre den konkrete værdi." },
-    { "criterion": "generel pædagogisk værdi", "severity": "ok", "note": "boundaryParams dækker alle 9 kombinationer (3 vinkler × 3 funktioner)." }
+    {
+      "criterion": "hint-kvalitet",
+      "severity": "ok",
+      "note": "Hintet henviser korrekt til enhedscirklen/mærkevinklerne uden at afsløre den konkrete værdi."
+    },
+    {
+      "criterion": "generel pædagogisk værdi",
+      "severity": "ok",
+      "note": "boundaryParams dækker alle 9 kombinationer (3 vinkler × 3 funktioner)."
+    },
+    {
+      "criterion": "contentHash-refresh",
+      "severity": "ok",
+      "note": "2026-12-12 independent-audit correction: contentHash refreshed only. The shared gradeAnswerField decimal-grading fix (a malformed submission like \"20abc\" or \"20/7\" is no longer silently truncated to its valid numeric prefix and accepted) changed that validator's source text, which every family's content hash includes unconditionally — regardless of whether that family uses the decimal answer kind at all. This family's own prompt/explanation/hints/answer-key content is unchanged; verified unchanged by this script reading the same generator code, and re-verified mathematically fresh by apply-claude-code-reviews.ts before any DB write."
+    }
   ],
-  "mathVerificationSnapshot": { "passed": true, "samplesChecked": 84, "hasIndependentReferenceCheck": true, "boundaryCasesChecked": 3, "mathVerificationStatus": "verified" },
+  "mathVerificationSnapshot": {
+    "passed": true,
+    "samplesChecked": 84,
+    "hasIndependentReferenceCheck": true,
+    "boundaryCasesChecked": 3,
+    "mathVerificationStatus": "verified"
+  },
   "verdict": "approve",
   "summary": "Et designfund (tautologisk referenceCheck, rettet til live-genudregning) og en notationsfejl (tilnærmelsestegn for de to eksakte tabelværdier 0,5 og 1), begge fundet og rettet — ingen fejl i selve matematikken.",
   "knownLimitations": [],

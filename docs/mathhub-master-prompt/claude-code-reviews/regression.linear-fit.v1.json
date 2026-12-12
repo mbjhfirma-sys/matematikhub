@@ -2,27 +2,59 @@
   "schemaVersion": 1,
   "familyId": "regression.linear-fit.v1",
   "generatorVersion": "regression-linear-fit-v1",
-  "contentHash": "bdca389c9492dff8d107b84c30686631500a13053d4f6b80ff6172ab5416386c",
+  "contentHash": "55e0bfd5a04d2e19156b66080652ae56abada3f13a223276f98b223eb3d767eb",
   "reviewPolicyVersion": "claude-code-review-v2",
-  "reviewedLessonCodes": ["HF-MAT-C-13-04"],
-  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
-  "reviewer": { "kind": "claude_code_session", "model": "claude-sonnet-5" },
+  "reviewedLessonCodes": [
+    "HF-MAT-C-13-04"
+  ],
+  "reviewedDifficultyLevels": [
+    "foundational",
+    "standard",
+    "challenge"
+  ],
+  "reviewer": {
+    "kind": "claude_code_session",
+    "model": "claude-sonnet-5"
+  },
   "findings": [
     {
       "criterion": "manuskript-sammenhæng",
       "severity": "ok",
       "note": "boundaryParams dækker manuskriptets eget bibliotek-eksempel ordret (a=6, b=30, f(4)=54 fremskrivning). Den første familie i kodebasen, der kræver ægte mindste-kvadraters regression (src/lib/math/regression.ts, bygget og verificeret mod netop disse tal FØR denne familie blev skrevet)."
     },
-    { "criterion": "dansk sprogkvalitet", "severity": "ok", "note": "Klar dansk; ingen rå float-lækager i 84 kontrollerede eksempler (x=[0,1,2,3]'s egen matematiske egenskab — hældningen er altid et eksakt multiplum af 1/20 for heltals-y-data — holder afrundingen altid ren til 2 decimaler, bekræftet numerisk før familien blev skrevet)." },
-    { "criterion": "notation", "severity": "ok", "note": "Ingen eksponent- eller logaritme-parsing involveret her (kun lineær regression); ingen risiko for kapitel 11/12's egne fundne fejlklasser." },
-    { "criterion": "hint-kvalitet", "severity": "ok", "note": "Hintet beskriver værktøjsbrugen uden at afsløre a/b." },
+    {
+      "criterion": "dansk sprogkvalitet",
+      "severity": "ok",
+      "note": "Klar dansk; ingen rå float-lækager i 84 kontrollerede eksempler (x=[0,1,2,3]'s egen matematiske egenskab — hældningen er altid et eksakt multiplum af 1/20 for heltals-y-data — holder afrundingen altid ren til 2 decimaler, bekræftet numerisk før familien blev skrevet)."
+    },
+    {
+      "criterion": "notation",
+      "severity": "ok",
+      "note": "Ingen eksponent- eller logaritme-parsing involveret her (kun lineær regression); ingen risiko for kapitel 11/12's egne fundne fejlklasser."
+    },
+    {
+      "criterion": "hint-kvalitet",
+      "severity": "ok",
+      "note": "Hintet beskriver værktøjsbrugen uden at afsløre a/b."
+    },
     {
       "criterion": "generel pædagogisk værdi",
       "severity": "ok",
       "note": "Tre skabeloner (a, b, funktionsværdi-inklusive-fremskrivning) dækker alle tre af lektionens egne nævnte abilities. referenceCheck genudregner summerne fra bunden (ikke et genkald af linearRegression) som ægte anden kilde. Ingen misconception-hook — acceptabelt her, da regression-resultatet ikke har en tydelig, specifik alternativ facitværdi at navngive."
+    },
+    {
+      "criterion": "contentHash-refresh",
+      "severity": "ok",
+      "note": "2026-12-12 independent-audit correction: contentHash refreshed only. The shared gradeAnswerField decimal-grading fix (a malformed submission like \"20abc\" or \"20/7\" is no longer silently truncated to its valid numeric prefix and accepted) changed that validator's source text, which every family's content hash includes unconditionally — regardless of whether that family uses the decimal answer kind at all. This family's own prompt/explanation/hints/answer-key content is unchanged; verified unchanged by this script reading the same generator code, and re-verified mathematically fresh by apply-claude-code-reviews.ts before any DB write."
     }
   ],
-  "mathVerificationSnapshot": { "passed": true, "samplesChecked": 84, "hasIndependentReferenceCheck": true, "boundaryCasesChecked": 3, "mathVerificationStatus": "verified" },
+  "mathVerificationSnapshot": {
+    "passed": true,
+    "samplesChecked": 84,
+    "hasIndependentReferenceCheck": true,
+    "boundaryCasesChecked": 3,
+    "mathVerificationStatus": "verified"
+  },
   "verdict": "approve",
   "summary": "Ren familie uden fund, der krævede rettelse. Introducerer ægte mindste-kvadraters regression til kodebasen, verificeret mod manuskriptets egne tal før og efter implementering.",
   "knownLimitations": [

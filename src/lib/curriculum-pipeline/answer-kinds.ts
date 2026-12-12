@@ -32,12 +32,14 @@ export type DecimalField = {
    * to forgive a student's own rounding of an otherwise-correct
    * computed value, but that same slack also ACCEPTS an unrounded or
    * over-precise submission (confirmed: "4,461" and "4,464" both passed
-   * against an expected 4,46) and a malformed one ("4,46abc" — parseFloat
-   * silently reads its valid numeric prefix and ignores the rest). Set
-   * this true ONLY for families where precision is the point; every
-   * other decimal-kind family keeps the original tolerant behavior
-   * (directive's own "preserve tolerance-based numerical grading where
-   * appropriate for other mathematical questions").
+   * against an expected 4,46). Set this true ONLY for families where
+   * precision is the point; every other decimal-kind family keeps the
+   * original tolerant (approximate-answer) behavior (directive's own
+   * "preserve tolerance-based numerical grading where appropriate for
+   * other mathematical questions") — but even that tolerant path rejects
+   * a malformed submission ("20abc", "20/7") outright now rather than
+   * letting `parseFloat` silently read its valid numeric prefix and
+   * ignore the rest (2026-12-12 independent-audit finding).
    */
   strictPrecision?: boolean;
 };
@@ -375,7 +377,20 @@ export function gradeAnswerField(field: AnswerField, studentValue: unknown): Gra
 
     case "decimal": {
       if (field.strictPrecision) return gradeStrictDecimal(field, studentValue);
-      const num = typeof studentValue === "number" ? studentValue : parseFloat(String(studentValue).replace(",", "."));
+      let num: number;
+      if (typeof studentValue === "number") {
+        num = studentValue;
+      } else {
+        // A garbage tail ("20abc", "20/7") must be rejected outright, not
+        // silently truncated to its valid numeric prefix by `parseFloat` —
+        // the same defect `gradeStrictDecimal` already guards against, now
+        // closed here too. Approximate grading (the tolerance below) still
+        // forgives legitimate rounding slack; it must never forgive input
+        // that isn't a number in the first place.
+        const parsed = parseStrictDanishDecimal(String(studentValue));
+        if (parsed === null) return { correct: false, reason: "Kunne ikke tolkes som et decimaltal." };
+        num = parsed;
+      }
       if (!Number.isFinite(num)) return { correct: false, reason: "Kunne ikke tolkes som et decimaltal." };
       const tolerance = field.absoluteTolerance + 0.5 * 10 ** -field.decimalPlaces;
       if (Math.abs(num - field.expected) <= tolerance) return { correct: true };

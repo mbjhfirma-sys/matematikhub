@@ -21,7 +21,7 @@ const ASK_FOR_VALUES = ["bestemt-raekkefoelge", "praecis-k-success"] as const;
 
 const SETUPS: { labelDa: string; successLabelDa: string; failureLabelDa: string; successProbability: number }[] = [
   { labelDa: "en fair mønt", successLabelDa: "krone", failureLabelDa: "plat", successProbability: 0.5 },
-  { labelDa: "et lykkehjul (rød eller blå)", successLabelDa: "rød", failureLabelDa: "blå", successProbability: 0.4 },
+  { labelDa: "et lykkehjul (0,4 rød / 0,6 blå)", successLabelDa: "rød", failureLabelDa: "blå", successProbability: 0.4 },
 ];
 
 type SequenceScenario = { askFor: "bestemt-raekkefoelge"; setupIndex: number; sequence: boolean[] };
@@ -143,8 +143,17 @@ export const probabilityRepeatedTrialsFamily: ExerciseFamilyDefinition<RepeatedT
     }
     const { trialCount, successCount } = params;
     const waysCount = combinations(trialCount, successCount);
-    const perSequenceProbability = roundTo4(p ** successCount * (1 - p) ** (trialCount - successCount));
-    const total = roundTo4(waysCount * perSequenceProbability);
+    // Round only for DISPLAY, never before the multiplication that feeds
+    // `total` — rounding `perSequenceProbability` first and then
+    // multiplying by `waysCount` compounds the rounding error (e.g.
+    // trialCount:5, successCount:2, p:0.5 displayed 0,313 against an
+    // answer key of 0,3125 — outside grading tolerance). `total` must be
+    // derived from the same unrounded expression `buildAnswerKey` uses,
+    // exactly like it, rounding once at the end (2026-12-12
+    // independent-audit finding).
+    const perSequenceProbabilityExact = p ** successCount * (1 - p) ** (trialCount - successCount);
+    const perSequenceProbability = roundTo4(perSequenceProbabilityExact);
+    const total = roundTo4(waysCount * perSequenceProbabilityExact);
     return `Der er K(${trialCount},${successCount}) = ${waysCount} forskellige rækkefølger med præcis ${successCount} succes(er). Hver af disse rækkefølger har samme sandsynlighed, ${formatNumberDa(p)}^${successCount} · ${formatNumberDa(roundTo4(1 - p))}^${trialCount - successCount} = ${formatNumberDa(perSequenceProbability)}. Vi lægger de ${waysCount} rækkefølgers sandsynligheder sammen: ${waysCount} · ${formatNumberDa(perSequenceProbability)} = ${formatNumberDa(total)}.`;
   },
 

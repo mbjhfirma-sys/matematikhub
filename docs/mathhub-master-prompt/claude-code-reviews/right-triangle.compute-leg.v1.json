@@ -2,11 +2,20 @@
   "schemaVersion": 1,
   "familyId": "right-triangle.compute-leg.v1",
   "generatorVersion": "right-triangle-compute-leg-v1",
-  "contentHash": "beda29d9ca8497a303e7d89fb5a915ebf7ca8336e02afe01d2c137df9cb830b0",
+  "contentHash": "cbdfa4f639216fe174efbc9db887191870af261d390b43ac2f50cae655ed7abd",
   "reviewPolicyVersion": "claude-code-review-v2",
-  "reviewedLessonCodes": ["HF-MAT-C-16-05"],
-  "reviewedDifficultyLevels": ["foundational", "standard", "challenge"],
-  "reviewer": { "kind": "claude_code_session", "model": "claude-sonnet-5" },
+  "reviewedLessonCodes": [
+    "HF-MAT-C-16-05"
+  ],
+  "reviewedDifficultyLevels": [
+    "foundational",
+    "standard",
+    "challenge"
+  ],
+  "reviewer": {
+    "kind": "claude_code_session",
+    "model": "claude-sonnet-5"
+  },
   "findings": [
     {
       "criterion": "manuskript-sammenhæng",
@@ -19,11 +28,34 @@
       "note": "Samme notationsfejl som right-triangle.compute-hypotenuse.v1 (tilnærmelsestegn for eksakte resultater) fundet og rettet med samme løsning (Number.isInteger-tjek, '=' for eksakte, '≈' kun for irrationelle), bekræftet i alle 5 gentestede eksempler.",
       "status": "fixed_during_review"
     },
-    { "criterion": "notation", "severity": "ok", "note": "`\\sqrt{...}`-syntaks genanvendt, allerede bekræftet mod parseren." },
-    { "criterion": "hint-kvalitet", "severity": "ok", "note": "Hintet fremhæver explicit, at man TRÆKKER fra (ikke lægger til), i modsætning til hypotenuse-beregningen." },
-    { "criterion": "generel pædagogisk værdi", "severity": "ok", "note": "boundaryParams reproducerer manuskriptets egne to taleksempler (a=8; b=12)." }
+    {
+      "criterion": "notation",
+      "severity": "ok",
+      "note": "`\\sqrt{...}`-syntaks genanvendt, allerede bekræftet mod parseren."
+    },
+    {
+      "criterion": "hint-kvalitet",
+      "severity": "ok",
+      "note": "Hintet fremhæver explicit, at man TRÆKKER fra (ikke lægger til), i modsætning til hypotenuse-beregningen."
+    },
+    {
+      "criterion": "generel pædagogisk værdi",
+      "severity": "ok",
+      "note": "boundaryParams reproducerer manuskriptets egne to taleksempler (a=8; b=12)."
+    },
+    {
+      "criterion": "contentHash-refresh",
+      "severity": "ok",
+      "note": "2026-12-12 independent-audit correction: contentHash refreshed only. The shared gradeAnswerField decimal-grading fix (a malformed submission like \"20abc\" or \"20/7\" is no longer silently truncated to its valid numeric prefix and accepted) changed that validator's source text, which every family's content hash includes unconditionally — regardless of whether that family uses the decimal answer kind at all. This family's own prompt/explanation/hints/answer-key content is unchanged; verified unchanged by this script reading the same generator code, and re-verified mathematically fresh by apply-claude-code-reviews.ts before any DB write."
+    }
   ],
-  "mathVerificationSnapshot": { "passed": true, "samplesChecked": 83, "hasIndependentReferenceCheck": true, "boundaryCasesChecked": 2, "mathVerificationStatus": "verified" },
+  "mathVerificationSnapshot": {
+    "passed": true,
+    "samplesChecked": 83,
+    "hasIndependentReferenceCheck": true,
+    "boundaryCasesChecked": 2,
+    "mathVerificationStatus": "verified"
+  },
   "verdict": "approve",
   "summary": "Én notationsfejl fundet og rettet under review (samme tilnærmelsestegn-fejl som den søsterfamilie, compute-hypotenuse.v1) — ingen matematiske fejl i selve svaret.",
   "knownLimitations": [],
