@@ -1,9 +1,11 @@
 import { test, expect, type Page } from "@playwright/test";
 import { and, desc, eq } from "drizzle-orm";
 import { db } from "../src/lib/db";
-import { lessons, users } from "../src/lib/db/schema";
+import { lessons, users, practiceRounds, skills } from "../src/lib/db/schema";
 import { exerciseInstances, exerciseFamilyApprovals } from "../src/lib/db/schema/exercise-generation";
+import { skillEvidence } from "../src/lib/db/schema/evidence";
 import { getFamilyApprovalStatus } from "../src/lib/exercise-generation/family-approval";
+import { getOrStartPracticeRound } from "../src/lib/lessons/practice-round-service";
 import { signUpTestUser } from "./helpers";
 
 /**
@@ -70,7 +72,7 @@ async function openLessonAccordion(page: Page, lessonTitle: string) {
   return header.locator("xpath=..");
 }
 
-async function getActiveAnswer(userId: string, lessonId: string): Promise<number> {
+async function getActiveAnswer(userId: string, lessonId: string, mode: "practise" | "demonstrate" = "practise"): Promise<number> {
   const [row] = await db
     .select()
     .from(exerciseInstances)
@@ -78,13 +80,13 @@ async function getActiveAnswer(userId: string, lessonId: string): Promise<number
       and(
         eq(exerciseInstances.userId, userId),
         eq(exerciseInstances.lessonId, lessonId),
-        eq(exerciseInstances.mode, "practise"),
+        eq(exerciseInstances.mode, mode),
         eq(exerciseInstances.isComplete, false),
       ),
     )
     .orderBy(desc(exerciseInstances.createdAt))
     .limit(1);
-  if (!row) throw new Error(`no active practise instance for lesson ${lessonId}`);
+  if (!row) throw new Error(`no active ${mode} instance for lesson ${lessonId}`);
   return (row.answerKey as { expected: number }).expected;
 }
 
@@ -92,10 +94,10 @@ async function getActiveAnswer(userId: string, lessonId: string): Promise<number
 // rather than parsing the displayed Danish prompt — this spec's job is to
 // prove the session-loop UI works, not to re-derive each family's own
 // math (already covered by tests/*.test.ts and math-verification).
-async function answerCurrentQuestionCorrectly(page: Page, userId: string, lessonId: string) {
+async function answerCurrentQuestionCorrectly(page: Page, userId: string, lessonId: string, mode: "practise" | "demonstrate" = "practise") {
   const input = page.getByPlaceholder("Dit svar");
   await input.waitFor();
-  const expected = await getActiveAnswer(userId, lessonId);
+  const expected = await getActiveAnswer(userId, lessonId, mode);
   await input.fill(String(expected).replace(".", ","));
   await page.getByRole("button", { name: "Tjek svar", exact: true }).click();
   await expect(page.getByText("Rigtigt!")).toBeVisible({ timeout: 10000 });
@@ -128,7 +130,7 @@ test("Chapter 11 pilot: a student practises several questions in one sitting, th
   await expect(page.getByText("2 opgaver gennemført i denne øvelsesrunde.")).toBeVisible();
 
   await page.getByRole("button", { name: "Jeg er færdig" }).click();
-  await expect(page.getByText("2 opgaver gennemført.")).toBeVisible();
+  await expect(page.getByText("2 opgaver gennemført i denne runde.")).toBeVisible();
 
   const demonstrateLink = page.getByRole("link", { name: /Vis hvad du kan/ });
   await expect(demonstrateLink).toBeVisible();
@@ -154,4 +156,207 @@ test("the same practice session component works unchanged on a statistics lesson
   await answerCurrentQuestionCorrectly(page, user.id, lesson.id);
   await page.getByRole("button", { name: "Jeg er færdig" }).click();
   await expect(page.getByRole("link", { name: /Vis hvad du kan/ })).toBeVisible();
+});
+
+async function signUpWithFixedEmail(page: Page, email: string, namePrefix: string) {
+  await page.goto("/signup");
+  await page.fill("#name", namePrefix);
+  await page.fill("#email", email);
+  await page.fill("#password", "testpassword123");
+  await page.selectOption("#track", { index: 1 });
+  await page.getByRole("button", { name: /opret|tilmeld|sign up/i }).click();
+  await page.waitForURL(/dashboard|courses|lessons/, { timeout: 30000 });
+}
+
+async function submitWrongAnswer(page: Page, wrongValue: string) {
+  const input = page.getByPlaceholder("Dit svar");
+  await input.waitFor();
+  await input.fill(wrongValue);
+  await page.getByRole("button", { name: "Tjek svar", exact: true }).click();
+}
+
+async function answerWithHintThenCorrectly(page: Page, userId: string, lessonId: string, mode: "practise" | "demonstrate" = "practise") {
+  await page.getByPlaceholder("Dit svar").waitFor();
+  const expected = await getActiveAnswer(userId, lessonId, mode);
+  await submitWrongAnswer(page, String(expected + 999).replace(".", ","));
+  await expect(page.getByText(/Ikke helt rigtigt/)).toBeVisible();
+  await page.getByRole("button", { name: /Vis hint/ }).click();
+  await page.getByPlaceholder("Dit svar").fill(String(expected).replace(".", ","));
+  await page.getByRole("button", { name: "Tjek svar", exact: true }).click();
+  await expect(page.getByText("Rigtigt!")).toBeVisible({ timeout: 10000 });
+}
+
+/**
+ * "MATHHUB — COMPLETE THE LEARNING EXPERIENCE PILOT" directive's own
+ * explicit real-browser verification list (§7, items 1-6): a persisted
+ * round that survives reload and resumes the active question, a mix of
+ * first-try/assisted completions, an accurate results breakdown read
+ * back from real exercise_instances evidence (cross-checked directly
+ * against the database, not just the rendered text), and chapter resume
+ * now reflecting that guided practice really happened.
+ */
+test("a persisted practice round survives reload, resumes the active question, and reports an accurate, evidence-based summary", async ({ page }) => {
+  const email = await signUpTestUser(page, "ch11-round-e2e");
+  const [user] = await db.select({ id: users.id }).from(users).where(eq(users.email, email)).limit(1);
+  const [lesson] = await db.select().from(lessons).where(eq(lessons.catalogueCode, "HF-MAT-C-11-06")).limit(1);
+  if (!lesson || !lesson.chapterId) throw new Error("HF-MAT-C-11-06 or its chapterId not found");
+
+  await page.goto(`/chapters/${lesson.chapterId}`);
+  let container = await openLessonAccordion(page, "Beregning af funktionsværdier");
+  const practiceStepButton = container.getByRole("button", { name: /^Øv dig/ }).first();
+  await expect(practiceStepButton.locator("svg.text-emerald-500")).toHaveCount(0);
+  await practiceStepButton.click();
+
+  // 1. Completing the first question.
+  await expect(page.getByText("Spørgsmål 1 af 5")).toBeVisible();
+  await answerCurrentQuestionCorrectly(page, user.id, lesson.id);
+  await expect(page.getByText("1 opgave gennemført i denne øvelsesrunde.")).toBeVisible();
+  await page.getByRole("button", { name: "Næste opgave" }).click();
+
+  // 2. Reloading the page. 3. Resuming the same learning round — the
+  // persisted count (1) and the still-incomplete second instance must
+  // both survive, not reset to "Spørgsmål 1 af 5". The round isn't
+  // finished yet, so re-entering this exact step (not the chapter's own
+  // default landing step, unrelated to this check) must resume it, not
+  // start over.
+  await page.reload();
+  container = await openLessonAccordion(page, "Beregning af funktionsværdier");
+  await container.getByRole("button", { name: /^Øv dig/ }).first().click();
+  await expect(page.getByText("Spørgsmål 2 af 5")).toBeVisible();
+
+  // 4. Submitting an incorrect answer and using assistance.
+  await answerWithHintThenCorrectly(page, user.id, lesson.id);
+  await expect(page.getByText("2 opgaver gennemført i denne øvelsesrunde.")).toBeVisible();
+  await page.getByRole("button", { name: "Næste opgave" }).click();
+
+  // 5. Completing the remaining questions (two more, both first-try).
+  await answerCurrentQuestionCorrectly(page, user.id, lesson.id);
+  await page.getByRole("button", { name: "Næste opgave" }).click();
+  await answerCurrentQuestionCorrectly(page, user.id, lesson.id);
+  await expect(page.getByText("4 opgaver gennemført i denne øvelsesrunde.")).toBeVisible();
+
+  // 6. Viewing accurate session results.
+  await page.getByRole("button", { name: "Jeg er færdig" }).click();
+  await expect(page.getByText("4 opgaver gennemført i denne runde.")).toBeVisible();
+  await expect(page.getByText("3 rigtige i første forsøg.")).toBeVisible();
+  await expect(page.getByText("1 løst med hjælp fra et hint.")).toBeVisible();
+  await expect(page.getByText(/løst efter et par forsøg/)).toHaveCount(0);
+
+  const [finishedRound] = await db
+    .select()
+    .from(practiceRounds)
+    .where(and(eq(practiceRounds.userId, user.id), eq(practiceRounds.lessonId, lesson.id)))
+    .orderBy(desc(practiceRounds.startedAt))
+    .limit(1);
+  expect(finishedRound.finishedAt).not.toBeNull();
+
+  // Chapter resume now reflects this real, persisted, FINISHED round —
+  // not the permanent `false` the corrective pass found.
+  await page.reload();
+  container = await openLessonAccordion(page, "Beregning af funktionsværdier");
+  const finishedPracticeStepButton = container.getByRole("button", { name: /^Øv dig/ }).first();
+  await expect(finishedPracticeStepButton.locator("svg.text-emerald-500")).toHaveCount(1);
+
+  // Re-enter the (now finished) round's step to reach its results panel
+  // and the Demonstrate bridge — unrelated to the checkmark check above.
+  await finishedPracticeStepButton.click();
+
+  // 7. Completing an independent demonstration. 8. Verifying persisted
+  // learning evidence, and that it classifies assistance correctly.
+  const [skill] = await db.select({ id: skills.id }).from(skills).where(eq(skills.lessonId, lesson.id)).limit(1);
+  if (!skill) throw new Error(`no skill/objective mapping found for pilot lesson ${lesson.id} — directive §5's "confirm the actual mapping exists" check failed`);
+
+  // Baseline before Demonstrate: the guided-practice round itself already
+  // records *practise* evidence (recordPractiseResult) for every correct
+  // completion, including the hint-assisted one — hintUsedFlag/state are
+  // therefore already non-default here. `independentCorrectCount` is the
+  // one field ONLY an independent Demonstrate completion ever touches
+  // (recordDemonstrateResult), so it's the reliable signal below, not
+  // hintUsedFlag/state.
+  const [evidenceBeforeDemonstrate] = await db.select().from(skillEvidence).where(and(eq(skillEvidence.userId, user.id), eq(skillEvidence.skillId, skill.id))).limit(1);
+  expect(evidenceBeforeDemonstrate?.independentCorrectCount ?? 0).toBe(0);
+
+  const demonstrateLink = page.getByRole("link", { name: /Vis hvad du kan/ });
+  await demonstrateLink.click();
+  await expect(page.getByRole("heading", { name: /Vis hvad du kan:/ })).toBeVisible();
+
+  // A genuinely independent attempt — correct on the first try, no hint.
+  await answerCurrentQuestionCorrectly(page, user.id, lesson.id, "demonstrate");
+  const [evidenceAfterIndependent] = await db.select().from(skillEvidence).where(and(eq(skillEvidence.userId, user.id), eq(skillEvidence.skillId, skill.id))).limit(1);
+  expect(evidenceAfterIndependent.independentCorrectCount).toBe(1);
+
+  // A second, fresh demonstrate instance — this time assisted by a hint.
+  // The brief requires this to be classified as supported learning, not
+  // independent mastery: independentCorrectCount must NOT increase.
+  await page.goto(`/lessons/${lesson.id}/demonstrate`);
+  await answerWithHintThenCorrectly(page, user.id, lesson.id, "demonstrate");
+  const [evidenceAfterAssisted] = await db.select().from(skillEvidence).where(and(eq(skillEvidence.userId, user.id), eq(skillEvidence.skillId, skill.id))).limit(1);
+  expect(evidenceAfterAssisted.independentCorrectCount).toBe(1);
+  expect(evidenceAfterAssisted.hintUsedFlag).toBe(true);
+  expect(evidenceAfterAssisted.state).toBe("demonstrated_supported");
+});
+
+test("reviewer preview of an unapproved family never creates a persisted practice round", async ({ page }) => {
+  const reviewerEmail = process.env.EXERCISE_STUDIO_REVIEWER_EMAILS?.split(",")[0]?.trim();
+  if (!reviewerEmail) throw new Error("EXERCISE_STUDIO_REVIEWER_EMAILS must be set (to a single test email) for this test to run.");
+  await db.delete(users).where(eq(users.email, reviewerEmail));
+
+  const catalogueCode = "HF-MAT-C-01-03";
+  const [lesson] = await db.select().from(lessons).where(eq(lessons.catalogueCode, catalogueCode)).limit(1);
+  if (!lesson) throw new Error(`${catalogueCode} not found`);
+
+  const approvalBefore = await getFamilyApprovalStatus("basic-arithmetic.four-operations.v1", "basic-arithmetic-v1");
+  if (approvalBefore !== "unreviewed") {
+    throw new Error("test setup invariant violated: basic-arithmetic.four-operations.v1 must be unapproved on a fresh isolated branch");
+  }
+
+  await signUpWithFixedEmail(page, reviewerEmail, "preview-round-e2e");
+  const [reviewer] = await db.select({ id: users.id }).from(users).where(eq(users.email, reviewerEmail)).limit(1);
+
+  await page.goto(`/lessons/${lesson.id}/explore`);
+  // The preview step is appended after this lesson's real authored
+  // content blocks, as its own tab in the step bar — select it.
+  await page.getByTitle("Øv dig — forhåndsvisning").click();
+  await expect(page.getByText(/Forhåndsvisning/).first()).toBeVisible({ timeout: 15000 });
+  const input = page.getByPlaceholder("Dit svar");
+  await expect(input).toBeVisible({ timeout: 15000 });
+  await input.fill("42");
+  await page.getByRole("button", { name: "Tjek svar", exact: true }).click();
+
+  const rounds = await db.select().from(practiceRounds).where(eq(practiceRounds.userId, reviewer.id));
+  expect(rounds).toEqual([]);
+});
+
+test("getOrStartPracticeRound is race-safe: two concurrent calls for the same (user, lesson) never create two open rounds", async ({ page }) => {
+  const email = await signUpTestUser(page, "practice-round-race-e2e");
+  const [user] = await db.select({ id: users.id }).from(users).where(eq(users.email, email)).limit(1);
+  const [lesson] = await db.select().from(lessons).where(eq(lessons.catalogueCode, "HF-MAT-C-11-06")).limit(1);
+  if (!lesson) throw new Error("HF-MAT-C-11-06 not found");
+
+  const [a, b] = await Promise.all([getOrStartPracticeRound(user.id, lesson.id), getOrStartPracticeRound(user.id, lesson.id)]);
+  expect(a.id).toEqual(b.id);
+
+  const openRounds = await db
+    .select()
+    .from(practiceRounds)
+    .where(and(eq(practiceRounds.userId, user.id), eq(practiceRounds.lessonId, lesson.id)));
+  expect(openRounds.length).toBe(1);
+});
+
+test("the persisted practice round works at a mobile viewport", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const email = await signUpTestUser(page, "ch11-mobile-e2e");
+  const [user] = await db.select({ id: users.id }).from(users).where(eq(users.email, email)).limit(1);
+  const [lesson] = await db.select().from(lessons).where(eq(lessons.catalogueCode, "HF-MAT-C-11-06")).limit(1);
+  if (!lesson || !lesson.chapterId) throw new Error("HF-MAT-C-11-06 or its chapterId not found");
+
+  await page.goto(`/chapters/${lesson.chapterId}`);
+  const container = await openLessonAccordion(page, "Beregning af funktionsværdier");
+  await container.getByRole("button", { name: /^Øv dig/ }).first().click();
+
+  await expect(page.getByText("Spørgsmål 1 af 5")).toBeVisible();
+  await answerCurrentQuestionCorrectly(page, user.id, lesson.id);
+  await expect(page.getByText("1 opgave gennemført i denne øvelsesrunde.")).toBeVisible();
+  await page.getByRole("button", { name: "Jeg er færdig" }).click();
+  await expect(page.getByText("1 opgave gennemført i denne runde.")).toBeVisible();
 });

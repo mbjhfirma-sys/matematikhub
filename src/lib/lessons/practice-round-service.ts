@@ -1,0 +1,132 @@
+import { and, asc, desc, eq, gte, isNull, lte, or } from "drizzle-orm";
+import { db } from "@/lib/db";
+import { exerciseInstances, misconceptionOccurrences, practiceRounds } from "@/lib/db/schema";
+import { summarizePracticeRoundInstances, type PracticeRoundSummary } from "./practice-round-summary";
+
+const DEFAULT_TARGET_COUNT = 5;
+
+export type PracticeRoundRow = typeof practiceRounds.$inferSelect;
+
+/**
+ * Idempotent: returns this (user, lesson)'s most recent round, open OR
+ * finished, if one exists at all — a reload, a second tab, leaving and
+ * returning, or simply revisiting the step after finishing all resume
+ * here. Revisiting must never silently start a fresh round on top of a
+ * finished one: that would bury the results the student just saw and the
+ * Demonstrate bridge offered alongside them. Only when NO round exists
+ * yet for this (user, lesson) is a new one reserved — same concurrency
+ * idiom as rounds/service.ts's getOrStartRound: the partial unique index
+ * practice_rounds_one_open_per_lesson rejects a concurrent second insert
+ * (onConflictDoNothing turns that into an empty result), and the branch
+ * below re-selects whichever row actually won. Starting a genuinely NEW
+ * round once one has already finished is `startNewPracticeRound`'s own,
+ * explicit job — never implicit in this function.
+ */
+export async function getOrStartPracticeRound(userId: string, lessonId: string, targetCount = DEFAULT_TARGET_COUNT): Promise<PracticeRoundRow> {
+  const forLesson = and(eq(practiceRounds.userId, userId), eq(practiceRounds.lessonId, lessonId));
+
+  const [latest] = await db.select().from(practiceRounds).where(forLesson).orderBy(desc(practiceRounds.startedAt)).limit(1);
+  if (latest) return latest;
+
+  const [inserted] = await db.insert(practiceRounds).values({ userId, lessonId, targetCount }).onConflictDoNothing().returning();
+  if (inserted) return inserted;
+
+  const [wonByConcurrentRequest] = await db
+    .select()
+    .from(practiceRounds)
+    .where(and(forLesson, isNull(practiceRounds.finishedAt)))
+    .orderBy(desc(practiceRounds.startedAt))
+    .limit(1);
+  if (!wonByConcurrentRequest) throw new Error("lost the practice-round insert race but no concurrent round was found afterward");
+  return wonByConcurrentRequest;
+}
+
+/**
+ * Explicitly starts a fresh round for this (user, lesson), even though a
+ * finished one already exists — the student's own "practice more"
+ * action, never triggered just by revisiting the step. Safe to call
+ * unconditionally: the partial unique index only guards against two
+ * OPEN rounds, and by construction there is none (the prior round is
+ * already finished) — but guarded with onConflictDoNothing anyway, in
+ * case a concurrent request started one first.
+ */
+export async function startNewPracticeRound(userId: string, lessonId: string, targetCount = DEFAULT_TARGET_COUNT): Promise<PracticeRoundRow> {
+  const [inserted] = await db.insert(practiceRounds).values({ userId, lessonId, targetCount }).onConflictDoNothing().returning();
+  if (inserted) return inserted;
+
+  const [open] = await db
+    .select()
+    .from(practiceRounds)
+    .where(and(eq(practiceRounds.userId, userId), eq(practiceRounds.lessonId, lessonId), isNull(practiceRounds.finishedAt)))
+    .orderBy(desc(practiceRounds.startedAt))
+    .limit(1);
+  if (!open) throw new Error("lost the practice-round insert race but no concurrent open round was found afterward");
+  return open;
+}
+
+/** Ownership-checked read of a single round — never trusts a client-
+ * supplied roundId without confirming it's this user's own row. */
+async function getOwnRound(roundId: string, userId: string): Promise<PracticeRoundRow> {
+  const [row] = await db.select().from(practiceRounds).where(and(eq(practiceRounds.id, roundId), eq(practiceRounds.userId, userId))).limit(1);
+  if (!row) throw new Error("practice round not found (or does not belong to this user)");
+  return row;
+}
+
+/**
+ * Atomic conditional close (directive §3's "atomic database conflict
+ * semantics rather than additional read-before-write queries" applies
+ * equally well here): sets finishedAt only if it is still null, so a
+ * double-click or two tabs finishing the same round concurrently can only
+ * ever close it once. Idempotent either way — calling this again on an
+ * already-finished round just returns the existing row unchanged.
+ */
+export async function finishPracticeRound(roundId: string, userId: string): Promise<PracticeRoundRow> {
+  const [closed] = await db
+    .update(practiceRounds)
+    .set({ finishedAt: new Date() })
+    .where(and(eq(practiceRounds.id, roundId), eq(practiceRounds.userId, userId), isNull(practiceRounds.finishedAt)))
+    .returning();
+  if (closed) return closed;
+  return getOwnRound(roundId, userId);
+}
+
+/**
+ * The real, persisted evidence for one round: every `exercise_instances`
+ * row for this (user, lesson, mode="practise") whose createdAt falls
+ * inside [round.startedAt, round.finishedAt ?? now) — never a client-
+ * reported count. Summarized with the pure projection in
+ * practice-round-summary.ts so the categorization logic itself stays
+ * unit-testable without a database.
+ */
+export async function getPracticeRoundSummary(round: PracticeRoundRow): Promise<PracticeRoundSummary & { misconceptionLabels: string[] }> {
+  const windowCondition = and(
+    eq(exerciseInstances.userId, round.userId),
+    eq(exerciseInstances.lessonId, round.lessonId),
+    eq(exerciseInstances.mode, "practise"),
+    gte(exerciseInstances.createdAt, round.startedAt),
+    round.finishedAt ? lte(exerciseInstances.createdAt, round.finishedAt) : undefined,
+  );
+
+  const rows = await db
+    .select({
+      id: exerciseInstances.id,
+      isComplete: exerciseInstances.isComplete,
+      hintUsed: exerciseInstances.hintUsed,
+      studentState: exerciseInstances.studentState,
+    })
+    .from(exerciseInstances)
+    .where(windowCondition)
+    .orderBy(asc(exerciseInstances.createdAt));
+
+  const summary = summarizePracticeRoundInstances(rows);
+  if (rows.length === 0) return { ...summary, misconceptionLabels: [] };
+
+  const instanceIds = rows.map((r) => r.id);
+  const occurrences = await db
+    .select({ misconceptionLabel: misconceptionOccurrences.misconceptionLabel })
+    .from(misconceptionOccurrences)
+    .where(or(...instanceIds.map((id) => eq(misconceptionOccurrences.exerciseInstanceId, id))));
+  const misconceptionLabels = [...new Set(occurrences.map((o) => o.misconceptionLabel))];
+
+  return { ...summary, misconceptionLabels };
+}

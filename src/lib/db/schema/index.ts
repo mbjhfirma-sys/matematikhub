@@ -12,6 +12,7 @@ export * from "./mock-exam";
 export * from "./content-blocks";
 export * from "./chapters";
 export * from "./rounds";
+export * from "./practice-rounds";
 export * from "./exercise-generation";
 export * from "./exercise-remediation";
 export * from "./misconception-log";

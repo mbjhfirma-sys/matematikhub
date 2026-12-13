@@ -46,7 +46,10 @@ test("HF-MAT-C-03-03 via the real Mine kurser chapter journey: worked example (n
 
   await selectStep(container, "Forstå hvorfor");
   await expect(page.getByText(/Betyder en negativ eksponent, at resultatet altid bliver et negativt tal\?/)).toBeVisible();
-  await page.getByText("den reciprokke værdi", { exact: false }).click();
+  // getByRole, not getByText — the lesson's own objectiveDa paragraph
+  // (added by a later directive) happens to share this substring, which
+  // a page-wide getByText would also match.
+  await page.getByRole("button", { name: "den reciprokke værdi", exact: false }).click();
   await page.getByRole("button", { name: "Tjek svar" }).click();
   await expect(page.getByText(/−1\/125/)).toBeVisible();
 

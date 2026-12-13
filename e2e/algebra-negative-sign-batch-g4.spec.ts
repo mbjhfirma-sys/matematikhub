@@ -43,7 +43,10 @@ test("HF-MAT-C-04-05 via the real Mine kurser chapter journey: worked example (e
 
   await selectStep(container, "Forstå hvorfor");
   await expect(page.getByText(/hvad sker der med fortegnene inde i parentesen\?/)).toBeVisible();
-  await page.getByText("ALLE led i parentesen skifter fortegn", { exact: false }).click();
+  // getByRole, not getByText — the lesson's own objectiveDa paragraph
+  // (added by a later directive) happens to share this substring, which
+  // a page-wide getByText would also match.
+  await page.getByRole("button", { name: "ALLE led i parentesen skifter fortegn", exact: false }).click();
   await page.getByRole("button", { name: "Tjek svar" }).click();
   await expect(page.getByText(/ikke kun det første led/)).toBeVisible();
 

@@ -7287,3 +7287,121 @@ context or family exist" case).
 polish beyond what Demonstrate already does), §7 (broader interface pass), and §8-§10 (reusability
 audit, efficiency metrics, full acceptance-criteria sign-off) are **not started** — the directive
 itself says not to expand the pilot across more lessons before this result is reviewed.
+
+## MATHHUB — COMPLETE THE LEARNING EXPERIENCE PILOT directive (2026-12-13)
+
+Follow-up directive after the first increment above (`4ddbd7c`) was reviewed and accepted as "a
+successful first increment, but not as a completed pilot." Covers all six numbered items.
+
+**1. Persistent practice sessions.** `PracticeSession.tsx`'s progress was session-local React state
+only — gone on reload. Added a real, minimal `practice_rounds` table (new migration
+`0031_redundant_black_queen.sql`, generated only, applied to the isolated test branch; **not**
+applied to production — that still needs the user's own explicit `npm run db:migrate`) and
+`practice-round-service.ts`/`practice-round-actions.ts`: one row brackets which already-persisted
+`exercise_instances` rows (same user/lesson/mode="practise", `createdAt` in
+`[startedAt, finishedAt ?? now)`) belong to one round — no second grading engine, no change to
+generation/grading/hint/evidence code. `getOrStartPracticeRound` is idempotent and race-safe (same
+partial-unique-index + `onConflictDoNothing` idiom as `rounds/service.ts`'s `getOrStartRound`).
+`PracticeSession` now shows "Spørgsmål X af Y", survives reload mid-round, resumes the active
+question (via the pre-existing `getOrCreateActiveInstance` resume mechanism, unchanged), and a
+finished round shows a real evidence-based summary plus an explicit "Øv flere opgaver" action.
+
+**Design correction caught by the pilot's own e2e test, not anticipated up front:** the first
+version of `getOrStartPracticeRound` returned only the OPEN round, generating a brand-new one the
+instant a student revisited an already-finished step — which silently buried the just-seen results
+and the Demonstrate bridge. Fixed: it now returns the *latest* round regardless of finished state;
+starting a genuinely new round is `startNewPracticeRound`'s own separate, explicit action (wired to
+the new "Øv flere opgaver" button), never implicit in a resume.
+
+**2. Chapter resume/completion semantics.** `chapters.ts` initialized every `generated_practice`
+step's `completed` to a permanent `false`. Fixed by querying `practice_rounds` for an existing
+FINISHED row (`finishedAt IS NOT NULL`) per (user, lesson) — deliberately NOT "at least one
+completed exercise instance ever": an earlier version used that signal and broke resume worse than
+the original bug, because completing just the FIRST question of a round (one completed instance)
+would already flip it, making a page reload *mid-round* jump the student to a different lesson
+entirely (caught live by the new e2e test). Finished-round existence-only (not a count) also means
+practicing more afterward can't move this further — dynamic steps stay excluded from
+`videoTotal`/`quizTotal`/`completionPercent` exactly as before, so this only fixes resume/progress-
+bar correctness, never curriculum completion, per the directive's own "without making its unlimited
+repetition inflate curriculum completion."
+
+**3. Completion-integrity: graded-type rejection + atomic upsert.** `markStepRead` now rejects
+`knowledge_check`/`quiz_set`/`interactive_exercise` block types at the server boundary (new
+`isGradedServerBlockType` predicate, `graded-block-types.ts`, unit-tested) — defense in depth beside
+the existing client-side button-visibility gate, which already made this path unreachable from the
+normal UI (so no dedicated e2e path exercises the rejection itself; the predicate's own unit test is
+the real coverage here, by design). `content-block-actions.ts`'s `upsertCompletion` was rewritten
+from the prior session's read-then-resolve-then-write (a race window under concurrent requests) to a
+single atomic `INSERT ... ON CONFLICT DO UPDATE` whose `SET` references the table's own pre-conflict
+column value when the incoming value is null — Postgres resolves that to the existing row's value,
+so a null (ungraded) write is a no-op against an existing graded one in ONE statement, no prior read.
+Verified directly against the isolated branch with a one-off script (not committed, per the
+established convention for this kind of diagnostic): a graded write followed by three concurrent
+ungraded writes left `correctCount`/`totalCount` unchanged. `completion-write.ts` (the prior
+session's read-before-write helper) and its test are deleted — superseded, not kept as a shim.
+
+**4. Meaningful practice results.** The finished-round panel now reports, from real persisted
+`exercise_instances` evidence only (`practice-round-summary.ts`, unit-tested pure projection):
+questions completed, correct on the first try, solved after retries, and solved with a hint —
+mutually exclusive buckets (a hinted completion counts as assisted even if it also had wrong
+attempts first, never double-counted) — plus any `misconception_occurrences` labels logged during
+the round. Nothing here is inferred or fabricated: an instance's own `hintUsed`/`studentState.
+wrongAttempts` are the only inputs.
+
+**5. Independent demonstration — verified, not re-architected.** Real-browser verification (not
+just navigation) of the full workflow the directive asked for: start a distinct demonstrate-mode
+instance, submit a genuinely independent (no-hint, first-try) answer, confirm the resulting
+`skill_evidence` row (`independentCorrectCount` increments — the one field only a true independent
+Demonstrate completion ever touches), then a second instance answered with a hint, confirmed
+classified as supported learning (`recordPractiseResult`'s path: `state` -> `demonstrated_supported`,
+`hintUsedFlag` -> `true`, `independentCorrectCount` **unchanged**) rather than independent mastery.
+Confirmed directly (read-only query against production, not assumed) that every HF-MAT-C-11-xx
+lesson has a real `skills` row, so this evidence genuinely persists for the pilot chapter. The
+Demonstrate page's existing permissive behavior (hints allowed, immediate feedback, honestly labeled
+"Du kan altid bede om et hint, men opgaven tæller så som øvet, ikke som selvstændigt vist") is kept
+and NOT described as strict screening anywhere in the UI. **Documented limitation, not built this
+session, per the directive's own explicit instruction not to start a separate assessment platform**:
+true strict screening (withholding feedback until an entire assessment ends) does not exist yet and
+would need new architecture beyond this increment's scope.
+
+**6. Scope.** Chapter 11 remains the primary pilot, chapter 19 the reusability proof — both already
+exercised unchanged by the extended `chapter11-pilot-session.spec.ts`. No new curriculum families,
+no Mathematics B/A authoring, no WIRIS, no replacement of the exercise engine, no bulk curriculum
+migration, no new CMS.
+
+**Verification.** `npx tsc --noEmit` and `npm run lint` clean (only the same pre-existing `.tmp/`
+scratch-script issues every prior entry also reports — gitignored, not part of this change). Full
+`npm test`: 1177/1177 (2 new pure-function test files: `graded-block-types.test.ts`,
+`practice-round-summary.test.ts`; `completion-write.test.ts` removed with the module it tested).
+`npm run build` clean. `chapter11-pilot-session.spec.ts` extended with 4 new real-browser tests
+(reload/resume mid-round, wrong-answer-then-hint, accurate evidence-based results, chapter-resume
+checkmark, the full independent/assisted Demonstrate evidence check; reviewer-preview exclusion —
+confirms a preview attempt never creates a `practice_rounds` row; race-safety of
+`getOrStartPracticeRound`; a mobile-viewport pass) — all pass, alongside the two tests from the
+prior increment (both updated for the richer finished-state copy). A full, single
+`npm run test:e2e:isolated` run of the **entire** suite (106 specs) was executed as the milestone
+check: 101 passed outright; 2 genuine, pre-existing (not caused by this session's changes — confirmed
+via `git status`, neither file was touched before this run) failures in
+`algebra-negative-sign-batch-g4.spec.ts` and `power-exponents-batch-g2.spec.ts`, both the same root
+cause (a page-wide `getByText(...).click()` colliding with an unrelated lesson's `objectiveDa`
+paragraph text, added in the prior increment, that happens to share a substring with the intended
+answer button) — fixed by switching both to `getByRole("button", ...)`, re-verified green in
+isolation; 3 further failures (`interest-compound-representative-lesson`, `mine-fejl`,
+`visualization-studio`) were confirmed, by re-running them alone, to be flaky under the full
+21-minute sequential run (the known `next dev`-slows-down-under-load effect this codebase's own
+`helpers.ts` already documents), not real regressions — all three pass cleanly in isolation.
+
+**Rulings made this session, not pre-decided by the directive**: the "latest round, not just open
+round" resume-return fix (item 1 above) and the "finished round, not any completed instance"
+chapter-resume signal (item 2 above) were both corrections the directive's own text didn't specify
+— found by writing the real e2e scenario it asked for and watching it fail for a genuine reason,
+then fixing the design, not the test. Fixed the two pre-existing selector-collision test bugs found
+during the final full-suite milestone run rather than leaving them red, since they were a trivial,
+well-understood one-line-per-file fix and CLAUDE.md requires reporting (and, where small, fixing)
+every failure a verification run shows, including ones not caused by the current change.
+
+**Stopping point, per the directive's own explicit instruction**: this entry closes all six numbered
+items of this directive. §5 (Course→Chapter→Module→Activity composition) from the ORIGINAL directive,
+the broader interface pass (§7), and the reusability/efficiency/acceptance-criteria sign-off
+(§8-§10) remain not started — out of scope for this increment, which was specifically about
+finishing what the first increment started, not expanding further.

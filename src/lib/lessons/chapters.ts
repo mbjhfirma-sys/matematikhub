@@ -1,6 +1,6 @@
-import { and, eq, inArray, asc } from "drizzle-orm";
+import { and, eq, inArray, isNotNull, asc } from "drizzle-orm";
 import { db } from "@/lib/db";
-import { chapters, lessons, lessonContentBlocks, lessonContentBlockCompletions, type LessonContentBlockContent } from "@/lib/db/schema";
+import { chapters, lessons, lessonContentBlocks, lessonContentBlockCompletions, practiceRounds, type LessonContentBlockContent } from "@/lib/db/schema";
 import { toClientContent, getDynamicActivityStepBlocks, type ClientLessonContentBlockContent } from "@/lib/lessons/content-blocks";
 
 export type ChapterListItem = { id: string; category: string; titleDa: string };
@@ -124,6 +124,33 @@ export async function getChapterWithAfsnit(chapterId: string, userId: string, is
       : [];
   const completedIds = new Set(completions.map((c) => c.blockId));
 
+  // Learning-integrity directive §2: a generated_practice step's
+  // `completed` must reflect real, persisted guided-practice evidence,
+  // not a permanent `false` — otherwise findResumePoint keeps sending a
+  // student who has already practiced back to that same step forever.
+  //
+  // Deliberately keyed on a FINISHED practice_rounds row, not merely "at
+  // least one completed exercise instance" — an in-progress round
+  // (started, not yet finished) must still resume to THIS step, not be
+  // skipped past, or reloading mid-round would silently jump the student
+  // to a different lesson entirely (caught by the pilot's own e2e
+  // coverage: the first completed question already flips instance-level
+  // evidence, which would otherwise move resume away from a round the
+  // student hasn't finished). One batched query across every lesson in
+  // the chapter, not N+1. Existence-only (not a count): finishing more
+  // rounds afterward can't move this further or inflate anything —
+  // dynamic steps stay excluded from videoTotal/quizTotal/completionPercent
+  // below exactly as before, so this only fixes resume/progress-bar
+  // correctness, never curriculum completion.
+  const practisedLessonIds = new Set(
+    (
+      await db
+        .selectDistinct({ lessonId: practiceRounds.lessonId })
+        .from(practiceRounds)
+        .where(and(eq(practiceRounds.userId, userId), inArray(practiceRounds.lessonId, lessonIds), isNotNull(practiceRounds.finishedAt)))
+    ).map((r) => r.lessonId),
+  );
+
   const afsnit: AfsnitRow[] = await Promise.all(
     chapterLessons.map(async (lesson) => {
       const lessonBlocks = blocks.filter((b) => b.lessonId === lesson.id);
@@ -164,7 +191,7 @@ export async function getChapterWithAfsnit(chapterId: string, userId: string, is
           durationMinutes: null,
           questionCount: null,
           videoUrl: null,
-          completed: false,
+          completed: practisedLessonIds.has(lesson.id),
           content: dynamicBlock.content,
         });
       }

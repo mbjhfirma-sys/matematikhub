@@ -1,6 +1,6 @@
 "use server";
 
-import { and, eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { lessonContentBlocks, lessonContentBlockCompletions, skills } from "@/lib/db/schema";
 import { requireUser } from "@/lib/auth/session";
@@ -12,7 +12,7 @@ import { explainStat, validateStatisticsAnswer } from "@/lib/validation/statisti
 import { explainProbabilityStat, validateProbabilityAnswer } from "@/lib/validation/probability-task";
 import { recordPractiseResult } from "@/lib/evidence/recompute";
 import { gradeAnswerField } from "@/lib/curriculum-pipeline/answer-kinds";
-import { resolveCompletionWrite } from "@/lib/lessons/completion-write";
+import { isGradedServerBlockType } from "@/lib/lessons/graded-block-types";
 
 // Most lessons have no associated skill yet (skills.lessonId is 1:1, and
 // only a handful of lessons have a row at all) — this bridges a lesson's
@@ -23,20 +23,26 @@ async function getSkillIdForLesson(lessonId: string): Promise<string | null> {
   return skill?.id ?? null;
 }
 
+// Learning-integrity directive §3: an ungraded write (correctCount/
+// totalCount both null, from markStepRead) must never erase an already-
+// recorded graded result, including under two concurrent requests for the
+// same (user, block) row — a read-then-write round trip has a race window
+// between the two; a single atomic UPSERT does not. When the incoming
+// value is null, the SET clause's column reference (unqualified, same
+// table) resolves to the pre-conflict row's own existing value, per
+// Postgres's own ON CONFLICT DO UPDATE semantics — so a null incoming
+// value is a no-op against whatever was already stored, in one statement.
 async function upsertCompletion(userId: string, blockId: string, correctCount: number | null, totalCount: number | null) {
-  const [existing] = await db
-    .select({ correctCount: lessonContentBlockCompletions.correctCount, totalCount: lessonContentBlockCompletions.totalCount })
-    .from(lessonContentBlockCompletions)
-    .where(and(eq(lessonContentBlockCompletions.userId, userId), eq(lessonContentBlockCompletions.blockId, blockId)))
-    .limit(1);
-  const resolved = resolveCompletionWrite(existing ?? null, { correctCount, totalCount });
-
   await db
     .insert(lessonContentBlockCompletions)
-    .values({ userId, blockId, correctCount: resolved.correctCount, totalCount: resolved.totalCount })
+    .values({ userId, blockId, correctCount, totalCount })
     .onConflictDoUpdate({
       target: [lessonContentBlockCompletions.userId, lessonContentBlockCompletions.blockId],
-      set: { completedAt: new Date(), correctCount: resolved.correctCount, totalCount: resolved.totalCount },
+      set: {
+        completedAt: new Date(),
+        correctCount: correctCount === null ? sql`${lessonContentBlockCompletions.correctCount}` : correctCount,
+        totalCount: totalCount === null ? sql`${lessonContentBlockCompletions.totalCount}` : totalCount,
+      },
     });
 }
 
@@ -51,12 +57,18 @@ async function getPublishedBlock(blockId: string) {
 }
 
 // For ungraded steps (reading/video) — the step-path calls this once the
-// student advances past the step. Nothing to validate beyond "this block
-// exists and is published", since there's no answer to check.
+// student advances past the step. Learning-integrity directive §3: a
+// graded block type (knowledge_check/quiz_set/interactive_exercise) must
+// go through its own dedicated submit action, never through this plain
+// "advance past an ungraded step" path — rejected here at the server
+// boundary, not just by the client UI's own button-visibility gate.
 export async function markStepRead(blockId: string) {
   const user = await requireUser();
   const block = await getPublishedBlock(blockId);
   if (!block) throw new Error("Trinnet findes ikke.");
+  if (isGradedServerBlockType(block.blockType)) {
+    throw new Error("Dette trin skal besvares, ikke blot markeres som læst.");
+  }
   await upsertCompletion(user.id, blockId, null, null);
 }
 
