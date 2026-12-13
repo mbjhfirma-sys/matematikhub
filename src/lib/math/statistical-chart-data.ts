@@ -56,6 +56,9 @@ export function histogramBars(data: HistogramIntervals): HistogramBar[] {
     const x0 = boundaries[i];
     const x1 = boundaries[i + 1];
     const width = x1 - x0;
+    if (width <= 0) {
+      throw new Error(`histogramBars: boundaries must be strictly increasing, got width ${width} at index ${i}: ${JSON.stringify(boundaries)}`);
+    }
     return { x0, x1, density: freq / width };
   });
 }

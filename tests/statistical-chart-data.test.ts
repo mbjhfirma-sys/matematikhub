@@ -47,3 +47,7 @@ test("chartViewBounds covers the full data range with margin for a histogram", (
   assert.ok(xMin <= 0 && xMax >= 20);
   assert.ok(yMin <= 0 && yMax > 1.5); // max density is 1.5 (15/10)
 });
+
+test("histogramBars throws on a non-increasing boundary (zero or negative interval width)", () => {
+  assert.throws(() => histogramBars({ boundaries: [0, 10, 10], frequencies: [5, 5] }));
+});
