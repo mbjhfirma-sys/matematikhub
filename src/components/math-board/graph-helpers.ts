@@ -100,15 +100,22 @@ export function drawLabeledPoint(board: JsxBoard, x: number, y: number, style: P
  * assessment family using this draws its answers from an integer grid,
  * matching the "same operation keyboard-nudge buttons" interaction this
  * project pairs it with) — pass `snap: false` for a free-floating point.
+ * Pass `lockY` to constrain the point to a horizontal line (e.g. a
+ * boxplot landmark that only ever moves along the number line) — this
+ * makes the y-coordinate a JSXGraph function-coordinate rather than a
+ * free one, so JSXGraph itself refuses to move it off that line; it is
+ * not a snap-back applied after the fact.
  */
 export function drawDraggablePoint(
   board: JsxBoard,
   initial: [number, number],
   onDrag?: (x: number, y: number) => void,
-  style: PointStyle & { snap?: boolean } = {},
+  style: PointStyle & { snap?: boolean; lockY?: number } = {},
 ): JsxBoard {
   const snap = style.snap ?? true;
-  const point = board.create("point", initial, {
+  const lockY = style.lockY;
+  const coords = lockY === undefined ? initial : [initial[0], () => lockY];
+  const point = board.create("point", coords, {
     name: style.name ?? "",
     withLabel: Boolean(style.name),
     fixed: false,
