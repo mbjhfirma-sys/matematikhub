@@ -195,4 +195,20 @@ test.describe("StatisticalChartBoard — real-browser checks", () => {
     await page.getByRole("button", { name: "Tjek svar" }).click();
     await expect(page.getByText("Rigtigt!")).toBeVisible({ timeout: 10000 });
   });
+
+  test("HF-MAT-C-19-18 and HF-MAT-C-20-10 construction widgets stay usable at phone width with no horizontal overflow", async ({ page }) => {
+    await signUpTestUser(page, "stat-chart-construct-mobile-e2e");
+    await page.setViewportSize({ width: 375, height: 667 });
+
+    for (const lessonCode of ["HF-MAT-C-19-18", "HF-MAT-C-20-10"]) {
+      const [lesson] = await db.select().from(lessons).where(eq(lessons.catalogueCode, lessonCode)).limit(1);
+      if (!lesson) throw new Error(`${lessonCode} not found`);
+      await page.goto(`/lessons/${lesson.id}/practice-dynamic`);
+
+      const board = page.locator('div[role="img"]').first();
+      await expect(board.locator("svg")).toBeVisible({ timeout: 10000 });
+      await expect(page.getByRole("button", { name: "Tjek svar" })).toBeVisible();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1)).toBe(false);
+    }
+  });
 });
