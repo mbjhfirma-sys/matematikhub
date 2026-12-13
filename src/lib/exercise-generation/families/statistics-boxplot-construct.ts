@@ -48,7 +48,7 @@ export const statisticsBoxplotConstructFamily: ExerciseFamilyDefinition<BoxplotC
   supportedLessonCodes: ["HF-MAT-C-19-18"],
   requiredConcepts: ["konstruktion-af-boksplot", "fem-statistiske-vaerdier-korrekt-placeret"],
   initialStage: "answer",
-  pedagogicalPurpose: ["guided_practice", "mathematical_reasoning"],
+  pedagogicalPurpose: ["mathematical_construction"],
 
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   generateParams(rng: Rng, context: ExerciseLessonContext): BoxplotConstructParams {

@@ -8,6 +8,7 @@ import { groupedStatsIntervalBasicsFamily } from "../src/lib/exercise-generation
 import { groupedStatsIntervalTableFamily } from "../src/lib/exercise-generation/families/grouped-stats-interval-table";
 import { groupedStatsHistogramReadFamily } from "../src/lib/exercise-generation/families/grouped-stats-histogram-read";
 import { groupedStatsSumkurveInterpolateFamily } from "../src/lib/exercise-generation/families/grouped-stats-sumkurve-interpolate";
+import { groupedStatsSumkurveConstructFamily } from "../src/lib/exercise-generation/families/grouped-stats-sumkurve-construct";
 
 /**
  * Chapter 20 (Grupperet statistik) — all 4 new families, all with a
@@ -260,6 +261,46 @@ void test("grouped-stats.sumkurve-interpolate.v1: buildPromptDa still gives the 
   const params = { boundaries: [0, 10, 20, 30, 40], cumulativePercents: [0, 10, 50, 80, 100], askFor: "fraktil" as const, targetPercentile: 50 };
   const prompt = groupedStatsSumkurveInterpolateFamily.buildPromptDa(params);
   assert.ok(prompt.includes("(0, 0%)") || prompt.includes("(0,0%)"), `prompt should still give exact coordinates: ${prompt}`);
+});
+
+void test("grouped-stats.sumkurve-construct.v1: generates frequencies summing to 100 across many seeds", () => {
+  const context = getLessonContext("HF-MAT-C-20-10");
+  for (let i = 0; i < 100; i++) {
+    const rng = createRng(`sumkurve-construct-check:${i}`);
+    const params = groupedStatsSumkurveConstructFamily.generateParams(rng, context);
+    assert.equal(
+      params.frequenciesPercent.reduce((a, b) => a + b, 0),
+      100,
+      `seed ${i}: frequencies ${JSON.stringify(params.frequenciesPercent)} don't sum to 100`,
+    );
+    assert.equal(params.boundaries.length, params.frequenciesPercent.length + 1);
+  }
+});
+
+void test("grouped-stats.sumkurve-construct.v1: answer key is the manuscript's own worked example", () => {
+  const params = { boundaries: [0, 10, 20, 30, 40], frequenciesPercent: [10, 40, 30, 20] };
+  const key = groupedStatsSumkurveConstructFamily.buildAnswerKey(params);
+  assert.equal(key.kind, "ordered_list");
+  const flat = key.expected.map((f) => (f as { expected: number }).expected);
+  assert.deepEqual(flat, [0, 0, 10, 10, 20, 50, 30, 80, 40, 100]);
+  const outcome = gradeAnswerField(key, flat);
+  assert.ok(outcome.correct, "the exact worked-example coordinates must grade as correct");
+});
+
+void test("grouped-stats.sumkurve-construct.v1: referenceCheck rejects a non-monotonic cumulative sequence", () => {
+  const params = { boundaries: [0, 10, 20, 30, 40], frequenciesPercent: [10, 40, 30, 20] };
+  const flat = [0, 0, 10, 10, 20, 50, 30, 30, 40, 100]; // y goes 50 -> 30: decreasing
+  const badKey = { kind: "ordered_list" as const, expected: flat.map((v) => ({ kind: "decimal" as const, expected: v, decimalPlaces: 0, absoluteTolerance: 0 })) };
+  const result = groupedStatsSumkurveConstructFamily.referenceCheck!(params, badKey);
+  assert.equal(result.ok, false);
+});
+
+void test("grouped-stats.sumkurve-construct.v1: boundaryParams all pass validateParams", () => {
+  const boundary = groupedStatsSumkurveConstructFamily.boundaryParams?.() ?? [];
+  assert.ok(boundary.length >= 1);
+  for (const params of boundary) {
+    assert.deepEqual(groupedStatsSumkurveConstructFamily.validateParams(params), []);
+  }
 });
 
 void test("all four chapter-20 families: boundaryParams all pass validateParams", () => {

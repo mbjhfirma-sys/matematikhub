@@ -2,11 +2,17 @@ import { lessonContextSchema, type ExerciseLessonContext } from "../types";
 
 /**
  * Lesson context record for HF-MAT-C-20-10 ("Hvad er en sumkurve?") —
- * content-only, the conceptual introduction to what a sumkurve IS and
- * how it's built (plotting cumulative-frequency points and connecting
- * them with straight lines) — the concrete AFLÆSNING skills (median,
- * kvartiler, fraktiler, procentandele) are each their own later lesson,
- * all sharing `grouped-stats.sumkurve-interpolate.v1`.
+ * the conceptual introduction to what a sumkurve IS and how it's built
+ * (plotting cumulative-frequency points and connecting them with
+ * straight lines). The concrete AFLÆSNING skills (median, kvartiler,
+ * fraktiler, procentandele) stay each their own later lesson, sharing
+ * `grouped-stats.sumkurve-interpolate.v1` — this lesson's own skill is
+ * the OPBYGNING itself, now assessed for real by
+ * `grouped-stats.sumkurve-construct.v1` (Phase 2 §3): placing the
+ * curve's own breakpoints as draggable points
+ * (`GeneratedSumkurveConstructionExercise.tsx`), graded server-side as
+ * an `ordered_list` of their flattened coordinates — not a free-form
+ * drawing a text/number field genuinely couldn't grade.
  */
 const hfMatC2010Context: ExerciseLessonContext = {
   catalogueCode: "HF-MAT-C-20-10",
@@ -29,7 +35,7 @@ const hfMatC2010Context: ExerciseLessonContext = {
   prerequisiteConcepts: ["HF-MAT-C-20-05 (kumuleret frekvens for grupperede observationer)"],
   excludedConcepts: ["aflæsning af median/kvartiler/fraktiler på kurven — det er de følgende lektioner"],
   expectedAbilities: ["konstruere en sumkurve ud fra en grupperet frekvenstabel, og forklare hvorfor den aldrig kan være aftagende"],
-  compatibleFamilyIds: ["grouped-stats.sumkurve-interpolate.v1"],
+  compatibleFamilyIds: ["grouped-stats.sumkurve-construct.v1", "grouped-stats.sumkurve-interpolate.v1"],
 };
 
 lessonContextSchema.parse(hfMatC2010Context);
