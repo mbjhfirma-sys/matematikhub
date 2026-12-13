@@ -76,19 +76,19 @@ export function getGeneratedExerciseVisualAid(familyId: string, params: unknown,
   }
   if (familyId === "statistics-boxplot.read-and-interpret.v1") {
     const p = params as BoxplotReadParams;
-    return <StatisticalChartBoard spec={{ kind: "boxplot", summary: { min: p.min, q1: p.q1, median: p.median, q3: p.q3, max: p.max } }} ariaLabel="Boksplot" />;
+    return <StatisticalChartBoard spec={{ kind: "boxplot", summary: { min: p.min, q1: p.q1, median: p.median, q3: p.q3, max: p.max }, xLabel: "Rejsetid (minutter)" }} ariaLabel="Boksplot" />;
   }
   if (familyId === "statistics-boxplot.compare-two.v1") {
     const p = params as BoxplotCompareParams;
-    return <StatisticalChartBoard spec={{ kind: "boxplot-compare", summaries: [p.a, p.b], labels: ["A", "B"] }} ariaLabel="To boksplot til sammenligning" />;
+    return <StatisticalChartBoard spec={{ kind: "boxplot-compare", summaries: [p.a, p.b], labels: ["A", "B"], xLabel: "Rejsetid (minutter)" }} ariaLabel="To boksplot til sammenligning" />;
   }
   if (familyId === "grouped-stats.histogram-read.v1") {
     const p = params as HistogramReadParams;
-    return <StatisticalChartBoard spec={{ kind: "histogram", data: { boundaries: p.boundaries, frequencies: p.frequencies } }} ariaLabel="Histogram" />;
+    return <StatisticalChartBoard spec={{ kind: "histogram", data: { boundaries: p.boundaries, frequencies: p.frequencies }, xLabel: "Rejsetid (minutter)" }} ariaLabel="Histogram" />;
   }
   if (familyId === "grouped-stats.sumkurve-interpolate.v1") {
     const p = params as SumkurveInterpolateParams;
-    return <StatisticalChartBoard spec={{ kind: "sumkurve", data: { boundaries: p.boundaries, cumulativePercents: p.cumulativePercents } }} ariaLabel="Sumkurve" />;
+    return <StatisticalChartBoard spec={{ kind: "sumkurve", data: { boundaries: p.boundaries, cumulativePercents: p.cumulativePercents }, xLabel: "Rejsetid (minutter)" }} ariaLabel="Sumkurve" />;
   }
   return null;
 }

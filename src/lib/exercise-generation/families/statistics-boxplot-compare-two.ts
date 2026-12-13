@@ -5,10 +5,10 @@ import { verifyByRecomputation } from "../quality/reference-checks";
 
 /**
  * statistics-boxplot.compare-two.v1 — HF-MAT-C-19-20 ("Sammenligning
- * af to boksplot"). Two independently generated five-number summaries
- * (same "text instead of a rendered figure" approach as
- * `statistics-boxplot.read-and-interpret.v1` — see that family's own
- * comment on the missing box-plot widget). Three templates: the median
+ * af to boksplot"). Two independently generated five-number summaries,
+ * rendered as two real boxplots (`StatisticalChartBoard`, Phase 1) and
+ * deliberately NOT repeated as text in `buildPromptDa` (Phase 2 §1 —
+ * same ruling as `statistics-boxplot.read-and-interpret.v1`). Three templates: the median
  * difference, which dataset has the larger kvartilbredde, or which has
  * the larger variationsbredde — generated independently of each other
  * on purpose, matching the manuscript's own named point that the two
@@ -106,8 +106,7 @@ export const statisticsBoxplotCompareTwoFamily: ExerciseFamilyDefinition<Boxplot
   },
 
   buildPromptDa(params) {
-    const describeSummary = (s: FiveNumberSummary) => `min=${s.min}, Q1=${s.q1}, median=${s.median}, Q3=${s.q3}, max=${s.max}`;
-    const intro = `To boksplot viser rejsetider (minutter) for to klasser. Klasse A: ${describeSummary(params.a)}. Klasse B: ${describeSummary(params.b)}.`;
+    const intro = "To boksplot viser rejsetider (minutter) for to klasser, klasse A og klasse B.";
     if (params.askFor === "median-forskel") return `${intro} Hvor mange minutter større er klasse B's median end klasse A's? (angiv med fortegn, hvis B er mindre)`;
     if (params.askFor === "stoerst-kvartilbredde") return `${intro} Hvilken klasse har den største kvartilbredde — A eller B?`;
     return `${intro} Hvilken klasse har den største variationsbredde — A eller B?`;

@@ -21,10 +21,13 @@ import { formatNumberDa } from "@/lib/math/format-da";
  * catalogueCode` weights which direction/percentile range each lesson
  * favors.
  *
- * The curve itself is presented as its own breakpoints (boundaries +
- * cumulative percents) as TEXT, not a rendered figure — same "no
- * chart-rendering widget yet" approach as `statistics-boxplot.*`
- * (chapter 19) and `grouped-stats.histogram-read.v1` (this chapter).
+ * The curve itself is rendered as a real sumkurve (`StatisticalChartBoard`,
+ * Phase 1) AND still presented as its own exact breakpoints (boundaries +
+ * cumulative percents) as TEXT — deliberately, unlike the other 3 Phase-2
+ * families (Phase 2 design doc ruling): this family's grading tolerance
+ * (0.2, 1 decimal place) assumes exact input coordinates, which an
+ * approximate graphical reading cannot honestly reproduce. The chart here
+ * is a reinforcing visual, not the sole data source.
  */
 
 const ASK_FOR_VALUES = ["fraktil", "andel-ved-vaerdi", "andel-mellem-to-vaerdier"] as const;

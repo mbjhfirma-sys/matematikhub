@@ -5,12 +5,12 @@ import { verifyByRecomputation } from "../quality/reference-checks";
 
 /**
  * grouped-stats.histogram-read.v1 — HF-MAT-C-20-08 ("Histogram"). The
- * platform has no histogram-rendering widget (a genuine, noted gap —
- * see this lesson's own context file and the chapter's ledger entry),
- * so the histogram's own table (interval:frekvens, exactly as read off
- * a figure's block heights) is presented as text instead of a rendered
- * image — the same "text instead of a figure" approach chapter 19's
- * own box-plot families already established. Two templates: which
+ * interval:frekvens table is rendered as a real histogram
+ * (`StatisticalChartBoard`, Phase 1; bar height = raw frequency percent
+ * for this family's always-equal-width intervals, per
+ * `histogramHeightMode`) and deliberately NOT repeated as text in
+ * `buildPromptDa` (Phase 2 §1) — boundary numbers stay visible as the
+ * chart's own axis ticks, which is a given, not the derived answer. Two templates: which
  * interval is tallest (the manuscript's own "mindset" question), and
  * the summed frequency across a contiguous RANGE of intervals (the
  * manuscript's own "første/sidste to intervaller" style question).
@@ -102,12 +102,12 @@ export const groupedStatsHistogramReadFamily: ExerciseFamilyDefinition<Histogram
   },
 
   buildPromptDa(params) {
-    const tableText = params.boundaries.slice(0, -1).map((b, i) => `[${b};${params.boundaries[i + 1]}[: ${params.frequencies[i]}%`).join(", ");
+    const intro = "Et histogram viser rejsetider (minutter), grupperet i intervaller.";
     if (params.askFor === "hoejeste-interval") {
-      return `Et histogram viser intervalfrekvenserne: ${tableText}. Hvilket interval har den højeste blok (den største frekvens)? (svar som "a-b")`;
+      return `${intro} Hvilket interval har den højeste blok (den største frekvens)? (svar som "a-b")`;
     }
     const rangeText = params.fromIndex === params.toIndex ? `intervallet [${params.boundaries[params.fromIndex]};${params.boundaries[params.fromIndex + 1]}[` : `intervallerne fra [${params.boundaries[params.fromIndex]};${params.boundaries[params.fromIndex + 1]}[ til [${params.boundaries[params.toIndex]};${params.boundaries[params.toIndex + 1]}[`;
-    return `Et histogram viser intervalfrekvenserne: ${tableText}. Hvor stor en samlet andel (i procent) ligger i ${rangeText}?`;
+    return `${intro} Hvor stor en samlet andel (i procent) ligger i ${rangeText}?`;
   },
 
   buildAnswerKey(params): AnswerField {

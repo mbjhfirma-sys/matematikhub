@@ -183,6 +183,12 @@ void test("grouped-stats.histogram-read.v1: every template matches an independen
   }
 });
 
+void test("grouped-stats.histogram-read.v1: buildPromptDa no longer spells out the interval:frequency table as text", () => {
+  const params = { boundaries: [0, 10, 20, 30, 40], frequencies: [10, 40, 30, 20], fromIndex: 1, toIndex: 1, askFor: "hoejeste-interval" as const };
+  const prompt = groupedStatsHistogramReadFamily.buildPromptDa(params);
+  assert.ok(!prompt.includes("[0;10["), `prompt should not spell out the raw interval table any more: ${prompt}`);
+});
+
 // grouped-stats.sumkurve-interpolate.v1
 void test("grouped-stats.sumkurve-interpolate.v1: same seed reproduces an identical generated instance", () => {
   const context = getLessonContext("HF-MAT-C-20-11");
@@ -248,6 +254,12 @@ void test("grouped-stats.sumkurve-interpolate.v1: every template matches an inde
     assert.ok(outcome.correct, `seed ${i}: independent value ${rounded} was graded incorrect against ${JSON.stringify(answerKey)}`);
   }
   assert.deepEqual(seenAskFor, new Set(["fraktil", "andel-ved-vaerdi", "andel-mellem-to-vaerdier"]));
+});
+
+void test("grouped-stats.sumkurve-interpolate.v1: buildPromptDa still gives the curve's exact coordinates as text (design ruling: exact-interpolation tolerance needs exact input)", () => {
+  const params = { boundaries: [0, 10, 20, 30, 40], cumulativePercents: [0, 10, 50, 80, 100], askFor: "fraktil" as const, targetPercentile: 50 };
+  const prompt = groupedStatsSumkurveInterpolateFamily.buildPromptDa(params);
+  assert.ok(prompt.includes("(0, 0%)") || prompt.includes("(0,0%)"), `prompt should still give exact coordinates: ${prompt}`);
 });
 
 void test("all four chapter-20 families: boundaryParams all pass validateParams", () => {

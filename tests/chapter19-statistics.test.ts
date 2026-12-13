@@ -246,6 +246,22 @@ void test("statistics-boxplot.compare-two.v1: every template matches an independ
   }
 });
 
+void test("statistics-boxplot.read-and-interpret.v1: buildPromptDa no longer spells out the five summary values as text", () => {
+  const params = { min: 2, q1: 4, median: 6, q3: 9, max: 14, askFor: "kvartilbredde" as const };
+  const prompt = statisticsBoxplotReadAndInterpretFamily.buildPromptDa(params);
+  assert.ok(!prompt.includes("min=2"), `prompt should not spell out the raw summary text any more: ${prompt}`);
+});
+
+void test("statistics-boxplot.compare-two.v1: buildPromptDa no longer spells out either class's five summary values as text", () => {
+  const params = {
+    a: { min: 5, q1: 10, median: 15, q3: 20, max: 30 },
+    b: { min: 8, q1: 18, median: 20, q3: 22, max: 35 },
+    askFor: "median-forskel" as const,
+  };
+  const prompt = statisticsBoxplotCompareTwoFamily.buildPromptDa(params);
+  assert.ok(!prompt.includes("min=5") && !prompt.includes("min=8"), `prompt should not spell out either summary's raw text: ${prompt}`);
+});
+
 void test("all four mixed-AnswerField statistics families: boundaryParams all pass validateParams", () => {
   const families = [statisticsBasicsMeanVsMedianFamily, statisticsQuartilesOutlierClassificationFamily, statisticsBoxplotReadAndInterpretFamily, statisticsBoxplotCompareTwoFamily];
   for (const family of families) {

@@ -5,18 +5,18 @@ import { verifyByRecomputation } from "../quality/reference-checks";
 
 /**
  * statistics-boxplot.read-and-interpret.v1 — HF-MAT-C-19-19
- * ("Aflæsning og fortolkning af boksplot"). The platform has no
- * rendered box-plot widget (a genuine, noted gap — see this family's
- * own lesson-context and the chapter's ledger entry), so a box plot's
- * five values are presented as TEXT exactly as if just read off a
- * figure ("Et boksplot viser..."), matching the manuscript's own
- * reading/interpreting skill without needing new rendering
- * infrastructure. Three templates: compute kvartilbredde, compute
- * variationsbredde, or evaluate the manuscript's own named TRUE claim
- * ("mindst halvdelen af observationerne ligger på eller under
- * medianen") — always true by the very definition of a median,
- * regardless of the concrete numbers, which is itself the lesson's own
- * point about what a boxplot does and doesn't let you conclude.
+ * ("Aflæsning og fortolkning af boksplot"). The five summary values are
+ * rendered as a real boxplot (`StatisticalChartBoard`, Phase 1) and are
+ * deliberately NOT repeated in `buildPromptDa` any more (Phase 2 §1 —
+ * the chart is the only source, matching "fortolkning af boksplot": the
+ * student must actually read the figure) — the landmarks are labeled
+ * only by symbolic name on the chart itself, never by value. Three
+ * templates: compute kvartilbredde, compute variationsbredde, or
+ * evaluate the manuscript's own named TRUE claim ("mindst halvdelen af
+ * observationerne ligger på eller under medianen") — always true by the
+ * very definition of a median, regardless of the concrete numbers,
+ * which is itself the lesson's own point about what a boxplot does and
+ * doesn't let you conclude.
  */
 
 const ASK_FOR_VALUES = ["kvartilbredde", "variationsbredde", "mindst-halvdelen-paastand"] as const;
@@ -88,10 +88,10 @@ export const statisticsBoxplotReadAndInterpretFamily: ExerciseFamilyDefinition<B
   },
 
   buildPromptDa(params) {
-    const summary = `min=${params.min}, Q1=${params.q1}, median=${params.median}, Q3=${params.q3}, max=${params.max}`;
-    if (params.askFor === "kvartilbredde") return `Et boksplot viser følgende: ${summary}. Find kvartilbredden (KB = Q3 − Q1).`;
-    if (params.askFor === "variationsbredde") return `Et boksplot viser følgende: ${summary}. Find variationsbredden (VB = max − min).`;
-    return `Et boksplot viser følgende: ${summary}. Er påstanden "mindst halvdelen af observationerne ligger på eller under medianen" sand eller falsk? (sand/falsk)`;
+    const intro = "Et boksplot viser rejsetider (minutter) for en klasse.";
+    if (params.askFor === "kvartilbredde") return `${intro} Find kvartilbredden (KB = Q3 − Q1).`;
+    if (params.askFor === "variationsbredde") return `${intro} Find variationsbredden (VB = max − min).`;
+    return `${intro} Er påstanden "mindst halvdelen af observationerne ligger på eller under medianen" sand eller falsk? (sand/falsk)`;
   },
 
   buildAnswerKey(params): AnswerField {
