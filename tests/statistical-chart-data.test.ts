@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  boxplotGeometry, histogramBars, cumulativeCurvePoints, chartViewBounds,
+  boxplotGeometry, histogramBars, cumulativeCurvePoints, chartViewBounds, histogramHeightMode,
 } from "../src/lib/math/statistical-chart-data";
 
 test("boxplotGeometry maps a five-number summary to whisker/box coordinates", () => {
@@ -38,16 +38,58 @@ test("cumulativeCurvePoints throws on a decreasing cumulative percent", () => {
 });
 
 test("chartViewBounds pads a degenerate all-equal boxplot summary to a non-zero-width box", () => {
-  const [xMin, xMax] = chartViewBounds({ kind: "boxplot", summary: { min: 5, q1: 5, median: 5, q3: 5, max: 5 } });
+  const [xMin, xMax] = chartViewBounds({ kind: "boxplot", summary: { min: 5, q1: 5, median: 5, q3: 5, max: 5 }, xLabel: "Værdi" });
   assert.ok(xMax > xMin);
 });
 
-test("chartViewBounds covers the full data range with margin for a histogram", () => {
-  const [xMin, xMax, yMin, yMax] = chartViewBounds({ kind: "histogram", data: { boundaries: [0, 10, 20], frequencies: [5, 15] } });
+test("chartViewBounds covers the full data range with margin for an equal-width histogram, using frequency (not density) for the y-bound", () => {
+  const [xMin, xMax, yMin, yMax] = chartViewBounds({ kind: "histogram", data: { boundaries: [0, 10, 20], frequencies: [5, 15] }, xLabel: "Værdi" });
   assert.ok(xMin <= 0 && xMax >= 20);
-  assert.ok(yMin <= 0 && yMax > 1.5); // max density is 1.5 (15/10)
+  assert.ok(yMin <= 0 && yMax > 15); // equal-width intervals -> rendered height is raw frequency (15), not density (1.5)
 });
 
 test("histogramBars throws on a non-increasing boundary (zero or negative interval width)", () => {
   assert.throws(() => histogramBars({ boundaries: [0, 10, 10], frequencies: [5, 5] }));
+});
+
+test("histogramHeightMode returns \"frequency\" for equal-width intervals", () => {
+  assert.strictEqual(histogramHeightMode({ boundaries: [0, 10, 20, 30], frequencies: [10, 40, 50] }), "frequency");
+});
+
+test("histogramHeightMode returns \"density\" for unequal-width intervals", () => {
+  assert.strictEqual(histogramHeightMode({ boundaries: [0, 10, 15, 30], frequencies: [10, 40, 50] }), "density");
+});
+
+test("histogramBars rejects a non-finite frequency", () => {
+  assert.throws(() => histogramBars({ boundaries: [0, 10, 20], frequencies: [5, NaN] }));
+});
+
+test("histogramBars rejects a negative frequency", () => {
+  assert.throws(() => histogramBars({ boundaries: [0, 10, 20], frequencies: [5, -3] }));
+});
+
+test("histogramBars rejects a frequencies/boundaries length mismatch", () => {
+  assert.throws(() => histogramBars({ boundaries: [0, 10, 20], frequencies: [5] }));
+});
+
+test("histogramBars every bar carries both density and raw frequency", () => {
+  const bars = histogramBars({ boundaries: [0, 10, 30], frequencies: [20, 20] });
+  assert.equal(bars[0].frequency, 20);
+  assert.equal(bars[1].frequency, 20);
+});
+
+test("cumulativeCurvePoints rejects a cumulativePercent above 100", () => {
+  assert.throws(() => cumulativeCurvePoints({ boundaries: [0, 10, 20], cumulativePercents: [0, 50, 120] }));
+});
+
+test("cumulativeCurvePoints rejects a cumulativePercent below 0", () => {
+  assert.throws(() => cumulativeCurvePoints({ boundaries: [0, 10, 20], cumulativePercents: [0, -5, 100] }));
+});
+
+test("cumulativeCurvePoints rejects a boundaries/cumulativePercents length mismatch", () => {
+  assert.throws(() => cumulativeCurvePoints({ boundaries: [0, 10, 20], cumulativePercents: [0, 100] }));
+});
+
+test("boxplotGeometry rejects a non-finite summary value", () => {
+  assert.throws(() => boxplotGeometry({ min: 0, q1: 2, median: NaN, q3: 6, max: 8 }));
 });

@@ -13,10 +13,16 @@ export type HistogramIntervals = { boundaries: number[]; frequencies: number[] }
 export type CumulativeCurve = { boundaries: number[]; cumulativePercents: number[] };
 
 export type StatisticalChartSpec =
-  | { kind: "boxplot"; summary: FiveNumberSummary }
-  | { kind: "boxplot-compare"; summaries: [FiveNumberSummary, FiveNumberSummary]; labels: [string, string] }
-  | { kind: "histogram"; data: HistogramIntervals }
-  | { kind: "sumkurve"; data: CumulativeCurve };
+  | { kind: "boxplot"; summary: FiveNumberSummary; xLabel: string }
+  | { kind: "boxplot-compare"; summaries: [FiveNumberSummary, FiveNumberSummary]; labels: [string, string]; xLabel: string }
+  | { kind: "histogram"; data: HistogramIntervals; xLabel: string }
+  | { kind: "sumkurve"; data: CumulativeCurve; xLabel: string };
+
+function assertFinite(values: number[], label: string): void {
+  if (!values.every((v) => Number.isFinite(v))) {
+    throw new Error(`${label}: every value must be finite, got ${JSON.stringify(values)}`);
+  }
+}
 
 export type BoxplotGeometry = {
   whiskerLeft: [number, number];
@@ -32,6 +38,7 @@ export type BoxplotGeometry = {
  * knowingly invalid instance"). */
 export function boxplotGeometry(summary: FiveNumberSummary): BoxplotGeometry {
   const { min, q1, median, q3, max } = summary;
+  assertFinite([min, q1, median, q3, max], "boxplotGeometry");
   if (!(min <= q1 && q1 <= median && median <= q3 && q3 <= max)) {
     throw new Error(`boxplotGeometry: summary is not ordered min<=q1<=median<=q3<=max: ${JSON.stringify(summary)}`);
   }
@@ -43,15 +50,38 @@ export function boxplotGeometry(summary: FiveNumberSummary): BoxplotGeometry {
   };
 }
 
-export type HistogramBar = { x0: number; x1: number; density: number };
+export type HistogramBar = { x0: number; x1: number; density: number; frequency: number };
 
-/** One bar per interval, height as frequency DENSITY (frequency / width) —
- * not raw frequency — so area stays proportional to frequency even when
- * interval widths differ (the correct statistical convention; for
- * equal-width intervals this is just frequency scaled by a constant, so
- * relative bar shape is unchanged either way). */
+const EQUAL_WIDTH_TOLERANCE = 1e-9;
+
+/** Whether every interval has the same width, within floating tolerance.
+ * Every live family today generates equal-width intervals, and the
+ * manuscript calls an equal-width bar's height a frequency PERCENT, not a
+ * density — `StatisticalChartBoard` uses this to pick which number a bar's
+ * height actually renders. */
+export function histogramHeightMode(data: HistogramIntervals): "frequency" | "density" {
+  const { boundaries } = data;
+  const widths = boundaries.slice(1).map((b, i) => b - boundaries[i]);
+  const firstWidth = widths[0];
+  return widths.every((w) => Math.abs(w - firstWidth) < EQUAL_WIDTH_TOLERANCE) ? "frequency" : "density";
+}
+
+/** One bar per interval, with both the raw frequency and the frequency
+ * DENSITY (frequency / width) available — density keeps area proportional
+ * to frequency even when interval widths differ (the correct statistical
+ * convention), but for the equal-width case every live family uses today,
+ * the manuscript's own convention is to render the raw frequency (percent)
+ * directly; see `histogramHeightMode`. */
 export function histogramBars(data: HistogramIntervals): HistogramBar[] {
   const { boundaries, frequencies } = data;
+  assertFinite(boundaries, "histogramBars boundaries");
+  assertFinite(frequencies, "histogramBars frequencies");
+  if (frequencies.length !== boundaries.length - 1) {
+    throw new Error(`histogramBars: frequencies must have exactly one entry per interval (boundaries.length - 1), got ${frequencies.length} frequencies and ${boundaries.length} boundaries`);
+  }
+  if (frequencies.some((f) => f < 0)) {
+    throw new Error(`histogramBars: frequencies must be non-negative, got ${JSON.stringify(frequencies)}`);
+  }
   return frequencies.map((freq, i) => {
     const x0 = boundaries[i];
     const x1 = boundaries[i + 1];
@@ -59,7 +89,7 @@ export function histogramBars(data: HistogramIntervals): HistogramBar[] {
     if (width <= 0) {
       throw new Error(`histogramBars: boundaries must be strictly increasing, got width ${width} at index ${i}: ${JSON.stringify(boundaries)}`);
     }
-    return { x0, x1, density: freq / width };
+    return { x0, x1, density: freq / width, frequency: freq };
   });
 }
 
@@ -68,6 +98,14 @@ export function histogramBars(data: HistogramIntervals): HistogramBar[] {
  * valid sumkurve, and silently plotting it would misrepresent the data. */
 export function cumulativeCurvePoints(data: CumulativeCurve): Array<[number, number]> {
   const { boundaries, cumulativePercents } = data;
+  assertFinite(boundaries, "cumulativeCurvePoints boundaries");
+  assertFinite(cumulativePercents, "cumulativeCurvePoints cumulativePercents");
+  if (boundaries.length !== cumulativePercents.length) {
+    throw new Error(`cumulativeCurvePoints: boundaries and cumulativePercents must have the same length, got ${boundaries.length} and ${cumulativePercents.length}`);
+  }
+  if (cumulativePercents.some((p) => p < 0 || p > 100)) {
+    throw new Error(`cumulativeCurvePoints: cumulativePercents must lie within [0, 100], got ${JSON.stringify(cumulativePercents)}`);
+  }
   for (let i = 1; i < cumulativePercents.length; i++) {
     if (cumulativePercents[i] < cumulativePercents[i - 1]) {
       throw new Error(`cumulativeCurvePoints: cumulativePercents must be nondecreasing: ${JSON.stringify(cumulativePercents)}`);
@@ -100,9 +138,10 @@ export function chartViewBounds(spec: StatisticalChartSpec): [number, number, nu
   if (spec.kind === "histogram") {
     const { boundaries } = spec.data;
     const bars = histogramBars(spec.data);
-    const maxDensity = Math.max(...bars.map((b) => b.density), 0);
+    const mode = histogramHeightMode(spec.data);
+    const maxHeight = Math.max(...bars.map((b) => (mode === "frequency" ? b.frequency : b.density)), 0);
     const [xMin, xMax] = padSpan(boundaries[0], boundaries[boundaries.length - 1], 0.05);
-    return [xMin, xMax, 0, Math.max(maxDensity * 1.2, MIN_SPAN)];
+    return [xMin, xMax, 0, Math.max(maxHeight * 1.2, MIN_SPAN)];
   }
   // sumkurve
   const { boundaries } = spec.data;
