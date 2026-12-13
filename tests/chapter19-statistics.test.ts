@@ -11,6 +11,7 @@ import { statisticsQuartilesQuartileSetFamily } from "../src/lib/exercise-genera
 import { statisticsQuartilesOutlierClassificationFamily } from "../src/lib/exercise-generation/families/statistics-quartiles-outlier-classification";
 import { statisticsBoxplotReadAndInterpretFamily } from "../src/lib/exercise-generation/families/statistics-boxplot-read-and-interpret";
 import { statisticsBoxplotCompareTwoFamily } from "../src/lib/exercise-generation/families/statistics-boxplot-compare-two";
+import { statisticsBoxplotConstructFamily } from "../src/lib/exercise-generation/families/statistics-boxplot-construct";
 
 /**
  * Chapter 19 (Ugrupperet statistik) — all 7 new families. Same
@@ -260,6 +261,52 @@ void test("statistics-boxplot.compare-two.v1: buildPromptDa no longer spells out
   };
   const prompt = statisticsBoxplotCompareTwoFamily.buildPromptDa(params);
   assert.ok(!prompt.includes("min=5") && !prompt.includes("min=8"), `prompt should not spell out either summary's raw text: ${prompt}`);
+});
+
+void test("statistics-boxplot.construct.v1: generates strictly increasing landmark values across many seeds", () => {
+  const context = getLessonContext("HF-MAT-C-19-18");
+  for (let i = 0; i < 100; i++) {
+    const rng = createRng(`boxplot-construct-check:${i}`);
+    const params = statisticsBoxplotConstructFamily.generateParams(rng, context);
+    assert.ok(params.min < params.q1 && params.q1 < params.median && params.median < params.q3 && params.q3 < params.max, `seed ${i}: landmarks not strictly increasing: ${JSON.stringify(params)}`);
+  }
+});
+
+void test("statistics-boxplot.construct.v1: answer key is the 5 landmarks in min,q1,median,q3,max order", () => {
+  const params = { min: 3, q1: 5, median: 8, q3: 11, max: 17 };
+  const key = statisticsBoxplotConstructFamily.buildAnswerKey(params);
+  assert.equal(key.kind, "ordered_list");
+  assert.deepEqual(
+    key.expected.map((f) => (f as { expected: number }).expected),
+    [3, 5, 8, 11, 17],
+  );
+  const outcome = gradeAnswerField(key, [3, 5, 8, 11, 17]);
+  assert.ok(outcome.correct, "the exact landmark values themselves must grade as correct");
+});
+
+void test("statistics-boxplot.construct.v1: referenceCheck rejects a non-increasing answer key", () => {
+  const params = { min: 3, q1: 5, median: 8, q3: 11, max: 17 };
+  const badKey = {
+    kind: "ordered_list" as const,
+    expected: [3, 5, 8, 11, 2].map((v) => ({ kind: "decimal" as const, expected: v, decimalPlaces: 0, absoluteTolerance: 0 })),
+  };
+  const result = statisticsBoxplotConstructFamily.referenceCheck!(params, badKey);
+  assert.equal(result.ok, false);
+});
+
+void test("statistics-boxplot.construct.v1: referenceCheck rejects an answer key that doesn't match the given params", () => {
+  const params = { min: 3, q1: 5, median: 8, q3: 11, max: 17 };
+  const mismatchedKey = statisticsBoxplotConstructFamily.buildAnswerKey({ min: 1, q1: 2, median: 3, q3: 4, max: 5 });
+  const result = statisticsBoxplotConstructFamily.referenceCheck!(params, mismatchedKey);
+  assert.equal(result.ok, false);
+});
+
+void test("statistics-boxplot.construct.v1: boundaryParams all pass validateParams", () => {
+  const boundary = statisticsBoxplotConstructFamily.boundaryParams?.() ?? [];
+  assert.ok(boundary.length >= 2);
+  for (const params of boundary) {
+    assert.deepEqual(statisticsBoxplotConstructFamily.validateParams(params), []);
+  }
 });
 
 void test("all four mixed-AnswerField statistics families: boundaryParams all pass validateParams", () => {
