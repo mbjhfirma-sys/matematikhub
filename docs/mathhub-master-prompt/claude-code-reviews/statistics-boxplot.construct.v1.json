@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "familyId": "statistics-boxplot.construct.v1",
+  "generatorVersion": "statistics-boxplot-construct-v1",
+  "contentHash": "910f5a1e745b5476fd3b90a817703b36513fc706ca8e8ea8687352b36c907f53",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": [
+    "HF-MAT-C-19-18"
+  ],
+  "reviewedDifficultyLevels": [
+    "foundational",
+    "standard",
+    "challenge"
+  ],
+  "reviewer": {
+    "kind": "claude_code_session",
+    "model": "claude-sonnet-5"
+  },
+  "findings": [
+    {
+      "criterion": "manuskript-sammenhæng",
+      "severity": "ok",
+      "note": "boundaryParams reproducerer manuskriptets eget eksempel (3,5,8,11,17 — KB=6, VB=14) og dets 'prøv selv'-eksempel (2,4,5,6,10). Opgaven matcher lektionens egen læringsmål ordret: tegn boksplottet ud fra et udvidet kvartilsæt ved at placere de fem værdier korrekt på en talakse. Verificeret i en real browser (e2e): keyboard-nudge af alle fem punkter til manuskriptets egne tal grades korrekt."
+    },
+    {
+      "criterion": "notation",
+      "severity": "ok",
+      "note": "Alle fem landmærker er hele tal på en linjegrid (snapSizeX=1); decimalPlaces=0, absoluteTolerance=0 i svarnøglen matcher dette præcist. Boksen/median-streg/haler tegnes som en funktion af punkternes live koordinater (ikke statiske tal), så figuren altid afspejler elevens faktiske placering."
+    },
+    {
+      "criterion": "dansk sprogkvalitet",
+      "severity": "ok",
+      "note": "Prompt, hints og forklaring er klart dansk og matcher manuskriptets egen terminologi (nedre/øvre kvartil, median, min/max)."
+    },
+    {
+      "criterion": "hint-kvalitet",
+      "severity": "ok",
+      "note": "Hintet peger mod den rigtige rækkefølge (boks først, median altid INDE i boksen, haler til min/max) uden at afsløre de konkrete tal — eleven har allerede de konkrete tal i selve prompten, så hintet adresserer kun KONSTRUKTIONS-logikken."
+    },
+    {
+      "criterion": "generel pædagogisk værdi",
+      "severity": "ok",
+      "note": "Phase 2 §3's rettelse af en tidligere fejlvurdering: lektionens context-fil konkluderede tidligere, at 'drawing a figure is not a skill this platform's text/number answer fields can grade' — sandt for en fri tegneflade, men ikke for denne BEGRÆNSEDE konstruktion (placér fem navngivne punkter på en akse), som grades server-side som en ordered_list af de fem x-positioner. Ingen ny grading-motor indført; genbruger samme mekanisme som unit-circle.point-coordinates.v1."
+    }
+  ],
+  "mathVerificationSnapshot": {
+    "passed": true,
+    "samplesChecked": 83,
+    "hasIndependentReferenceCheck": true,
+    "boundaryCasesChecked": 2,
+    "mathVerificationStatus": "verified"
+  },
+  "verdict": "approve",
+  "summary": "Ren familie uden fund, der krævede rettelse. Genuin konstruktionsøvelse, server-side gradet, verificeret i en real browser.",
+  "knownLimitations": [
+    "Konstruktionen antager, at eleven allerede kender de fem landmærkers rolle (min/Q1/median/Q3/max) fra 19-17; selve den konceptuelle forståelse testes ikke her, kun den korrekte placering."
+  ],
+  "reviewedAt": "2026-12-13T10:25:00.000Z"
+}

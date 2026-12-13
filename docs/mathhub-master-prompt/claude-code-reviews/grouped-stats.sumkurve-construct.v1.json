@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "familyId": "grouped-stats.sumkurve-construct.v1",
+  "generatorVersion": "grouped-stats-sumkurve-construct-v1",
+  "contentHash": "7517c0fdb38aac3c98fa0b33c202555992791f493fa23d011e5cc4e4ad97142d",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": [
+    "HF-MAT-C-20-10"
+  ],
+  "reviewedDifficultyLevels": [
+    "foundational",
+    "standard",
+    "challenge"
+  ],
+  "reviewer": {
+    "kind": "claude_code_session",
+    "model": "claude-sonnet-5"
+  },
+  "findings": [
+    {
+      "criterion": "manuskript-sammenhæng",
+      "severity": "ok",
+      "note": "boundaryParams reproducerer manuskriptets eget eksempel ordret: intervaller 0-10-20-30-40 med frekvenser 10%,40%,30%,20% → punkterne (0,0),(10,10),(20,50),(30,80),(40,100). Opgaven matcher lektionens egen læringsmål: forklar/konstruér sumkurven ud fra intervalgrænser og kumulerede frekvenser. Verificeret i en real browser (e2e): keyboard-nudge af alle punkter til de korrekte (intervalgrænse, kumuleret frekvens)-koordinater grades korrekt."
+    },
+    {
+      "criterion": "notation",
+      "severity": "ok",
+      "note": "Alle koordinater er hele tal (decimalPlaces=0, absoluteTolerance=0), matcher de hele procenttal og intervalgrænser, generatoren selv skaber. referenceCheck genudregner den kumulerede sekvens uafhængigt af buildAnswerKey og tjekker, at den er ikke-aftagende og starter/slutter ved 0%/100% — manuskriptets egne centrale invarianter."
+    },
+    {
+      "criterion": "dansk sprogkvalitet",
+      "severity": "ok",
+      "note": "Prompt, hints og forklaring er klart dansk og matcher manuskriptets egen terminologi (intervalgrænse, kumuleret frekvens)."
+    },
+    {
+      "criterion": "hint-kvalitet",
+      "severity": "ok",
+      "note": "Hintet peger mod selve den kumulative opbygningslogik (start ved 0%, læg hvert intervals frekvens til) uden at afsløre de konkrete kumulerede tal."
+    },
+    {
+      "criterion": "generel pædagogisk værdi",
+      "severity": "ok",
+      "note": "Samme Phase 2 §3-rettelse som statistics-boxplot.construct.v1: lektionens context-fil pegede tidligere kun på grouped-stats.sumkurve-interpolate.v1 (en lignende-lektioners aflæsningsfærdighed, ikke 20-10's egen opbygningsfærdighed) som compatibleFamilyId. Denne familie tester nu den FAKTISKE færdighed, lektionen hedder efter: at OPBYGGE kurven, ikke kun aflæse den."
+    }
+  ],
+  "mathVerificationSnapshot": {
+    "passed": true,
+    "samplesChecked": 82,
+    "hasIndependentReferenceCheck": true,
+    "boundaryCasesChecked": 1,
+    "mathVerificationStatus": "verified"
+  },
+  "verdict": "approve",
+  "summary": "Ren familie uden fund, der krævede rettelse. Genuin konstruktionsøvelse, server-side gradet, verificeret i en real browser.",
+  "knownLimitations": [
+    "Kun ét worked-example boundaryParams (manuskriptets eget) — ingen separat boundary-case for et minimalt 3-intervals eller maksimalt 4-intervals tilfælde, da generatoren allerede tvinger strengt stigende grænser og frekvenser summerende til 100 for alle genererede instanser."
+  ],
+  "reviewedAt": "2026-12-13T10:25:00.000Z"
+}
