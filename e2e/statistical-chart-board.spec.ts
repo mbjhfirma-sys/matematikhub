@@ -13,6 +13,7 @@ import { signUpTestUser } from "./helpers";
 const FAMILIES = [
   { familyId: "statistics-boxplot.read-and-interpret.v1", generatorVersion: "statistics-boxplot-read-and-interpret-v1" },
   { familyId: "grouped-stats.histogram-read.v1", generatorVersion: "grouped-stats-histogram-read-v1" },
+  { familyId: "statistics-boxplot.construct.v1", generatorVersion: "statistics-boxplot-construct-v1" },
 ];
 const approvalRowIds: string[] = [];
 
@@ -123,5 +124,38 @@ test.describe("StatisticalChartBoard — real-browser checks", () => {
     for (const boundary of boundaries) {
       await expect(board.getByText(String(boundary), { exact: true }).first()).toBeVisible();
     }
+  });
+
+  test("HF-MAT-C-19-18 lets a student keyboard-nudge the 5 boxplot landmarks into place and grades the construction", async ({ page }) => {
+    const lessonCode = "HF-MAT-C-19-18";
+    await signUpTestUser(page, "stat-chart-boxconstruct-e2e");
+    const [lesson] = await db.select().from(lessons).where(eq(lessons.catalogueCode, lessonCode)).limit(1);
+    if (!lesson) throw new Error(`${lessonCode} not found`);
+    await page.goto(`/lessons/${lesson.id}/practice-dynamic`);
+
+    const board = page.locator('div[role="img"]').first();
+    await expect(board.locator("svg")).toBeVisible({ timeout: 10000 });
+
+    const [instance] = await db
+      .select()
+      .from(exerciseInstances)
+      .where(eq(exerciseInstances.lessonId, lesson.id))
+      .orderBy(desc(exerciseInstances.createdAt))
+      .limit(1);
+    const params = instance?.params as { min: number; q1: number; median: number; q3: number; max: number } | undefined;
+    if (!params) throw new Error(`no generated instance/params found for ${lessonCode}`);
+
+    for (const [label, value] of [
+      ["min", params.min],
+      ["Q1", params.q1],
+      ["median", params.median],
+      ["Q3", params.q3],
+      ["max", params.max],
+    ] as const) {
+      const rightButton = page.getByRole("button", { name: `Flyt ${label} til højre` });
+      for (let i = 0; i < value; i++) await rightButton.click();
+    }
+    await page.getByRole("button", { name: "Tjek svar" }).click();
+    await expect(page.getByText("Rigtigt!")).toBeVisible({ timeout: 10000 });
   });
 });

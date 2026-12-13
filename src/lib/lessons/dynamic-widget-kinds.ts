@@ -29,7 +29,8 @@ export type DynamicWidgetKind =
   | "expression"
   | "point-placement"
   | "coordinate-pair"
-  | "cas-workflow";
+  | "cas-workflow"
+  | "boxplot-construct";
 
 export const DYNAMIC_WIDGET_KIND_BY_LESSON: Record<string, DynamicWidgetKind> = {
   "HF-MAT-C-17-07": "triangle",
@@ -233,6 +234,7 @@ export const DYNAMIC_WIDGET_KIND_BY_LESSON: Record<string, DynamicWidgetKind> = 
   "HF-MAT-C-19-14": "numeric",
   "HF-MAT-C-19-15": "numeric",
   "HF-MAT-C-19-16": "numeric",
+  "HF-MAT-C-19-18": "boxplot-construct",
   "HF-MAT-C-19-19": "numeric",
   "HF-MAT-C-19-20": "numeric",
   "HF-MAT-C-20-02": "numeric",

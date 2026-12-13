@@ -1,14 +1,19 @@
 import { lessonContextSchema, type ExerciseLessonContext } from "../types";
 
 /**
- * Lesson context record for HF-MAT-C-19-18 ("Tegning af boksplot") —
- * content-only. DRAWING a figure is not a skill this platform's
- * text/number answer fields can grade; the underlying numeric skill
- * (finding the five values a box plot would be built from) is already
- * HF-MAT-C-19-13's own family. Its worked example instead walks through
- * the manuscript's own drawing PROCEDURE in words (axis, box placement,
- * median line, whiskers), and its reasoning check targets a real,
- * named mistake (plotting the mean instead of the median).
+ * Lesson context record for HF-MAT-C-19-18 ("Tegning af boksplot").
+ *
+ * Correction (Phase 2 §3): the comment this replaced claimed "drawing a
+ * figure is not a skill this platform's text/number answer fields can
+ * grade" — true of a free-form canvas, but not of a CONSTRAINED
+ * construction (place these five specific landmarks on a number line).
+ * `statistics-boxplot.construct.v1` grades exactly that, as an
+ * `ordered_list` of the five x-positions
+ * (`GeneratedBoxplotConstructionExercise.tsx`), reusing the same answer-
+ * kind machinery every other family already uses — no new grading
+ * engine. `statistics-quartiles.quartile-set.v1` stays listed too: it
+ * is still this lesson's prerequisite numeric skill (HF-MAT-C-19-13),
+ * not a competing choice for the drawing task itself.
  */
 const hfMatC1918Context: ExerciseLessonContext = {
   catalogueCode: "HF-MAT-C-19-18",
@@ -29,7 +34,7 @@ const hfMatC1918Context: ExerciseLessonContext = {
   prerequisiteConcepts: ["HF-MAT-C-19-17 (hvad er et boksplot)", "HF-MAT-C-19-13 (udvidet kvartilsæt)"],
   excludedConcepts: [],
   expectedAbilities: ["beskrive, trin for trin, hvordan et korrekt boksplot tegnes ud fra et udvidet kvartilsæt"],
-  compatibleFamilyIds: ["statistics-quartiles.quartile-set.v1"],
+  compatibleFamilyIds: ["statistics-boxplot.construct.v1", "statistics-quartiles.quartile-set.v1"],
 };
 
 lessonContextSchema.parse(hfMatC1918Context);
