@@ -7005,20 +7005,37 @@ branch carries no production approval rows, so the new e2e spec's first run corr
 `e2e/chapter9-functions.spec.ts`'s own established precedent (a temporary `beforeAll`/`afterAll`
 approval insert/cleanup, verified to leave the isolated branch at `"unreviewed"` again afterward).
 
-New test: `tests/statistical-chart-data.test.ts` (8 tests — frequency-density correctness for
+New test: `tests/statistical-chart-data.test.ts` (9 tests — frequency-density correctness for
 unequal widths, zero-frequency-interval handling without `NaN`/`Infinity`, out-of-order-summary
-rejection, nondecreasing-curve rejection, degenerate-data view-bounds padding). New e2e spec:
-`e2e/statistical-chart-board.spec.ts` (HF-MAT-C-19-19, confirming the chart actually renders and
-that every landmark label is its bare symbolic name, never a number).
+rejection, nondecreasing-curve rejection, degenerate-data view-bounds padding, non-increasing-
+boundary rejection added in the final-review fix pass below). New e2e spec:
+`e2e/statistical-chart-board.spec.ts` (HF-MAT-C-19-19 boxplot + HF-MAT-C-20-08 histogram, confirming
+the chart actually renders, that every boxplot landmark label is its bare symbolic name never a
+number, and that a histogram's boundary number is visible on the board).
 
 **Coverage unchanged by design**: all 4 lessons (HF-MAT-C-19-19, 19-20, 20-11 through 20-15) were
 already functionally ready before this entry — this is a pedagogical-quality improvement (a real
 chart instead of a text description), not a coverage-count change. **248/287 approved family,
 247/287 functionally ready, 287/287 context** — same as the prior entry.
 
+**Final-review fix pass** (self-review — no subagent tool available this session; see
+`.superpowers/sdd/2026-12-13-statistical-visualization-phase1/progress.md` for the full ledger):
+fixed one real gap, `histogramBars` had no defensive validation against a non-increasing
+`boundaries` array (unlike `boxplotGeometry`/`cumulativeCurvePoints`, which both already validate
+their own invariants) — now throws, proven by a RED→GREEN test. Investigated and disproved one
+hypothesized risk: whether a JSXGraph point created with `visible: false` might also hide its
+attached label (the histogram boundary-tick points use this combination, with no prior precedent
+in this codebase) — reverted the code to its original form, added the new HF-MAT-C-20-08 e2e test,
+and confirmed empirically that the label renders regardless of the point's own visibility; no code
+change was needed, and that e2e test now stands as permanent regression coverage for this exact
+behavior. One minor deferred: no e2e render coverage yet for the `boxplot-compare` or `sumkurve`
+chart kinds specifically (geometry-level unit tests only) — left for whichever follow-up plan next
+touches those lessons.
+
 Verified: `npx tsc --noEmit` clean, `npm run lint` clean (same pre-existing, unrelated `.tmp/`
-scratch-file issues), 1124/1124 unit tests, clean `npm run build`, full `npm run test:e2e:isolated`
-run once for this entire phase (required — this touches `src/components/lessons/`).
+scratch-file issues), 1125/1125 unit tests (post-fix-pass full run), clean `npm run build`, full
+`npm run test:e2e:isolated` run once for this entire phase (required — this touches
+`src/components/lessons/`), plus 2 additional targeted e2e re-runs during the fix pass itself.
 
 **Deliberately NOT done, deferred to a separate follow-up plan** (per the design doc's own phased
 approach, "implement incrementally, avoid overengineering"): genuine construction families for

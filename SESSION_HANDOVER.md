@@ -145,8 +145,9 @@ confirmed the architecture is already substantially capability-first (`supported
 are deliberately content-only, not a gap) — see the ledger's matching entry for both the inspection
 and the build. Coverage unchanged by design (248/287 approved family, 247/287 functionally ready,
 287/287 context) — this is a pedagogical-quality improvement to 4 already-ready lessons, not a
-coverage-count change. Verified: tsc/lint clean, 1124/1124 unit tests, clean build, full
-`test:e2e:isolated` run once. **Deferred to a follow-up plan**: construction families for
+coverage-count change. Verified: tsc/lint clean, 1125/1125 unit tests, clean build, full
+`test:e2e:isolated` run once (plus a final-review fix pass — see the ledger entry's own tail for
+what it found and fixed). **Deferred to a follow-up plan**: construction families for
 HF-MAT-C-19-18/20-10 (position/plot the actual chart — `OrderedListField` already covers the answer
 shape), and a per-lesson check of whether HF-MAT-C-19-06/19-17/20-01/20-09/20-16 each have a genuine
 gradable skill the shared chart could now carry.
