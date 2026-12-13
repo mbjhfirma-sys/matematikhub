@@ -17,6 +17,7 @@ const FAMILIES = [
   { familyId: "grouped-stats.sumkurve-construct.v1", generatorVersion: "grouped-stats-sumkurve-construct-v1" },
   { familyId: "statistics-bar-chart.read.v1", generatorVersion: "statistics-bar-chart-read-v1" },
   { familyId: "statistics-chart-type.classify.v1", generatorVersion: "statistics-chart-type-classify-v1" },
+  { familyId: "statistics-claim-evaluate.v1", generatorVersion: "statistics-claim-evaluate-v1" },
 ];
 const approvalRowIds: string[] = [];
 
@@ -257,6 +258,35 @@ test.describe("StatisticalChartBoard — real-browser checks", () => {
 
     const answer = params.chartKind === "bar" ? "søjlediagram" : "histogram";
     await page.getByPlaceholder("Dit svar").fill(answer);
+    await page.getByRole("button", { name: "Tjek svar" }).click();
+    await expect(page.getByText("Rigtigt!")).toBeVisible({ timeout: 10000 });
+  });
+
+  test("HF-MAT-C-20-16 renders both a histogram and a sumkurve for the same dataset and grades the correct sandt/falsk claim", async ({ page }) => {
+    const lessonCode = "HF-MAT-C-20-16";
+    await signUpTestUser(page, "stat-chart-claim-e2e");
+    const [lesson] = await db.select().from(lessons).where(eq(lessons.catalogueCode, lessonCode)).limit(1);
+    if (!lesson) throw new Error(`${lessonCode} not found`);
+    await page.goto(`/lessons/${lesson.id}/practice-dynamic`);
+
+    const promptLocator = page.locator("main p.font-medium").first();
+    await expect(promptLocator).toBeVisible({ timeout: 15000 });
+
+    const boards = page.locator('div[role="img"]');
+    await expect(boards).toHaveCount(2);
+    await expect(boards.nth(0).locator("svg")).toBeVisible({ timeout: 10000 });
+    await expect(boards.nth(1).locator("svg")).toBeVisible({ timeout: 10000 });
+
+    const [instance] = await db
+      .select()
+      .from(exerciseInstances)
+      .where(eq(exerciseInstances.lessonId, lesson.id))
+      .orderBy(desc(exerciseInstances.createdAt))
+      .limit(1);
+    const answerKey = instance?.answerKey as { accepted: string[] } | undefined;
+    if (!answerKey) throw new Error(`no generated instance/answerKey found for ${lessonCode}`);
+
+    await page.getByPlaceholder("Dit svar").fill(answerKey.accepted[0]);
     await page.getByRole("button", { name: "Tjek svar" }).click();
     await expect(page.getByText("Rigtigt!")).toBeVisible({ timeout: 10000 });
   });

@@ -12,6 +12,7 @@ import type { HistogramReadParams } from "@/lib/exercise-generation/families/gro
 import type { SumkurveInterpolateParams } from "@/lib/exercise-generation/families/grouped-stats-sumkurve-interpolate";
 import type { BarChartReadParams } from "@/lib/exercise-generation/families/statistics-bar-chart-read";
 import type { ChartTypeClassifyParams } from "@/lib/exercise-generation/families/statistics-chart-type-classify";
+import type { StatisticalClaimParams } from "@/lib/exercise-generation/families/statistics-claim-evaluate";
 
 /**
  * Engineering-efficiency-and-architecture-correction directive §1: ONE
@@ -102,6 +103,17 @@ export function getGeneratedExerciseVisualAid(familyId: string, params: unknown,
       return <StatisticalChartBoard spec={{ kind: "bar", data: { categories: p.categories, heights: p.heights }, xLabel: "Kategori", yLabel: "Antal" }} ariaLabel="Diagram" />;
     }
     return <StatisticalChartBoard spec={{ kind: "histogram", data: { boundaries: p.boundaries, frequencies: p.frequencies }, xLabel: "Interval" }} ariaLabel="Diagram" />;
+  }
+  if (familyId === "statistics-claim-evaluate.v1") {
+    const p = params as StatisticalClaimParams;
+    let running = 0;
+    const cumulativePercents = [0, ...p.frequenciesPercent.map((f) => (running += f))];
+    return (
+      <div className="flex flex-col gap-4">
+        <StatisticalChartBoard spec={{ kind: "histogram", data: { boundaries: p.boundaries, frequencies: p.frequenciesPercent }, xLabel: "Interval" }} ariaLabel="Histogram" />
+        <StatisticalChartBoard spec={{ kind: "sumkurve", data: { boundaries: p.boundaries, cumulativePercents }, xLabel: "Interval" }} ariaLabel="Sumkurve" />
+      </div>
+    );
   }
   return null;
 }

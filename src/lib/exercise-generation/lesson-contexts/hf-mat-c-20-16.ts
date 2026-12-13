@@ -2,11 +2,13 @@ import { lessonContextSchema, type ExerciseLessonContext } from "../types";
 
 /**
  * Lesson context record for HF-MAT-C-20-16 ("Undersøgelse af
- * statistiske påstande") — content-only, a capstone lesson combining
- * histogram-reading, sumkurve-reading and the median-vs-middelværdi
- * distinction (all already their own earlier families) into a single
- * "show your reasoning" exercise, rather than introducing any new
- * computation of its own.
+ * statistiske påstande"). Phase 2 §4 correction: this capstone lesson
+ * previously had no family of its own, only ever serving the
+ * neighboring sumkurve-interpolate family. `statistics-claim-evaluate.v1`
+ * closes that gap: one shared dataset rendered as both a histogram and a
+ * sumkurve, with a true/false claim (interval-frequency, cumulative-
+ * percent, or the manuscript's own mean-vs-median misconception) to
+ * evaluate against it.
  */
 const hfMatC2016Context: ExerciseLessonContext = {
   catalogueCode: "HF-MAT-C-20-16",
@@ -30,7 +32,7 @@ const hfMatC2016Context: ExerciseLessonContext = {
   prerequisiteConcepts: ["HF-MAT-C-20-08 (histogram)", "HF-MAT-C-20-15 (procentandel mellem to værdier)", "HF-MAT-C-19-10 (forskellen mellem median og middelværdi)"],
   excludedConcepts: [],
   expectedAbilities: ["vurdere en statistisk påstand ved at kombinere histogram- og sumkurve-aflæsninger, med en begrundet konklusion"],
-  compatibleFamilyIds: ["grouped-stats.sumkurve-interpolate.v1"],
+  compatibleFamilyIds: ["statistics-claim-evaluate.v1", "grouped-stats.sumkurve-interpolate.v1"],
 };
 
 lessonContextSchema.parse(hfMatC2016Context);

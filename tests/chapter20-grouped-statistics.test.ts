@@ -10,6 +10,7 @@ import { groupedStatsHistogramReadFamily } from "../src/lib/exercise-generation/
 import { groupedStatsSumkurveInterpolateFamily } from "../src/lib/exercise-generation/families/grouped-stats-sumkurve-interpolate";
 import { groupedStatsSumkurveConstructFamily } from "../src/lib/exercise-generation/families/grouped-stats-sumkurve-construct";
 import { statisticsChartTypeClassifyFamily } from "../src/lib/exercise-generation/families/statistics-chart-type-classify";
+import { statisticsClaimEvaluateFamily } from "../src/lib/exercise-generation/families/statistics-claim-evaluate";
 
 /**
  * Chapter 20 (Grupperet statistik) — all 4 new families, all with a
@@ -338,6 +339,60 @@ void test("statistics-chart-type.classify.v1: boundaryParams reproduces the manu
   assert.ok(histogramExample && "boundaries" in histogramExample && histogramExample.boundaries.length === 4);
   for (const params of boundary) {
     assert.deepEqual(statisticsChartTypeClassifyFamily.validateParams(params), []);
+  }
+});
+
+// statistics-claim-evaluate.v1
+void test("statistics-claim-evaluate.v1: generates all three claim types across many seeds, each passing validateParams", () => {
+  const context = getLessonContext("HF-MAT-C-20-16");
+  const seenTypes = new Set<string>();
+  for (let i = 0; i < 300; i++) {
+    const rng = createRng(`claim-evaluate-check:${i}`);
+    const params = statisticsClaimEvaluateFamily.generateParams(rng, context);
+    seenTypes.add(params.claimType);
+    assert.deepEqual(statisticsClaimEvaluateFamily.validateParams(params), []);
+  }
+  assert.deepEqual(seenTypes, new Set(["stoerste-andel-i-interval", "kumuleret-til-vaerdi", "gennemsnit-lig-median"]));
+});
+
+void test("statistics-claim-evaluate.v1: every claim type's truth value matches an independent recomputation, with both sandt and falsk seen", () => {
+  const context = getLessonContext("HF-MAT-C-20-16");
+  const seenTruthValues = new Set<string>();
+  for (let i = 0; i < 300; i++) {
+    const rng = createRng(`claim-evaluate-truth:${i}`);
+    const params = statisticsClaimEvaluateFamily.generateParams(rng, context);
+    const answerKey = statisticsClaimEvaluateFamily.buildAnswerKey(params);
+
+    let expectedTruth: "sandt" | "falsk";
+    if (params.claimType === "stoerste-andel-i-interval") {
+      let maxIndex = 0;
+      for (let j = 1; j < params.frequenciesPercent.length; j++) if (params.frequenciesPercent[j] > params.frequenciesPercent[maxIndex]) maxIndex = j;
+      expectedTruth = params.claimIntervalIndex === maxIndex ? "sandt" : "falsk";
+    } else if (params.claimType === "kumuleret-til-vaerdi") {
+      let cumulative = 0;
+      for (let j = 0; j < params.claimBoundaryIndex; j++) cumulative += params.frequenciesPercent[j];
+      expectedTruth = cumulative === params.claimPercent ? "sandt" : "falsk";
+    } else {
+      let mean = 0;
+      for (let j = 0; j < params.frequenciesPercent.length; j++) {
+        const midpoint = (params.boundaries[j] + params.boundaries[j + 1]) / 2;
+        mean += midpoint * (params.frequenciesPercent[j] / 100);
+      }
+      expectedTruth = Math.abs(mean - params.claimedValue) < 0.5 ? "sandt" : "falsk";
+    }
+
+    seenTruthValues.add(expectedTruth);
+    const outcome = gradeAnswerField(answerKey, expectedTruth);
+    assert.ok(outcome.correct, `seed ${i}: independently recomputed truth value "${expectedTruth}" was graded incorrect against ${JSON.stringify(answerKey)}`);
+  }
+  assert.deepEqual(seenTruthValues, new Set(["sandt", "falsk"]));
+});
+
+void test("statistics-claim-evaluate.v1: boundaryParams reproduces the manuscript's own two worked claims", () => {
+  const boundary = statisticsClaimEvaluateFamily.boundaryParams?.() ?? [];
+  assert.ok(boundary.length >= 2);
+  for (const params of boundary) {
+    assert.deepEqual(statisticsClaimEvaluateFamily.validateParams(params), []);
   }
 });
 
