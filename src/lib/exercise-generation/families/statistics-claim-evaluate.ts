@@ -46,6 +46,20 @@ function weightedMean(boundaries: number[], frequenciesPercent: number[]): numbe
   return mean;
 }
 
+/**
+ * The "gennemsnit-lig-median" claim's truth is defined as "the mean,
+ * ROUNDED to the nearest whole number, equals claimedValue" — the same
+ * rounding `claimedValue` itself was generated with (`Math.round`). A
+ * prior version compared with `Math.abs(mean - claimedValue) < 0.5`,
+ * which disagrees with `Math.round` at an exact .5 tie (`Math.round`
+ * rounds .5 up; `< 0.5` is false at the tie) — this single helper is now
+ * the one place that truth is computed, so generation and grading can
+ * never drift apart again.
+ */
+function meanRoundsTo(boundaries: number[], frequenciesPercent: number[], claimedValue: number): boolean {
+  return Math.round(weightedMean(boundaries, frequenciesPercent)) === claimedValue;
+}
+
 function interpolatedMedian(boundaries: number[], frequenciesPercent: number[]): number {
   let cumulative = 0;
   for (let i = 0; i < frequenciesPercent.length; i++) {
@@ -141,8 +155,7 @@ export const statisticsClaimEvaluateFamily: ExerciseFamilyDefinition<Statistical
       for (let j = 0; j < params.claimBoundaryIndex; j++) cumulative += params.frequenciesPercent[j];
       expected = cumulative === params.claimPercent ? "sandt" : "falsk";
     } else {
-      const mean = weightedMean(params.boundaries, params.frequenciesPercent);
-      expected = Math.abs(mean - params.claimedValue) < 0.5 ? "sandt" : "falsk";
+      expected = meanRoundsTo(params.boundaries, params.frequenciesPercent, params.claimedValue) ? "sandt" : "falsk";
     }
     const claimed = answerKey.accepted[0];
     if (claimed !== expected) {
@@ -161,7 +174,7 @@ export const statisticsClaimEvaluateFamily: ExerciseFamilyDefinition<Statistical
       const value = params.boundaries[params.claimBoundaryIndex];
       return `Histogrammet og sumkurven nedenfor viser samme datasæt. Påstand: "Præcis ${params.claimPercent}% af observationerne har en værdi på højst ${value}." Er påstanden sand eller falsk?`;
     }
-    return `Histogrammet og sumkurven nedenfor viser samme datasæt. Påstand: "Middelværdien (gennemsnittet) er præcis ${params.claimedValue}." Er påstanden sand eller falsk?`;
+    return `Histogrammet og sumkurven nedenfor viser samme datasæt. Påstand: "Middelværdien (gennemsnittet), afrundet til nærmeste hele tal, er ${params.claimedValue}." Er påstanden sand eller falsk?`;
   },
 
   buildAnswerKey(params): CategoricalField {
@@ -175,8 +188,7 @@ export const statisticsClaimEvaluateFamily: ExerciseFamilyDefinition<Statistical
       for (let j = 0; j < params.claimBoundaryIndex; j++) cumulative += params.frequenciesPercent[j];
       truth = cumulative === params.claimPercent ? "sandt" : "falsk";
     } else {
-      const mean = weightedMean(params.boundaries, params.frequenciesPercent);
-      truth = Math.abs(mean - params.claimedValue) < 0.5 ? "sandt" : "falsk";
+      truth = meanRoundsTo(params.boundaries, params.frequenciesPercent, params.claimedValue) ? "sandt" : "falsk";
     }
     return { kind: "categorical", accepted: [truth], caseInsensitive: true };
   },
@@ -199,13 +211,18 @@ export const statisticsClaimEvaluateFamily: ExerciseFamilyDefinition<Statistical
     const median = interpolatedMedian(params.boundaries, params.frequenciesPercent);
     const meanR = (Math.round(mean * 10) / 10).toString().replace(".", ",");
     const medianR = (Math.round(median * 10) / 10).toString().replace(".", ",");
-    return `Middelværdien beregnes ved at gange hvert intervals midtpunkt med dets andel og lægge sammen: middelværdi ≈ ${meanR}. Medianen (aflæst som 50%-fraktilen på sumkurven) er ≈ ${medianR} — de to mål er ikke det samme. Påstanden er ${Math.abs(mean - params.claimedValue) < 0.5 ? "derfor sand" : "derfor falsk"}.`;
+    const isTrue = meanRoundsTo(params.boundaries, params.frequenciesPercent, params.claimedValue);
+    const comparisonNote =
+      Math.round(mean) === Math.round(median)
+        ? "I dette tilfælde er det afrundede gennemsnit og den afrundede median faktisk ens — det kan ske, men de to mål beregnes forskelligt og er generelt ikke ens."
+        : "De to mål beregnes forskelligt (middelværdien vejer efter intervalmidtpunkter, medianen findes ved 50%-fraktilen) og giver her forskellige resultater.";
+    return `Middelværdien beregnes ved at gange hvert intervals midtpunkt med dets andel og lægge sammen: middelværdi ≈ ${meanR}, afrundet til ${Math.round(mean)}. Medianen (aflæst som 50%-fraktilen på sumkurven) er ≈ ${medianR}. ${comparisonNote} Påstanden er ${isTrue ? "derfor sand" : "derfor falsk"}.`;
   },
 
   buildHintsDa(params) {
     if (params.claimType === "stoerste-andel-i-interval") return ["Find den HØJESTE blok i histogrammet — det er den, der dækker den største andel."];
     if (params.claimType === "kumuleret-til-vaerdi") return ["Find værdien på den vandrette akse i sumkurven, og læs den kumulerede procent af på den lodrette akse ud for den."];
-    return ["Beregn middelværdien ved at bruge hvert intervals MIDTPUNKT, ganget med dets andel — medianens værdi er IKKE det samme som middelværdien."];
+    return ["Beregn middelværdien ved at bruge hvert intervals MIDTPUNKT, ganget med dets andel — antag ikke, at medianens værdi også gælder for middelværdien, de beregnes forskelligt."];
   },
 
   boundaryParams() {

@@ -378,7 +378,7 @@ void test("statistics-claim-evaluate.v1: every claim type's truth value matches 
         const midpoint = (params.boundaries[j] + params.boundaries[j + 1]) / 2;
         mean += midpoint * (params.frequenciesPercent[j] / 100);
       }
-      expectedTruth = Math.abs(mean - params.claimedValue) < 0.5 ? "sandt" : "falsk";
+      expectedTruth = Math.round(mean) === params.claimedValue ? "sandt" : "falsk";
     }
 
     seenTruthValues.add(expectedTruth);
@@ -386,6 +386,34 @@ void test("statistics-claim-evaluate.v1: every claim type's truth value matches 
     assert.ok(outcome.correct, `seed ${i}: independently recomputed truth value "${expectedTruth}" was graded incorrect against ${JSON.stringify(answerKey)}`);
   }
   assert.deepEqual(seenTruthValues, new Set(["sandt", "falsk"]));
+});
+
+void test("statistics-claim-evaluate.v1: regression — the mean claim's wording and grading agree (prior bug: 'præcis' wording with a loose tolerance)", () => {
+  // boundaries [0,10,20,30], frequencies [21,30,49] -> mean = 5*.21+15*.30+25*.49 = 17.8,
+  // which rounds to 18. The claim is worded as an explicit rounded estimate (not "præcis"),
+  // and the grading now uses the exact same Math.round the wording describes.
+  const params = { claimType: "gennemsnit-lig-median" as const, boundaries: [0, 10, 20, 30], frequenciesPercent: [21, 30, 49], claimedValue: 18 };
+  assert.deepEqual(statisticsClaimEvaluateFamily.validateParams(params), []);
+  const answerKey = statisticsClaimEvaluateFamily.buildAnswerKey(params);
+  assert.deepEqual(answerKey.accepted, ["sandt"]);
+  const check = statisticsClaimEvaluateFamily.referenceCheck!(params, answerKey);
+  assert.equal(check.ok, true);
+  const prompt = statisticsClaimEvaluateFamily.buildPromptDa(params);
+  assert.ok(!prompt.includes("præcis"), `prompt should not claim exactness for a rounded estimate: ${prompt}`);
+  assert.ok(prompt.includes("afrundet"), `prompt should explicitly say the claimed value is a rounded estimate: ${prompt}`);
+});
+
+void test("statistics-claim-evaluate.v1: explanation never unconditionally claims mean and median can't coincide", () => {
+  // boundaries [0,10,20,30,40], frequencies [20,30,30,20] is symmetric: mean = 20,
+  // and the 50%-cumulative point also lands exactly at boundary 20 -> median = 20 too.
+  const params = { claimType: "gennemsnit-lig-median" as const, boundaries: [0, 10, 20, 30, 40], frequenciesPercent: [20, 30, 30, 20], claimedValue: 20 };
+  assert.deepEqual(statisticsClaimEvaluateFamily.validateParams(params), []);
+  const explanation = statisticsClaimEvaluateFamily.buildExplanationDa(params);
+  assert.ok(!explanation.includes("ikke det samme") || explanation.includes("faktisk ens"), `explanation must not falsely claim mean/median differ when they actually coincide here: ${explanation}`);
+  const hints = statisticsClaimEvaluateFamily.buildHintsDa(params);
+  for (const hint of hints) {
+    assert.ok(!/ikke.*det samme som middelværdien|aldrig.*samme/i.test(hint), `hint should not absolutely rule out mean/median coinciding: ${hint}`);
+  }
 });
 
 void test("statistics-claim-evaluate.v1: boundaryParams reproduces the manuscript's own two worked claims", () => {

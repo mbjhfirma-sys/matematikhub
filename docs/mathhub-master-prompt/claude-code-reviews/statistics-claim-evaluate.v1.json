@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "familyId": "statistics-claim-evaluate.v1",
   "generatorVersion": "statistics-claim-evaluate-v1",
-  "contentHash": "c26a74d46ce54453fd0ee87ad4b818a0f4b40244743cd2a903d2ed16b9993709",
+  "contentHash": "e703e8c43e2a4e29c7f66d44d44b7cce4e2b24cb6b69ef95e23b33ef669d8f3d",
   "reviewPolicyVersion": "claude-code-review-v2",
   "reviewedLessonCodes": [
     "HF-MAT-C-20-16"
@@ -41,6 +41,12 @@
       "criterion": "generel pædagogisk værdi",
       "severity": "ok",
       "note": "For 'gennemsnit-lig-median'-påstanden er sand/falsk-fordelingen bevidst konstrueret (ikke en tilfældig biprodukt): den sande påstand bruger det reelle (afrundede) gennemsnit, den falske bruger bevidst medianens værdi i stedet — den præcise fejltype, manuskriptet selv navngiver. Verificeret over 300 seeds, at begge sandhedsværdier faktisk forekommer for alle tre påstandstyper, ikke kun teoretisk muligt."
+    },
+    {
+      "criterion": "dansk sprogkvalitet",
+      "severity": "blocking",
+      "status": "fixed_during_review",
+      "note": "Korrektionsrunde (2026-12-13, 'UNIFIED STUDENT LEARNING EXPERIENCE' direktivets §3): påstandsteksten brugte ordet 'præcis' for 'gennemsnit-lig-median', men gradering sammenlignede kun et afrundet skøn (fx boundaries=[0,10,20,30], frequenciesPercent=[21,30,49] giver et reelt gennemsnit på 17,8, men påstanden 'gennemsnittet er præcis 18' blev godkendt som sand) — en reel ordvalg-vs-semantik-uoverensstemmelse, ikke en regnefejl. Rettet: prompten siger nu eksplicit 'afrundet til nærmeste hele tal', og graderingen bruger samme Math.round-funktion som selve påstandsværdien blev genereret med (tidligere brugte graderingen en separat '< 0,5'-afstandstjek, som reelt var ækvivalent undtagen ved en eksakt halv-enhed-grænse, hvor den afveg fra Math.round). Desuden rettet: forklaringsteksten og hintet påstod tidligere ubetinget, at gennemsnit og median 'ikke er det samme' — det er forkert som en generel regel (de kan tilfældigvis falde sammen, fx ved et symmetrisk datasæt), så teksten er nu betinget af den konkrete instans' faktiske tal. Ny regressionstest i tests/chapter20-grouped-statistics.test.ts dækker begge rettelser. Den registrerede contentHash ovenfor er af den RETTEDE kode."
     }
   ],
   "mathVerificationSnapshot": {
@@ -55,5 +61,5 @@
   "knownLimitations": [
     "'gennemsnit-lig-median'-påstanden sammenligner kun det afrundede gennemsnit mod en enkelt påstået værdi — den beder ikke eleven om selv at udregne og indtaste gennemsnittet (det er intervalbaseret, ikke denne families eget svarfelt)."
   ],
-  "reviewedAt": "2026-12-13T11:14:34.000Z"
+  "reviewedAt": "2026-12-13T11:39:23.000Z"
 }
