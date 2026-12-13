@@ -1,0 +1,108 @@
+/**
+ * Shared statistical chart data model and geometry — the one source of
+ * truth both `StatisticalChartBoard` (the shared rendering component) and
+ * every family whose visual it serves draw from, instead of each chart
+ * type growing its own ad-hoc coordinate math. Pure data in, pure
+ * coordinates out — no JSXGraph/DOM dependency here (that lives in the
+ * rendering component, which this module is deliberately free of so it
+ * stays unit-testable without a browser).
+ */
+
+export type FiveNumberSummary = { min: number; q1: number; median: number; q3: number; max: number };
+export type HistogramIntervals = { boundaries: number[]; frequencies: number[] };
+export type CumulativeCurve = { boundaries: number[]; cumulativePercents: number[] };
+
+export type StatisticalChartSpec =
+  | { kind: "boxplot"; summary: FiveNumberSummary }
+  | { kind: "boxplot-compare"; summaries: [FiveNumberSummary, FiveNumberSummary]; labels: [string, string] }
+  | { kind: "histogram"; data: HistogramIntervals }
+  | { kind: "sumkurve"; data: CumulativeCurve };
+
+export type BoxplotGeometry = {
+  whiskerLeft: [number, number];
+  whiskerRight: [number, number];
+  box: [number, number];
+  median: number;
+};
+
+/** Maps a five-number summary to the coordinates a box-and-whisker glyph
+ * needs. Throws rather than silently drawing a nonsensical box — a family
+ * already validates ordering before generation, but this layer doesn't
+ * trust that silently (master prompt: "deliver a controlled error, never a
+ * knowingly invalid instance"). */
+export function boxplotGeometry(summary: FiveNumberSummary): BoxplotGeometry {
+  const { min, q1, median, q3, max } = summary;
+  if (!(min <= q1 && q1 <= median && median <= q3 && q3 <= max)) {
+    throw new Error(`boxplotGeometry: summary is not ordered min<=q1<=median<=q3<=max: ${JSON.stringify(summary)}`);
+  }
+  return {
+    whiskerLeft: [min, q1],
+    whiskerRight: [q3, max],
+    box: [q1, q3],
+    median,
+  };
+}
+
+export type HistogramBar = { x0: number; x1: number; density: number };
+
+/** One bar per interval, height as frequency DENSITY (frequency / width) —
+ * not raw frequency — so area stays proportional to frequency even when
+ * interval widths differ (the correct statistical convention; for
+ * equal-width intervals this is just frequency scaled by a constant, so
+ * relative bar shape is unchanged either way). */
+export function histogramBars(data: HistogramIntervals): HistogramBar[] {
+  const { boundaries, frequencies } = data;
+  return frequencies.map((freq, i) => {
+    const x0 = boundaries[i];
+    const x1 = boundaries[i + 1];
+    const width = x1 - x0;
+    return { x0, x1, density: freq / width };
+  });
+}
+
+/** Boundary/cumulative-percent pairs in input order. Throws if the curve
+ * isn't nondecreasing — a cumulative-frequency curve that dips is not a
+ * valid sumkurve, and silently plotting it would misrepresent the data. */
+export function cumulativeCurvePoints(data: CumulativeCurve): Array<[number, number]> {
+  const { boundaries, cumulativePercents } = data;
+  for (let i = 1; i < cumulativePercents.length; i++) {
+    if (cumulativePercents[i] < cumulativePercents[i - 1]) {
+      throw new Error(`cumulativeCurvePoints: cumulativePercents must be nondecreasing: ${JSON.stringify(cumulativePercents)}`);
+    }
+  }
+  return boundaries.map((b, i) => [b, cumulativePercents[i]]);
+}
+
+const MIN_SPAN = 1;
+
+function padSpan(min: number, max: number, marginFraction: number): [number, number] {
+  const span = max - min;
+  if (span <= 0) return [min - MIN_SPAN, max + MIN_SPAN];
+  const margin = Math.max(span * marginFraction, MIN_SPAN * 0.1);
+  return [min - margin, max + margin];
+}
+
+/** JSXGraph/`MathBoard`-ordered `[xMin, xMax, yMin, yMax]` view bounds for
+ * a chart spec, with enough margin that the chart never touches the
+ * board's edge and never collapses to a zero-width/height box on
+ * degenerate (all-equal, single-point) data. */
+export function chartViewBounds(spec: StatisticalChartSpec): [number, number, number, number] {
+  if (spec.kind === "boxplot" || spec.kind === "boxplot-compare") {
+    const summaries = spec.kind === "boxplot" ? [spec.summary] : spec.summaries;
+    const min = Math.min(...summaries.map((s) => s.min));
+    const max = Math.max(...summaries.map((s) => s.max));
+    const [xMin, xMax] = padSpan(min, max, 0.1);
+    return [xMin, xMax, -1, spec.kind === "boxplot-compare" ? 3 : 1];
+  }
+  if (spec.kind === "histogram") {
+    const { boundaries } = spec.data;
+    const bars = histogramBars(spec.data);
+    const maxDensity = Math.max(...bars.map((b) => b.density), 0);
+    const [xMin, xMax] = padSpan(boundaries[0], boundaries[boundaries.length - 1], 0.05);
+    return [xMin, xMax, 0, Math.max(maxDensity * 1.2, MIN_SPAN)];
+  }
+  // sumkurve
+  const { boundaries } = spec.data;
+  const [xMin, xMax] = padSpan(boundaries[0], boundaries[boundaries.length - 1], 0.05);
+  return [xMin, xMax, 0, 110];
+}
