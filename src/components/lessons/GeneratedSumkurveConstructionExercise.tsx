@@ -109,15 +109,17 @@ export function GeneratedSumkurveConstructionExercise({
       for (let i = 0; i < n - 1; i++) {
         board.create("segment", [points[i], points[i + 1]], { strokeColor: BRAND_COLOR, strokeWidth: 2 });
       }
-      // Depends on `instance?.id`, NOT `[]` — unlike
+      // Depends on `n`/`params`, NOT `[]` — unlike
       // `GeneratedPointPlacementExercise.tsx`'s fixed board, this one's
       // point COUNT varies with the generated instance (`n` intervals),
       // so the board must rebuild (`MathBoard`'s own documented
       // contract: "recreates itself whenever `draw` changes identity")
       // once the real instance — and therefore the real `n`/`startX` —
-      // is known, and again on every "prøv en ny opgave" follow-up.
+      // is known, and again on every "prøv en ny opgave" follow-up
+      // (`params` is a stable reference for the whole lifetime of one
+      // instance, so this doesn't rebuild on every nudge/drag).
     },
-    [instance?.id],
+    [n, params],
   );
 
   function nudge(dx: number, dy: number) {
