@@ -114,9 +114,14 @@ test.describe("StatisticalChartBoard — real-browser checks", () => {
     // which JSXGraph would also hide the label for if it rendered labels
     // through the SVG <text> layer — it renders them through its HTML
     // overlay layer instead, which `textContent()` still captures).
-    const boardText = (await board.textContent()) ?? "";
+    // `board.textContent()` concatenates every sibling text node with no
+    // separator (confirmed empirically — e.g. 5 adjacent axis-tick labels
+    // render as one glued string like "5101520250"), so neither substring
+    // nor whole-number-token matching against it is reliable. Query each
+    // boundary's own label element directly instead — same pattern as the
+    // boxplot landmarks above.
     for (const boundary of boundaries) {
-      expect(boardText).toContain(String(boundary));
+      await expect(board.getByText(String(boundary), { exact: true }).first()).toBeVisible();
     }
   });
 });

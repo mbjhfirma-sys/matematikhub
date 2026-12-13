@@ -105,11 +105,16 @@ export function StatisticalChartBoard({ spec, ariaLabel }: { spec: StatisticalCh
             { fillColor: BRAND_LIGHT, fillOpacity: 0.4, vertices: { visible: false }, borders: { strokeColor: BRAND_COLOR, strokeWidth: 1.5 } },
           );
         }
-        // Boundary ticks are GIVEN data (already stated in the lesson's
-        // prompt), not the derived answer — safe to label with the real
-        // number, unlike a bar's own height.
+        // Boundary ticks are GIVEN data (the chart's own axis ticks, not
+        // the derived answer) — safe to label with the real number,
+        // unlike a bar's own height. `visible: false` here would also
+        // hide the attached label (JSXGraph renders a point and its
+        // label as one `display:none` unit when the point itself is
+        // invisible — confirmed empirically via a real-browser check,
+        // not an assumption) — use a zero-opacity marker instead, so the
+        // point stays genuinely invisible while its label still renders.
         for (const boundary of spec.data.boundaries) {
-          board.create("point", [boundary, 0], { name: String(boundary), withLabel: true, fixed: true, size: 1, visible: false, label: LABEL_OPTIONS });
+          board.create("point", [boundary, 0], { name: String(boundary), withLabel: true, fixed: true, size: 1, strokeOpacity: 0, fillOpacity: 0, label: LABEL_OPTIONS });
         }
       } else {
         // sumkurve
