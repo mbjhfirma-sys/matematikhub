@@ -14,6 +14,7 @@ const FAMILIES = [
   { familyId: "statistics-boxplot.read-and-interpret.v1", generatorVersion: "statistics-boxplot-read-and-interpret-v1" },
   { familyId: "grouped-stats.histogram-read.v1", generatorVersion: "grouped-stats-histogram-read-v1" },
   { familyId: "statistics-boxplot.construct.v1", generatorVersion: "statistics-boxplot-construct-v1" },
+  { familyId: "grouped-stats.sumkurve-construct.v1", generatorVersion: "grouped-stats-sumkurve-construct-v1" },
 ];
 const approvalRowIds: string[] = [];
 
@@ -154,6 +155,42 @@ test.describe("StatisticalChartBoard — real-browser checks", () => {
     ] as const) {
       const rightButton = page.getByRole("button", { name: `Flyt ${label} til højre` });
       for (let i = 0; i < value; i++) await rightButton.click();
+    }
+    await page.getByRole("button", { name: "Tjek svar" }).click();
+    await expect(page.getByText("Rigtigt!")).toBeVisible({ timeout: 10000 });
+  });
+
+  test("HF-MAT-C-20-10 lets a student keyboard-nudge the sumkurve's breakpoints into place and grades the construction", async ({ page }) => {
+    const lessonCode = "HF-MAT-C-20-10";
+    await signUpTestUser(page, "stat-chart-sumconstruct-e2e");
+    const [lesson] = await db.select().from(lessons).where(eq(lessons.catalogueCode, lessonCode)).limit(1);
+    if (!lesson) throw new Error(`${lessonCode} not found`);
+    await page.goto(`/lessons/${lesson.id}/practice-dynamic`);
+
+    const board = page.locator('div[role="img"]').first();
+    await expect(board.locator("svg")).toBeVisible({ timeout: 10000 });
+
+    const [instance] = await db
+      .select()
+      .from(exerciseInstances)
+      .where(eq(exerciseInstances.lessonId, lesson.id))
+      .orderBy(desc(exerciseInstances.createdAt))
+      .limit(1);
+    const params = instance?.params as { boundaries: number[]; frequenciesPercent: number[] } | undefined;
+    if (!params) throw new Error(`no generated instance/params found for ${lessonCode}`);
+
+    let running = 0;
+    const cumulative = [0, ...params.frequenciesPercent.map((f) => (running += f))];
+
+    const rightButton = page.getByRole("button", { name: "Flyt punkt til højre" });
+    const upButton = page.getByRole("button", { name: "Flyt punkt op" });
+    const nextPointButton = page.getByRole("button", { name: "Næste punkt" });
+    for (let i = 0; i < params.boundaries.length; i++) {
+      // Every point starts at (boundaries[0], 0) — move right from there
+      // to the point's own target boundary, and up to its cumulative %.
+      for (let s = 0; s < params.boundaries[i] - params.boundaries[0]; s++) await rightButton.click();
+      for (let s = 0; s < cumulative[i]; s++) await upButton.click();
+      if (i < params.boundaries.length - 1) await nextPointButton.click();
     }
     await page.getByRole("button", { name: "Tjek svar" }).click();
     await expect(page.getByText("Rigtigt!")).toBeVisible({ timeout: 10000 });
