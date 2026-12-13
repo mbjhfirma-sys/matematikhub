@@ -6,6 +6,7 @@ import { drawAxes } from "@/components/math-board/graph-helpers";
 import {
   boxplotGeometry,
   histogramBars,
+  histogramHeightMode,
   cumulativeCurvePoints,
   chartViewBounds,
   type StatisticalChartSpec,
@@ -72,7 +73,17 @@ function drawBoxplotAt(board: JsxBoard, summary: FiveNumberSummary, yCenter: num
 export function StatisticalChartBoard({ spec, ariaLabel }: { spec: StatisticalChartSpec; ariaLabel: string }) {
   const draw = useCallback(
     (board: JsxBoard) => {
-      drawAxes(board);
+      if (spec.kind === "boxplot" || spec.kind === "boxplot-compare") {
+        // A boxplot's y-axis carries no statistical meaning (the
+        // manuscript's own point: "Boksens højde på papiret er ikke en
+        // statistisk størrelse") — only the x-axis gets a real label.
+        drawAxes(board, { xLabel: spec.xLabel });
+      } else if (spec.kind === "histogram") {
+        const mode = histogramHeightMode(spec.data);
+        drawAxes(board, { xLabel: spec.xLabel, yLabel: mode === "frequency" ? "Frekvens (%)" : "Frekvens/bredde" });
+      } else {
+        drawAxes(board, { xLabel: spec.xLabel, yLabel: "Kumuleret frekvens (%)" });
+      }
 
       if (spec.kind === "boxplot") {
         drawBoxplotAt(board, spec.summary, 0, "");
@@ -80,13 +91,15 @@ export function StatisticalChartBoard({ spec, ariaLabel }: { spec: StatisticalCh
         drawBoxplotAt(board, spec.summaries[0], 1.5, `${spec.labels[0]}: `);
         drawBoxplotAt(board, spec.summaries[1], 0, `${spec.labels[1]}: `);
       } else if (spec.kind === "histogram") {
+        const mode = histogramHeightMode(spec.data);
         for (const bar of histogramBars(spec.data)) {
+          const height = mode === "frequency" ? bar.frequency : bar.density;
           board.create(
             "polygon",
             [
               [bar.x0, 0],
-              [bar.x0, bar.density],
-              [bar.x1, bar.density],
+              [bar.x0, height],
+              [bar.x1, height],
               [bar.x1, 0],
             ],
             { fillColor: BRAND_LIGHT, fillOpacity: 0.4, vertices: { visible: false }, borders: { strokeColor: BRAND_COLOR, strokeWidth: 1.5 } },
