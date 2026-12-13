@@ -16,6 +16,7 @@ const FAMILIES = [
   { familyId: "statistics-boxplot.construct.v1", generatorVersion: "statistics-boxplot-construct-v1" },
   { familyId: "grouped-stats.sumkurve-construct.v1", generatorVersion: "grouped-stats-sumkurve-construct-v1" },
   { familyId: "statistics-bar-chart.read.v1", generatorVersion: "statistics-bar-chart-read-v1" },
+  { familyId: "statistics-chart-type.classify.v1", generatorVersion: "statistics-chart-type-classify-v1" },
 ];
 const approvalRowIds: string[] = [];
 
@@ -228,6 +229,34 @@ test.describe("StatisticalChartBoard — real-browser checks", () => {
     const answerKey = instance?.answerKey as { expected: number } | undefined;
     if (!answerKey) throw new Error(`no generated instance/answerKey found for ${lessonCode}`);
     await page.getByPlaceholder("Dit svar").fill(String(answerKey.expected));
+    await page.getByRole("button", { name: "Tjek svar" }).click();
+    await expect(page.getByText("Rigtigt!")).toBeVisible({ timeout: 10000 });
+  });
+
+  test("HF-MAT-C-20-09 renders a real bar or histogram chart and grades the correct chart-type classification", async ({ page }) => {
+    const lessonCode = "HF-MAT-C-20-09";
+    await signUpTestUser(page, "stat-chart-classify-e2e");
+    const [lesson] = await db.select().from(lessons).where(eq(lessons.catalogueCode, lessonCode)).limit(1);
+    if (!lesson) throw new Error(`${lessonCode} not found`);
+    await page.goto(`/lessons/${lesson.id}/practice-dynamic`);
+
+    const promptLocator = page.locator("main p.font-medium").first();
+    await expect(promptLocator).toBeVisible({ timeout: 15000 });
+
+    const board = page.locator('div[role="img"]').first();
+    await expect(board.locator("svg")).toBeVisible({ timeout: 10000 });
+
+    const [instance] = await db
+      .select()
+      .from(exerciseInstances)
+      .where(eq(exerciseInstances.lessonId, lesson.id))
+      .orderBy(desc(exerciseInstances.createdAt))
+      .limit(1);
+    const params = instance?.params as { chartKind: "bar" | "histogram" } | undefined;
+    if (!params) throw new Error(`no generated instance/params found for ${lessonCode}`);
+
+    const answer = params.chartKind === "bar" ? "søjlediagram" : "histogram";
+    await page.getByPlaceholder("Dit svar").fill(answer);
     await page.getByRole("button", { name: "Tjek svar" }).click();
     await expect(page.getByText("Rigtigt!")).toBeVisible({ timeout: 10000 });
   });

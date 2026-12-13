@@ -163,6 +163,7 @@ import { groupedStatsIntervalTableFamily } from "./grouped-stats-interval-table"
 import { groupedStatsHistogramReadFamily } from "./grouped-stats-histogram-read";
 import { groupedStatsSumkurveInterpolateFamily } from "./grouped-stats-sumkurve-interpolate";
 import { groupedStatsSumkurveConstructFamily } from "./grouped-stats-sumkurve-construct";
+import { statisticsChartTypeClassifyFamily } from "./statistics-chart-type-classify";
 import { combinatoricsCountingPrinciplesFamily } from "./combinatorics-counting-principles";
 import { combinatoricsFactorialFamily } from "./combinatorics-factorial";
 import { combinatoricsPermutationVsCombinationFamily } from "./combinatorics-permutation-vs-combination";
@@ -373,6 +374,7 @@ const ALL_FAMILIES: ExerciseFamilyDefinition<any, any>[] = [
   groupedStatsHistogramReadFamily,
   groupedStatsSumkurveInterpolateFamily,
   groupedStatsSumkurveConstructFamily,
+  statisticsChartTypeClassifyFamily,
   combinatoricsCountingPrinciplesFamily,
   combinatoricsFactorialFamily,
   combinatoricsPermutationVsCombinationFamily,

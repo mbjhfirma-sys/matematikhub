@@ -2,10 +2,12 @@ import { lessonContextSchema, type ExerciseLessonContext } from "../types";
 
 /**
  * Lesson context record for HF-MAT-C-20-09 ("Forskellen mellem
- * histogram og søjlediagram") — content-only, a conceptual distinction
- * (discrete bar chart for ugrupperede values vs. a histogram's
- * sammenhængende blocks for grupperede intervals), not itself a new
- * computation.
+ * histogram og søjlediagram"). Phase 2 §4 correction: this lesson was
+ * previously content-only because no family actually tested the
+ * classification skill — it only ever served the neighboring
+ * histogram-read family. `statistics-chart-type.classify.v1` closes
+ * that gap: a real rendered chart (bar or histogram, chosen at random),
+ * and the student names which of the two it is.
  */
 const hfMatC2009Context: ExerciseLessonContext = {
   catalogueCode: "HF-MAT-C-20-09",
@@ -26,7 +28,7 @@ const hfMatC2009Context: ExerciseLessonContext = {
   prerequisiteConcepts: ["HF-MAT-C-19-06 (søjlediagram)", "HF-MAT-C-20-08 (histogram)"],
   excludedConcepts: [],
   expectedAbilities: ["forklare forskellen mellem et søjlediagram og et histogram, og vælge den rigtige diagramtype til en given datatype"],
-  compatibleFamilyIds: ["grouped-stats.histogram-read.v1"],
+  compatibleFamilyIds: ["statistics-chart-type.classify.v1", "grouped-stats.histogram-read.v1"],
 };
 
 lessonContextSchema.parse(hfMatC2009Context);

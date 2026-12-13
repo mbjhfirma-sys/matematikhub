@@ -9,6 +9,7 @@ import { groupedStatsIntervalTableFamily } from "../src/lib/exercise-generation/
 import { groupedStatsHistogramReadFamily } from "../src/lib/exercise-generation/families/grouped-stats-histogram-read";
 import { groupedStatsSumkurveInterpolateFamily } from "../src/lib/exercise-generation/families/grouped-stats-sumkurve-interpolate";
 import { groupedStatsSumkurveConstructFamily } from "../src/lib/exercise-generation/families/grouped-stats-sumkurve-construct";
+import { statisticsChartTypeClassifyFamily } from "../src/lib/exercise-generation/families/statistics-chart-type-classify";
 
 /**
  * Chapter 20 (Grupperet statistik) — all 4 new families, all with a
@@ -300,6 +301,43 @@ void test("grouped-stats.sumkurve-construct.v1: boundaryParams all pass validate
   assert.ok(boundary.length >= 1);
   for (const params of boundary) {
     assert.deepEqual(groupedStatsSumkurveConstructFamily.validateParams(params), []);
+  }
+});
+
+// statistics-chart-type.classify.v1
+void test("statistics-chart-type.classify.v1: generates both chart kinds across many seeds, each passing validateParams", () => {
+  const context = getLessonContext("HF-MAT-C-20-09");
+  const seenKinds = new Set<string>();
+  for (let i = 0; i < 100; i++) {
+    const rng = createRng(`chart-type-classify-check:${i}`);
+    const params = statisticsChartTypeClassifyFamily.generateParams(rng, context);
+    seenKinds.add(params.chartKind);
+    assert.deepEqual(statisticsChartTypeClassifyFamily.validateParams(params), []);
+  }
+  assert.deepEqual(seenKinds, new Set(["bar", "histogram"]));
+});
+
+void test("statistics-chart-type.classify.v1: the answer key always names the chart's own real kind", () => {
+  for (let i = 0; i < 100; i++) {
+    const rng = createRng(`chart-type-classify-answer:${i}`);
+    const context = getLessonContext("HF-MAT-C-20-09");
+    const params = statisticsChartTypeClassifyFamily.generateParams(rng, context);
+    const answerKey = statisticsChartTypeClassifyFamily.buildAnswerKey(params);
+    const expected = params.chartKind === "bar" ? "søjlediagram" : "histogram";
+    const outcome = gradeAnswerField(answerKey, expected);
+    assert.ok(outcome.correct, `seed ${i}: expected "${expected}" to grade correct against ${JSON.stringify(answerKey)}`);
+  }
+});
+
+void test("statistics-chart-type.classify.v1: boundaryParams reproduces the manuscript's own two worked examples", () => {
+  const boundary = statisticsChartTypeClassifyFamily.boundaryParams?.() ?? [];
+  assert.ok(boundary.length >= 2);
+  const barExample = boundary.find((p) => p.chartKind === "bar");
+  const histogramExample = boundary.find((p) => p.chartKind === "histogram");
+  assert.ok(barExample && "categories" in barExample && barExample.categories.length === 4);
+  assert.ok(histogramExample && "boundaries" in histogramExample && histogramExample.boundaries.length === 4);
+  for (const params of boundary) {
+    assert.deepEqual(statisticsChartTypeClassifyFamily.validateParams(params), []);
   }
 });
 

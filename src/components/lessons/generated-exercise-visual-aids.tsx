@@ -11,6 +11,7 @@ import type { BoxplotCompareParams } from "@/lib/exercise-generation/families/st
 import type { HistogramReadParams } from "@/lib/exercise-generation/families/grouped-stats-histogram-read";
 import type { SumkurveInterpolateParams } from "@/lib/exercise-generation/families/grouped-stats-sumkurve-interpolate";
 import type { BarChartReadParams } from "@/lib/exercise-generation/families/statistics-bar-chart-read";
+import type { ChartTypeClassifyParams } from "@/lib/exercise-generation/families/statistics-chart-type-classify";
 
 /**
  * Engineering-efficiency-and-architecture-correction directive §1: ONE
@@ -94,6 +95,13 @@ export function getGeneratedExerciseVisualAid(familyId: string, params: unknown,
   if (familyId === "statistics-bar-chart.read.v1") {
     const p = params as BarChartReadParams;
     return <StatisticalChartBoard spec={{ kind: "bar", data: { categories: p.categories, heights: p.heights }, xLabel: "Antal cykler", yLabel: "Antal husstande" }} ariaLabel="Søjlediagram" />;
+  }
+  if (familyId === "statistics-chart-type.classify.v1") {
+    const p = params as ChartTypeClassifyParams;
+    if (p.chartKind === "bar") {
+      return <StatisticalChartBoard spec={{ kind: "bar", data: { categories: p.categories, heights: p.heights }, xLabel: "Kategori", yLabel: "Antal" }} ariaLabel="Diagram" />;
+    }
+    return <StatisticalChartBoard spec={{ kind: "histogram", data: { boundaries: p.boundaries, frequencies: p.frequencies }, xLabel: "Interval" }} ariaLabel="Diagram" />;
   }
   return null;
 }
