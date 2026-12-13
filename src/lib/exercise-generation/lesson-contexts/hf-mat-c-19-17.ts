@@ -5,11 +5,11 @@ import { lessonContextSchema, type ExerciseLessonContext } from "../types";
  * content-only, a conceptual/anatomy lesson (what each part of a box
  * plot represents) rather than a new computation — the underlying
  * five-number summary is already HF-MAT-C-19-13's own skill, and
- * reading/computing from one is HF-MAT-C-19-19's. No bar/box-plot
- * rendering widget exists yet (see HF-MAT-C-19-06's own note on this
- * gap) — this lesson's worked example and reasoning check present the
- * five values as text, the same approach `statistics-boxplot.read-and-
- * interpret.v1` already uses for the two lessons that DO get a family.
+ * reading/computing from one is HF-MAT-C-19-19's. A real boxplot-
+ * rendering widget exists (Phase 1/2A's `StatisticalChartBoard`, already
+ * serving `statistics-boxplot.read-and-interpret.v1` below) — no new
+ * family is needed here, since this lesson's own skill is explaining the
+ * anatomy, not reading or constructing one.
  */
 const hfMatC1917Context: ExerciseLessonContext = {
   catalogueCode: "HF-MAT-C-19-17",
