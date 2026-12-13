@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-12T23:30:03.984Z",
+  "generatedAt": "2026-12-13T11:20:00.933Z",
   "notCoveredByThisReport": [
     "Danish text/notation quality (requires human or Claude-Code-review reading of the actual prompts/explanations)",
     "Whether the real interactive visual is genuinely pedagogically appropriate, not just present (requires an actual browser check)",
@@ -140,7 +140,7 @@
       ],
       "hasWorkedExample": true,
       "hasReasoningCheck": true,
-      "studentCompletionCount": 1
+      "studentCompletionCount": 2
     },
     {
       "catalogueCode": "HF-MAT-C-01-07",
@@ -163,7 +163,7 @@
       ],
       "hasWorkedExample": true,
       "hasReasoningCheck": true,
-      "studentCompletionCount": 1
+      "studentCompletionCount": 2
     },
     {
       "catalogueCode": "HF-MAT-C-02-01",
@@ -347,7 +347,7 @@
       ],
       "hasWorkedExample": true,
       "hasReasoningCheck": true,
-      "studentCompletionCount": 0
+      "studentCompletionCount": 2
     },
     {
       "catalogueCode": "HF-MAT-C-03-02",
@@ -370,7 +370,7 @@
       ],
       "hasWorkedExample": true,
       "hasReasoningCheck": true,
-      "studentCompletionCount": 0
+      "studentCompletionCount": 1
     },
     {
       "catalogueCode": "HF-MAT-C-03-03",
@@ -2230,7 +2230,7 @@
       ],
       "hasWorkedExample": true,
       "hasReasoningCheck": true,
-      "studentCompletionCount": 0
+      "studentCompletionCount": 2
     },
     {
       "catalogueCode": "HF-MAT-C-11-02",
@@ -2252,7 +2252,7 @@
       ],
       "hasWorkedExample": true,
       "hasReasoningCheck": true,
-      "studentCompletionCount": 0
+      "studentCompletionCount": 1
     },
     {
       "catalogueCode": "HF-MAT-C-11-03",
@@ -2274,7 +2274,7 @@
       ],
       "hasWorkedExample": true,
       "hasReasoningCheck": true,
-      "studentCompletionCount": 0
+      "studentCompletionCount": 1
     },
     {
       "catalogueCode": "HF-MAT-C-11-04",
@@ -4499,11 +4499,12 @@
       "underemne": "Søjlediagram",
       "hasLessonContext": true,
       "compatibleFamilyIds": [
+        "statistics-bar-chart.read.v1",
         "statistics-basics.frequency-table.v1"
       ],
-      "approvedFamilyId": null,
+      "approvedFamilyId": "statistics-bar-chart.read.v1",
       "hasMisconceptionHook": false,
-      "hasDynamicWidgetWired": false,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "knowledge_check",
@@ -4764,11 +4765,12 @@
       "underemne": "Tegning af boksplot",
       "hasLessonContext": true,
       "compatibleFamilyIds": [
+        "statistics-boxplot.construct.v1",
         "statistics-quartiles.quartile-set.v1"
       ],
-      "approvedFamilyId": null,
+      "approvedFamilyId": "statistics-boxplot.construct.v1",
       "hasMisconceptionHook": false,
-      "hasDynamicWidgetWired": false,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "knowledge_check",
@@ -4788,7 +4790,7 @@
       "compatibleFamilyIds": [
         "statistics-boxplot.read-and-interpret.v1"
       ],
-      "approvedFamilyId": "statistics-boxplot.read-and-interpret.v1",
+      "approvedFamilyId": null,
       "hasMisconceptionHook": false,
       "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
@@ -4810,7 +4812,7 @@
       "compatibleFamilyIds": [
         "statistics-boxplot.compare-two.v1"
       ],
-      "approvedFamilyId": "statistics-boxplot.compare-two.v1",
+      "approvedFamilyId": null,
       "hasMisconceptionHook": false,
       "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
@@ -5008,7 +5010,7 @@
       "compatibleFamilyIds": [
         "grouped-stats.histogram-read.v1"
       ],
-      "approvedFamilyId": "grouped-stats.histogram-read.v1",
+      "approvedFamilyId": null,
       "hasMisconceptionHook": false,
       "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
@@ -5028,11 +5030,12 @@
       "underemne": "Forskellen mellem histogram og søjlediagram",
       "hasLessonContext": true,
       "compatibleFamilyIds": [
+        "statistics-chart-type.classify.v1",
         "grouped-stats.histogram-read.v1"
       ],
-      "approvedFamilyId": null,
+      "approvedFamilyId": "statistics-chart-type.classify.v1",
       "hasMisconceptionHook": false,
-      "hasDynamicWidgetWired": false,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "knowledge_check",
@@ -5050,11 +5053,12 @@
       "underemne": "Hvad er en sumkurve?",
       "hasLessonContext": true,
       "compatibleFamilyIds": [
+        "grouped-stats.sumkurve-construct.v1",
         "grouped-stats.sumkurve-interpolate.v1"
       ],
-      "approvedFamilyId": null,
+      "approvedFamilyId": "grouped-stats.sumkurve-construct.v1",
       "hasMisconceptionHook": false,
-      "hasDynamicWidgetWired": false,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "knowledge_check",
@@ -5182,11 +5186,12 @@
       "underemne": "Undersøgelse af statistiske påstande",
       "hasLessonContext": true,
       "compatibleFamilyIds": [
+        "statistics-claim-evaluate.v1",
         "grouped-stats.sumkurve-interpolate.v1"
       ],
-      "approvedFamilyId": null,
+      "approvedFamilyId": "statistics-claim-evaluate.v1",
       "hasMisconceptionHook": false,
-      "hasDynamicWidgetWired": false,
+      "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
         "knowledge_check",

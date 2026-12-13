@@ -152,11 +152,19 @@ HF-MAT-C-19-18/20-10 (position/plot the actual chart — `OrderedListField` alre
 shape), and a per-lesson check of whether HF-MAT-C-19-06/19-17/20-01/20-09/20-16 each have a genuine
 gradable skill the shared chart could now carry.
 
-**Next, in order**: (1) the statistical-visualization follow-up above (construction families +
-per-lesson investigation); (2) a product/human decision on the now-TWO deferred content-pair
-situations (HF-MAT-C-01-01, and the 7-family trig/CAS batch) — all blocked on the same
-`completionPercent` chapter-wide-denominator question. Math B/A content stays explicitly out of
-scope until those manuscripts exist.
+**Shared statistical visualization capability, Phase 2 (2026-12-13)**: closed Phase 1's own deferred
+list in full — genuine construction widgets for HF-MAT-C-19-18/20-10 (Plan B), a new "bar" chart
+kind plus 3 new families closing HF-MAT-C-19-06/20-09/20-16's real gaps, and the other 3 lessons
+confirmed to need no new family (Plan C). All 5 new families approved in production via the free
+`apply-claude-code-reviews.ts` path. Coverage: 250/287 approved family, 249/287 functionally ready
+(was 248/287, 247/287). Full detail in the ledger's matching "Phase 2" entry.
+
+**Next, in order**: (1) a product/human decision on the now-TWO deferred content-pair situations
+(HF-MAT-C-01-01, and the 7-family trig/CAS batch) — both blocked on the same `completionPercent`
+chapter-wide-denominator question; (2) the directive's own next named priorities (safe additive
+publication for the 8 remaining structural curriculum gaps; confirmed audit corrections; unified
+student learning experience/chapter-player integration) — none started yet. Math B/A content stays
+explicitly out of scope until those manuscripts exist.
 
 Everything below "## What this is" is the **2026-12-06** snapshot (chapters 01–13 only) and has
 not been updated for chapters 14–24 — read `docs/mathhub-master-prompt/MATHHUB_IMPLEMENTATION_LEDGER.md`'s

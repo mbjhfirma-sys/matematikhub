@@ -7055,3 +7055,102 @@ both, no new answer-kind needed; and the per-lesson investigation of whether HF-
 20-01, 20-09, 20-16 each have a genuine gradable reading skill the shared chart could now carry, or
 should stay honest content-only (HF-MAT-C-19-21's digital-tool-literacy objective explicitly should
 stay content-only regardless — a chart component alone doesn't satisfy it).
+
+## Shared statistical visualization capability, Phase 2 (2026-12-13) — genuine construction widgets
+## (Plan B, §3) and the remaining 6-lesson investigation closed with 3 new families (Plan C, §4)
+
+Phase 1's own deferred list (directly above) named exactly what this entry closes. Phase 2A (its
+correction note is already recorded inline inside the Phase 1 entry above — not duplicated here)
+fixed the boundary-tick label visibility bug found by real DOM inspection. This entry covers Plans
+B and C together, closed in the same session, per a standing ruling (below) to defer all
+ledger/coverage-report/`SESSION_HANDOVER.md` updates until the whole Phase 2 directive closed.
+
+**Plan B (§3) — genuine construction, not just reading, for the 2 lessons Phase 1 explicitly
+deferred.** `statistics-boxplot.construct.v1` (HF-MAT-C-19-18) and `grouped-stats.sumkurve-
+construct.v1` (HF-MAT-C-20-10): the student drags/keyboard-nudges real points on the shared
+`MathBoard`/JSXGraph board into place, graded server-side as an `OrderedListField` of the exact
+coordinates — no new answer-kind needed, same mechanism `unit-circle.point-coordinates.v1` already
+established. New widget components `GeneratedBoxplotConstructionExercise.tsx` (5 points: min/Q1/
+median/Q3/max) and `GeneratedSumkurveConstructionExercise.tsx` (n+1 free points for the cumulative
+curve). New mechanism added to `drawDraggablePoint` (`graph-helpers.ts`): an optional `lockY`
+coordinate implemented as a JSXGraph function-coordinate (`[x, () => lockY]`), which keeps a point
+on a single axis without a post-hoc snap-back — the function-coordinate point's `.X()` does NOT
+reliably reflect a prior `.moveTo()` on the next read, so both widgets' nudge handlers use React
+state, never the point object, as the position source of truth. A real bug this caused (all 5
+boxplot nudges landing at the same x regardless of click count) was found and fixed before the e2e
+test, by code review of the nudge handler, not by the test catching it first.
+
+**Plan C (§4) — the remaining 6-lesson investigation.** New `StatisticalChartSpec` "bar" kind
+(`src/lib/math/statistical-chart-data.ts`, `discreteBars`) plus a `StatisticalChartBoard.tsx`
+rendering branch: narrow bars WITH gaps between them, the exact visual distinction from a
+histogram's touching blocks that HF-MAT-C-20-09's own lesson is about. Three new families close
+the 3 lessons that genuinely had no gradable widget of their own yet:
+- `statistics-bar-chart.read.v1` (HF-MAT-C-19-06): reads hyppighed/typetal/andel off a real
+  rendered bar chart (antal cykler i husstande), 4 question templates.
+- `statistics-chart-type.classify.v1` (HF-MAT-C-20-09): renders a real bar chart OR histogram at
+  random (both already-existing chart kinds, no new widget) and the student names which it is —
+  tests reading the x-axis, not recalling a definition.
+- `statistics-claim-evaluate.v1` (HF-MAT-C-20-16): the first family to render a histogram AND a
+  sumkurve together over ONE shared dataset, evaluating a true/false claim of one of 3 kinds
+  (largest interval share; cumulative percent to a value; the manuscript's own named mean-vs-
+  median misconception, computed via real interval-midpoint weighted mean, independently of the
+  median).
+
+The other 3 lessons Phase 1 named were each confirmed to genuinely need no new family, not merely
+assumed: HF-MAT-C-19-17 only had a stale doc comment (it claimed "no bar/box-plot rendering widget
+exists yet", written before Phase 1/2A closed that gap) — fixed as a documentation-only edit, since
+its own skill (boxplot anatomy) is correctly served by the existing read-and-interpret family's now-
+real chart. HF-MAT-C-19-21 (digital-tool/spreadsheet literacy) and HF-MAT-C-20-01 (conceptual
+intro to grouping) are correctly content-only — a chart widget alone doesn't satisfy either
+objective, same ruling Phase 1 already made for HF-MAT-C-19-21.
+
+One real bug found and fixed during Plan C, not anticipated by the design: `statistics-bar-chart-
+read.ts`'s `buildExplanationDa` leaked a raw JS decimal point ("51.5%") instead of a Danish decimal
+comma for its andel-mindst/andel-hoejst templates — caught by the full `npm test` run's own
+`math-verification.test.ts` tripwire (it discovers every currently-registered family dynamically,
+not a fixed snapshot), fixed with the same `.toFixed(1).replace(".", ",")` convention every other
+family already uses, before this entry's own commit.
+
+All 5 new families (2 from Plan B, 3 from Plan C) were approved in production the same way: a hand-
+written Claude Code review report matching `claudeCodeReviewReportSchema`
+(`docs/mathhub-master-prompt/claude-code-reviews/{familyId}.json`, each with a real
+`computeFamilyContentHash` and a real `verifyFamilyMathematics` snapshot), applied via
+`tools/curriculum-pipeline/apply-claude-code-reviews.ts --confirm-db=<exact production hostname>`
+— never `tools/curriculum-pipeline/auto-approve-families.ts`, which its own doc comment says
+spends real Anthropic API credits per family, directly conflicting with this repo's standing "no
+paid AI API calls for routine content generation, debugging, or review" rule. Confirmed via
+`getFamilyApprovalStatus` that all 5 are `"approved"` in production.
+
+New tests: `tests/chapter19-statistics.test.ts` (+8: 5 for `statistics-boxplot.construct.v1`, 3 for
+`statistics-bar-chart.read.v1`), `tests/chapter20-grouped-statistics.test.ts` (+10: 4 for
+`grouped-stats.sumkurve-construct.v1`, 3 for `statistics-chart-type.classify.v1`, 3 for
+`statistics-claim-evaluate.v1`), `tests/statistical-chart-data.test.ts` (+6 for `discreteBars`/the
+"bar" `chartViewBounds` branch). New/extended e2e coverage in `e2e/statistical-chart-board.spec.ts`:
+8 tests total now (boxplot/histogram read from Phase 1, both construction widgets' keyboard-nudge
+flow, the bar-chart-read render+grade check, the chart-type-classify render+grade check, the
+claim-evaluate dual-chart render+grade check, and a shared phone-width overflow check for the 2
+construction widgets).
+
+**Coverage**: `curriculum-coverage-report.json` regenerated — 250/287 approved family (was 248/287),
+249/287 functionally ready (was 247/287), 287/287 context (unchanged). Chapter 19: 15/21 approved
+family, 17/21 functionally ready. Chapter 20: 14/16 approved family, 14/16 functionally ready.
+
+Verified: `npx tsc --noEmit` clean, `npm run lint` clean (same pre-existing, unrelated `.tmp/`
+scratch-file issues as every prior entry), full `npm test` green (1163/1163), clean `npm run build`,
+one full `npm run test:e2e:isolated` run for this entire Plan B+C effort (99/99 passed, including
+the previously-flaky `demonstrate-mode-integration.spec.ts` HF-MAT-C-05-06 test, which passed
+cleanly this run — reported by name per this repo's own reporting discipline, not silently dropped).
+
+**Rulings made this session, not pre-decided by the plan**: skipped writing a third full plan
+document for Plan C (lower novelty than Plan B — reusing established dispatch/widget patterns, no
+new interactive component needed); retagged both Plan B construction families as
+`pedagogicalPurpose: ["mathematical_construction"]` (exact precedent: `function-graph-construct.ts`)
+rather than bumping `tests/pedagogical-purpose.test.ts`'s hardcoded `concept_introduction` count;
+used the free `apply-claude-code-reviews.ts` path throughout, never the paid `auto-approve-
+families.ts`; deferred this ledger entry, the coverage-report regeneration and the
+`SESSION_HANDOVER.md` update until Plans A+B+C all closed together, rather than once per plan.
+
+**Deferred minor** (carried over unchanged from Phase 1, not reattempted this session): no e2e
+render coverage yet for the `boxplot-compare` or `sumkurve` (read-only interpolate) chart kinds
+specifically — geometry-level unit tests only. Left for whichever follow-up plan next touches those
+lessons.
