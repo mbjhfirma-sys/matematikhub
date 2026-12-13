@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "familyId": "statistics-chart-type.classify.v1",
+  "generatorVersion": "statistics-chart-type-classify-v1",
+  "contentHash": "f9f4949cad6a705501430d034cb65bf5ec323f6837e605ebb38c69be48d73fb1",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": [
+    "HF-MAT-C-20-09"
+  ],
+  "reviewedDifficultyLevels": [
+    "foundational",
+    "standard",
+    "challenge"
+  ],
+  "reviewer": {
+    "kind": "claude_code_session",
+    "model": "claude-sonnet-5"
+  },
+  "findings": [
+    {
+      "criterion": "manuskript-sammenhæng",
+      "severity": "ok",
+      "note": "boundaryParams reproducerer manuskriptets to eksempler ordret: søjlediagrammet over antal kæledyr (0-3, højder 3,5,4,2) og histogrammet over transporttid (intervaller 0/10/20/30, frekvenser 20/50/30%). Lektionen havde tidligere ingen egen familie og blev kun betjent af den tilstødende histogram-read familie; dette lukker gabet uden at genopfinde nogen eksisterende rendering."
+    },
+    {
+      "criterion": "notation",
+      "severity": "ok",
+      "note": "Svaret er en CategoricalField ('søjlediagram' eller 'histogram'), case-insensitive — ingen numerisk afrunding involveret, så ingen decimal-notation-risiko."
+    },
+    {
+      "criterion": "dansk sprogkvalitet",
+      "severity": "ok",
+      "note": "Prompt, forklaring og hints er klart dansk og genbruger lektionens egne nøglebegreber ('mellemrum', 'sammenhængende intervaller')."
+    },
+    {
+      "criterion": "hint-kvalitet",
+      "severity": "ok",
+      "note": "To hints peger mod den rigtige diagnosticeringsstrategi (kig på den vandrette akse; søjler har mellemrum, histogrammer har ikke) uden at afsløre selve svaret for den konkrete instans."
+    },
+    {
+      "criterion": "generel pædagogisk værdi",
+      "severity": "ok",
+      "note": "Genererer begge diagramtyper med lige stor sandsynlighed (verificeret over 100+ seeds), så eleven reelt øver begge retninger af skelnen, ikke kun genkender én fast type."
+    }
+  ],
+  "mathVerificationSnapshot": {
+    "passed": true,
+    "samplesChecked": 83,
+    "hasIndependentReferenceCheck": true,
+    "boundaryCasesChecked": 2,
+    "mathVerificationStatus": "verified"
+  },
+  "verdict": "approve",
+  "summary": "Ren familie uden fund, der krævede rettelse. Genbruger begge eksisterende StatisticalChartBoard-kinds ('bar' og 'histogram') uden ny widget.",
+  "knownLimitations": [
+    "Kun to faste scenarienavne (antal cykler-stil kategorier; rejsetid-stil intervaller) — selve klassifikationslogikken, ikke scenariets overflade, er det, der varieres."
+  ],
+  "reviewedAt": "2026-12-13T11:14:34.000Z"
+}

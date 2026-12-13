@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "familyId": "statistics-bar-chart.read.v1",
+  "generatorVersion": "statistics-bar-chart-read-v1",
+  "contentHash": "4a95bb7e1a7a645767e6f047bb98e2ba9c0b4d9c4f0932d258a842fb0860c54a",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": [
+    "HF-MAT-C-19-06"
+  ],
+  "reviewedDifficultyLevels": [
+    "foundational",
+    "standard",
+    "challenge"
+  ],
+  "reviewer": {
+    "kind": "claude_code_session",
+    "model": "claude-sonnet-5"
+  },
+  "findings": [
+    {
+      "criterion": "manuskript-sammenhæng",
+      "severity": "ok",
+      "note": "boundaryParams reproducerer manuskriptets eget eksempel (kategorier 0-3 cykler, højder 4,8,6,2): hyppighed ved 1 cykel, andel med mindst 2 (40%) og højst 1 (60%), og typetallet (1 cykel). Lektionens egen manglende-widget-begrundelse er nu lukket af StatisticalChartBoard's 'bar'-kind; opgaven bruger udelukkende det rigtige diagram som datakilde, aldrig teksten."
+    },
+    {
+      "criterion": "notation",
+      "severity": "ok",
+      "note": "Hyppighed og typetal er heltal (decimalPlaces=0, absoluteTolerance=0). Andel-spørgsmål er afrundet til 1 decimal med en tolerance på 0,15 procentpoint, som matcher den øvrige kodebases konvention for afrundede procent-svar."
+    },
+    {
+      "criterion": "dansk sprogkvalitet",
+      "severity": "ok",
+      "note": "Prompt, forklaring og hints er klart dansk. En reel fejl blev fundet og rettet under verifikation: forklaringsteksten for andel-spørgsmål brugte oprindeligt et rå JS-decimalpunktum (fx '51.5%') i stedet for dansk decimalkomma — fanget af den automatiske tekstkvalitetstjek (verifyFamilyMathematics) og rettet til .toFixed(1).replace('.', ',') før denne rapport blev skrevet."
+    },
+    {
+      "criterion": "hint-kvalitet",
+      "severity": "ok",
+      "note": "Hvert af de tre spørgsmålstyper (hyppighed, typetal, andel) har sit eget målrettede hint uden at afsløre selve tallet."
+    },
+    {
+      "criterion": "generel pædagogisk værdi",
+      "severity": "ok",
+      "note": "Fire skabeloner (læs-hyppighed, find-typetal, andel-mindst, andel-højst) dækker lektionens fulde læringsmål. find-typetal's generator sikrer en entydig maksimal søjle, så typetal-spørgsmålet aldrig er tvetydigt."
+    }
+  ],
+  "mathVerificationSnapshot": {
+    "passed": true,
+    "samplesChecked": 85,
+    "hasIndependentReferenceCheck": true,
+    "boundaryCasesChecked": 4,
+    "mathVerificationStatus": "verified"
+  },
+  "verdict": "approve",
+  "summary": "Første diagrammatiske familie for denne lektion siden den lukkede manglende-widget-begrundelse. Én reel tekstkvalitetsfejl (decimalpunktum) blev fundet og rettet under udvikling, før denne rapport; mathVerificationSnapshot ovenfor er beregnet efter rettelsen.",
+  "knownLimitations": [
+    "Scenariet (antal cykler i husstande) er fast — kun de fire højder og spørgsmålstypen varierer mellem instanser."
+  ],
+  "reviewedAt": "2026-12-13T11:14:34.000Z"
+}

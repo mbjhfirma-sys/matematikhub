@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "familyId": "statistics-claim-evaluate.v1",
+  "generatorVersion": "statistics-claim-evaluate-v1",
+  "contentHash": "c26a74d46ce54453fd0ee87ad4b818a0f4b40244743cd2a903d2ed16b9993709",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": [
+    "HF-MAT-C-20-16"
+  ],
+  "reviewedDifficultyLevels": [
+    "foundational",
+    "standard",
+    "challenge"
+  ],
+  "reviewer": {
+    "kind": "claude_code_session",
+    "model": "claude-sonnet-5"
+  },
+  "findings": [
+    {
+      "criterion": "manuskript-sammenhæng",
+      "severity": "ok",
+      "note": "boundaryParams reproducerer manuskriptets to eksempler: 'den største andel ligger i [10;20[' (sand) og den navngivne misforståelse 'gennemsnittet er præcis 20, fordi medianen er 20' (falsk — det reelle gennemsnit via intervalmidtpunkter er 21). Lektionen havde tidligere ingen egen familie og blev kun betjent af sumkurve-interpolate; dette lukker gabet som den eneste familie, der kombinerer histogram OG sumkurve over ét fælles datasæt."
+    },
+    {
+      "criterion": "notation",
+      "severity": "ok",
+      "note": "Svaret er en CategoricalField ('sandt'/'falsk'). Forklaringsteksten bruger dansk decimalkomma for de beregnede gennemsnit/median-tal (.toString().replace('.', ','), samme mønster som andre familier, fx number-sets-classify.v1)."
+    },
+    {
+      "criterion": "dansk sprogkvalitet",
+      "severity": "ok",
+      "note": "Prompt, forklaring og hints er klart dansk og adskiller konsekvent 'middelværdi' fra 'median' i selve ordvalget, i tråd med lektionens eget hovedformål."
+    },
+    {
+      "criterion": "hint-kvalitet",
+      "severity": "ok",
+      "note": "Hver af de tre påstandstyper har sit eget hint, der peger på den rigtige aflæsnings-/beregningsstrategi (højeste blok; aflæs sumkurven; brug intervalmidtpunkter, IKKE medianen) uden at afsløre selve sandhedsværdien."
+    },
+    {
+      "criterion": "generel pædagogisk værdi",
+      "severity": "ok",
+      "note": "For 'gennemsnit-lig-median'-påstanden er sand/falsk-fordelingen bevidst konstrueret (ikke en tilfældig biprodukt): den sande påstand bruger det reelle (afrundede) gennemsnit, den falske bruger bevidst medianens værdi i stedet — den præcise fejltype, manuskriptet selv navngiver. Verificeret over 300 seeds, at begge sandhedsværdier faktisk forekommer for alle tre påstandstyper, ikke kun teoretisk muligt."
+    }
+  ],
+  "mathVerificationSnapshot": {
+    "passed": true,
+    "samplesChecked": 83,
+    "hasIndependentReferenceCheck": true,
+    "boundaryCasesChecked": 2,
+    "mathVerificationStatus": "verified"
+  },
+  "verdict": "approve",
+  "summary": "Ren familie uden fund, der krævede rettelse. Eneste familie, der renderer to diagrammer (histogram + sumkurve) for samme instans — verificeret i en real browser, at begge faktisk vises.",
+  "knownLimitations": [
+    "'gennemsnit-lig-median'-påstanden sammenligner kun det afrundede gennemsnit mod en enkelt påstået værdi — den beder ikke eleven om selv at udregne og indtaste gennemsnittet (det er intervalbaseret, ikke denne families eget svarfelt)."
+  ],
+  "reviewedAt": "2026-12-13T11:14:34.000Z"
+}
