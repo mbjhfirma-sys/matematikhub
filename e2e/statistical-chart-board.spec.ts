@@ -1,8 +1,8 @@
 import { test, expect } from "@playwright/test";
-import { eq } from "drizzle-orm";
+import { eq, desc } from "drizzle-orm";
 import { db } from "../src/lib/db";
 import { lessons } from "../src/lib/db/schema";
-import { exerciseFamilyApprovals } from "../src/lib/db/schema/exercise-generation";
+import { exerciseFamilyApprovals, exerciseInstances } from "../src/lib/db/schema/exercise-generation";
 import { getFamilyApprovalStatus } from "../src/lib/exercise-generation/family-approval";
 import { signUpTestUser } from "./helpers";
 
@@ -74,11 +74,19 @@ test.describe("StatisticalChartBoard — real-browser checks", () => {
     for (const label of ["Min", "Q1", "Median", "Q3", "Max"]) {
       await expect(board.getByText(label, { exact: true })).toHaveCount(1);
     }
+
+    // Phase 2 §1: the chart is now the ONLY source of the five summary
+    // values — the prompt must not spell them out as text any more.
+    const promptText = (await promptLocator.textContent()) ?? "";
+    expect(promptText).not.toMatch(/min\s*=/i);
   });
 
   test("HF-MAT-C-20-08 renders a real histogram chart with its interval-boundary numbers visible", async ({ page }) => {
+    const lessonCode = "HF-MAT-C-20-08";
     await signUpTestUser(page, "stat-chart-hist-e2e");
-    await page.goto(await lessonUrl("HF-MAT-C-20-08", "practice-dynamic"));
+    const [lesson] = await db.select().from(lessons).where(eq(lessons.catalogueCode, lessonCode)).limit(1);
+    if (!lesson) throw new Error(`${lessonCode} not found`);
+    await page.goto(`/lessons/${lesson.id}/practice-dynamic`);
 
     const promptLocator = page.locator("main p.font-medium").first();
     await expect(promptLocator).toBeVisible({ timeout: 15000 });
@@ -86,14 +94,29 @@ test.describe("StatisticalChartBoard — real-browser checks", () => {
     const board = page.locator('div[role="img"]').first();
     await expect(board.locator("svg")).toBeVisible({ timeout: 10000 });
 
-    // The boundary numbers are given data (stated in the prompt already),
-    // safe and intended to label on the chart — confirms the boundary-tick
-    // points' own labels actually render (not hidden along with a
-    // `visible: false` point, which JSXGraph would also hide the label for).
+    // Read the real generated instance's own boundaries back from the
+    // database — the prompt no longer reliably contains them (Phase 2 §1
+    // trimmed the "hoejeste-interval" template's own number-free wording),
+    // so this is the only stable ground truth for what the chart should
+    // show, regardless of which of the family's two templates was drawn.
+    const [instance] = await db
+      .select()
+      .from(exerciseInstances)
+      .where(eq(exerciseInstances.lessonId, lesson.id))
+      .orderBy(desc(exerciseInstances.createdAt))
+      .limit(1);
+    const boundaries = (instance?.params as { boundaries: number[] } | undefined)?.boundaries;
+    if (!boundaries || boundaries.length === 0) throw new Error(`no generated instance/boundaries found for ${lessonCode}`);
+
+    // Boundary numbers are given data (the chart's own axis ticks, not
+    // the derived answer) — confirms the boundary-tick points' own labels
+    // actually render (not hidden along with a `visible: false` point,
+    // which JSXGraph would also hide the label for if it rendered labels
+    // through the SVG <text> layer — it renders them through its HTML
+    // overlay layer instead, which `textContent()` still captures).
     const boardText = (await board.textContent()) ?? "";
-    const prompt = (await promptLocator.textContent()) ?? "";
-    const firstBoundary = prompt.match(/-?\d+(?:,\d+)?/)?.[0];
-    if (!firstBoundary) throw new Error(`could not find a number in prompt: ${prompt}`);
-    expect(boardText).toContain(firstBoundary);
+    for (const boundary of boundaries) {
+      expect(boardText).toContain(String(boundary));
+    }
   });
 });
