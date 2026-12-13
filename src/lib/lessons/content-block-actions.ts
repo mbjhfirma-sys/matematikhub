@@ -12,6 +12,7 @@ import { explainStat, validateStatisticsAnswer } from "@/lib/validation/statisti
 import { explainProbabilityStat, validateProbabilityAnswer } from "@/lib/validation/probability-task";
 import { recordPractiseResult } from "@/lib/evidence/recompute";
 import { gradeAnswerField } from "@/lib/curriculum-pipeline/answer-kinds";
+import { resolveCompletionWrite } from "@/lib/lessons/completion-write";
 
 // Most lessons have no associated skill yet (skills.lessonId is 1:1, and
 // only a handful of lessons have a row at all) — this bridges a lesson's
@@ -20,21 +21,6 @@ import { gradeAnswerField } from "@/lib/curriculum-pipeline/answer-kinds";
 async function getSkillIdForLesson(lessonId: string): Promise<string | null> {
   const [skill] = await db.select({ id: skills.id }).from(skills).where(eq(skills.lessonId, lessonId)).limit(1);
   return skill?.id ?? null;
-}
-
-type CompletionCounts = { correctCount: number | null; totalCount: number | null };
-
-// Learning-integrity corrective pass: an ungraded write (correctCount ===
-// null — markStepRead's own case) must never erase a previously GRADED
-// completion's score. Today's UI never calls markStepRead on a graded
-// block id (every call site gates on blockType first), but that's a
-// client-side convention, not a server-side guarantee — this function is
-// the actual enforcement, independent of which call site reaches it. A
-// graded write (correctCount !== null) always applies, including a retry
-// that produces a different score than before.
-export function resolveCompletionWrite(existing: CompletionCounts | null, incoming: CompletionCounts): CompletionCounts {
-  if (incoming.correctCount === null && existing?.correctCount != null) return existing;
-  return incoming;
 }
 
 async function upsertCompletion(userId: string, blockId: string, correctCount: number | null, totalCount: number | null) {

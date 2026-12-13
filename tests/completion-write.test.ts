@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { resolveCompletionWrite } from "../src/lib/lessons/content-block-actions";
+import { resolveCompletionWrite } from "../src/lib/lessons/completion-write";
 
 /**
  * Learning-integrity corrective pass ("UNIFIED STUDENT LEARNING
