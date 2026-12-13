@@ -21,8 +21,9 @@ import { VideoOrPlaceholder } from "@/components/lessons/VideoOrPlaceholder";
 import { KnowledgeCheckStep, QuizSetStep } from "@/components/lessons/GradedBlockSteps";
 import { MathText } from "@/components/lessons/MathText";
 import { InteractiveExerciseStep } from "@/components/lessons/InteractiveExercises";
-import { DYNAMIC_LESSON_WIDGETS } from "@/components/lessons/dynamic-lesson-widgets";
+import { DYNAMIC_LESSON_WIDGETS, isModeAwareWidget } from "@/components/lessons/dynamic-lesson-widgets";
 import { TEACHING_MODE_WIDGETS } from "@/components/teaching/teaching-mode-widgets";
+import { PracticeSession } from "@/components/lessons/PracticeSession";
 import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 
@@ -59,9 +60,11 @@ const SYNTHETIC_BLOCK_TYPES = new Set(["generated_practice", "teaching_explore"]
 export function LessonStepPath({
   blocks,
   initialCompletedIds,
+  lessonId,
 }: {
   blocks: ClientLessonContentBlock[];
   initialCompletedIds: string[];
+  lessonId: string;
 }) {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [completed, setCompleted] = useState<Set<string>>(new Set(initialCompletedIds));
@@ -130,7 +133,7 @@ export function LessonStepPath({
       </div>
 
       <Card className="flex flex-col gap-4">
-        <StepBody key={current.id} block={current} onGraded={handleGraded} />
+        <StepBody key={current.id} block={current} onGraded={handleGraded} lessonId={lessonId} />
       </Card>
 
       <div className="flex items-center justify-between">
@@ -160,7 +163,15 @@ export function LessonStepPath({
 
 // Exported so ChapterPlayer can render a step's real content inline on the
 // chapter page instead of only linking out to this page.
-export function StepBody({ block, onGraded }: { block: ClientLessonContentBlock; onGraded: () => void }) {
+export function StepBody({
+  block,
+  onGraded,
+  lessonId,
+}: {
+  block: ClientLessonContentBlock;
+  onGraded: () => void;
+  lessonId: string;
+}) {
   const { content } = block;
 
   switch (content.type) {
@@ -253,7 +264,14 @@ export function StepBody({ block, onGraded }: { block: ClientLessonContentBlock;
               gemmes, og almindelige elever ser ikke dette trin.
             </p>
           )}
-          <Widget catalogueCode={content.catalogueCode} onGraded={onGraded} preview={content.preview ? { familyId: content.familyId, seed: content.preview.seed } : undefined} />
+          <PracticeSession
+            Widget={Widget}
+            catalogueCode={content.catalogueCode}
+            onGraded={onGraded}
+            preview={content.preview ? { familyId: content.familyId, seed: content.preview.seed } : undefined}
+            lessonId={lessonId}
+            showDemonstrateLink={!content.preview && isModeAwareWidget(content.catalogueCode)}
+          />
         </div>
       );
     }

@@ -301,6 +301,20 @@ export function ChapterPlayer({
       <div className="flex flex-col gap-4">
         {selectedAfsnit && selectedStep ? (
           <>
+            {/* Learning-experience directive §4/§7 ("understanding
+                objectives" as part of the student journey; "clear learning
+                objectives"): objectiveDa is real, already-authored lesson
+                data (chapters.ts's AfsnitRow), just never surfaced to the
+                student before this — no new content was written for it. */}
+            <div>
+              <h2 className="font-display text-base font-semibold text-neutral-900 dark:text-white">
+                {selectedAfsnit.titleDa}
+              </h2>
+              {selectedAfsnit.objectiveDa && (
+                <p className="mt-0.5 text-sm text-neutral-500 dark:text-neutral-400">{selectedAfsnit.objectiveDa}</p>
+              )}
+            </div>
+
             <div className="flex gap-1 rounded-lg bg-neutral-100 p-1 dark:bg-neutral-900" style={{ width: "fit-content" }}>
               {(["content", "notes", "resources"] as const).map((tab) => (
                 <button
@@ -321,7 +335,7 @@ export function ChapterPlayer({
             {stageTab === "content" && (
               <>
                 <Card>
-                  <StepBody key={selectedStep.id} block={selectedStep} onGraded={handleStepGraded} />
+                  <StepBody key={selectedStep.id} block={selectedStep} onGraded={handleStepGraded} lessonId={selectedLessonId} />
                 </Card>
 
                 <div className="flex items-center justify-between">

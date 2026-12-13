@@ -70,7 +70,7 @@ export default async function ExplorePage({
       </div>
 
       {allBlocks.length > 0 ? (
-        <LessonStepPath blocks={allBlocks} initialCompletedIds={[...completedBlockIds]} />
+        <LessonStepPath blocks={allBlocks} initialCompletedIds={[...completedBlockIds]} lessonId={lesson.id} />
       ) : (
         <>
           {lesson.explanationDa && (
