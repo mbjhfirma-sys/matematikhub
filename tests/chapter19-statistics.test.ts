@@ -12,6 +12,7 @@ import { statisticsQuartilesOutlierClassificationFamily } from "../src/lib/exerc
 import { statisticsBoxplotReadAndInterpretFamily } from "../src/lib/exercise-generation/families/statistics-boxplot-read-and-interpret";
 import { statisticsBoxplotCompareTwoFamily } from "../src/lib/exercise-generation/families/statistics-boxplot-compare-two";
 import { statisticsBoxplotConstructFamily } from "../src/lib/exercise-generation/families/statistics-boxplot-construct";
+import { statisticsBarChartReadFamily } from "../src/lib/exercise-generation/families/statistics-bar-chart-read";
 
 /**
  * Chapter 19 (Ugrupperet statistik) — all 7 new families. Same
@@ -307,6 +308,52 @@ void test("statistics-boxplot.construct.v1: boundaryParams all pass validatePara
   for (const params of boundary) {
     assert.deepEqual(statisticsBoxplotConstructFamily.validateParams(params), []);
   }
+});
+
+void test("statistics-bar-chart.read.v1: every template matches an independently recomputed value", () => {
+  const context = getLessonContext("HF-MAT-C-19-06");
+  for (let i = 0; i < 100; i++) {
+    const rng = createRng(`bar-chart-read-check:${i}`);
+    const params = statisticsBarChartReadFamily.generateParams(rng, context);
+    const answerKey = statisticsBarChartReadFamily.buildAnswerKey(params);
+    const total = params.heights.reduce((a, b) => a + b, 0);
+    let expected: number;
+    if (params.askFor === "laes-hyppighed") {
+      expected = params.heights[params.categories.indexOf(params.targetCategory!)];
+    } else if (params.askFor === "find-typetal") {
+      const maxHeight = Math.max(...params.heights);
+      expected = params.categories[params.heights.indexOf(maxHeight)];
+    } else if (params.askFor === "andel-mindst") {
+      const sum = params.categories.reduce((s, c, idx) => (c >= params.thresholdCategory! ? s + params.heights[idx] : s), 0);
+      expected = Math.round((sum / total) * 1000) / 10;
+    } else {
+      const sum = params.categories.reduce((s, c, idx) => (c <= params.thresholdCategory! ? s + params.heights[idx] : s), 0);
+      expected = Math.round((sum / total) * 1000) / 10;
+    }
+    const outcome = gradeAnswerField(answerKey, expected);
+    assert.ok(outcome.correct, `seed ${i} (${params.askFor}): independent value ${expected} was graded incorrect`);
+  }
+});
+
+void test("statistics-bar-chart.read.v1: find-typetal never generates a tied maximum height", () => {
+  const context = getLessonContext("HF-MAT-C-19-06");
+  for (let i = 0; i < 200; i++) {
+    const rng = createRng(`bar-chart-tie-check:${i}`);
+    const params = statisticsBarChartReadFamily.generateParams(rng, context);
+    if (params.askFor !== "find-typetal") continue;
+    const maxHeight = Math.max(...params.heights);
+    assert.equal(params.heights.filter((h) => h === maxHeight).length, 1, `seed ${i}: tied maximum height ${JSON.stringify(params.heights)}`);
+  }
+});
+
+void test("statistics-bar-chart.read.v1: boundaryParams matches the manuscript's own worked example", () => {
+  const boundary = statisticsBarChartReadFamily.boundaryParams?.() ?? [];
+  assert.ok(boundary.length >= 2);
+  for (const params of boundary) {
+    assert.deepEqual(statisticsBarChartReadFamily.validateParams(params), []);
+  }
+  const manuscriptLike = boundary.find((p) => p.categories.length === 4 && p.heights.includes(8));
+  assert.ok(manuscriptLike, "expected a boundary instance matching the manuscript's 4/8/6/2 example");
 });
 
 void test("all four mixed-AnswerField statistics families: boundaryParams all pass validateParams", () => {

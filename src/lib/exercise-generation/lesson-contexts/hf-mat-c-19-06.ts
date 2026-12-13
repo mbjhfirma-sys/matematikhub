@@ -1,16 +1,18 @@
 import { lessonContextSchema, type ExerciseLessonContext } from "../types";
 
 /**
- * Lesson context record for HF-MAT-C-19-06 ("Søjlediagram") — content-
- * only. The platform has no bar-chart rendering widget (a genuine,
- * noted gap — see `MATHHUB_IMPLEMENTATION_LEDGER.md`'s chapter-19
- * entry): the manuscript's own skill is reading bar HEIGHTS off a
- * rendered figure, which cannot be faithfully exercised as a text-only
- * prompt the way the box-plot lessons' five-number summaries can.
- * Instead, its worked example and reasoning check present the SAME
- * manuscript data as an explicit table, which is the underlying
- * hyppighed/frekvens skill already covered computationally by
- * `statistics-basics.frequency-table.v1` (HF-MAT-C-19-03/19-04).
+ * Lesson context record for HF-MAT-C-19-06 ("Søjlediagram").
+ *
+ * Correction (Phase 2 §4): the comment this replaced said the platform
+ * had no bar-chart rendering widget, so the reading skill couldn't be
+ * faithfully exercised. `StatisticalChartBoard`'s new `"bar"` kind
+ * closes that gap — `statistics-bar-chart.read.v1` now renders a real
+ * discrete bar chart (gaps between bars, unlike a histogram's touching
+ * blocks) as the prompt's ONLY source of the five values, matching
+ * every other Phase 2 chart family's "the chart is the data" rule.
+ * `statistics-basics.frequency-table.v1` stays listed too — it remains
+ * a genuinely compatible prerequisite skill, just no longer the only
+ * option.
  */
 const hfMatC1906Context: ExerciseLessonContext = {
   catalogueCode: "HF-MAT-C-19-06",
@@ -31,7 +33,7 @@ const hfMatC1906Context: ExerciseLessonContext = {
   prerequisiteConcepts: ["HF-MAT-C-19-03 (hyppighed)", "HF-MAT-C-19-04 (frekvens)"],
   excludedConcepts: [],
   expectedAbilities: ["aflæse et søjlediagrams akser og søjlehøjder korrekt, og bruge aflæsningerne til hyppigheds- og frekvensberegninger"],
-  compatibleFamilyIds: ["statistics-basics.frequency-table.v1"],
+  compatibleFamilyIds: ["statistics-bar-chart.read.v1", "statistics-basics.frequency-table.v1"],
 };
 
 lessonContextSchema.parse(hfMatC1906Context);

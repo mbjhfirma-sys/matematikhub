@@ -15,6 +15,7 @@ const FAMILIES = [
   { familyId: "grouped-stats.histogram-read.v1", generatorVersion: "grouped-stats-histogram-read-v1" },
   { familyId: "statistics-boxplot.construct.v1", generatorVersion: "statistics-boxplot-construct-v1" },
   { familyId: "grouped-stats.sumkurve-construct.v1", generatorVersion: "grouped-stats-sumkurve-construct-v1" },
+  { familyId: "statistics-bar-chart.read.v1", generatorVersion: "statistics-bar-chart-read-v1" },
 ];
 const approvalRowIds: string[] = [];
 
@@ -192,6 +193,41 @@ test.describe("StatisticalChartBoard — real-browser checks", () => {
       for (let s = 0; s < cumulative[i]; s++) await upButton.click();
       if (i < params.boundaries.length - 1) await nextPointButton.click();
     }
+    await page.getByRole("button", { name: "Tjek svar" }).click();
+    await expect(page.getByText("Rigtigt!")).toBeVisible({ timeout: 10000 });
+  });
+
+  test("HF-MAT-C-19-06 renders a real discrete bar chart with category tick labels and grades a correct typed answer", async ({ page }) => {
+    const lessonCode = "HF-MAT-C-19-06";
+    await signUpTestUser(page, "stat-chart-bar-e2e");
+    const [lesson] = await db.select().from(lessons).where(eq(lessons.catalogueCode, lessonCode)).limit(1);
+    if (!lesson) throw new Error(`${lessonCode} not found`);
+    await page.goto(`/lessons/${lesson.id}/practice-dynamic`);
+
+    const promptLocator = page.locator("main p.font-medium").first();
+    await expect(promptLocator).toBeVisible({ timeout: 15000 });
+
+    const board = page.locator('div[role="img"]').first();
+    await expect(board.locator("svg")).toBeVisible({ timeout: 10000 });
+
+    const [instance] = await db
+      .select()
+      .from(exerciseInstances)
+      .where(eq(exerciseInstances.lessonId, lesson.id))
+      .orderBy(desc(exerciseInstances.createdAt))
+      .limit(1);
+    const params = instance?.params as { categories: number[] } | undefined;
+    if (!params) throw new Error(`no generated instance/params found for ${lessonCode}`);
+
+    // Category ticks (0,1,2,3) are given data, not the derived answer —
+    // confirms the bar chart's own axis actually rendered real labels.
+    for (const category of params.categories) {
+      await expect(board.getByText(String(category), { exact: true }).first()).toBeVisible();
+    }
+
+    const answerKey = instance?.answerKey as { expected: number } | undefined;
+    if (!answerKey) throw new Error(`no generated instance/answerKey found for ${lessonCode}`);
+    await page.getByPlaceholder("Dit svar").fill(String(answerKey.expected));
     await page.getByRole("button", { name: "Tjek svar" }).click();
     await expect(page.getByText("Rigtigt!")).toBeVisible({ timeout: 10000 });
   });

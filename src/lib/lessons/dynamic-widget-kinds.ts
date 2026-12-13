@@ -226,6 +226,7 @@ export const DYNAMIC_WIDGET_KIND_BY_LESSON: Record<string, DynamicWidgetKind> = 
   "HF-MAT-C-19-03": "numeric",
   "HF-MAT-C-19-04": "numeric",
   "HF-MAT-C-19-05": "numeric",
+  "HF-MAT-C-19-06": "numeric",
   "HF-MAT-C-19-07": "numeric",
   "HF-MAT-C-19-08": "numeric",
   "HF-MAT-C-19-09": "numeric",

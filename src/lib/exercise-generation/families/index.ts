@@ -157,6 +157,7 @@ import { statisticsQuartilesOutlierClassificationFamily } from "./statistics-qua
 import { statisticsBoxplotReadAndInterpretFamily } from "./statistics-boxplot-read-and-interpret";
 import { statisticsBoxplotCompareTwoFamily } from "./statistics-boxplot-compare-two";
 import { statisticsBoxplotConstructFamily } from "./statistics-boxplot-construct";
+import { statisticsBarChartReadFamily } from "./statistics-bar-chart-read";
 import { groupedStatsIntervalBasicsFamily } from "./grouped-stats-interval-basics";
 import { groupedStatsIntervalTableFamily } from "./grouped-stats-interval-table";
 import { groupedStatsHistogramReadFamily } from "./grouped-stats-histogram-read";
@@ -366,6 +367,7 @@ const ALL_FAMILIES: ExerciseFamilyDefinition<any, any>[] = [
   statisticsBoxplotReadAndInterpretFamily,
   statisticsBoxplotCompareTwoFamily,
   statisticsBoxplotConstructFamily,
+  statisticsBarChartReadFamily,
   groupedStatsIntervalBasicsFamily,
   groupedStatsIntervalTableFamily,
   groupedStatsHistogramReadFamily,

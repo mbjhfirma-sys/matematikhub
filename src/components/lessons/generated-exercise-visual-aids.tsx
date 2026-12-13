@@ -10,6 +10,7 @@ import type { BoxplotReadParams } from "@/lib/exercise-generation/families/stati
 import type { BoxplotCompareParams } from "@/lib/exercise-generation/families/statistics-boxplot-compare-two";
 import type { HistogramReadParams } from "@/lib/exercise-generation/families/grouped-stats-histogram-read";
 import type { SumkurveInterpolateParams } from "@/lib/exercise-generation/families/grouped-stats-sumkurve-interpolate";
+import type { BarChartReadParams } from "@/lib/exercise-generation/families/statistics-bar-chart-read";
 
 /**
  * Engineering-efficiency-and-architecture-correction directive §1: ONE
@@ -89,6 +90,10 @@ export function getGeneratedExerciseVisualAid(familyId: string, params: unknown,
   if (familyId === "grouped-stats.sumkurve-interpolate.v1") {
     const p = params as SumkurveInterpolateParams;
     return <StatisticalChartBoard spec={{ kind: "sumkurve", data: { boundaries: p.boundaries, cumulativePercents: p.cumulativePercents }, xLabel: "Rejsetid (minutter)" }} ariaLabel="Sumkurve" />;
+  }
+  if (familyId === "statistics-bar-chart.read.v1") {
+    const p = params as BarChartReadParams;
+    return <StatisticalChartBoard spec={{ kind: "bar", data: { categories: p.categories, heights: p.heights }, xLabel: "Antal cykler", yLabel: "Antal husstande" }} ariaLabel="Søjlediagram" />;
   }
   return null;
 }
