@@ -7154,3 +7154,136 @@ families.ts`; deferred this ledger entry, the coverage-report regeneration and t
 render coverage yet for the `boxplot-compare` or `sumkurve` (read-only interpolate) chart kinds
 specifically — geometry-level unit tests only. Left for whichever follow-up plan next touches those
 lessons.
+
+## UNIFIED STUDENT LEARNING EXPERIENCE directive — corrective pass (§3) + chapter 11 pilot (§4) (2026-12-13)
+
+A new, large pasted directive pivoted priority from family-count maximization to a polished,
+reusable learning product, with an external-benchmark observation (a competitor product's chapter/
+section/video/quiz structure) offered as functional inspiration only — no content or design was
+copied from it. Two phases completed; §5 onward (full Course→Chapter→Module→Activity composition,
+remaining student-interface polish, cross-curriculum rollout) intentionally **not started**, per
+the directive's own explicit stop-at-the-pilot-checkpoint instruction.
+
+**§3(a) — statistics-claim-evaluate.v1 wording/rounding fix.** The family's prompt said "er præcis
+X" (claims exactness) while grading only ever required `Math.round(mean) === X` — not a grading bug
+(the reported repro case's rounded mean of 18 genuinely does match "18"), but a real wording-vs-
+grading mismatch, plus a latent correctness gap: `Math.abs(mean - X) < 0.5` disagrees with
+`Math.round(mean) === X` at an exact `.5` tie. Fixed: prompt now says "er, afrundet til nærmeste
+hele tal, X"; all three internal call sites (`referenceCheck`, `buildAnswerKey`, `buildExplanationDa`)
+now share one `meanRoundsTo` helper using `Math.round` consistently; `buildExplanationDa`'s
+mean-vs-median paragraph now conditionally states whether they actually coincide
+(`Math.round(mean) === Math.round(median)`) instead of unconditionally asserting they differ. New
+regression tests added to `tests/chapter20-grouped-statistics.test.ts` (the exact reported
+boundaries/frequencies/claimed-18 case; a mean-equals-median explanation-honesty case). Re-approved
+via a hand-written Claude Code review report (`severity: "blocking"`, `status: "fixed_during_review"`
+— the schema's own documented convention for a defect found and corrected within the same review)
+and `apply-claude-code-reviews.ts` against production.
+
+**§3(b) — learning-integrity corrective pass**, three confirmed, concrete bugs fixed with the
+smallest sound correction, historical records preserved throughout:
+1. `content-block-actions.ts`'s `upsertCompletion` could let `markStepRead`'s ungraded
+   `(null, null)` write blindly overwrite an existing GRADED completion's score via
+   `onConflictDoUpdate` — today's UI never actually triggers this (every call site gates on
+   blockType client-side first), but that was a client convention, not a server guarantee. Fixed
+   with a pure `resolveCompletionWrite(existing, incoming)` helper and a read-before-write in
+   `upsertCompletion`. Moved to its own new module, `src/lib/lessons/completion-write.ts` —
+   **caught mid-pass**: `content-block-actions.ts` carries a top-level `"use server"` directive,
+   which requires every exported binding to be an async function; the first attempt exported this
+   sync pure helper directly from that file, which silently broke every server action in it at
+   runtime ("Server Actions must be async functions") — invisible to `tsc` and to the `node:test`
+   unit suite, only caught by actually running the real app via `test:e2e:isolated`. Real lesson:
+   a passing unit-test suite is not evidence a Next.js-constrained file still works.
+2. `ChapterPlayer.tsx`'s `progressPercent` counted synthetic dynamic steps (`generated_practice`/
+   `teaching_explore`) in its denominator while the server's own `chapters.ts` `completionPercent`
+   already deliberately excludes them (so unlimited practice generation can't inflate completion,
+   per an existing code comment) — the two numbers silently disagreed. Fixed by filtering the same
+   `SYNTHETIC_BLOCK_TYPES` set client-side too.
+3. Chapter reopen always landed on the chapter's first step regardless of prior progress. Added a
+   pure `findResumePoint(chapter)` helper in `chapters.ts` (walks afsnit/steps in order, returns the
+   first incomplete step, or the last step if all complete, or `null` if empty), wired through the
+   chapter page route into `ChapterPlayer`'s new `initialStepId` prop.
+4. Investigated and **confirmed already correctly handled, no code change needed**: "preview
+   exercises must never generate student mastery evidence" — `getOrCreateActiveInstance` requires
+   `requireReviewer()` for any preview and returns a stateless, non-persisted instance; every submit
+   action in `actions.ts` checks `decodePreviewInstanceId` first and skips all persistence on that
+   path.
+
+New tests: `tests/completion-write.test.ts` (5 cases), `tests/chapters.test.ts` (5 cases for
+`findResumePoint`), `e2e/chapter-resume.spec.ts` (real-browser: complete 3 steps across 2 lessons,
+reload, confirm resume lands past them with checkmarks intact — the CLAUDE.md-required real e2e
+spec for a shared-component change, not just unit tests).
+
+**§4 — first complete learning-experience pilot, chapter 11 (Eksponentielle funktioner) + one
+statistics lesson for reusability proof.** Investigation first (chapter 11 is already 21/21 approved
+family per `SESSION_HANDOVER.md`'s own per-chapter table — confirmed, not re-derived): every lesson
+already renders Video → Worked example → Knowledge check → generated-practice widget via the
+existing content-blocks pipeline; the one genuine, concretely-identified gap against the directive's
+named journey components was that a student who answered a practice question correctly on the first
+try had no way to get another question without leaving the step (`GeneratedNumericExercise.tsx`'s
+own "Prøv en ny, lignende opgave" follow-up only ever appears after a remediation detour, never on a
+plain correct answer) — and the chapter view never linked to the already-fully-built Demonstrate
+("Vis hvad du kan") page at all. Built, with **no new exercise family, no new grading engine, no new
+database table**:
+- `src/components/lessons/PracticeSession.tsx` (new): a thin client-side wrapper around any
+  generated-practice widget. "Another question" is just remounting the same widget with a fresh
+  `key` — `instance-store.ts`'s own `isComplete: false` filter already returns a brand-new instance
+  once the previous one completes, so no generation/grading code was touched. Tracks a session-local
+  correct-count only (deliberately not persisted — real completion/mastery evidence already
+  persists through the existing per-step completion row and `exercise_instances`, independently of
+  this component). Once the student stops, offers the existing Demonstrate page as the next
+  activity, gated on `isModeAwareWidget(catalogueCode)` so a non-mode-aware lesson is never promised
+  an independent-assessment experience the widget would silently ignore.
+- `LessonStepPath.tsx`'s shared `StepBody` (used by both `ChapterPlayer.tsx` and the `/lessons/
+  [id]/explore` route) now renders `generated_practice` through `PracticeSession` — one change,
+  both entry points benefit, by construction.
+- `ChapterPlayer.tsx`'s stage now shows the selected lesson's title and its real, already-authored
+  `objectiveDa` (directive's "understanding objectives" / "clear learning objectives") — existing
+  lesson data, loaded but never surfaced before this; zero new content authored.
+- **Caught and fixed during verification**: `PracticeSession`'s first draft passed a fresh closure
+  as `onGraded` on every render, which the widgets' own `useEffect(() => { if (isComplete)
+  onGraded?.() }, [isComplete, onGraded])` refires on every such change — an infinite render loop
+  ("Maximum update depth exceeded"), the exact same defect class `ChapterPlayer.tsx`'s own
+  `handleStepGraded` was already fixed for (2026-12-05 ledger entry). Fixed with `useCallback`.
+  Caught by the real-browser e2e run, not by `tsc` or unit tests — another confirmation that this
+  repo's own "verify UI changes in a real browser" rule is load-bearing, not optional.
+
+**Verification.** `npx tsc --noEmit` and `npm run lint` clean throughout (only the same pre-existing
+`.tmp/` scratch-script lint issues every prior entry also reports). Full `npm test`: 1175/1175.
+New `e2e/chapter11-pilot-session.spec.ts` (2 tests, using the same temporary-approval-insert/delete
+discipline as `generated-arithmetic.spec.ts` since the isolated e2e branch — confirmed directly, not
+assumed — carries **zero** approved-family rows at all): one full pass answering 2 questions in a
+row on HF-MAT-C-11-06 (chapter 11) via the session loop, then following the Demonstrate link; a
+second, abbreviated pass on HF-MAT-C-19-02 (chapter 19, statistics) proving the identical component
+works unchanged there — no chapter-specific code exists anywhere in this path. A 12-spec broader e2e
+regression run (`generated-arithmetic`, `statistics-representative-lesson`,
+`triangle-task-representative-lesson`, `function-machine-representative-lesson`, `chapter-resume`,
+`demonstrate-mode-integration`) — all pass, confirming the shared `generated_practice`/`StepBody`
+rendering change didn't regress any existing surface. Manually screenshotted the real app (isolated
+branch, temporary approval) at 1440×900 and 390×844 — lesson header/objective, the practice widget,
+the post-answer session-end state with the "Vis hvad du kan" bridge all render correctly at both
+widths; no visual defects found.
+
+**Rulings made this session, not pre-decided by the directive**: built the practice-session loop as
+a purely client-side, non-persisted session count rather than replicating the older skill/
+question-versions pathway's db-backed session machinery (`practice/service.ts`'s
+`getOrStartPracticeSession`, with its own `targetCorrectCount`/`exhausted` schema) — that system is
+tightly coupled to the legacy `question_versions` model (which has zero rows for any HF-MAT-C
+skill, per `demonstrate/page.tsx`'s own comment) and replicating its DB-backed shape for the dynamic-
+family path would have been new speculative architecture disproportionate to a pilot, explicitly
+discouraged by the directive itself (§8); treated the directive's own 11-section text as the
+already-approved design doc rather than running a fresh brainstorming conversation, given its
+explicit "do not spend substantial time producing repetitive planning documents" instruction (§9)
+and that it already covers goals/non-goals/constraints/acceptance-criteria in full; left chapter
+11's complete absence of any `teaching_explore` (interactive exploration) activity as an honest,
+named, un-fixed gap rather than authoring a new one — the directive's own "do not create a new
+exercise family unless the pilot genuinely cannot work correctly without it" bar extends in spirit
+to teaching activities, and this codebase already has an established precedent for naming this exact
+kind of gap honestly rather than filling it with placeholder content
+(`statistics-representative-lesson.spec.ts`'s own documented "Udforsk... still present... no lesson
+context or family exist" case).
+
+**Stopping point, per the directive's own explicit instruction**: this entry closes §3 and §4 only.
+§5 (Course→Chapter→Module→Activity composition), the remainder of §6 (independent-assessment UI
+polish beyond what Demonstrate already does), §7 (broader interface pass), and §8-§10 (reusability
+audit, efficiency metrics, full acceptance-criteria sign-off) are **not started** — the directive
+itself says not to expand the pilot across more lessons before this result is reviewed.

@@ -7,6 +7,20 @@ latest entries, which are the two living documents updated every session.
 
 ## Right now — read this part first
 
+**A new directive ("UNIFIED STUDENT LEARNING EXPERIENCE") pivoted priority (2026-12-13) from
+family-count maximization to a polished, reusable learning product.** Its corrective pass (§3) and
+first pilot (§4, chapter 11 + one statistics lesson) are done — see the ledger's own tail entry,
+"UNIFIED STUDENT LEARNING EXPERIENCE directive — corrective pass (§3) + chapter 11 pilot (§4)", for
+full detail: a statistics-claim-evaluate.v1 wording/rounding fix; three learning-integrity fixes
+(graded-completion overwrite protection, progress-percent consistency, chapter resume); a new
+`PracticeSession` component letting a student answer several practice questions in one sitting
+without navigating away, plus a bridge from guided practice to the existing Demonstrate page, both
+proven to work unchanged across chapter 11 and chapter 19 with no new exercise family or grading
+engine. **§5 onward (full Course→Chapter→Module→Activity composition, broader interface pass,
+cross-curriculum rollout) is intentionally not started** — the directive itself says to stop at the
+completed pilot checkpoint before expanding further; read that ledger entry before continuing this
+work.
+
 Last verified: **2026-12-12**. Chapters 01–24 are all complete (see the per-chapter table below
 for exact numbers; the long narrative below this point, through "Earlier, per a prior...", is the
 **2026-12-06 and earlier** history — it stops at chapter 13 and was NOT rewritten this session;
