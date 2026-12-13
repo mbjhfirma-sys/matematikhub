@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  boxplotGeometry, histogramBars, cumulativeCurvePoints, chartViewBounds, histogramHeightMode,
+  boxplotGeometry, histogramBars, cumulativeCurvePoints, chartViewBounds, histogramHeightMode, discreteBars,
 } from "../src/lib/math/statistical-chart-data";
 
 test("boxplotGeometry maps a five-number summary to whisker/box coordinates", () => {
@@ -92,4 +92,37 @@ test("cumulativeCurvePoints rejects a boundaries/cumulativePercents length misma
 
 test("boxplotGeometry rejects a non-finite summary value", () => {
   assert.throws(() => boxplotGeometry({ min: 0, q1: 2, median: NaN, q3: 6, max: 8 }));
+});
+
+test("discreteBars pairs each category with its own height, in order", () => {
+  const bars = discreteBars({ categories: [0, 1, 2, 3], heights: [4, 8, 6, 2] });
+  assert.deepEqual(bars, [
+    { category: 0, height: 4 },
+    { category: 1, height: 8 },
+    { category: 2, height: 6 },
+    { category: 3, height: 2 },
+  ]);
+});
+
+test("discreteBars rejects mismatched categories/heights lengths", () => {
+  assert.throws(() => discreteBars({ categories: [0, 1, 2], heights: [4, 8] }));
+});
+
+test("discreteBars rejects a negative height", () => {
+  assert.throws(() => discreteBars({ categories: [0, 1], heights: [4, -1] }));
+});
+
+test("discreteBars rejects duplicate categories", () => {
+  assert.throws(() => discreteBars({ categories: [0, 1, 1], heights: [4, 8, 2] }));
+});
+
+test("discreteBars rejects an empty chart", () => {
+  assert.throws(() => discreteBars({ categories: [], heights: [] }));
+});
+
+test("chartViewBounds covers a bar chart's full category range with margin", () => {
+  const [xMin, xMax, yMin, yMax] = chartViewBounds({ kind: "bar", data: { categories: [0, 1, 2, 3], heights: [4, 8, 6, 2] }, xLabel: "Antal cykler", yLabel: "Antal husstande" });
+  assert.ok(xMin < 0 && xMax > 3, `expected the category range to be padded, got [${xMin}, ${xMax}]`);
+  assert.equal(yMin, 0);
+  assert.ok(yMax > 8, `expected the y-bound to exceed the tallest bar (8), got ${yMax}`);
 });

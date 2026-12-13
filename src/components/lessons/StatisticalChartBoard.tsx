@@ -8,14 +8,16 @@ import {
   histogramBars,
   histogramHeightMode,
   cumulativeCurvePoints,
+  discreteBars,
   chartViewBounds,
   type StatisticalChartSpec,
   type FiveNumberSummary,
 } from "@/lib/math/statistical-chart-data";
 
 /**
- * The ONE shared statistical chart visual for søjlediagram/histogram/
- * boksplot/sumkurve — built once and configured via `spec` instead of one
+ * The ONE shared statistical chart visual for søjlediagram (discrete bar
+ * chart)/histogram/boksplot/sumkurve — built once and configured via
+ * `spec` instead of one
  * JSXGraph implementation per chart type per lesson, same precedent
  * `UnitCircleDiagram.tsx` already set for trigonometry's 4 unit-circle
  * lessons. Every landmark is labeled by its symbolic name only (`"Min"`,
@@ -28,6 +30,7 @@ const BRAND_LIGHT = "#8b7ae7";
 const MEDIAN_COLOR = "#dc2626";
 
 const BOX_HALF_HEIGHT = 0.3;
+const BAR_HALF_WIDTH = 0.3;
 const LABEL_OPTIONS = { offset: [0, 14] as [number, number], fontSize: 12 };
 
 function drawBoxplotAt(board: JsxBoard, summary: FiveNumberSummary, yCenter: number, labelPrefix: string) {
@@ -81,6 +84,8 @@ export function StatisticalChartBoard({ spec, ariaLabel }: { spec: StatisticalCh
       } else if (spec.kind === "histogram") {
         const mode = histogramHeightMode(spec.data);
         drawAxes(board, { xLabel: spec.xLabel, yLabel: mode === "frequency" ? "Frekvens (%)" : "Frekvens/bredde" });
+      } else if (spec.kind === "bar") {
+        drawAxes(board, { xLabel: spec.xLabel, yLabel: spec.yLabel });
       } else {
         drawAxes(board, { xLabel: spec.xLabel, yLabel: "Kumuleret frekvens (%)" });
       }
@@ -115,6 +120,28 @@ export function StatisticalChartBoard({ spec, ariaLabel }: { spec: StatisticalCh
         // point stays genuinely invisible while its label still renders.
         for (const boundary of spec.data.boundaries) {
           board.create("point", [boundary, 0], { name: String(boundary), withLabel: true, fixed: true, size: 1, strokeOpacity: 0, fillOpacity: 0, label: LABEL_OPTIONS });
+        }
+      } else if (spec.kind === "bar") {
+        // Narrow bars with real GAPS between them (manuscript's own
+        // "Mellemrummene mellem søjlerne viser, at det er særskilte
+        // værdier") — unlike a histogram's touching blocks, which is
+        // exactly the visual contrast HF-MAT-C-20-09's own family needs.
+        for (const bar of discreteBars(spec.data)) {
+          board.create(
+            "polygon",
+            [
+              [bar.category - BAR_HALF_WIDTH, 0],
+              [bar.category - BAR_HALF_WIDTH, bar.height],
+              [bar.category + BAR_HALF_WIDTH, bar.height],
+              [bar.category + BAR_HALF_WIDTH, 0],
+            ],
+            { fillColor: BRAND_LIGHT, fillOpacity: 0.4, vertices: { visible: false }, borders: { strokeColor: BRAND_COLOR, strokeWidth: 1.5 } },
+          );
+        }
+        // Category ticks are GIVEN data too (same reasoning as the
+        // histogram's boundary ticks above).
+        for (const category of spec.data.categories) {
+          board.create("point", [category, 0], { name: String(category), withLabel: true, fixed: true, size: 1, strokeOpacity: 0, fillOpacity: 0, label: LABEL_OPTIONS });
         }
       } else {
         // sumkurve

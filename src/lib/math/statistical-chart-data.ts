@@ -11,12 +11,20 @@
 export type FiveNumberSummary = { min: number; q1: number; median: number; q3: number; max: number };
 export type HistogramIntervals = { boundaries: number[]; frequencies: number[] };
 export type CumulativeCurve = { boundaries: number[]; cumulativePercents: number[] };
+export type DiscreteBars = { categories: number[]; heights: number[] };
 
 export type StatisticalChartSpec =
   | { kind: "boxplot"; summary: FiveNumberSummary; xLabel: string }
   | { kind: "boxplot-compare"; summaries: [FiveNumberSummary, FiveNumberSummary]; labels: [string, string]; xLabel: string }
   | { kind: "histogram"; data: HistogramIntervals; xLabel: string }
-  | { kind: "sumkurve"; data: CumulativeCurve; xLabel: string };
+  | { kind: "sumkurve"; data: CumulativeCurve; xLabel: string }
+  // A bar chart's categories are discrete observation values (HF-MAT-C-19-06's
+  // own "særskilte værdier"), so unlike histogram/sumkurve there is no single
+  // universal y-axis quantity — the manuscript counts households, pets,
+  // or a frequency percent depending on the instance — so `yLabel` is a
+  // required field here, not derived inside `StatisticalChartBoard` the
+  // way the other three kinds' y-axis label is.
+  | { kind: "bar"; data: DiscreteBars; xLabel: string; yLabel: string };
 
 function assertFinite(values: number[], label: string): void {
   if (!values.every((v) => Number.isFinite(v))) {
@@ -114,6 +122,29 @@ export function cumulativeCurvePoints(data: CumulativeCurve): Array<[number, num
   return boundaries.map((b, i) => [b, cumulativePercents[i]]);
 }
 
+/** One bar per discrete category — no derived geometry beyond validation
+ * (unlike histogram/sumkurve, a bar's height IS the given value, there is
+ * nothing to compute). Throws on a malformed instance, same discipline as
+ * every other chart-data function in this module. */
+export function discreteBars(data: DiscreteBars): Array<{ category: number; height: number }> {
+  const { categories, heights } = data;
+  assertFinite(categories, "discreteBars categories");
+  assertFinite(heights, "discreteBars heights");
+  if (categories.length !== heights.length) {
+    throw new Error(`discreteBars: categories and heights must have the same length, got ${categories.length} and ${heights.length}`);
+  }
+  if (categories.length === 0) {
+    throw new Error("discreteBars: at least one category is required");
+  }
+  if (heights.some((h) => h < 0)) {
+    throw new Error(`discreteBars: heights must be non-negative, got ${JSON.stringify(heights)}`);
+  }
+  if (new Set(categories).size !== categories.length) {
+    throw new Error(`discreteBars: categories must be distinct, got ${JSON.stringify(categories)}`);
+  }
+  return categories.map((category, i) => ({ category, height: heights[i] }));
+}
+
 const MIN_SPAN = 1;
 
 function padSpan(min: number, max: number, marginFraction: number): [number, number] {
@@ -141,6 +172,12 @@ export function chartViewBounds(spec: StatisticalChartSpec): [number, number, nu
     const mode = histogramHeightMode(spec.data);
     const maxHeight = Math.max(...bars.map((b) => (mode === "frequency" ? b.frequency : b.density)), 0);
     const [xMin, xMax] = padSpan(boundaries[0], boundaries[boundaries.length - 1], 0.05);
+    return [xMin, xMax, 0, Math.max(maxHeight * 1.2, MIN_SPAN)];
+  }
+  if (spec.kind === "bar") {
+    const bars = discreteBars(spec.data);
+    const maxHeight = Math.max(...bars.map((b) => b.height), 0);
+    const [xMin, xMax] = padSpan(Math.min(...bars.map((b) => b.category)), Math.max(...bars.map((b) => b.category)), 0.2);
     return [xMin, xMax, 0, Math.max(maxHeight * 1.2, MIN_SPAN)];
   }
   // sumkurve
