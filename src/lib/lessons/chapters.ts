@@ -202,6 +202,26 @@ export async function getChapterWithAfsnit(chapterId: string, userId: string, is
   };
 }
 
+/**
+ * Learning-integrity corrective pass: the chapter page previously always
+ * opened on `afsnit[0]`/its first step, regardless of how much progress
+ * the student had already made — reopening a chapter mid-way through
+ * dumped them back at the very beginning every time. Pure function (no DB
+ * access) so it's directly unit-testable: the first step, in reading
+ * order across all afsnit, that isn't completed yet; if every real step
+ * is done, the chapter's own last step (so "fuldført" still shows
+ * something, rather than silently falling back to the first step again).
+ */
+export function findResumePoint(chapter: Pick<ChapterDetail, "afsnit">): { lessonId: string; stepId: string | null } | null {
+  for (const afsnit of chapter.afsnit) {
+    const nextStep = afsnit.steps.find((s) => !s.completed);
+    if (nextStep) return { lessonId: afsnit.lessonId, stepId: nextStep.id };
+  }
+  const last = chapter.afsnit[chapter.afsnit.length - 1];
+  if (last) return { lessonId: last.lessonId, stepId: last.steps[last.steps.length - 1]?.id ?? null };
+  return null;
+}
+
 export async function getChapterTitle(chapterId: string): Promise<string | null> {
   const [chapter] = await db.select({ titleDa: chapters.titleDa }).from(chapters).where(eq(chapters.id, chapterId)).limit(1);
   return chapter?.titleDa ?? null;

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireUser } from "@/lib/auth/session";
 import { isReviewer } from "@/lib/auth/reviewer";
-import { getChapterWithAfsnit } from "@/lib/lessons/chapters";
+import { getChapterWithAfsnit, findResumePoint } from "@/lib/lessons/chapters";
 import { getOrCreateNote } from "@/lib/notes/actions";
 import { getLessonDiscussionHistory } from "@/lib/lessons/discuss-actions";
 import { categoryIcon } from "@/lib/lessons/category-icon";
@@ -22,9 +22,12 @@ export default async function ChapterPage({
 
   const CategoryIcon = categoryIcon(chapter.category);
 
-  // Resume on the first Afsnit — matches the step-path's own "pick up where
-  // you are" spirit without needing a separate "last visited" query.
-  const initialLessonId = chapter.afsnit[0]?.lessonId ?? null;
+  // Resume on the student's actual first not-yet-completed step — derived
+  // from the completion data already loaded, no separate "last visited"
+  // query needed.
+  const resumePoint = findResumePoint(chapter);
+  const initialLessonId = resumePoint?.lessonId ?? chapter.afsnit[0]?.lessonId ?? null;
+  const initialStepId = resumePoint?.stepId ?? null;
   const [initialNote, initialDiscussHistory] = initialLessonId
     ? await Promise.all([getOrCreateNote(initialLessonId), getLessonDiscussionHistory(initialLessonId)])
     : [null, []];
@@ -54,6 +57,7 @@ export default async function ChapterPage({
         <ChapterPlayer
           chapter={chapter}
           initialLessonId={initialLessonId}
+          initialStepId={initialStepId}
           initialNoteContent={initialNote?.content ?? ""}
           initialDiscussHistory={initialDiscussHistory}
         />

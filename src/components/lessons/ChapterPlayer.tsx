@@ -68,18 +68,25 @@ function stepMeta(step: AfsnitStep): string | null {
 export function ChapterPlayer({
   chapter,
   initialLessonId,
+  initialStepId,
   initialNoteContent,
   initialDiscussHistory,
 }: {
   chapter: ChapterDetail;
   initialLessonId: string;
+  // Learning-integrity corrective pass: the chapter page now resolves this
+  // to the student's actual first not-yet-completed step (findResumePoint
+  // in the chapter page route) instead of always the chapter's first step
+  // — "chapter resume must offer the correct next activity". Optional only
+  // for callers with no resume state to offer (falls back to steps[0]).
+  initialStepId?: string | null;
   initialNoteContent: string;
   initialDiscussHistory: DiscussMessage[];
 }) {
   const [openLessonIds, setOpenLessonIds] = useState<Set<string>>(new Set([initialLessonId]));
   const [selectedLessonId, setSelectedLessonId] = useState(initialLessonId);
   const [selectedStepId, setSelectedStepId] = useState<string | null>(
-    chapter.afsnit.find((a) => a.lessonId === initialLessonId)?.steps[0]?.id ?? null,
+    initialStepId ?? chapter.afsnit.find((a) => a.lessonId === initialLessonId)?.steps[0]?.id ?? null,
   );
   const [sideTab, setSideTab] = useState<"path" | "learners" | "discuss">("path");
   const [stageTab, setStageTab] = useState<"content" | "notes" | "resources">("content");
@@ -140,11 +147,16 @@ export function ChapterPlayer({
     };
   }, [selectedLessonId, sideTab, discussCache]);
 
-  const totalSteps = chapter.afsnit.reduce((n, a) => n + a.steps.length, 0);
-  const completedSteps = chapter.afsnit.reduce(
-    (n, a) => n + a.steps.filter((s) => completedStepIds.has(s.id)).length,
-    0,
-  );
+  // Learning-integrity corrective pass: the server's own chapter.completionPercent
+  // (chapters.ts) deliberately excludes dynamic steps (generated_practice/
+  // teaching_explore) from its denominator — "do not allow unlimited practice
+  // generation to artificially inflate course completion percentages". This
+  // progress bar previously counted them anyway (a real frontend/server
+  // calculation mismatch): fixed by excluding the same SYNTHETIC_BLOCK_TYPES
+  // here too, so the two completion numbers agree wherever both are shown.
+  const realSteps = chapter.afsnit.flatMap((a) => a.steps.filter((s) => !SYNTHETIC_BLOCK_TYPES.has(s.blockType)));
+  const totalSteps = realSteps.length;
+  const completedSteps = realSteps.filter((s) => completedStepIds.has(s.id)).length;
   const progressPercent = totalSteps > 0 ? Math.round((completedSteps / totalSteps) * 100) : 0;
 
   const selectedAfsnit = chapter.afsnit.find((a) => a.lessonId === selectedLessonId) ?? chapter.afsnit[0];

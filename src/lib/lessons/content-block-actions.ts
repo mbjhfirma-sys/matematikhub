@@ -1,6 +1,6 @@
 "use server";
 
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { lessonContentBlocks, lessonContentBlockCompletions, skills } from "@/lib/db/schema";
 import { requireUser } from "@/lib/auth/session";
@@ -22,13 +22,35 @@ async function getSkillIdForLesson(lessonId: string): Promise<string | null> {
   return skill?.id ?? null;
 }
 
+type CompletionCounts = { correctCount: number | null; totalCount: number | null };
+
+// Learning-integrity corrective pass: an ungraded write (correctCount ===
+// null — markStepRead's own case) must never erase a previously GRADED
+// completion's score. Today's UI never calls markStepRead on a graded
+// block id (every call site gates on blockType first), but that's a
+// client-side convention, not a server-side guarantee — this function is
+// the actual enforcement, independent of which call site reaches it. A
+// graded write (correctCount !== null) always applies, including a retry
+// that produces a different score than before.
+export function resolveCompletionWrite(existing: CompletionCounts | null, incoming: CompletionCounts): CompletionCounts {
+  if (incoming.correctCount === null && existing?.correctCount != null) return existing;
+  return incoming;
+}
+
 async function upsertCompletion(userId: string, blockId: string, correctCount: number | null, totalCount: number | null) {
+  const [existing] = await db
+    .select({ correctCount: lessonContentBlockCompletions.correctCount, totalCount: lessonContentBlockCompletions.totalCount })
+    .from(lessonContentBlockCompletions)
+    .where(and(eq(lessonContentBlockCompletions.userId, userId), eq(lessonContentBlockCompletions.blockId, blockId)))
+    .limit(1);
+  const resolved = resolveCompletionWrite(existing ?? null, { correctCount, totalCount });
+
   await db
     .insert(lessonContentBlockCompletions)
-    .values({ userId, blockId, correctCount, totalCount })
+    .values({ userId, blockId, correctCount: resolved.correctCount, totalCount: resolved.totalCount })
     .onConflictDoUpdate({
       target: [lessonContentBlockCompletions.userId, lessonContentBlockCompletions.blockId],
-      set: { completedAt: new Date(), correctCount, totalCount },
+      set: { completedAt: new Date(), correctCount: resolved.correctCount, totalCount: resolved.totalCount },
     });
 }
 
