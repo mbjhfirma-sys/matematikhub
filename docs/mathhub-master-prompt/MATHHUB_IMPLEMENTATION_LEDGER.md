@@ -7032,6 +7032,16 @@ behavior. One minor deferred: no e2e render coverage yet for the `boxplot-compar
 chart kinds specifically (geometry-level unit tests only) — left for whichever follow-up plan next
 touches those lessons.
 
+**Correction (2026-12-13, Phase 2A)**: the "disproved" conclusion directly above is WRONG. Phase
+2A's own final review found, via real DOM inspection, that `visible: false` on the boundary-tick
+point DOES set `display:none` on its attached label in this JSXGraph build
+(`<div display="none" class="JXGtext" ...>9</div>`, confirmed live) — the boundary numbers were
+genuinely invisible to a real student. The disprove above was accepted on a flawed method: it
+asserted against `board.textContent()`, which reads DOM text content regardless of CSS `display`,
+so it could not have falsified what it was testing. Fixed for real in Phase 2A (zero-opacity
+marker instead of `visible: false`); see that entry below for the full correction and the fixed
+e2e check's own method.
+
 Verified: `npx tsc --noEmit` clean, `npm run lint` clean (same pre-existing, unrelated `.tmp/`
 scratch-file issues), 1125/1125 unit tests (post-fix-pass full run), clean `npm run build`, full
 `npm run test:e2e:isolated` run once for this entire phase (required — this touches
