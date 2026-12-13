@@ -6957,3 +6957,74 @@ fresh coverage-report run were not re-required by the repo's own risk-tiered pol
 numbers were re-confirmed directly from the live report anyway, since that was this increment's own
 explicit ask: **248/287 approved family, 247/287 functionally ready, 287/287 context** — unchanged
 from the prior entry, as expected.
+
+## Shared statistical visualization capability, Phase 1 (2026-12-13) — the long-documented
+## histogram/sumkurve/box-plot rendering-widget gap is closed for the 4 families that already have it
+
+A new "Curriculum Development Acceleration" directive asked for a capability-first architecture
+pass: inspect the platform for genuine reuse opportunities before building anything new. The
+inspection (full detail in `docs/superpowers/specs/2026-12-13-statistical-visualization-design.md`)
+found the architecture is already substantially capability-first — every family already declares
+`supportedLessonCodes` (one family routinely serves many lessons), `tools/curriculum-pipeline/
+capability-index.ts` already lets a session search "does this concept exist" before building, and
+`family-eligibility.ts` already enforces that reuse consistently. One apparent 35-lesson "missed
+reuse" candidate (chapters 19/20/21/22/23 lessons showing `approvedFamilyId: null` despite having a
+`compatibleFamilyId` that's approved elsewhere) turned out to be a dead end on inspection: the
+2026-12-12 independent-audit-correction entry (above) had already found and correctly classified
+these exact 35 as deliberately content-only — their real skill is exam methodology/symbol literacy,
+not a numeric widget — so extending them would have repeated the "similar-looking ≠ pedagogically
+identical" mistake this project explicitly guards against. Good thing this was checked against the
+ledger before acting on it.
+
+The one genuinely open, already-flagged-since-chapter-19, not-yet-built gap matching the new
+directive's "one graph capability should serve multiple topics" ask: **the platform has never had a
+rendering widget for a søjlediagram, histogram, boksplot or sumkurve** — 8 lessons across chapters
+19-20 work around this with text descriptions, and 4 already-approved, already-shipped families
+(`statistics-boxplot.read-and-interpret.v1`, `.compare-two.v1`, `grouped-stats.histogram-read.v1`,
+`.sumkurve-interpolate.v1`) present the same four chart types as plain text for the same reason, even
+though their own params already carry everything a chart needs (a five-number summary, interval
+boundaries + frequencies, a cumulative curve).
+
+**Phase 1 (this entry) closes the second half — the 4 already-shipped families now render a real
+chart, with zero change to their `familyId`, params, or grading.** New shared data/geometry module,
+`src/lib/math/statistical-chart-data.ts` (`boxplotGeometry`, `histogramBars` — frequency DENSITY,
+`frequency/width`, not raw frequency, so unequal interval widths stay area-correct —
+`cumulativeCurvePoints`, `chartViewBounds`), and one new rendering component,
+`src/components/lessons/StatisticalChartBoard.tsx`, built on the existing `MathBoard`/JSXGraph
+infrastructure exactly like `UnitCircleDiagram.tsx` already does for the 4 unit-circle lessons — no
+new charting dependency. Every landmark (`Min`/`Q1`/`Median`/`Q3`/`Max`) is labeled by its symbolic
+name only, never by its numeric value, so reading the actual value still requires reading position
+against the axis — the same convention `UnitCircleDiagram.tsx`'s own `"cos(v)"`/`"sin(v)"` labels
+already established. Wired into `generated-exercise-visual-aids.tsx`'s existing familyId→visual-aid
+dispatch — 4 new branches, no widget-kind change (all 4 families already use `"numeric"`, which
+already calls this dispatch).
+
+One real gap found and fixed during implementation, not anticipated by the plan: the isolated test
+branch carries no production approval rows, so the new e2e spec's first run correctly failed at
+"afventer stadig pædagogisk godkendelse" rather than at the chart assertions — fixed by following
+`e2e/chapter9-functions.spec.ts`'s own established precedent (a temporary `beforeAll`/`afterAll`
+approval insert/cleanup, verified to leave the isolated branch at `"unreviewed"` again afterward).
+
+New test: `tests/statistical-chart-data.test.ts` (8 tests — frequency-density correctness for
+unequal widths, zero-frequency-interval handling without `NaN`/`Infinity`, out-of-order-summary
+rejection, nondecreasing-curve rejection, degenerate-data view-bounds padding). New e2e spec:
+`e2e/statistical-chart-board.spec.ts` (HF-MAT-C-19-19, confirming the chart actually renders and
+that every landmark label is its bare symbolic name, never a number).
+
+**Coverage unchanged by design**: all 4 lessons (HF-MAT-C-19-19, 19-20, 20-11 through 20-15) were
+already functionally ready before this entry — this is a pedagogical-quality improvement (a real
+chart instead of a text description), not a coverage-count change. **248/287 approved family,
+247/287 functionally ready, 287/287 context** — same as the prior entry.
+
+Verified: `npx tsc --noEmit` clean, `npm run lint` clean (same pre-existing, unrelated `.tmp/`
+scratch-file issues), 1124/1124 unit tests, clean `npm run build`, full `npm run test:e2e:isolated`
+run once for this entire phase (required — this touches `src/components/lessons/`).
+
+**Deliberately NOT done, deferred to a separate follow-up plan** (per the design doc's own phased
+approach, "implement incrementally, avoid overengineering"): genuine construction families for
+HF-MAT-C-19-18 (position min/Q1/median/Q3/max) and HF-MAT-C-20-10 (plot cumulative points at each
+boundary) — the `OrderedListField` answer-kind already exists and is exactly the right shape for
+both, no new answer-kind needed; and the per-lesson investigation of whether HF-MAT-C-19-06, 19-17,
+20-01, 20-09, 20-16 each have a genuine gradable reading skill the shared chart could now carry, or
+should stay honest content-only (HF-MAT-C-19-21's digital-tool-literacy objective explicitly should
+stay content-only regardless — a chart component alone doesn't satisfy it).

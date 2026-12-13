@@ -131,12 +131,31 @@ Targeted tests (`chapter17-trigonometry`, `linear-equations-and-formulas`, `chap
 `pedagogical-purpose`) + `tsc` re-confirmed clean; no code changed, so the full suite wasn't
 re-required. Coverage unchanged: 248/287 approved family, 247/287 functionally ready, 287/287 context.
 
-**Next, in order**: (1) a product/human decision on the now-TWO deferred content-pair situations
-(HF-MAT-C-01-01, and these 7 lessons) — all blocked on the same `completionPercent` chapter-wide-
-denominator question; (2) the standing directive's own next phase — "reusable statistical
-visualizations" and the still-undocumented histogram/sumkurve/box-plot rendering-widget gap flagged
-since chapters 19–20's own ledger entries. Math B/A content stays explicitly out of scope until
-those manuscripts exist.
+**Shared statistical visualization capability, Phase 1 (2026-12-13)**: closed the long-documented
+histogram/sumkurve/box-plot rendering-widget gap for the 4 already-shipped families that had it
+(`statistics-boxplot.read-and-interpret.v1`, `.compare-two.v1`, `grouped-stats.histogram-read.v1`,
+`.sumkurve-interpolate.v1`) — they now render a real chart via a new shared `StatisticalChartBoard`
+component (built on the existing `MathBoard`/JSXGraph infrastructure, same precedent as
+`UnitCircleDiagram.tsx`) instead of describing it as text, with zero change to any family's
+`familyId`, params, or grading. New shared module `src/lib/math/statistical-chart-data.ts`. Before
+committing to this, an inspection pass (per a new "Curriculum Development Acceleration" directive)
+confirmed the architecture is already substantially capability-first (`supportedLessonCodes`,
+`capability-index.ts`, `family-eligibility.ts` all already exist) and that an apparent 35-lesson
+"missed reuse" candidate was a dead end already correctly resolved by the 2026-12-12 audit (those 35
+are deliberately content-only, not a gap) — see the ledger's matching entry for both the inspection
+and the build. Coverage unchanged by design (248/287 approved family, 247/287 functionally ready,
+287/287 context) — this is a pedagogical-quality improvement to 4 already-ready lessons, not a
+coverage-count change. Verified: tsc/lint clean, 1124/1124 unit tests, clean build, full
+`test:e2e:isolated` run once. **Deferred to a follow-up plan**: construction families for
+HF-MAT-C-19-18/20-10 (position/plot the actual chart — `OrderedListField` already covers the answer
+shape), and a per-lesson check of whether HF-MAT-C-19-06/19-17/20-01/20-09/20-16 each have a genuine
+gradable skill the shared chart could now carry.
+
+**Next, in order**: (1) the statistical-visualization follow-up above (construction families +
+per-lesson investigation); (2) a product/human decision on the now-TWO deferred content-pair
+situations (HF-MAT-C-01-01, and the 7-family trig/CAS batch) — all blocked on the same
+`completionPercent` chapter-wide-denominator question. Math B/A content stays explicitly out of
+scope until those manuscripts exist.
 
 Everything below "## What this is" is the **2026-12-06** snapshot (chapters 01–13 only) and has
 not been updated for chapters 14–24 — read `docs/mathhub-master-prompt/MATHHUB_IMPLEMENTATION_LEDGER.md`'s

@@ -2,9 +2,14 @@ import { GraphicalEquationBoard } from "@/components/lessons/GraphicalEquationBo
 import { SingleFunctionGraphBoard } from "@/components/lessons/SingleFunctionGraphBoard";
 import { NumberLineDiagram } from "@/components/lessons/NumberLineDiagram";
 import { UnitCircleDiagram } from "@/components/lessons/UnitCircleDiagram";
+import { StatisticalChartBoard } from "@/components/lessons/StatisticalChartBoard";
 import type { GraphicalSolveParams } from "@/lib/exercise-generation/families/linear-equation-graphical";
 import { formatExpandedForm, type PowerMeaningParams } from "@/lib/exercise-generation/families/power-meaning";
 import type { NumberLineParams } from "@/lib/exercise-generation/families/number-line-integer";
+import type { BoxplotReadParams } from "@/lib/exercise-generation/families/statistics-boxplot-read-and-interpret";
+import type { BoxplotCompareParams } from "@/lib/exercise-generation/families/statistics-boxplot-compare-two";
+import type { HistogramReadParams } from "@/lib/exercise-generation/families/grouped-stats-histogram-read";
+import type { SumkurveInterpolateParams } from "@/lib/exercise-generation/families/grouped-stats-sumkurve-interpolate";
 
 /**
  * Engineering-efficiency-and-architecture-correction directive §1: ONE
@@ -68,6 +73,22 @@ export function getGeneratedExerciseVisualAid(familyId: string, params: unknown,
   if (familyId === "unit-circle.tangent-ratio.v1") {
     const p = params as { angleDegrees: number };
     return <UnitCircleDiagram angleDegrees={p.angleDegrees} highlight="tangent" />;
+  }
+  if (familyId === "statistics-boxplot.read-and-interpret.v1") {
+    const p = params as BoxplotReadParams;
+    return <StatisticalChartBoard spec={{ kind: "boxplot", summary: { min: p.min, q1: p.q1, median: p.median, q3: p.q3, max: p.max } }} ariaLabel="Boksplot" />;
+  }
+  if (familyId === "statistics-boxplot.compare-two.v1") {
+    const p = params as BoxplotCompareParams;
+    return <StatisticalChartBoard spec={{ kind: "boxplot-compare", summaries: [p.a, p.b], labels: ["A", "B"] }} ariaLabel="To boksplot til sammenligning" />;
+  }
+  if (familyId === "grouped-stats.histogram-read.v1") {
+    const p = params as HistogramReadParams;
+    return <StatisticalChartBoard spec={{ kind: "histogram", data: { boundaries: p.boundaries, frequencies: p.frequencies } }} ariaLabel="Histogram" />;
+  }
+  if (familyId === "grouped-stats.sumkurve-interpolate.v1") {
+    const p = params as SumkurveInterpolateParams;
+    return <StatisticalChartBoard spec={{ kind: "sumkurve", data: { boundaries: p.boundaries, cumulativePercents: p.cumulativePercents } }} ariaLabel="Sumkurve" />;
   }
   return null;
 }
