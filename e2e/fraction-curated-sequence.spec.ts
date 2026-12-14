@@ -8,15 +8,19 @@ import { signUpTestUser } from "./helpers";
 
 /**
  * UNIFIED LEARNING EXPERIENCE directive §10 — proves the curated-sequence
- * mechanism end to end in a real browser: HF-MAT-C-02-01's guided-practice
- * round now serves fraction-meaning.identify-part.v1 for its first two
- * questions, fraction-meaning.visualize.v1 for the next two, then
- * fraction-meaning.build-model.v1 for the fifth (curated-sequences.ts),
- * switching WIDGETS per question (one "Dit svar" field, then separate
- * "tæller"/"nævner" fields, then a row of clickable parts) rather than
- * just varying the same family's numbers. The round's own target is the
- * sequence's length (5), not the lesson-wide default of 8, so finishing
- * question 5 must finish the round.
+ * mechanism end to end in a real browser across the full 8-objective
+ * fraction pilot: HF-MAT-C-02-01's guided-practice round now serves
+ * fraction-meaning.identify-part.v1 for its first two questions,
+ * fraction-meaning.visualize.v1 for the next two, then
+ * fraction-meaning.build-model.v1, fraction-meaning.complement.v1,
+ * fraction-meaning.whole-from-part.v1 and finally
+ * fraction-meaning.applied-problem.v1 (curated-sequences.ts), switching
+ * WIDGETS per question (one "Dit svar" field, then separate
+ * "tæller"/"nævner" fields, then a row of clickable parts, then back to
+ * "Dit svar" for the three closing numeric objectives) rather than just
+ * varying the same family's numbers. The round's own target is the
+ * sequence's length (8), not the lesson-wide default of 8 by coincidence
+ * — the assertion is against the sequence, never a hardcoded number.
  *
  * Same temporary-approval discipline as the other generated-*.spec.ts files.
  */
@@ -24,6 +28,9 @@ const FAMILIES = [
   { familyId: "fraction-meaning.identify-part.v1", generatorVersion: "fraction-meaning-identify-part-v1" },
   { familyId: "fraction-meaning.visualize.v1", generatorVersion: "fraction-meaning-v1" },
   { familyId: "fraction-meaning.build-model.v1", generatorVersion: "fraction-meaning-build-model-v1" },
+  { familyId: "fraction-meaning.complement.v1", generatorVersion: "fraction-meaning-complement-v1" },
+  { familyId: "fraction-meaning.whole-from-part.v1", generatorVersion: "fraction-meaning-whole-from-part-v1" },
+  { familyId: "fraction-meaning.applied-problem.v1", generatorVersion: "fraction-meaning-applied-problem-v1" },
 ];
 
 const approvalRowIds: string[] = [];
@@ -120,7 +127,50 @@ async function answerBuildModel(page: Page) {
   await expect(page.getByText("Rigtigt!")).toBeVisible();
 }
 
-test("HF-MAT-C-02-01's guided-practice round serves a curated, heterogeneous sequence: identify-part twice, visualize twice, build-model once, finishing at 5", async ({ page }) => {
+/** Slot 5 — fraction-meaning.complement.v1's single-field widget: how
+ * many of the denominator's parts are NOT marked. */
+async function answerComplement(page: Page) {
+  await expect(page.getByPlaceholder("Dit svar")).toBeVisible({ timeout: 10000 });
+  const prompt = (await page.locator("main p.font-medium").first().textContent()) ?? "";
+  const m = prompt.match(/^(\d+) ud af (\d+) lige store dele af en figur er markeret\./);
+  if (!m) throw new Error(`expected a complement prompt, got: ${prompt}`);
+  const [, numerator, denominator] = m;
+  await page.getByPlaceholder("Dit svar").fill(String(Number(denominator) - Number(numerator)));
+  await page.getByRole("button", { name: "Tjek svar", exact: true }).click();
+  await expect(page.getByText("Rigtigt!")).toBeVisible();
+}
+
+/** Slot 6 — fraction-meaning.whole-from-part.v1's single-field widget:
+ * the whole quantity, given the fraction and the part's own value. */
+async function answerWholeFromPart(page: Page) {
+  await expect(page.getByPlaceholder("Dit svar")).toBeVisible({ timeout: 10000 });
+  const prompt = (await page.locator("main p.font-medium").first().textContent()) ?? "";
+  const m = prompt.match(/^(\d+)\/(\d+) af en hel mængde er (\d+)\./);
+  if (!m) throw new Error(`expected a whole-from-part prompt, got: ${prompt}`);
+  const [, numerator, denominator, partValue] = m;
+  const whole = (Number(partValue) / Number(numerator)) * Number(denominator);
+  await page.getByPlaceholder("Dit svar").fill(String(whole));
+  await page.getByRole("button", { name: "Tjek svar", exact: true }).click();
+  await expect(page.getByText("Rigtigt!")).toBeVisible();
+}
+
+/** Slot 7 — fraction-meaning.applied-problem.v1's single-field widget:
+ * the part's value, given the fraction and the whole, wrapped in one of
+ * three scenarios. The whole always precedes the "N/M" fraction in every
+ * scenario's own wording, so one generic regex covers all three. */
+async function answerAppliedProblem(page: Page) {
+  await expect(page.getByPlaceholder("Dit svar")).toBeVisible({ timeout: 10000 });
+  const prompt = (await page.locator("main p.font-medium").first().textContent()) ?? "";
+  const m = prompt.match(/(\d+)\D+(\d+)\/(\d+)/);
+  if (!m) throw new Error(`expected an applied-problem prompt, got: ${prompt}`);
+  const [, whole, numerator, denominator] = m;
+  const part = (Number(numerator) * Number(whole)) / Number(denominator);
+  await page.getByPlaceholder("Dit svar").fill(String(part));
+  await page.getByRole("button", { name: "Tjek svar", exact: true }).click();
+  await expect(page.getByText("Rigtigt!")).toBeVisible();
+}
+
+test("HF-MAT-C-02-01's guided-practice round serves a curated, heterogeneous sequence of all 8 fraction objectives, finishing at 8", async ({ page }) => {
   await signUpTestUser(page, "fraction-curated-seq-e2e");
   await page.goto(await exploreUrl("HF-MAT-C-02-01"));
 
@@ -130,32 +180,46 @@ test("HF-MAT-C-02-01's guided-practice round serves a curated, heterogeneous seq
   await lastStep.click();
   await expect(page.getByText("Øv dig — ny opgave hver gang")).toBeVisible();
 
-  await expect(page.getByText("Spørgsmål 1 af 5")).toBeVisible();
+  await expect(page.getByText("Spørgsmål 1 af 8")).toBeVisible();
   await answerIdentifyPart(page);
   await page.getByRole("button", { name: "Næste opgave", exact: true }).click();
 
-  await expect(page.getByText("Spørgsmål 2 af 5")).toBeVisible();
+  await expect(page.getByText("Spørgsmål 2 af 8")).toBeVisible();
   await answerIdentifyPart(page);
   await page.getByRole("button", { name: "Næste opgave", exact: true }).click();
 
   // The real proof: the widget itself switches from the single "Dit svar"
   // field to the separate tæller/nævner fields, not just new numbers in
   // the same field.
-  await expect(page.getByText("Spørgsmål 3 af 5")).toBeVisible();
+  await expect(page.getByText("Spørgsmål 3 af 8")).toBeVisible();
   await expect(page.getByPlaceholder("Dit svar")).toHaveCount(0);
   await answerVisualize(page);
   await page.getByRole("button", { name: "Næste opgave", exact: true }).click();
 
-  await expect(page.getByText("Spørgsmål 4 af 5")).toBeVisible();
+  await expect(page.getByText("Spørgsmål 4 af 8")).toBeVisible();
   await answerVisualize(page);
   await page.getByRole("button", { name: "Næste opgave", exact: true }).click();
 
   // A third, genuinely different widget — clickable parts, not a typed field.
-  await expect(page.getByText("Spørgsmål 5 af 5")).toBeVisible();
+  await expect(page.getByText("Spørgsmål 5 af 8")).toBeVisible();
   await expect(page.getByPlaceholder("tæller")).toHaveCount(0);
   await answerBuildModel(page);
+  await page.getByRole("button", { name: "Næste opgave", exact: true }).click();
 
-  // Reaching the sequence's own length (5) finishes the round on its own —
-  // the lesson-wide default of 8 must not apply to a curated lesson.
-  await expect(page.getByText("Du nåede målet: 5 opgaver gennemført.")).toBeVisible();
+  // Back to a single "Dit svar" field for the three closing, numeric-
+  // answer objectives — no clickable parts left.
+  await expect(page.getByText("Spørgsmål 6 af 8")).toBeVisible();
+  await expect(page.getByRole("group", { name: /Model med \d+ lige store dele/ })).toHaveCount(0);
+  await answerComplement(page);
+  await page.getByRole("button", { name: "Næste opgave", exact: true }).click();
+
+  await expect(page.getByText("Spørgsmål 7 af 8")).toBeVisible();
+  await answerWholeFromPart(page);
+  await page.getByRole("button", { name: "Næste opgave", exact: true }).click();
+
+  await expect(page.getByText("Spørgsmål 8 af 8")).toBeVisible();
+  await answerAppliedProblem(page);
+
+  // Reaching the sequence's own length (8) finishes the round.
+  await expect(page.getByText("Du nåede målet: 8 opgaver gennemført.")).toBeVisible();
 });

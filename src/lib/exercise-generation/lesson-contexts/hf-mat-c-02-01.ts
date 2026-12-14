@@ -59,6 +59,9 @@ const context_hf_mat_c_02_01: ExerciseLessonContext = {
       // sequence (curated-sequences.ts) draws on these too.
       "fraction-meaning.identify-part.v1",
       "fraction-meaning.build-model.v1",
+      "fraction-meaning.complement.v1",
+      "fraction-meaning.whole-from-part.v1",
+      "fraction-meaning.applied-problem.v1",
     ],
 };
 

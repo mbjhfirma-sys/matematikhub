@@ -48,6 +48,9 @@ export const DYNAMIC_WIDGET_KIND_BY_FAMILY: Record<string, DynamicWidgetKind> = 
   "fraction-meaning.identify-part.v1": "numeric",
   "fraction-meaning.visualize.v1": "fraction",
   "fraction-meaning.build-model.v1": "fraction-model-build",
+  "fraction-meaning.complement.v1": "numeric",
+  "fraction-meaning.whole-from-part.v1": "numeric",
+  "fraction-meaning.applied-problem.v1": "numeric",
 };
 
 export function widgetKindForFamily(familyId: string): DynamicWidgetKind | null {

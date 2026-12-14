@@ -22,6 +22,9 @@ import { getLessonContext } from "../src/lib/exercise-generation/lesson-contexts
 import { fractionMeaningVisualizeFamily, type FractionMeaningParams } from "../src/lib/exercise-generation/families/fraction-meaning";
 import { fractionMeaningIdentifyPartFamily, type IdentifyPartParams } from "../src/lib/exercise-generation/families/fraction-meaning-identify-part";
 import { fractionMeaningBuildModelFamily, type BuildModelParams } from "../src/lib/exercise-generation/families/fraction-meaning-build-model";
+import { fractionMeaningComplementFamily, type ComplementParams } from "../src/lib/exercise-generation/families/fraction-meaning-complement";
+import { fractionMeaningWholeFromPartFamily, type WholeFromPartParams } from "../src/lib/exercise-generation/families/fraction-meaning-whole-from-part";
+import { fractionMeaningAppliedProblemFamily, type AppliedProblemParams } from "../src/lib/exercise-generation/families/fraction-meaning-applied-problem";
 import { fractionSimplifyReduceFamily } from "../src/lib/exercise-generation/families/fraction-simplify";
 import {
   fractionAdditionFamily,
@@ -329,6 +332,157 @@ void test("fraction-meaning.build-model.v1: prompt and explanation both name the
   assert.ok(prompt.includes("3") && prompt.includes("8"), `expected the fraction's own numbers in: ${prompt}`);
   const explanation = fractionMeaningBuildModelFamily.buildExplanationDa(params);
   assert.ok(explanation.includes("3") && explanation.includes("8"), `expected the fraction's own numbers in: ${explanation}`);
+});
+
+// fraction-meaning.complement.v1 (UNIFIED LEARNING EXPERIENCE directive
+// §10, Stage 3 — "determine the complementary fraction") — answer key is
+// a DecimalField (the count of UNshaded parts, i.e. denominator - numerator).
+checkReproducibilityAndDiversity(fractionMeaningComplementFamily as never, 10);
+
+void test("fraction-meaning.complement.v1: never generates an improper fraction (numerator < denominator) — the complement only makes sense within one whole", () => {
+  const context = getLessonContext("HF-MAT-C-02-01");
+  for (let i = 0; i < 100; i++) {
+    const rng = createRng(`complement-proper-only:${i}`);
+    const params = fractionMeaningComplementFamily.generateParams(rng, context);
+    assert.ok(params.numerator < params.denominator, `expected a proper fraction, got ${params.numerator}/${params.denominator}`);
+  }
+});
+
+void test("fraction-meaning.complement.v1: answer key grades denominator-minus-numerator as correct, and the numerator itself as incorrect", () => {
+  const params: ComplementParams = { numerator: 3, denominator: 8 };
+  const key = fractionMeaningComplementFamily.buildAnswerKey(params);
+  assert.ok(gradeAnswerField(key, "5").correct);
+  assert.ok(!gradeAnswerField(key, "3").correct);
+  assert.ok(!gradeAnswerField(key, "8").correct);
+});
+
+void test("fraction-meaning.complement.v1: prompt and explanation both name the actual fraction's numbers", () => {
+  const params: ComplementParams = { numerator: 3, denominator: 8 };
+  const prompt = fractionMeaningComplementFamily.buildPromptDa(params);
+  assert.ok(prompt.includes("3") && prompt.includes("8"), `expected the fraction's own numbers in: ${prompt}`);
+  const explanation = fractionMeaningComplementFamily.buildExplanationDa(params);
+  assert.ok(explanation.includes("5") && explanation.includes("8"), `expected the complement's value in: ${explanation}`);
+});
+
+void test("fraction-meaning.complement.v1: explanation uses the Danish singular 'del' (not 'dele') when the complement is exactly 1", () => {
+  const params: ComplementParams = { numerator: 7, denominator: 8 };
+  const explanation = fractionMeaningComplementFamily.buildExplanationDa(params);
+  assert.ok(explanation.includes("1 del "), `expected the singular "1 del " in: ${explanation}`);
+  assert.ok(!explanation.includes("1 dele"), `did not expect the plural "1 dele" in: ${explanation}`);
+});
+
+void test("fraction-meaning.complement.v1: referenceCheck confirms the claimed complement plus the numerator reconstructs the denominator", () => {
+  const context = getLessonContext("HF-MAT-C-02-01");
+  for (let i = 0; i < 50; i++) {
+    const rng = createRng(`complement-reference-check:${i}`);
+    const params = fractionMeaningComplementFamily.generateParams(rng, context);
+    const key = fractionMeaningComplementFamily.buildAnswerKey(params);
+    const outcome = fractionMeaningComplementFamily.referenceCheck!(params, key);
+    assert.ok(outcome.ok, `referenceCheck failed for ${JSON.stringify(params)}: ${outcome.detail}`);
+  }
+});
+
+// fraction-meaning.whole-from-part.v1 (UNIFIED LEARNING EXPERIENCE
+// directive §10, Stage 3 — "determine whole quantities from fractional
+// parts") — answer key is a DecimalField (the whole quantity, derived as
+// denominator × unitValue).
+checkReproducibilityAndDiversity(fractionMeaningWholeFromPartFamily as never, 10);
+
+void test("fraction-meaning.whole-from-part.v1: never generates an improper fraction and always a positive unitValue", () => {
+  const context = getLessonContext("HF-MAT-C-02-01");
+  for (let i = 0; i < 100; i++) {
+    const rng = createRng(`whole-from-part-proper-only:${i}`);
+    const params = fractionMeaningWholeFromPartFamily.generateParams(rng, context);
+    assert.ok(params.numerator < params.denominator, `expected a proper fraction, got ${params.numerator}/${params.denominator}`);
+    assert.ok(params.unitValue >= 1, `expected a positive unitValue, got ${params.unitValue}`);
+  }
+});
+
+void test("fraction-meaning.whole-from-part.v1: answer key grades denominator×unitValue as correct, and the shown part value as incorrect", () => {
+  const params: WholeFromPartParams = { numerator: 3, denominator: 4, unitValue: 5 };
+  const key = fractionMeaningWholeFromPartFamily.buildAnswerKey(params);
+  assert.ok(gradeAnswerField(key, "20").correct);
+  assert.ok(!gradeAnswerField(key, "15").correct);
+});
+
+void test("fraction-meaning.whole-from-part.v1: prompt names the fraction and the part's value; explanation names the whole's value", () => {
+  const params: WholeFromPartParams = { numerator: 3, denominator: 4, unitValue: 5 };
+  const prompt = fractionMeaningWholeFromPartFamily.buildPromptDa(params);
+  assert.ok(prompt.includes("3") && prompt.includes("4") && prompt.includes("15"), `expected the fraction and part value (15) in: ${prompt}`);
+  const explanation = fractionMeaningWholeFromPartFamily.buildExplanationDa(params);
+  assert.ok(explanation.includes("20"), `expected the whole's value (20) in: ${explanation}`);
+});
+
+void test("fraction-meaning.whole-from-part.v1: referenceCheck independently recomputes the whole via division then multiplication", () => {
+  const context = getLessonContext("HF-MAT-C-02-01");
+  for (let i = 0; i < 50; i++) {
+    const rng = createRng(`whole-from-part-reference-check:${i}`);
+    const params = fractionMeaningWholeFromPartFamily.generateParams(rng, context);
+    const key = fractionMeaningWholeFromPartFamily.buildAnswerKey(params);
+    const outcome = fractionMeaningWholeFromPartFamily.referenceCheck!(params, key);
+    assert.ok(outcome.ok, `referenceCheck failed for ${JSON.stringify(params)}: ${outcome.detail}`);
+  }
+});
+
+// fraction-meaning.applied-problem.v1 (UNIFIED LEARNING EXPERIENCE
+// directive §10, Stage 3 — "the applied-problem framing") — answer key
+// is a DecimalField (the part's value, derived as numerator × unitValue),
+// wrapped in one of a few concrete real-world scenarios.
+checkReproducibilityAndDiversity(fractionMeaningAppliedProblemFamily as never, 10);
+
+void test("fraction-meaning.applied-problem.v1: never generates an improper fraction and always a positive unitValue", () => {
+  const context = getLessonContext("HF-MAT-C-02-01");
+  for (let i = 0; i < 100; i++) {
+    const rng = createRng(`applied-problem-proper-only:${i}`);
+    const params = fractionMeaningAppliedProblemFamily.generateParams(rng, context);
+    assert.ok(params.numerator < params.denominator, `expected a proper fraction, got ${params.numerator}/${params.denominator}`);
+    assert.ok(params.unitValue >= 1, `expected a positive unitValue, got ${params.unitValue}`);
+  }
+});
+
+void test("fraction-meaning.applied-problem.v1: real diversity includes more than one scenario", () => {
+  const context = getLessonContext("HF-MAT-C-02-01");
+  const seen = new Set<string>();
+  for (let i = 0; i < 100; i++) {
+    const rng = createRng(`applied-problem-scenario-diversity:${i}`);
+    seen.add(fractionMeaningAppliedProblemFamily.generateParams(rng, context).scenario);
+  }
+  assert.ok(seen.size >= 2, `expected at least 2 distinct scenarios across 100 seeds, got: ${JSON.stringify([...seen])}`);
+});
+
+void test("fraction-meaning.applied-problem.v1: answer key grades numerator×unitValue as correct, and the whole value as incorrect", () => {
+  const params: AppliedProblemParams = { numerator: 3, denominator: 4, unitValue: 5, scenario: "class" };
+  const key = fractionMeaningAppliedProblemFamily.buildAnswerKey(params);
+  assert.ok(gradeAnswerField(key, "15").correct);
+  assert.ok(!gradeAnswerField(key, "20").correct);
+});
+
+void test("fraction-meaning.applied-problem.v1: every scenario's prompt names the fraction and the whole value; explanation names the part's value", () => {
+  for (const scenario of ["class", "recipe", "allowance"] as const) {
+    const params: AppliedProblemParams = { numerator: 3, denominator: 4, unitValue: 5, scenario };
+    const prompt = fractionMeaningAppliedProblemFamily.buildPromptDa(params);
+    assert.ok(prompt.includes("3") && prompt.includes("4") && prompt.includes("20"), `[${scenario}] expected the fraction and whole value (20) in: ${prompt}`);
+    const explanation = fractionMeaningAppliedProblemFamily.buildExplanationDa(params);
+    assert.ok(explanation.includes("15"), `[${scenario}] expected the part's value (15) in: ${explanation}`);
+  }
+});
+
+void test("fraction-meaning.applied-problem.v1: explanation uses the Danish singular 'del' (not 'dele') when the numerator is exactly 1", () => {
+  const params: AppliedProblemParams = { numerator: 1, denominator: 5, unitValue: 8, scenario: "recipe" };
+  const explanation = fractionMeaningAppliedProblemFamily.buildExplanationDa(params);
+  assert.ok(explanation.includes("1 del "), `expected the singular "1 del " in: ${explanation}`);
+  assert.ok(!explanation.includes("1 dele"), `did not expect the plural "1 dele" in: ${explanation}`);
+});
+
+void test("fraction-meaning.applied-problem.v1: referenceCheck independently recomputes the part via division then multiplication", () => {
+  const context = getLessonContext("HF-MAT-C-02-01");
+  for (let i = 0; i < 50; i++) {
+    const rng = createRng(`applied-problem-reference-check:${i}`);
+    const params = fractionMeaningAppliedProblemFamily.generateParams(rng, context);
+    const key = fractionMeaningAppliedProblemFamily.buildAnswerKey(params);
+    const outcome = fractionMeaningAppliedProblemFamily.referenceCheck!(params, key);
+    assert.ok(outcome.ok, `referenceCheck failed for ${JSON.stringify(params)}: ${outcome.detail}`);
+  }
 });
 
 // The remaining six families all use ExactFractionAnswerKey — shared

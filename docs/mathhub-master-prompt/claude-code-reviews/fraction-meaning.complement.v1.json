@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "familyId": "fraction-meaning.complement.v1",
+  "generatorVersion": "fraction-meaning-complement-v1",
+  "contentHash": "d8c9c0c6d96016913965c0639f3e45166bdd687bbefad49faaaa901da2eb932b",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": [
+    "HF-MAT-C-02-01"
+  ],
+  "reviewedDifficultyLevels": [
+    "foundational",
+    "standard",
+    "challenge"
+  ],
+  "reviewer": {
+    "kind": "claude_code_session",
+    "model": "claude-sonnet-5"
+  },
+  "findings": [
+    {
+      "criterion": "manuskript-sammenhæng",
+      "severity": "ok",
+      "note": "UNIFIED LEARNING EXPERIENCE directive §10's Stage 3 curated sequence, objective 'determine the complementary fraction'. Always a proper fraction (numerator < denominator), matching the lesson's own 'del af en helhed' framing and the manuscript's own worked examples (markerede vs. resterende stykker af en pizza). Asks the part-whole relationship from the opposite direction of identify-part.v1 (numerator+complement=denominator), a genuinely distinct task, not a rephrasing."
+    },
+    {
+      "criterion": "dansk sprogkvalitet",
+      "severity": "ok",
+      "note": "Klart dansk: 'N ud af M lige store dele af en figur er markeret. Hvor mange af de M dele er IKKE markeret?'. Ental/flertal ('del'/'dele') er korrekt håndteret i forklaringen, inklusive specialtilfældet hvor komplementet er præcis 1 del."
+    },
+    {
+      "criterion": "notation",
+      "severity": "ok",
+      "note": "Rent heltalssvar (antal ikke-markerede dele), gradueret som en DecimalField — samme infrastruktur som identify-part.v1, ingen ny grading-mekanisme. Ingen figur vises (familien er tekstbaseret, i modsætning til visualize.v1's figur), hvilket er bevidst: eleven skal ræsonnere ud fra de opgivne tal, ikke aflæse."
+    },
+    {
+      "criterion": "hint-kvalitet",
+      "severity": "ok",
+      "note": "Hintet navngiver metoden (nævner minus tæller) uden at afsløre facit for den konkrete brøk."
+    }
+  ],
+  "mathVerificationSnapshot": {
+    "passed": true,
+    "samplesChecked": 81,
+    "hasIndependentReferenceCheck": true,
+    "boundaryCasesChecked": 0,
+    "mathVerificationStatus": "verified"
+  },
+  "verdict": "approve",
+  "summary": "Ny, lille familie til Stage 3's kuraterede opgaverække (curated-sequences.ts), objektiv 6/8. Verificeret: altid ægte brøk, facit svarer korrekt til nævner minus tæller, uafhængigt referenceCheck (addition-rundtur: komplement + tæller = nævner) bekræftet over 50 genererede instanser, ental/flertal korrekt i al genereret tekst.",
+  "knownLimitations": [],
+  "reviewedAt": "2026-12-14T00:00:00.000Z"
+}

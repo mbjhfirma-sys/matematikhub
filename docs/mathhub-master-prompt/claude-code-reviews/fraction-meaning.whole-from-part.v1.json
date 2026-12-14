@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "familyId": "fraction-meaning.whole-from-part.v1",
+  "generatorVersion": "fraction-meaning-whole-from-part-v1",
+  "contentHash": "152560877a35970d3f098c2b370fe31d72a0573962e6aa67ec3f1881b6a3087d",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": [
+    "HF-MAT-C-02-01"
+  ],
+  "reviewedDifficultyLevels": [
+    "foundational",
+    "standard",
+    "challenge"
+  ],
+  "reviewer": {
+    "kind": "claude_code_session",
+    "model": "claude-sonnet-5"
+  },
+  "findings": [
+    {
+      "criterion": "manuskript-sammenhæng",
+      "severity": "ok",
+      "note": "UNIFIED LEARNING EXPERIENCE directive §10's Stage 3 curated sequence, objective 'determine whole quantities from fractional parts'. Bevidst abstrakt formuleret ('en hel mængde'), ikke knyttet til en konkret historie — den konkrete, anvendte ramme er fraction-meaning.applied-problem.v1's egen opgave, som spørger den modsatte vej (del fra helhed). Bruger kun heltalsmultiplikation/-division af et kendt tal, inden for denne lektions egen excludedConcepts-grænse (ingen brøk +/-/×/÷)."
+    },
+    {
+      "criterion": "dansk sprogkvalitet",
+      "severity": "ok",
+      "note": "Klart dansk: 'N/M af en hel mængde er P. Hvor stor er hele mængden?'. Forklaringen viser metoden i to trin (find én dels værdi, gang med nævneren) med korrekt brug af division/multiplikationstegn (÷, ·)."
+    },
+    {
+      "criterion": "notation",
+      "severity": "ok",
+      "note": "Rent heltalssvar (hele mængden), gradueret som en DecimalField — samme infrastruktur som de øvrige familier i rækken. unitValue er internt genereringsværktøj og vises aldrig direkte for eleven, kun brøken og delværdien, præcis som et ægte tekstopgave-scenarie ville præsentere det."
+    },
+    {
+      "criterion": "hint-kvalitet",
+      "severity": "ok",
+      "note": "Hintet navngiver den generelle to-trins metode (find én del, gang med nævneren) uden at afsløre facit for den konkrete opgave."
+    }
+  ],
+  "mathVerificationSnapshot": {
+    "passed": true,
+    "samplesChecked": 81,
+    "hasIndependentReferenceCheck": true,
+    "boundaryCasesChecked": 0,
+    "mathVerificationStatus": "verified"
+  },
+  "verdict": "approve",
+  "summary": "Ny, lille familie til Stage 3's kuraterede opgaverække (curated-sequences.ts), objektiv 7/8. Verificeret: altid ægte brøk og positiv enhedsværdi, facit svarer korrekt til nævner×unitValue, uafhængigt referenceCheck (division-så-multiplikation, en anden regnevej end selve facit-beregningen) bekræftet over 50 genererede instanser.",
+  "knownLimitations": [],
+  "reviewedAt": "2026-12-14T00:00:00.000Z"
+}

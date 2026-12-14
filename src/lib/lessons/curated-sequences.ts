@@ -28,6 +28,13 @@ export const CURATED_SEQUENCES: Readonly<Record<string, CuratedSequence>> = {
     // "construct/shade a fraction model" (objective 5) — the one
     // objective needing a genuinely new interactive widget (§10).
     { familyId: "fraction-meaning.build-model.v1" },
+    // "determine the complementary fraction" (objective 6).
+    { familyId: "fraction-meaning.complement.v1" },
+    // "determine whole quantities from fractional parts" (objective 7).
+    { familyId: "fraction-meaning.whole-from-part.v1" },
+    // "the applied-problem framing" (objective 8) — same relationship,
+    // opposite direction (part from whole), wrapped in a concrete scenario.
+    { familyId: "fraction-meaning.applied-problem.v1" },
   ],
 };
 

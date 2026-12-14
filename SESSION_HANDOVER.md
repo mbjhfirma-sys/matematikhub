@@ -19,21 +19,19 @@ migrations 0031/0032 applied, so `practice_rounds` doesn't exist there yet (124 
 real approvals, 0 real `exercise_instances` rows) — §12's eventual rollout will need a
 user-authorized migration for this. User decision (asked, not assumed): Stage 3 extends the
 practice-round engine, not a second engine. Batch 2 built that extension as a vertical slice on
-HF-MAT-C-02-01, now covering 5 of §10's 8 example objectives: a new, additive
-`curated-sequences.ts` config (5 slots), two new small families (`fraction-meaning.identify-part.v1`,
-`fraction-meaning.build-model.v1`) plus the existing `fraction-meaning.visualize.v1` reused, and
-the round engine/widget-resolution wiring needed for ONE round to serve a heterogeneous, per-step
-family — including a genuinely new interactive widget (`GeneratedFractionModelExercise.tsx`, a
-row of clickable parts the student shades) for the one objective that needed one. Proven
-end-to-end in a real browser across all three widget shapes (typed field → two-field → clickable
-buttons), round finishing at its own sequence length (5). One real regression was caught and
+HF-MAT-C-02-01 and has now grown it to all 8 of §10's example objectives — **§10 is complete.**
+A new, additive `curated-sequences.ts` config (8 slots) drives one round through 5 fraction-
+meaning families (`identify-part`, `visualize` ×2, `build-model`, `complement`, `whole-from-part`,
+`applied-problem`) across 4 distinct widget shapes (typed field, two-field, clickable-parts model,
+back to typed field), proven end-to-end in a real browser. One real regression was caught and
 fixed before it reached production (widget selection wasn't approval-aware the same way instance
-generation already was — both now call one shared resolver). Both new families' Claude-Code
-reviews are written and dry-run-confirmed, but **their real production approval has deliberately
-not been run** — they stay inert (unreviewed) in production until explicitly asked for, same
-discipline as chapter 17's publication. Next: the remaining 3 objectives (complementary fraction,
-whole-from-parts, applied problem — all expected to reuse the existing numeric widget, no further
-new widget code), growing `CURATED_SEQUENCES` from 5 slots to 8, before §11/§12. See the ledger's
+generation already was — both now call one shared resolver, `resolveRoundFamilyId`). All 5 new
+families' Claude-Code reviews are written and dry-run-confirmed, but **their real production
+approval has deliberately not been run** — they stay inert (unreviewed) in production until
+explicitly asked for, same discipline as chapter 17's publication. **Full milestone verification
+just run once, clean: `tsc`, lint, `npm test` 1284/1284, `npm run build`, and the full isolated
+e2e suite 116/116** — zero regression to any of the other 286 lessons. Next: §11 (verify the
+mechanism against contrasting topics) before §12 (curriculum-wide rollout). See the ledger's
 newest entries for full detail.
 
 **Prior context, still accurate — the safe curriculum rollout directive (2026-12-14), now

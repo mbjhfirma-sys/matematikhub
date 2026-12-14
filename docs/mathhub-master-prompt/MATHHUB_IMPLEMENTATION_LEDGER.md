@@ -8213,12 +8213,63 @@ and fixed in the same run (a loose text match on "N af" also matched the prompt'
 line's exact shape). Full 26-spec regression set (every spec from the previous check, plus this
 one) green afterward.
 
-**Not yet done, by design (next batch):** 5 of §10's 8 example fraction objectives are built
-(identify numerator/denominator; interpret a fraction bar/write the fraction from a figure;
-construct/shade a model). Remaining three: determine the complementary fraction, determine whole
-quantities from fractional parts, and the applied-problem framing — each a new small family
-following the exact TDD/registration/review-report pattern established above (all reuse the
-existing `GeneratedNumericExercise` widget; no further new widget code expected), to be added as
-`CURATED_SEQUENCES` grows from 5 slots toward 8. §11 (contrasting-topic verification) and §12
-(curriculum-wide rollout) remain explicitly deferred until the fractions pilot's full 8-objective
-sequence is built and verified, per the directive's own ordering.
+**Batch 2 continued, same session — objectives 6-8, completing §10's full 8-objective list:**
+the final three fraction-meaning families, all reusing `GeneratedNumericExercise` exactly as
+planned (zero further new widget code): `fraction-meaning.complement.v1` ("determine the
+complementary fraction" — "N ud af M dele er markeret, hvor mange er IKKE markeret?", answer
+`denominator - numerator`), `fraction-meaning.whole-from-part.v1` ("determine whole quantities
+from fractional parts" — abstractly framed, "N/M af en hel mængde er P, hvor stor er hele
+mængden?", answer `denominator × unitValue`), and `fraction-meaning.applied-problem.v1` ("the
+applied-problem framing" — the SAME part-whole relationship as whole-from-part but asked the
+OPPOSITE direction (part from whole) and wrapped in one of 3 concrete Danish scenarios picked
+via `rng` for real variety per §3 — a class's cyklister, a opskrift's hvedemel, Maries lommepenge
+— deliberately kept distinct from whole-from-part rather than a near-duplicate). All three ship
+with a real, non-exempt `referenceCheck` (via the existing `verifyByRecomputation` helper), not
+`noIndependentCheckNeeded` — each computes a genuine derived value (a subtraction or a
+multiplication) that a generator could get wrong, unlike the three prior families' direct
+param echoes; each check deliberately recomputes via a DIFFERENT arithmetic path than
+`buildAnswerKey` used (complement: an addition round-trip, not the same subtraction;
+whole-from-part/applied-problem: division-then-multiplication, not the direct multiplication) —
+all three confirmed via `dump-review-input.ts`'s math-verification snapshot (81 samples, 0
+issues, `hasIndependentReferenceCheck: true`, `mathVerificationStatus: "verified"`).
+
+One real Danish-language bug of my own was caught before writing any review report, not after:
+both `complement.v1`'s and `applied-problem.v1`'s first explanation drafts said "1 dele" instead
+of the grammatically correct "1 del" whenever the relevant count was exactly 1 (Danish
+singular/flertal agreement) — caught by writing the specific-count-of-1 case as a test FIRST
+(TDD), watching it fail against the real generated text, then fixing both templates with a
+`count === 1 ? "del" : "dele"` branch. (The pre-existing, already-approved `fraction-meaning.ts`
+visualize family has the identical latent bug in its own "N dele markeret" phrase — left
+untouched: fixing already-shipped, independently-approved content for a cosmetic nit was out of
+this task's scope and would force an unnecessary re-review churn on production content.)
+
+`CURATED_SEQUENCES["HF-MAT-C-02-01"]` now holds all 8 slots, completing §10's full example
+objective list: identify-part ×2, visualize ×2, build-model, complement, whole-from-part,
+applied-problem. `fraction-curated-sequence.spec.ts` extended to drive all 8 slots end to end in
+a real browser — the widget shape sequence is now field → field → tæller/nævner → tæller/nævner
+→ clickable parts → field → field → field, proving the mechanism generalizes cleanly back to the
+numeric widget after the interactive detour, not just forward into new modalities. Both new
+single-field e2e helpers for the closing two numeric families use one shared regex pattern
+(whole-value always precedes the "N/M" fraction in every scenario's own wording), so no
+scenario-specific branching was needed in the test either, mirroring the production widget's own
+scenario-agnostic grading.
+
+Claude-Code reviews for all three new families written and dry-run-confirmed (`verdict:
+"approve"` each) — same discipline as every prior family this session: **real production
+approval deliberately NOT run** for any of the 5 unreviewed families now sitting inert
+(`identify-part`, `build-model`, `complement`, `whole-from-part`, `applied-problem`), pending the
+user's own explicit go-ahead, exactly like the chapter 17 publication precedent.
+
+**Full milestone verification, run once at this genuine checkpoint** (§10's full 8-objective
+fraction pilot now built and verified, unblocking §11/§12 per the directive's own ordering):
+`npx tsc --noEmit` clean, `npm run lint` clean (only pre-existing, unrelated `.tmp/` scratch-file
+warnings/errors — nothing under `src/`, `tests/`, or `e2e/`), `npm test` **1284/1284**, `npm run
+build` succeeded, and the FULL `npm run test:e2e:isolated` suite — **116/116 passed**, zero
+failures, zero flakes (one benign `ECONNRESET` dev-server log line between two tests, not a test
+failure — every test from 1 to 116 shows a real pass). This is the first full isolated e2e run
+since the curated-sequence mechanism was introduced; it confirms zero regression to any of the
+other 286 lessons' existing behavior, not just the 8 fraction specs.
+
+**§10 is now complete.** Next: §11 (verify the mechanism generalizes to contrasting topics —
+exponential functions, equations/algebra, statistics, geometry/trigonometry) before §12
+(curriculum-wide rollout across all 287 lessons), per the directive's own explicit ordering.

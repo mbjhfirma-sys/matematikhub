@@ -12,6 +12,9 @@ import { roundingPrecisionFamily } from "./rounding-precision";
 import { fractionMeaningVisualizeFamily } from "./fraction-meaning";
 import { fractionMeaningIdentifyPartFamily } from "./fraction-meaning-identify-part";
 import { fractionMeaningBuildModelFamily } from "./fraction-meaning-build-model";
+import { fractionMeaningComplementFamily } from "./fraction-meaning-complement";
+import { fractionMeaningWholeFromPartFamily } from "./fraction-meaning-whole-from-part";
+import { fractionMeaningAppliedProblemFamily } from "./fraction-meaning-applied-problem";
 import { fractionSimplifyReduceFamily } from "./fraction-simplify";
 import {
   fractionAdditionFamily,
@@ -210,6 +213,9 @@ const ALL_FAMILIES: ExerciseFamilyDefinition<any, any>[] = [
   fractionMeaningVisualizeFamily,
   fractionMeaningIdentifyPartFamily,
   fractionMeaningBuildModelFamily,
+  fractionMeaningComplementFamily,
+  fractionMeaningWholeFromPartFamily,
+  fractionMeaningAppliedProblemFamily,
   fractionSimplifyReduceFamily,
   fractionAdditionFamily,
   fractionSubtractionFamily,

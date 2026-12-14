@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "familyId": "fraction-meaning.applied-problem.v1",
+  "generatorVersion": "fraction-meaning-applied-problem-v1",
+  "contentHash": "9e0612e01ec0efe49bc155d537c5c81981693e3c71c312238f0ac6f08fb69cab",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": [
+    "HF-MAT-C-02-01"
+  ],
+  "reviewedDifficultyLevels": [
+    "foundational",
+    "standard",
+    "challenge"
+  ],
+  "reviewer": {
+    "kind": "claude_code_session",
+    "model": "claude-sonnet-5"
+  },
+  "findings": [
+    {
+      "criterion": "manuskript-sammenhæng",
+      "severity": "ok",
+      "note": "UNIFIED LEARNING EXPERIENCE directive §10's Stage 3 curated sequence, objective 'the applied-problem framing' — denne rækkes afsluttende, mest anvendte opgave. Samme del-helhed-forhold som whole-from-part.v1, men spurgt modsat vej (del fra helhed) og pakket ind i tre konkrete hverdagsscenarier (klasse/cykler, opskrift/mel, lommepenge/slik) for ægte variation (directive §3: 'varied task types'). Ingen brøkregning (+/-/×/÷) involveret, kun heltalsmultiplikation/-division — inden for lektionens egen excludedConcepts-grænse."
+    },
+    {
+      "criterion": "dansk sprogkvalitet",
+      "severity": "ok",
+      "note": "Tre naturlige, korrekte danske tekstopgaver. Ental/flertal ('del'/'dele') er korrekt håndteret i forklaringen, inklusive specialtilfældet hvor tælleren er præcis 1."
+    },
+    {
+      "criterion": "notation",
+      "severity": "ok",
+      "note": "Rent heltalssvar (delværdien), gradueret som en DecimalField — samme infrastruktur som de øvrige familier i rækken. Scenario-feltet påvirker kun prompt/forklaringens ordlyd, aldrig selve grading-logikken."
+    },
+    {
+      "criterion": "hint-kvalitet",
+      "severity": "ok",
+      "note": "Hintet navngiver den generelle to-trins metode (find én dels værdi, gang med tælleren) uden at afsløre facit eller det konkrete scenarie."
+    }
+  ],
+  "mathVerificationSnapshot": {
+    "passed": true,
+    "samplesChecked": 81,
+    "hasIndependentReferenceCheck": true,
+    "boundaryCasesChecked": 0,
+    "mathVerificationStatus": "verified"
+  },
+  "verdict": "approve",
+  "summary": "Ny, lille familie til Stage 3's kuraterede opgaverække (curated-sequences.ts), objektiv 8/8 — fuldender §10's eksempelliste. Verificeret: altid ægte brøk og positiv enhedsværdi, mindst to forskellige scenarier forekommer over 100 seeds, facit svarer korrekt til tæller×unitValue, uafhængigt referenceCheck (division-så-multiplikation) bekræftet over 50 genererede instanser, ental/flertal korrekt i al genereret tekst.",
+  "knownLimitations": [],
+  "reviewedAt": "2026-12-14T00:00:00.000Z"
+}
