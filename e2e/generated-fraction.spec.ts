@@ -99,8 +99,12 @@ test.describe("HF-MAT-C-02 fraction families — GeneratedFractionExercise", () 
     await page.getByRole("button", { name: "Tjek svar", exact: true }).click();
     await expect(page.getByText("Rigtigt!")).toBeVisible({ timeout: 10000 });
 
+    // UNIFIED LEARNING EXPERIENCE directive §5/§6: one correct answer
+    // must NOT complete the whole guided-practice activity — only
+    // reaching the round's own target does.
+    await expect(page.getByText(/opgave(r)? gennemført i denne øvelsesrunde\./)).toBeVisible();
     await stepButtons.first().click();
-    await expect(lastStep).toHaveClass(/bg-emerald-100/);
+    await expect(lastStep).not.toHaveClass(/bg-emerald-100/);
   });
 
   test("fraction-simplify.reduce.v1: an unreduced-but-equal answer is rejected before the fully reduced one is accepted", async ({ page }) => {
@@ -134,7 +138,11 @@ test.describe("HF-MAT-C-02 fraction families — GeneratedFractionExercise", () 
     await page.getByRole("button", { name: "Tjek svar", exact: true }).click();
     await expect(page.getByText("Rigtigt!")).toBeVisible({ timeout: 10000 });
 
+    // UNIFIED LEARNING EXPERIENCE directive §5/§6: one correct answer
+    // must NOT complete the whole guided-practice activity — only
+    // reaching the round's own target does.
+    await expect(page.getByText(/opgave(r)? gennemført i denne øvelsesrunde\./)).toBeVisible();
     await stepButtons.first().click();
-    await expect(lastStep).toHaveClass(/bg-emerald-100/);
+    await expect(lastStep).not.toHaveClass(/bg-emerald-100/);
   });
 });

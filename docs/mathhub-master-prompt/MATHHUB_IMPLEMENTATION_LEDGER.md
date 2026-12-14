@@ -7997,3 +7997,90 @@ reasoning lesson, by design, not a gap). Platform total moved from **249/287 to 
 functionally ready for a real student** — approved-family and context counts unchanged (250/287,
 287/287), confirming this was purely a content-activity gap closed, not a capability or approval
 change.
+
+## MATHHUB — UNIFIED LEARNING EXPERIENCE, SEQUENTIAL EXERCISES AND CURRICULUM ROLLOUT, batch 1 (2026-12-14)
+
+**§2 inspection, plus one unplanned but highly relevant finding.** Read `PracticeSession.tsx`,
+`LessonStepPath.tsx`, `ChapterPlayer.tsx`, `chapters.ts`, `content-blocks.ts`,
+`practice-round-service.ts`, `practice-round-actions.ts`, `practice-round-summary.ts`,
+`reviewer.ts` and `practice-dynamic/page.tsx` in full before changing anything. While verifying §8's
+"why does preview sometimes show" question, queried production directly (read-only: table list,
+`drizzle.__drizzle_migrations` count, row counts) and confirmed precisely: **migrations 0031/0032
+(which create `practice_rounds` and `exercise_instances.practice_round_id`) have never been run
+against production** — 31 of this repo's 33 migrations are applied there. Production already has
+124 real user accounts and 593 real `exercise_family_approvals` decisions, but **0 rows in
+`exercise_instances`** — meaning no real student has yet exercised the generated-practice path at
+all. This is exactly the already-documented, anticipated state (`chapters.ts`'s own pre-existing
+comment names migration 0031 by number), not a live incident — but it means every fix in this batch
+is currently invisible in production and the whole §12 curriculum-wide rollout is gated on that
+migration eventually running, which still needs the user's own explicit, in-the-moment instruction
+per the standing rule; nothing here changed that gate.
+
+**Fixed the §2 table's confirmed defects (7 rows, 3 of them this batch; the rest — sequential
+multi-problem UI, professional labels — need the Stage-3 work below, not a quick fix):**
+
+1. **"First graded answer can unlock the next activity" → fixed.** `PracticeSession.tsx`'s
+   `handleQuestionGraded` called the step-completion callback (`onGraded()`) unconditionally on
+   every graded question. Now it only fires once the freshly-fetched round state says the round
+   itself is finished (reached target, or the student explicitly stopped it) — one line moved.
+2. **"Students can finish a round early, still completing the activity" → fixed.**
+   `chapters.ts`'s `fetchPractisedLessonIds` treated ANY finished round as "practised," with no
+   distinction from one that genuinely reached its target. Now reuses `getPracticeRoundSummary`
+   (no new logic — same fast-path/live-recompute-fallback a round's own results panel already
+   relies on) and requires `reachedTarget === true`. The live-recompute fallback matters for a
+   real, if rare, case: a round finished before the `resultSnapshot` column existed carries no
+   snapshot at all — that history is recomputed honestly from its real claimed
+   `exercise_instances`, never guessed at or discarded.
+3. **"Generated practice excluded from chapter completion" → fixed.** Added `isRequiredStep`
+   (pure, exported, unit-tested — `tests/chapters.test.ts`): a `teaching_explore` step stays
+   optional, a `generated_practice` step is required unless it's a reviewer-only preview, every
+   real authored block stays required exactly as before. `completionPercent` now filters
+   `mergedAfsnit`'s own steps through this one predicate instead of only counting real content
+   blocks — a required practice round counts toward completion exactly once, the moment it's
+   genuinely reached.
+4. **Practice-round target bumped from 5 to 8** (`DEFAULT_TARGET_COUNT`,
+   `practice-round-service.ts`) — the directive's own "typically 6-10, 8 a useful default."
+5. **§8's one genuine, narrow finding** (not the main lesson flow, which was already correct):
+   `/lessons/[lessonId]/practice-dynamic` unconditionally labeled itself "(forhåndsvisning)" even
+   though it never passes a `preview` prop — for an approved family this creates a genuinely real,
+   persisted exercise instance and evidence, mislabeled as a preview. Fixed the copy; left the
+   real approval gate untouched, since it already lives correctly one level down
+   (`getActiveExerciseInstance`'s own `pickApprovedFamily` check, confirmed via
+   `e2e/practice-dynamic-gated.spec.ts`, which already passes) — adding a second, page-level gate
+   here would have duplicated it, not fixed anything.
+6. **§10's named fraction-explanation bug, fixed early since it's small and self-contained:**
+   `fraction-meaning.visualize.v1`'s explanation and hint text said the figure is "divided into N
+   parts in total" even for a two-whole instance (the manuscript's own 10/8-as-two-pizzas
+   example), where `FractionBarDiagram` actually renders 2×N visual slices — false, and the old
+   hint's literal instruction ("count every figure's parts, in total, for the denominator") would
+   have led a student to the wrong denominator if followed. Now explicit: "hver hel figur er delt
+   i N lige store dele — nævneren tæller delene i ÉN hel figur, ikke alle delene lagt sammen."
+
+**Verification.** TDD throughout: `isRequiredStep`'s 4 cases and the fraction-explanation's 2 cases
+were written and watched fail before the corresponding fix landed. `npx tsc --noEmit` clean.
+`npm test` (full suite): 1232/1232. `npm run lint`: clean except pre-existing, unrelated warnings/
+errors confined to gitignored `.tmp/` scratch files from earlier sessions (not committed, not
+touched by this batch). `npm run build`: clean. Updated 9 e2e spec files whose assertions encoded
+the OLD, now-incorrect "one answer completes the step" contract (`generated-algebra-expression`,
+`generated-formula-rearrange`, `generated-arithmetic` ×3, `generated-fraction` ×2,
+`generated-percentage-interest` ×2, `generated-power-equation`, `generated-practice-in-lesson-flow`
+×2 — each now asserts the continuation banner appears and the step stays NOT done after one
+answer) plus `chapter11-pilot-session.spec.ts` (target-count text/loop bounds 5→8, and one
+assertion deliberately flipped: an early "Jeg er færdig" exit at 4/8 no longer earns the step's
+checkmark) and `chapter11-module-pilot.spec.ts` (its evidence-isolation test now genuinely drives
+lesson 02's round to completion instead of relying on the old one-answer shortcut, so the isolation
+proof stays real rather than vacuous). Ran targeted isolated-branch e2e first (all 10 touched spec
+files, 28/28 passed), then the full isolated suite as this batch's milestone checkpoint: **115/115
+passed (22.5 min)** — every existing lesson-journey, teaching-activity, remediation, demonstrate-
+mode and chart-board spec still green, not just the ones this batch touched directly. Committed as
+(see commit immediately following this entry).
+
+**Stage 3 architecture decision (asked, not assumed):** before writing any of §3's "Udforsk og løs
+opgaver" sequential multi-problem UI, flagged a genuine fork to the user rather than guessing: the
+directive's own "Opgave 1 af N"/"Næste opgave" wording matches the practice-round UI exactly, so
+either (a) generalize `practice_rounds`/`PracticeSession` to also support a fixed, curated,
+heterogeneous sequence of tasks (not just one regenerating family) as Stage 3's engine, or (b)
+author Stage 3 as several plain `lessonContentBlocks` rows sequenced via the existing
+`LessonStepPath` Forrige/Næste navigation, with no round/target/finish-summary concept. The user
+chose (a), extend the practice-round engine — recorded here so later work in this area can be
+checked against that decision rather than re-litigated.

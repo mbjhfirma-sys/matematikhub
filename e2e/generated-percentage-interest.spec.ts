@@ -122,8 +122,12 @@ test.describe("HF-MAT-C-07/08 percentage and interest families — real-browser 
     await page.getByRole("button", { name: "Tjek svar", exact: true }).click();
     await expect(page.getByText("Rigtigt!")).toBeVisible({ timeout: 10000 });
 
+    // UNIFIED LEARNING EXPERIENCE directive §5/§6: one correct answer
+    // must NOT complete the whole guided-practice activity — only
+    // reaching the round's own target does.
+    await expect(page.getByText(/opgave(r)? gennemført i denne øvelsesrunde\./)).toBeVisible();
     await stepButtons.first().click();
-    await expect(lastStep).toHaveClass(/bg-emerald-100/);
+    await expect(lastStep).not.toHaveClass(/bg-emerald-100/);
   });
 
   test("interest-formula.find-periods.v1: GeneratedNumericExercise — the first whole year satisfying the threshold is found and graded correctly", async ({ page }) => {
@@ -152,7 +156,11 @@ test.describe("HF-MAT-C-07/08 percentage and interest families — real-browser 
     await page.getByRole("button", { name: "Tjek svar", exact: true }).click();
     await expect(page.getByText("Rigtigt!")).toBeVisible({ timeout: 10000 });
 
+    // UNIFIED LEARNING EXPERIENCE directive §5/§6: one correct answer
+    // must NOT complete the whole guided-practice activity — only
+    // reaching the round's own target does.
+    await expect(page.getByText(/opgave(r)? gennemført i denne øvelsesrunde\./)).toBeVisible();
     await stepButtons.first().click();
-    await expect(lastStep).toHaveClass(/bg-emerald-100/);
+    await expect(lastStep).not.toHaveClass(/bg-emerald-100/);
   });
 });

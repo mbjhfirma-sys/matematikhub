@@ -66,9 +66,21 @@ export const fractionMeaningVisualizeFamily: ExerciseFamilyDefinition<FractionMe
     return { kind: "rational", numerator: params.shadedParts, denominator: params.denominator };
   },
 
+  // UNIFIED LEARNING EXPERIENCE directive §10: the denominator is the
+  // number of equal parts in ONE whole figure, never the combined part
+  // count across several whole figures — the old text said "delt i N
+  // dele i alt" (divided into N parts IN TOTAL) even for a two-whole
+  // instance, where FractionBarDiagram actually renders 2*denominator
+  // visual slices in total. False for exactly the manuscript's own
+  // 10/8-as-two-pizzas example, and actively misleading if followed.
   buildExplanationDa(params) {
     const { denominator, shadedParts } = params;
-    const base = `Figuren er delt i ${denominator} lige store dele i alt, og ${shadedParts} af dem er markeret, så brøken er ${shadedParts}/${denominator}.`;
+    const wholes = Math.max(1, Math.ceil(shadedParts / denominator));
+    const perWhole =
+      wholes > 1
+        ? `Hver hel figur er delt i ${denominator} lige store dele — nævneren tæller delene i ÉN hel figur, ikke alle delene lagt sammen.`
+        : `Figuren er delt i ${denominator} lige store dele.`;
+    const base = `${perWhole} I alt er ${shadedParts} dele markeret, så brøken er ${shadedParts}/${denominator}.`;
     if (shadedParts > denominator) {
       return `${base} Det er mere end en hel figur — ${shadedParts}/${denominator} svarer til ${formatMixedNumber({ n: shadedParts, d: denominator })}.`;
     }
@@ -77,7 +89,7 @@ export const fractionMeaningVisualizeFamily: ExerciseFamilyDefinition<FractionMe
 
   buildHintsDa() {
     return [
-      "Tæl hvor mange dele figuren (eller figurerne) i alt er delt i — det er nævneren. Tæl så hvor mange markerede dele der er i alt — det er tælleren.",
+      "Tæl hvor mange lige store dele ÉN hel figur er delt i — det er nævneren, også selvom der er flere figurer. Tæl dernæst hvor mange markerede dele der er i alt, på tværs af alle figurerne — det er tælleren.",
     ];
   },
 };

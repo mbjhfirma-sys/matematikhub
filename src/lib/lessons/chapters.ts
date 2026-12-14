@@ -3,6 +3,7 @@ import { db } from "@/lib/db";
 import { chapters, lessons, lessonContentBlocks, lessonContentBlockCompletions, practiceRounds, type LessonContentBlockContent } from "@/lib/db/schema";
 import { toClientContent, getDynamicActivityStepBlocks, type ClientLessonContentBlockContent } from "@/lib/lessons/content-blocks";
 import { findModuleForLessonCode } from "@/lib/lessons/learning-modules";
+import { getPracticeRoundSummary } from "@/lib/lessons/practice-round-service";
 
 export type ChapterListItem = { id: string; category: string; titleDa: string };
 
@@ -116,13 +117,53 @@ export function isUndefinedTableError(error: unknown): boolean {
   return false;
 }
 
+/**
+ * UNIFIED LEARNING EXPERIENCE directive §7: the one predicate that
+ * decides whether a step counts toward completionPercent at all. A
+ * teaching_explore ("Udforsk") step stays optional, exactly as before;
+ * a generated_practice step is required UNLESS it's a reviewer-only
+ * preview of an unapproved family (never persisted, never real student
+ * evidence); every real authored content block stays required, exactly
+ * as completionPercent always treated it. Pure and DB-free so the rule
+ * itself is directly unit-testable (tests/chapters.test.ts).
+ */
+export function isRequiredStep(step: Pick<AfsnitStep, "blockType" | "content">): boolean {
+  if (step.blockType === "teaching_explore") return false;
+  if (step.blockType === "generated_practice") {
+    return !(step.content as { preview?: unknown }).preview;
+  }
+  return true;
+}
+
+/**
+ * UNIFIED LEARNING EXPERIENCE directive §7: a lesson only counts as
+ * "practised" once some round actually REACHED its target — a round the
+ * student stopped early (directive §5/§6: "early exit must not grant
+ * full completion") must leave this step, and therefore completionPercent
+ * below, exactly as not-done as before the student opened it.
+ *
+ * Reuses getPracticeRoundSummary's own existing fast-path/fallback rather
+ * than re-deriving it: a round closed by the current finishPracticeRound
+ * always has a frozen resultSnapshot (no extra query), while a legacy
+ * round finished before that column existed (resultSnapshot null) is
+ * live-recomputed from its real claimed exercise_instances — directive
+ * §6's "never delete student history or retroactively fabricate
+ * evidence" applies here exactly as it does to the round's own results
+ * panel.
+ */
 async function fetchPractisedLessonIds(userId: string, lessonIds: string[]): Promise<Set<string>> {
   try {
     const rows = await db
-      .selectDistinct({ lessonId: practiceRounds.lessonId })
+      .select()
       .from(practiceRounds)
       .where(and(eq(practiceRounds.userId, userId), inArray(practiceRounds.lessonId, lessonIds), isNotNull(practiceRounds.finishedAt)));
-    return new Set(rows.map((r) => r.lessonId));
+    const practised = new Set<string>();
+    for (const row of rows) {
+      if (practised.has(row.lessonId)) continue; // already confirmed via an earlier round for this lesson
+      const summary = await getPracticeRoundSummary(row);
+      if (summary.reachedTarget) practised.add(row.lessonId);
+    }
+    return practised;
   } catch (error) {
     if (isUndefinedTableError(error)) return new Set();
     throw error;
@@ -190,19 +231,18 @@ export async function getChapterWithAfsnit(chapterId: string, userId: string, is
   // not a permanent `false` — otherwise findResumePoint keeps sending a
   // student who has already practiced back to that same step forever.
   //
-  // Deliberately keyed on a FINISHED practice_rounds row, not merely "at
-  // least one completed exercise instance" — an in-progress round
-  // (started, not yet finished) must still resume to THIS step, not be
-  // skipped past, or reloading mid-round would silently jump the student
-  // to a different lesson entirely (caught by the pilot's own e2e
-  // coverage: the first completed question already flips instance-level
-  // evidence, which would otherwise move resume away from a round the
-  // student hasn't finished). One batched query across every lesson in
-  // the chapter, not N+1. Existence-only (not a count): finishing more
-  // rounds afterward can't move this further or inflate anything —
-  // dynamic steps stay excluded from videoTotal/quizTotal/completionPercent
-  // below exactly as before, so this only fixes resume/progress-bar
-  // correctness, never curriculum completion.
+  // Deliberately keyed on a FINISHED practice_rounds row that actually
+  // REACHED its target, not merely "at least one completed exercise
+  // instance" — an in-progress round (started, not yet finished) must
+  // still resume to THIS step, not be skipped past, or reloading
+  // mid-round would silently jump the student to a different lesson
+  // entirely (caught by the pilot's own e2e coverage: the first completed
+  // question already flips instance-level evidence, which would
+  // otherwise move resume away from a round the student hasn't
+  // finished). One batched query across every lesson in the chapter, not
+  // N+1. UNIFIED LEARNING EXPERIENCE directive §7: a required
+  // generated_practice step now counts toward completionPercent below
+  // exactly once it's genuinely reached — see isRequiredStep.
   const practisedLessonIds = await fetchPractisedLessonIds(userId, lessonIds);
 
   const perLessonAfsnit: AfsnitRow[] = await Promise.all(
@@ -229,14 +269,16 @@ export async function getChapterWithAfsnit(chapterId: string, userId: string, is
       // critical student-facing integration audit section 3: every
       // HF-MAT-C lesson is grouped into a chapter (287/287), so this was
       // the one place dynamic families and teaching activities actually
-      // needed to reach a real student. Deliberately NOT counted in
-      // videoTotal/quizTotal or completionPercent below (directive
-      // section 20: "do not allow unlimited practice generation to
-      // artificially inflate course completion percentages") — a
-      // generated_practice step can be completed and regenerated
-      // indefinitely, so it stays a real, usable step without diluting
-      // the chapter's own completion/performance metrics, which remain
-      // exactly what they always measured: real authored content blocks.
+      // needed to reach a real student. Never counted in videoTotal/
+      // quizTotal (those stay real-content-block-only, as always) — but,
+      // since the UNIFIED LEARNING EXPERIENCE directive §7 ("required
+      // practice counts exactly once toward completion"), a REQUIRED
+      // generated_practice step (not teaching_explore, not reviewer
+      // preview — see isRequiredStep below) now does count toward
+      // completionPercent, exactly once, the same way a real content
+      // block always has. "Unlimited practice generation" still can't
+      // inflate anything: regenerating/practising further after the
+      // round has already reached its target changes nothing here.
       const dynamicSteps = await getDynamicActivityStepBlocks(lesson.catalogueCode, isReviewerUser);
       for (const dynamicBlock of dynamicSteps) {
         // Release-safety preflight §2 — "practice evidence cannot mark
@@ -284,7 +326,8 @@ export async function getChapterWithAfsnit(chapterId: string, userId: string, is
   // through unchanged.
   const mergedAfsnit = mergeAfsnitRowsByModule(perLessonAfsnit);
 
-  const completionPercent = blocks.length > 0 ? Math.round((completedIds.size / blocks.length) * 100) : 0;
+  const requiredSteps = mergedAfsnit.flatMap((a) => a.steps).filter(isRequiredStep);
+  const completionPercent = requiredSteps.length > 0 ? Math.round((requiredSteps.filter((s) => s.completed).length / requiredSteps.length) * 100) : 0;
 
   const gradedCompletions = completions.filter((c) => c.totalCount != null && c.totalCount > 0);
   const gradedCorrect = gradedCompletions.reduce((sum, c) => sum + (c.correctCount ?? 0), 0);

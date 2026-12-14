@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { findResumePoint, isUndefinedTableError } from "../src/lib/lessons/chapters";
+import { findResumePoint, isUndefinedTableError, isRequiredStep } from "../src/lib/lessons/chapters";
 import type { ChapterDetail, AfsnitRow, AfsnitStep } from "../src/lib/lessons/chapters";
 
 /**
@@ -127,4 +127,39 @@ void test("findResumePoint: inside a merged module, resumes to the actual owning
   };
   const chapter = chapterOf([moduleRow]);
   assert.deepEqual(findResumePoint(chapter), { lessonId: "lesson-b", stepId: "s2" });
+});
+
+/**
+ * UNIFIED LEARNING EXPERIENCE directive §7: "required mathematical
+ * practice must contribute to curriculum completion... teaching_explore
+ * stays optional... reviewer-only preview never counts." isRequiredStep
+ * is the single predicate completionPercent now filters by — pure and
+ * DB-free, so each step type's inclusion/exclusion rule is pinned here
+ * without a database.
+ */
+void test("isRequiredStep: a real authored content block is required", () => {
+  assert.equal(isRequiredStep(step("s1", false)), true);
+});
+
+void test("isRequiredStep: a teaching_explore step is never required", () => {
+  const s: AfsnitStep = { ...step("s1", false), blockType: "teaching_explore", content: { type: "teaching_explore", catalogueCode: "HF-MAT-C-01-01" } };
+  assert.equal(isRequiredStep(s), false);
+});
+
+void test("isRequiredStep: an approved-family generated_practice step (no preview) is required", () => {
+  const s: AfsnitStep = {
+    ...step("s1", false),
+    blockType: "generated_practice",
+    content: { type: "generated_practice", catalogueCode: "HF-MAT-C-01-01", familyId: "some-family.v1" },
+  };
+  assert.equal(isRequiredStep(s), true);
+});
+
+void test("isRequiredStep: a reviewer-only preview generated_practice step is never required", () => {
+  const s: AfsnitStep = {
+    ...step("s1", false),
+    blockType: "generated_practice",
+    content: { type: "generated_practice", catalogueCode: "HF-MAT-C-01-01", familyId: "some-family.v1", preview: { seed: "x" } },
+  };
+  assert.equal(isRequiredStep(s), false);
 });

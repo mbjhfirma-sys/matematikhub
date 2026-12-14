@@ -114,11 +114,19 @@ function PersistedPracticeRound({ Widget, catalogueCode, onGraded, lessonId, sho
   // `useEffect(() => { if (isComplete) onGraded?.(); }, [isComplete, onGraded])`
   // refires on every render where `onGraded` is a fresh closure — a stable
   // reference here is required, not optional.
+  //
+  // UNIFIED LEARNING EXPERIENCE directive §5/§6: "the first correct
+  // answer must NOT complete the whole activity... complete the required
+  // exercise sequence first." onGraded() bubbles up to LessonStepPath/
+  // ChapterPlayer's own step-done tracking, so it must fire only once the
+  // freshly-fetched round state says the round itself is finished
+  // (reached its target, or the student explicitly stopped it) — never on
+  // every individual graded question.
   const handleQuestionGraded = useCallback(async () => {
-    onGraded();
     const state = await getPracticeRoundStateAction(lessonId);
     setRound(state);
     setShowContinuePrompt(true);
+    if (state.finished) onGraded();
   }, [onGraded, lessonId]);
 
   function handleNextQuestion() {

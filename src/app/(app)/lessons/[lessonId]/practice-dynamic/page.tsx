@@ -11,12 +11,21 @@ import { Card } from "@/components/ui/Card";
  * The real runtime exercise-generation route (master prompt's explicit
  * "connect the generator to actual student-facing lesson delivery"
  * requirement) — every visit here calls the real seeded generation engine
- * through `GeneratedTriangleExercise`, never a fixed pre-generated database
- * row. A protected preview route, not yet linked from the main lesson
- * navigation: until a human approves the `triangle-task.sin.right-
- * triangle.v1` family (`src/lib/exercise-generation/family-approval.ts`),
- * this page honestly reports that the exercise type isn't approved yet
- * rather than silently serving unreviewed generated content to students.
+ * through the lesson's own registered widget, never a fixed pre-generated
+ * database row. Not yet linked from the main lesson navigation (a direct,
+ * no-frills widget-access route used mostly by e2e specs); the real
+ * approval gate lives one level down, inside `getActiveExerciseInstance`
+ * (`instance-store.ts`'s own `pickApprovedFamily` check — this page never
+ * duplicates it), so an unapproved family's widget honestly reports
+ * "not approved yet" here exactly as it would anywhere else, rather than
+ * silently serving unreviewed generated content to students.
+ *
+ * UNIFIED LEARNING EXPERIENCE directive §8: no `preview` prop is ever
+ * passed here, so an APPROVED family's widget creates a genuinely real,
+ * persisted exercise instance and real evidence (just not claimed into
+ * any practice_rounds row, since no practiceRoundId is threaded through
+ * either) — never a stateless reviewer preview. The page's own copy must
+ * not claim otherwise.
  */
 export default async function PracticeDynamicPage({ params }: { params: Promise<{ lessonId: string }> }) {
   const { lessonId } = await params;
@@ -35,7 +44,7 @@ export default async function PracticeDynamicPage({ params }: { params: Promise<
             {lesson.titleDa}
           </Link>
           <span className="mx-1.5">›</span>
-          <span className="text-neutral-600 dark:text-neutral-300">Dynamisk genereret øvelse (forhåndsvisning)</span>
+          <span className="text-neutral-600 dark:text-neutral-300">Dynamisk genereret øvelse</span>
         </p>
         <h1 className="font-display mt-3 text-2xl font-bold text-neutral-900 dark:text-white">
           Dynamisk genereret øvelse: {lesson.titleDa}

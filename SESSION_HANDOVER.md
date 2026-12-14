@@ -7,23 +7,34 @@ latest entries, which are the two living documents updated every session.
 
 ## Right now — read this part first
 
-**A "MATHHUB — SAFE CURRICULUM ROLLOUT AND PRODUCT COMPLETION" directive (2026-12-14) is in
-progress, §1-§3 done so far.** §1: fixed a real release-safety regression in the previous
-directive's own `contentFingerprintExtra` hook (it was calling `hash.update` even for families
-without the hook, which would have silently invalidated all ~209 pre-existing families' approvals —
-verified via a git-worktree comparison against commit `2b0ba27`, zero unexpected changes, pinned
-regression test added); also investigated and resolved the previously-disclosed Demonstrate-page
-e2e failure (now passes reliably — fixed by already-committed work, not a new change). Committed as
-`5357112`/`1c539e6`. §2: searched the full curriculum for a genuine real use of the configurable
-linear-relation engine beyond its pilot; found none (the only 4 lessons naming an unbuilt family are
-all deliberately conceptual/content-only, not shaped like the engine) — documented honestly rather
-than forced. §3: found and closed a real, concrete gap instead — chapter 17's HF-MAT-C-17-01
-through 17-06 had an approved family and widget but no worked-example/reasoning-check content.
-Authored it from each lesson's own manuscript-derived context, verified end-to-end on the isolated
-branch first, then published to production with the user's explicit confirmation (`bbb0837`).
-**Platform total: 255/287 functionally ready (up from 249/287)** — see the ledger's newest entry.
-§4-§7 (extend chapter-composition to another chapter, broader rollout, final report) not yet
-started.
+**A "MATHHUB — UNIFIED LEARNING EXPERIENCE, SEQUENTIAL EXERCISES AND CURRICULUM ROLLOUT" directive
+(2026-12-14) is in progress — batch 1 (the §2-table bug fixes) done and verified.** The practice-
+round/completion machinery had a real defect: one correct answer completed a whole guided-practice
+activity, early exits still earned credit, and generated practice was excluded from chapter
+completion entirely. Fixed all three (`PracticeSession.tsx`, `chapters.ts`'s new `isRequiredStep`
++ corrected `fetchPractisedLessonIds`), bumped the practice-round target from 5 to 8, fixed a real
+mislabeling bug (`/practice-dynamic` called a genuinely real, persisted attempt a "preview"), and
+fixed a real pedagogical bug in `fraction-meaning.visualize.v1`'s explanation/hint text (it told
+students to count parts across *every* figure as the denominator — wrong for the manuscript's own
+10/8-as-two-pizzas example). Updated 9 e2e specs that had encoded the old, now-incorrect behavior.
+**Full isolated e2e suite: 115/115 passed.** Found, read-only-verified, and flagged (not acted on):
+production has never had migrations 0031/0032 applied, so `practice_rounds` doesn't exist there yet
+— 124 real users, 593 real approvals, but 0 real `exercise_instances` rows; this whole feature area
+is currently invisible in production, which the §12 curriculum-wide rollout will eventually need a
+user-authorized migration to change. Asked the user, rather than guessing, how to build §3's
+sequential multi-problem "Udforsk og løs opgaver" stage — **decision: extend the practice-round
+engine** (a curated, heterogeneous task sequence reusing `practice_rounds`/`PracticeSession`'s own
+progress/resume/completion machinery) rather than plain sequenced content blocks. That build is the
+next concrete step; not started yet. See the ledger's newest two entries for full detail.
+
+**Prior context, still accurate — the safe curriculum rollout directive (2026-12-14), now
+complete:** §1 fixed a release-safety content-hash regression and resolved a Demonstrate-page e2e
+flakiness report; §2 searched for a genuine real use of the configurable linear-relation engine
+beyond its pilot, found none, documented honestly rather than forced; §3 found and closed chapter
+17's missing worked-example/reasoning-check content (HF-MAT-C-17-01..06), verified end-to-end,
+published to production with explicit confirmation. **Platform total: 255/287 functionally ready**
+(the directive above's own fixes are not yet reflected in this number — see its own entry for why
+that's a deliberately separate metric).
 
 **Prior context, still accurate — the data-driven exercise authoring pilot (2026-12-14):** complete
 through its measurable checkpoint, on top of the curriculum-composition directive below

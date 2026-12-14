@@ -142,12 +142,25 @@ test("the five chapter-11 pilot lessons present as one learning module, with a c
 
   const input = page.getByPlaceholder("Dit svar");
   await input.waitFor();
-  const expected = await getActiveNumericAnswer(user.id, lesson02.id);
-  await input.fill(String(expected).replace(".", ","));
-  await page.getByRole("button", { name: "Tjek svar", exact: true }).click();
-  await expect(page.getByText("Rigtigt!")).toBeVisible({ timeout: 10000 });
-  await page.getByRole("button", { name: "Jeg er færdig" }).click();
-  await expect(page.getByText("Du stoppede efter 1 af 5 opgaver.")).toBeVisible();
+
+  // UNIFIED LEARNING EXPERIENCE directive §5/§6: one correct answer no
+  // longer completes the step — only reaching the round's own target
+  // (8 questions) does. Driving the real round to completion here (not
+  // just one question) is what makes the isolation check below a genuine
+  // proof: it confirms a REAL earned completion stays scoped to lesson
+  // 02's own step, not a false positive from nothing ever completing
+  // anywhere.
+  for (let i = 0; i < 8; i++) {
+    const expected = await getActiveNumericAnswer(user.id, lesson02.id);
+    await input.fill(String(expected).replace(".", ","));
+    await page.getByRole("button", { name: "Tjek svar", exact: true }).click();
+    await expect(page.getByText("Rigtigt!")).toBeVisible({ timeout: 10000 });
+    if (i < 7) {
+      await page.getByRole("button", { name: "Næste opgave" }).click();
+      await input.waitFor();
+    }
+  }
+  await expect(page.getByText("Du nåede målet: 8 opgaver gennemført.")).toBeVisible();
 
   // "Næste" crosses straight from lesson 02's practice step into lesson
   // 03's own next step — real content from a DIFFERENT manuscript

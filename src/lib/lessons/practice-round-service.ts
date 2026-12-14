@@ -10,7 +10,10 @@ import { summarizePracticeRoundInstances, type PracticeRoundSummary } from "./pr
 // the same generic "N questions done" regardless of why the round closed.
 type RoundResultSnapshot = PracticeRoundSummary & { misconceptionLabels: string[]; reachedTarget: boolean };
 
-const DEFAULT_TARGET_COUNT = 5;
+// UNIFIED LEARNING EXPERIENCE directive §2/§3: "typically 6-10
+// substantive problems per lesson... 8 a useful default where
+// justified" — replaces the pilot's original 5-question target.
+const DEFAULT_TARGET_COUNT = 8;
 
 export type PracticeRoundRow = typeof practiceRounds.$inferSelect;
 

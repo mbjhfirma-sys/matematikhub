@@ -137,7 +137,7 @@ test("Chapter 11 pilot: a student practises several questions in one sitting, th
   await expect(page.getByText("2 opgaver gennemført i denne øvelsesrunde.")).toBeVisible();
 
   await page.getByRole("button", { name: "Jeg er færdig" }).click();
-  await expect(page.getByText("Du stoppede efter 2 af 5 opgaver.")).toBeVisible();
+  await expect(page.getByText("Du stoppede efter 2 af 8 opgaver.")).toBeVisible();
 
   const demonstrateLink = page.getByRole("link", { name: /Vis hvad du kan/ });
   await expect(demonstrateLink).toBeVisible();
@@ -215,21 +215,21 @@ test("a persisted practice round survives reload, resumes the active question, a
   await practiceStepButton.click();
 
   // 1. Completing the first question.
-  await expect(page.getByText("Spørgsmål 1 af 5")).toBeVisible();
+  await expect(page.getByText("Spørgsmål 1 af 8")).toBeVisible();
   await answerCurrentQuestionCorrectly(page, user.id, lesson.id);
   await expect(page.getByText("1 opgave gennemført i denne øvelsesrunde.")).toBeVisible();
   await page.getByRole("button", { name: "Næste opgave" }).click();
 
   // 2. Reloading the page. 3. Resuming the same learning round — the
   // persisted count (1) and the still-incomplete second instance must
-  // both survive, not reset to "Spørgsmål 1 af 5". The round isn't
+  // both survive, not reset to "Spørgsmål 1 af 8". The round isn't
   // finished yet, so re-entering this exact step (not the chapter's own
   // default landing step, unrelated to this check) must resume it, not
   // start over.
   await page.reload();
   container = await openLessonAccordion(page, "Beregning af funktionsværdier");
   await container.getByRole("button", { name: /^Øv dig/ }).first().click();
-  await expect(page.getByText("Spørgsmål 2 af 5")).toBeVisible();
+  await expect(page.getByText("Spørgsmål 2 af 8")).toBeVisible();
 
   // 4. Submitting an incorrect answer and using assistance.
   await answerWithHintThenCorrectly(page, user.id, lesson.id);
@@ -244,7 +244,7 @@ test("a persisted practice round survives reload, resumes the active question, a
 
   // 6. Viewing accurate session results.
   await page.getByRole("button", { name: "Jeg er færdig" }).click();
-  await expect(page.getByText("Du stoppede efter 4 af 5 opgaver.")).toBeVisible();
+  await expect(page.getByText("Du stoppede efter 4 af 8 opgaver.")).toBeVisible();
   await expect(page.getByText("3 rigtige i første forsøg.")).toBeVisible();
   await expect(page.getByText("1 løst med hjælp fra et hint.")).toBeVisible();
   await expect(page.getByText(/løst efter et par forsøg/)).toHaveCount(0);
@@ -257,12 +257,15 @@ test("a persisted practice round survives reload, resumes the active question, a
     .limit(1);
   expect(finishedRound.finishedAt).not.toBeNull();
 
-  // Chapter resume now reflects this real, persisted, FINISHED round —
-  // not the permanent `false` the corrective pass found.
+  // UNIFIED LEARNING EXPERIENCE directive §5/§6: stopping early (4 of 8,
+  // via "Jeg er færdig") is a real, persisted, FINISHED round — but it
+  // never reached its target, so it must NOT grant step-level completion
+  // credit. Chapter resume must still show this step as not-done, exactly
+  // as it was before the round started.
   await page.reload();
   container = await openLessonAccordion(page, "Beregning af funktionsværdier");
   const finishedPracticeStepButton = container.getByRole("button", { name: /^Øv dig/ }).first();
-  await expect(finishedPracticeStepButton.locator("svg.text-emerald-500")).toHaveCount(1);
+  await expect(finishedPracticeStepButton.locator("svg.text-emerald-500")).toHaveCount(0);
 
   // Re-enter the (now finished) round's step to reach its results panel
   // and the Demonstrate bridge — unrelated to the checkmark check above.
@@ -373,7 +376,7 @@ test("a pre-existing unfinished exercise (created before any round existed) is c
   await page.goto(`/chapters/${lesson.chapterId}`);
   const container = await openLessonAccordion(page, "Beregning af funktionsværdier");
   await container.getByRole("button", { name: /^Øv dig/ }).first().click();
-  await expect(page.getByText("Spørgsmål 1 af 5")).toBeVisible();
+  await expect(page.getByText("Spørgsmål 1 af 8")).toBeVisible();
 
   // Wait for the widget's OWN getOrCreateActiveInstance call — a
   // separate round-trip from the progress text above — to actually
@@ -389,11 +392,13 @@ test("a pre-existing unfinished exercise (created before any round existed) is c
 });
 
 /**
- * Directive §2: the five-question target must have real, self-contained
- * behavior — reaching it finishes the round on its own, with no explicit
- * "Jeg er færdig" click anywhere in this test.
+ * UNIFIED LEARNING EXPERIENCE directive §2/§3: the guided-practice
+ * target (8 questions, the directive's own "typically 6-10, 8 a useful
+ * default") must have real, self-contained behavior — reaching it
+ * finishes the round on its own, with no explicit "Jeg er færdig" click
+ * anywhere in this test.
  */
-test("reaching the five-question target finishes the round automatically, without an explicit 'Jeg er færdig' click", async ({ page }) => {
+test("reaching the eight-question target finishes the round automatically, without an explicit 'Jeg er færdig' click", async ({ page }) => {
   const email = await signUpTestUser(page, "ch11-target-autofinish-e2e");
   const [user] = await db.select({ id: users.id }).from(users).where(eq(users.email, email)).limit(1);
   const [lesson] = await db.select().from(lessons).where(eq(lessons.catalogueCode, "HF-MAT-C-11-06")).limit(1);
@@ -403,12 +408,12 @@ test("reaching the five-question target finishes the round automatically, withou
   const container = await openLessonAccordion(page, "Beregning af funktionsværdier");
   await container.getByRole("button", { name: /^Øv dig/ }).first().click();
 
-  for (let i = 0; i < 5; i++) {
+  for (let i = 0; i < 8; i++) {
     await answerCurrentQuestionCorrectly(page, user.id, lesson.id);
-    if (i < 4) await page.getByRole("button", { name: "Næste opgave" }).click();
+    if (i < 7) await page.getByRole("button", { name: "Næste opgave" }).click();
   }
 
-  await expect(page.getByText("Du nåede målet: 5 opgaver gennemført.")).toBeVisible();
+  await expect(page.getByText("Du nåede målet: 8 opgaver gennemført.")).toBeVisible();
   await expect(page.getByRole("button", { name: "Jeg er færdig" })).toHaveCount(0);
 
   const [round] = await db
@@ -440,7 +445,7 @@ test("a finished round's results stay fixed even if another exercise instance la
   await container.getByRole("button", { name: /^Øv dig/ }).first().click();
   await answerCurrentQuestionCorrectly(page, user.id, lesson.id);
   await page.getByRole("button", { name: "Jeg er færdig" }).click();
-  await expect(page.getByText("Du stoppede efter 1 af 5 opgaver.")).toBeVisible();
+  await expect(page.getByText("Du stoppede efter 1 af 8 opgaver.")).toBeVisible();
 
   const [round] = await db
     .select()
@@ -461,7 +466,7 @@ test("a finished round's results stay fixed even if another exercise instance la
   await page.reload();
   const refreshedContainer = await openLessonAccordion(page, "Beregning af funktionsværdier");
   await refreshedContainer.getByRole("button", { name: /^Øv dig/ }).first().click();
-  await expect(page.getByText("Du stoppede efter 1 af 5 opgaver.")).toBeVisible();
+  await expect(page.getByText("Du stoppede efter 1 af 8 opgaver.")).toBeVisible();
 });
 
 /**
@@ -515,11 +520,11 @@ test("the persisted practice round works at a mobile viewport", async ({ page })
   const container = await openLessonAccordion(page, "Beregning af funktionsværdier");
   await container.getByRole("button", { name: /^Øv dig/ }).first().click();
 
-  await expect(page.getByText("Spørgsmål 1 af 5")).toBeVisible();
+  await expect(page.getByText("Spørgsmål 1 af 8")).toBeVisible();
   await answerCurrentQuestionCorrectly(page, user.id, lesson.id);
   await expect(page.getByText("1 opgave gennemført i denne øvelsesrunde.")).toBeVisible();
   await page.getByRole("button", { name: "Jeg er færdig" }).click();
-  await expect(page.getByText("Du stoppede efter 1 af 5 opgaver.")).toBeVisible();
+  await expect(page.getByText("Du stoppede efter 1 af 8 opgaver.")).toBeVisible();
 });
 
 /**

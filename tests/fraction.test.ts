@@ -19,7 +19,7 @@ import {
 import { gradeAnswerField } from "../src/lib/curriculum-pipeline/answer-kinds";
 import { createRng } from "../src/lib/exercise-generation/rng";
 import { getLessonContext } from "../src/lib/exercise-generation/lesson-contexts";
-import { fractionMeaningVisualizeFamily } from "../src/lib/exercise-generation/families/fraction-meaning";
+import { fractionMeaningVisualizeFamily, type FractionMeaningParams } from "../src/lib/exercise-generation/families/fraction-meaning";
 import { fractionSimplifyReduceFamily } from "../src/lib/exercise-generation/families/fraction-simplify";
 import {
   fractionAdditionFamily,
@@ -213,6 +213,34 @@ void test("fraction-meaning.visualize.v1: answer key grades its own (shadedParts
     const outcome = gradeAnswerField(key, `${params.shadedParts}/${params.denominator}`);
     assert.ok(outcome.correct);
   }
+});
+
+/**
+ * UNIFIED LEARNING EXPERIENCE directive §10: "correct the improper-
+ * fraction explanation/hint where necessary (denominator = parts in ONE
+ * whole, not combined parts across multiple wholes)." The manuscript's
+ * own 10/8-as-two-pizzas example (denominator=8, shadedParts=10) is the
+ * exact case where the old text ("delt i 8 dele i alt") was false: there
+ * are 16 total visual slices across the two whole figures FractionBarDiagram
+ * renders, not 8 — 8 is the count per whole, which is what the
+ * denominator actually means.
+ */
+void test("fraction-meaning.visualize.v1: a multi-whole instance (shadedParts > denominator) explains the denominator as per-whole, not a combined total", () => {
+  const multiWholeParams: FractionMeaningParams = { denominator: 8, shadedParts: 10 };
+  const explanation = fractionMeaningVisualizeFamily.buildExplanationDa(multiWholeParams);
+  assert.ok(explanation.includes("ÉN hel figur"), `expected the per-whole framing in: ${explanation}`);
+
+  const hints = fractionMeaningVisualizeFamily.buildHintsDa(multiWholeParams);
+  assert.ok(
+    hints.some((h) => h.includes("ÉN hel figur")),
+    `expected the per-whole framing in at least one hint, got: ${JSON.stringify(hints)}`,
+  );
+});
+
+void test("fraction-meaning.visualize.v1: a single-whole instance (shadedParts <= denominator) keeps the simple framing, no multi-whole caveat", () => {
+  const singleWholeParams: FractionMeaningParams = { denominator: 8, shadedParts: 3 };
+  const explanation = fractionMeaningVisualizeFamily.buildExplanationDa(singleWholeParams);
+  assert.ok(!explanation.includes("ÉN hel figur"), `single-whole case should not need the multi-whole caveat, got: ${explanation}`);
 });
 
 void test("fraction-meaning.visualize.v1: real diversity includes a mixed-number case (shadedParts > denominator)", () => {

@@ -67,7 +67,7 @@ async function exploreUrl(catalogueCode: string) {
 }
 
 test.describe("approved dynamic families appear and work inside the real lesson flow (/explore)", () => {
-  test("triangle_task family: step appears, renders, and completing it marks the step done", async ({ page }) => {
+  test("triangle_task family: step appears, renders, and grades a correct answer", async ({ page }) => {
     await signUpTestUser(page, "flow-tri-e2e");
     await page.goto(await exploreUrl("HF-MAT-C-17-07"));
 
@@ -113,14 +113,19 @@ test.describe("approved dynamic families appear and work inside the real lesson 
     // pipeline's AI educational review) earlier this session.
     await expect(page.getByText(`= ${String(expectedRounded).replace(".", ",")} cm.`)).toBeVisible({ timeout: 10000 });
 
-    // Completion feeds back into LessonStepPath's own step-done tracking via
-    // the onGraded prop — navigate away, then confirm this step's own button
-    // switched to the "done" (emerald) styling, not just that it rendered.
+    // UNIFIED LEARNING EXPERIENCE directive §5/§6: grading feeds back into
+    // LessonStepPath's own step-done tracking via the onGraded prop, but
+    // one correct answer must NOT complete the whole guided-practice
+    // activity — only reaching the round's own target does. The
+    // continuation banner proves this answer really was graded and
+    // recorded; navigating away and back confirms the step itself stays
+    // "not done" yet.
+    await expect(page.getByText(/opgave(r)? gennemført i denne øvelsesrunde\./)).toBeVisible();
     await stepButtons.first().click();
-    await expect(lastStep).toHaveClass(/bg-emerald-100/);
+    await expect(lastStep).not.toHaveClass(/bg-emerald-100/);
   });
 
-  test("linear-equation family: step appears, renders, and completing it marks the step done", async ({ page }) => {
+  test("linear-equation family: step appears, renders, and grades a correct answer", async ({ page }) => {
     await signUpTestUser(page, "flow-eq-e2e");
     await page.goto(await exploreUrl("HF-MAT-C-05-06"));
 
@@ -144,7 +149,11 @@ test.describe("approved dynamic families appear and work inside the real lesson 
     await page.getByRole("button", { name: "Tjek trin", exact: true }).click();
     await expect(page.getByText(`Løsningen er x = ${solutionX}`)).toBeVisible();
 
+    // UNIFIED LEARNING EXPERIENCE directive §5/§6: one correct answer
+    // must NOT complete the whole guided-practice activity — only
+    // reaching the round's own target does.
+    await expect(page.getByText(/opgave(r)? gennemført i denne øvelsesrunde\./)).toBeVisible();
     await stepButtons.first().click();
-    await expect(lastStep).toHaveClass(/bg-emerald-100/);
+    await expect(lastStep).not.toHaveClass(/bg-emerald-100/);
   });
 });
