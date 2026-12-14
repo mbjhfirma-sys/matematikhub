@@ -3,7 +3,12 @@ import { db } from "@/lib/db";
 import { exerciseInstances, misconceptionOccurrences, practiceRounds } from "@/lib/db/schema";
 import { summarizePracticeRoundInstances, type PracticeRoundSummary } from "./practice-round-summary";
 
-type RoundResultSnapshot = PracticeRoundSummary & { misconceptionLabels: string[] };
+// Release-safety preflight §2 — "distinguish partial or early-stopped
+// rounds from target completion": frozen once, at the same moment as the
+// rest of the snapshot, so the finished panel can honestly say "you
+// reached the goal" vs. "you stopped early" instead of always reporting
+// the same generic "N questions done" regardless of why the round closed.
+type RoundResultSnapshot = PracticeRoundSummary & { misconceptionLabels: string[]; reachedTarget: boolean };
 
 const DEFAULT_TARGET_COUNT = 5;
 
@@ -79,6 +84,24 @@ export async function getOwnPracticeRound(roundId: string, userId: string): Prom
 }
 
 /**
+ * Release-safety preflight §2 — "validate practice-round ownership,
+ * lesson identity, practise mode and open status at the server boundary."
+ * Ownership alone (`getOwnPracticeRound`) isn't enough: a client-supplied
+ * `practiceRoundId` could in principle belong to a DIFFERENT lesson than
+ * the one actually being requested, or already be finished (its snapshot
+ * already frozen) — either would let a round-aware caller claim an
+ * instance into a round it was never meant to affect. Mode is checked by
+ * the caller (`getOrCreateActiveInstance`), since this function has no
+ * reason to know about exercise-generation's own mode type.
+ */
+export async function getOwnOpenPracticeRoundForLesson(roundId: string, userId: string, lessonId: string): Promise<PracticeRoundRow> {
+  const round = await getOwnPracticeRound(roundId, userId);
+  if (round.lessonId !== lessonId) throw new Error("practice round does not belong to this lesson");
+  if (round.finishedAt !== null) throw new Error("practice round is already finished");
+  return round;
+}
+
+/**
  * Atomic conditional close (directive §3's "atomic database conflict
  * semantics rather than additional read-before-write queries" applies
  * equally well here): sets finishedAt only if it is still null, so a
@@ -129,7 +152,8 @@ async function computeLivePracticeRoundSummary(round: PracticeRoundRow): Promise
     .orderBy(asc(exerciseInstances.createdAt));
 
   const summary = summarizePracticeRoundInstances(rows);
-  if (rows.length === 0) return { ...summary, misconceptionLabels: [] };
+  const reachedTarget = summary.completedCount >= round.targetCount;
+  if (rows.length === 0) return { ...summary, misconceptionLabels: [], reachedTarget };
 
   const instanceIds = rows.map((r) => r.id);
   const occurrences = await db
@@ -138,7 +162,7 @@ async function computeLivePracticeRoundSummary(round: PracticeRoundRow): Promise
     .where(or(...instanceIds.map((id) => eq(misconceptionOccurrences.exerciseInstanceId, id))));
   const misconceptionLabels = [...new Set(occurrences.map((o) => o.misconceptionLabel))];
 
-  return { ...summary, misconceptionLabels };
+  return { ...summary, misconceptionLabels, reachedTarget };
 }
 
 /**

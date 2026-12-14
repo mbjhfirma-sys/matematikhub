@@ -201,6 +201,16 @@ export async function getChapterWithAfsnit(chapterId: string, userId: string, is
       // exactly what they always measured: real authored content blocks.
       const dynamicSteps = await getDynamicActivityStepBlocks(lesson.catalogueCode, isReviewerUser);
       for (const dynamicBlock of dynamicSteps) {
+        // Release-safety preflight §2 — "practice evidence cannot mark
+        // unrelated Udforsk or preview activities as completed." A lesson
+        // can carry BOTH a teaching_explore ("Udforsk") step and a
+        // generated_practice step; finishing a practice round must never
+        // flip the Udforsk step's own checkmark, and a reviewer-only
+        // unapproved-family preview (never persisted, never a real
+        // practice_rounds row) must never be shown as completed either.
+        const isRealPracticeStep =
+          dynamicBlock.blockType === "generated_practice" &&
+          !(dynamicBlock.content as { preview?: unknown }).preview;
         steps.push({
           id: dynamicBlock.id,
           blockType: dynamicBlock.blockType,
@@ -208,7 +218,7 @@ export async function getChapterWithAfsnit(chapterId: string, userId: string, is
           durationMinutes: null,
           questionCount: null,
           videoUrl: null,
-          completed: practisedLessonIds.has(lesson.id),
+          completed: isRealPracticeStep && practisedLessonIds.has(lesson.id),
           content: dynamicBlock.content,
         });
       }

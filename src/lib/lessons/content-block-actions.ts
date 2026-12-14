@@ -69,6 +69,14 @@ export async function markStepRead(blockId: string) {
   if (isGradedServerBlockType(block.blockType)) {
     throw new Error("Dette trin skal besvares, ikke blot markeres som læst.");
   }
+  // Release-safety preflight §2 — "unavailable videos do not receive
+  // misleading watched credit." A video step with no videoUrl yet shows
+  // only the "coming soon" placeholder (VideoOrPlaceholder.tsx); nothing
+  // was actually watched, so it must never pick up read/watched credit —
+  // enforced here, not just by the client skipping the call.
+  if (block.blockType === "video" && block.content.type === "video" && !block.content.videoUrl) {
+    throw new Error("Denne video er ikke tilgængelig endnu og kan ikke markeres som set.");
+  }
   await upsertCompletion(user.id, blockId, null, null);
 }
 

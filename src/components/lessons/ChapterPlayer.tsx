@@ -107,6 +107,14 @@ export function ChapterPlayer({
   useEffect(() => {
     const step = selectedAfsnitForEffect?.steps.find((s) => s.id === selectedStepId);
     if (!step || GRADED_TYPES.has(step.blockType) || completedStepIds.has(step.id)) return;
+    // Release-safety preflight §2 — "unavailable videos do not receive
+    // misleading watched credit." This effect marks a step "viewed" the
+    // moment it's merely selected, with no explicit continue click —
+    // without this guard, just opening an unauthored video step (no
+    // videoUrl yet, only the "coming soon" placeholder) would mark it
+    // watched. Matches content-block-actions.ts's own server-side
+    // rejection of this exact case.
+    if (step.blockType === "video" && !step.videoUrl) return;
     let cancelled = false;
     // Synthetic steps (teaching_explore) have no real lesson_content_blocks
     // row to persist a completion against — mark "viewed" locally only,
@@ -213,7 +221,7 @@ export function ChapterPlayer({
   return (
     <div className="grid gap-6 lg:grid-cols-[360px_1fr] lg:items-start">
       {/* ---------- sidebar: progress + Sti/Elever/Diskussion ---------- */}
-      <Card className="flex flex-col gap-0 p-0">
+      <Card className="flex min-w-0 flex-col gap-0 p-0">
         <div className="p-5">
           <h2 className="font-display text-base font-bold text-neutral-900 dark:text-white">Kapitelindhold</h2>
 
@@ -298,7 +306,7 @@ export function ChapterPlayer({
       </Card>
 
       {/* ---------- stage: selected step preview + Indhold/Noter/Ressourcer ---------- */}
-      <div className="flex flex-col gap-4">
+      <div className="flex min-w-0 flex-col gap-4">
         {selectedAfsnit && selectedStep ? (
           <>
             {/* Learning-experience directive §4/§7 ("understanding
@@ -412,7 +420,14 @@ function AfsnitAccordion({
           size={15}
           className={`shrink-0 text-neutral-400 transition-transform ${isOpen ? "rotate-180" : ""}`}
         />
-        <span className="flex-1 truncate text-sm font-semibold text-neutral-900 dark:text-white">
+        {/* Release-safety preflight §2 — a flex child needs min-w-0 for
+            `truncate` to actually shrink below the title's natural width
+            (the same `min-w-0 flex-1` idiom the step buttons below already
+            use). This alone wasn't the full fix for the mobile overflow —
+            see the `min-w-0` added to this card and the main-content panel
+            at the grid level above, which is what actually stopped a long
+            title's unbreakable text from widening the whole grid track. */}
+        <span className="min-w-0 flex-1 truncate text-sm font-semibold text-neutral-900 dark:text-white">
           {String(index + 1).padStart(2, "0")} {afsnit.titleDa}
         </span>
         <span className="shrink-0 text-xs text-neutral-400">{afsnit.steps.length} trin</span>

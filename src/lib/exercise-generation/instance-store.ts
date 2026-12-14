@@ -151,6 +151,33 @@ async function claimOrphanInstanceForRound(instanceId: string, practiceRoundId: 
   return row;
 }
 
+/**
+ * Release-safety preflight §2 — "prevent a previous (typically already-
+ * finished) round's active exercise from being silently reused as an
+ * uncounted question in a new round." A leftover incomplete instance tied
+ * to a DIFFERENT round than the one now being served must never be handed
+ * to this round: it would look like "question 1" to the student, but
+ * completing it would never increment this round's count (its FK still
+ * points at the old round), and if that old round is already finished, the
+ * work vanishes entirely — exactly the "uncounted question" the directive
+ * names. Closing it out (never reparenting it — directive §1/§2 forbid
+ * retroactively changing which round an instance belongs to) frees the
+ * one-active-instance-per-(user,lesson,mode) slot so a genuinely fresh
+ * instance can be generated for the new round instead.
+ */
+async function abandonStaleInstanceForNewRound(instanceId: string): Promise<void> {
+  await db
+    .update(exerciseInstances)
+    .set({ isComplete: true, correctCount: 0, totalCount: 0, updatedAt: new Date() })
+    .where(and(eq(exerciseInstances.id, instanceId), eq(exerciseInstances.isComplete, false)));
+}
+
+export async function getLessonIdByCatalogueCode(catalogueCode: string): Promise<string> {
+  const [lesson] = await db.select({ id: lessons.id }).from(lessons).where(eq(lessons.catalogueCode, catalogueCode)).limit(1);
+  if (!lesson) throw new Error(`${catalogueCode} not found`);
+  return lesson.id;
+}
+
 export async function getActiveExerciseInstance(
   userId: string,
   catalogueCode: string,
@@ -164,8 +191,7 @@ export async function getActiveExerciseInstance(
   // what keeps their activity from inflating a round's progress.
   practiceRoundId?: string,
 ): Promise<ActiveInstanceResult> {
-  const [lesson] = await db.select({ id: lessons.id }).from(lessons).where(eq(lessons.catalogueCode, catalogueCode)).limit(1);
-  if (!lesson) throw new Error(`${catalogueCode} not found`);
+  const lessonId = await getLessonIdByCatalogueCode(catalogueCode);
 
   const context = getLessonContext(catalogueCode);
   const family = await pickApprovedFamily(catalogueCode);
@@ -182,7 +208,7 @@ export async function getActiveExerciseInstance(
     .where(
       and(
         eq(exerciseInstances.userId, userId),
-        eq(exerciseInstances.lessonId, lesson.id),
+        eq(exerciseInstances.lessonId, lessonId),
         eq(exerciseInstances.mode, mode),
         eq(exerciseInstances.isComplete, false),
       ),
@@ -193,7 +219,14 @@ export async function getActiveExerciseInstance(
     if (practiceRoundId && existing.practiceRoundId === null) {
       return { status: "active", instance: toClient(await claimOrphanInstanceForRound(existing.id, practiceRoundId)) };
     }
-    return { status: "active", instance: toClient(existing) };
+    if (practiceRoundId && existing.practiceRoundId !== null && existing.practiceRoundId !== practiceRoundId) {
+      // A leftover instance from a different round (release-safety
+      // preflight §2) — close it out rather than serve it under this
+      // round, then fall through to generate a genuinely fresh one below.
+      await abandonStaleInstanceForNewRound(existing.id);
+    } else {
+      return { status: "active", instance: toClient(existing) };
+    }
   }
 
   // No incomplete instance on file — generate a fresh one. The seed is
@@ -218,7 +251,7 @@ export async function getActiveExerciseInstance(
   for (let attempt = 0; attempt < MAX_GENERATION_ATTEMPTS; attempt++) {
     seed = randomUUID();
     const rng = createRng(`${family.familyId}:${family.generatorVersion}:${catalogueCode}:${seed}`);
-    const difficulty = await deriveDifficultyLevelForLesson(userId, lesson.id);
+    const difficulty = await deriveDifficultyLevelForLesson(userId, lessonId);
     params = family.generateParams(rng, context, difficulty);
     issues = family.validateParams(params);
     if (issues.length === 0) break;
@@ -240,7 +273,7 @@ export async function getActiveExerciseInstance(
     .insert(exerciseInstances)
     .values({
       userId,
-      lessonId: lesson.id,
+      lessonId,
       familyId: family.familyId,
       generatorVersion: family.generatorVersion,
       mode,
@@ -265,7 +298,7 @@ export async function getActiveExerciseInstance(
     .where(
       and(
         eq(exerciseInstances.userId, userId),
-        eq(exerciseInstances.lessonId, lesson.id),
+        eq(exerciseInstances.lessonId, lessonId),
         eq(exerciseInstances.mode, mode),
         eq(exerciseInstances.isComplete, false),
       ),
@@ -279,6 +312,18 @@ export async function getActiveExerciseInstance(
   // same as the "already existed" branch above.
   if (practiceRoundId && wonByConcurrentRequest.practiceRoundId === null) {
     return { status: "active", instance: toClient(await claimOrphanInstanceForRound(wonByConcurrentRequest.id, practiceRoundId)) };
+  }
+  // Extremely narrow edge (release-safety preflight §2, symmetric with the
+  // "existing" branch above): the concurrent winner belongs to a
+  // different round than this request's own. Given a user can only have
+  // one OPEN round per lesson (practice_rounds_one_open_per_lesson) and
+  // getOwnOpenPracticeRoundForLesson already rejects a finished round
+  // before this function is ever called, this should be unreachable in
+  // practice — but never silently serve a different round's instance
+  // under this one if it somehow happens.
+  if (practiceRoundId && wonByConcurrentRequest.practiceRoundId !== null && wonByConcurrentRequest.practiceRoundId !== practiceRoundId) {
+    await abandonStaleInstanceForNewRound(wonByConcurrentRequest.id);
+    throw new Error(`${catalogueCode}: a concurrent request created an instance for a different practice round — retry`);
   }
   return { status: "active", instance: toClient(wonByConcurrentRequest) };
 }

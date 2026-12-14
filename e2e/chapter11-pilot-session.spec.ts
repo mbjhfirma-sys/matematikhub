@@ -6,7 +6,13 @@ import { exerciseInstances, exerciseFamilyApprovals } from "../src/lib/db/schema
 import { skillEvidence } from "../src/lib/db/schema/evidence";
 import { getFamilyApprovalStatus } from "../src/lib/exercise-generation/family-approval";
 import { getActiveExerciseInstance, completeInstance } from "../src/lib/exercise-generation/instance-store";
-import { getOrStartPracticeRound, getPracticeRoundSummary } from "../src/lib/lessons/practice-round-service";
+import {
+  getOrStartPracticeRound,
+  startNewPracticeRound,
+  getPracticeRoundSummary,
+  finishPracticeRound,
+  getOwnOpenPracticeRoundForLesson,
+} from "../src/lib/lessons/practice-round-service";
 import { signUpTestUser } from "./helpers";
 
 /**
@@ -131,7 +137,7 @@ test("Chapter 11 pilot: a student practises several questions in one sitting, th
   await expect(page.getByText("2 opgaver gennemført i denne øvelsesrunde.")).toBeVisible();
 
   await page.getByRole("button", { name: "Jeg er færdig" }).click();
-  await expect(page.getByText("2 opgaver gennemført i denne runde.")).toBeVisible();
+  await expect(page.getByText("Du stoppede efter 2 af 5 opgaver.")).toBeVisible();
 
   const demonstrateLink = page.getByRole("link", { name: /Vis hvad du kan/ });
   await expect(demonstrateLink).toBeVisible();
@@ -238,7 +244,7 @@ test("a persisted practice round survives reload, resumes the active question, a
 
   // 6. Viewing accurate session results.
   await page.getByRole("button", { name: "Jeg er færdig" }).click();
-  await expect(page.getByText("4 opgaver gennemført i denne runde.")).toBeVisible();
+  await expect(page.getByText("Du stoppede efter 4 af 5 opgaver.")).toBeVisible();
   await expect(page.getByText("3 rigtige i første forsøg.")).toBeVisible();
   await expect(page.getByText("1 løst med hjælp fra et hint.")).toBeVisible();
   await expect(page.getByText(/løst efter et par forsøg/)).toHaveCount(0);
@@ -402,7 +408,7 @@ test("reaching the five-question target finishes the round automatically, withou
     if (i < 4) await page.getByRole("button", { name: "Næste opgave" }).click();
   }
 
-  await expect(page.getByText("5 opgaver gennemført i denne runde.")).toBeVisible();
+  await expect(page.getByText("Du nåede målet: 5 opgaver gennemført.")).toBeVisible();
   await expect(page.getByRole("button", { name: "Jeg er færdig" })).toHaveCount(0);
 
   const [round] = await db
@@ -434,7 +440,7 @@ test("a finished round's results stay fixed even if another exercise instance la
   await container.getByRole("button", { name: /^Øv dig/ }).first().click();
   await answerCurrentQuestionCorrectly(page, user.id, lesson.id);
   await page.getByRole("button", { name: "Jeg er færdig" }).click();
-  await expect(page.getByText("1 opgave gennemført i denne runde.")).toBeVisible();
+  await expect(page.getByText("Du stoppede efter 1 af 5 opgaver.")).toBeVisible();
 
   const [round] = await db
     .select()
@@ -455,7 +461,7 @@ test("a finished round's results stay fixed even if another exercise instance la
   await page.reload();
   const refreshedContainer = await openLessonAccordion(page, "Beregning af funktionsværdier");
   await refreshedContainer.getByRole("button", { name: /^Øv dig/ }).first().click();
-  await expect(page.getByText("1 opgave gennemført i denne runde.")).toBeVisible();
+  await expect(page.getByText("Du stoppede efter 1 af 5 opgaver.")).toBeVisible();
 });
 
 /**
@@ -493,6 +499,19 @@ test("the persisted practice round works at a mobile viewport", async ({ page })
   if (!lesson || !lesson.chapterId) throw new Error("HF-MAT-C-11-06 or its chapterId not found");
 
   await page.goto(`/chapters/${lesson.chapterId}`);
+
+  // Release-safety preflight §2 — "correct the reported mobile chapter
+  // sidebar overflow." A long lesson title's unbreakable text used to
+  // widen the whole grid track (missing `min-w-0` on the grid items, not
+  // just the title's own span) — pinned here so it can't silently come
+  // back.
+  await page.waitForSelector("text=Kapitelindhold");
+  const { scrollWidth, clientWidth } = await page.evaluate(() => ({
+    scrollWidth: document.documentElement.scrollWidth,
+    clientWidth: document.documentElement.clientWidth,
+  }));
+  expect(scrollWidth).toBeLessThanOrEqual(clientWidth);
+
   const container = await openLessonAccordion(page, "Beregning af funktionsværdier");
   await container.getByRole("button", { name: /^Øv dig/ }).first().click();
 
@@ -500,5 +519,75 @@ test("the persisted practice round works at a mobile viewport", async ({ page })
   await answerCurrentQuestionCorrectly(page, user.id, lesson.id);
   await expect(page.getByText("1 opgave gennemført i denne øvelsesrunde.")).toBeVisible();
   await page.getByRole("button", { name: "Jeg er færdig" }).click();
-  await expect(page.getByText("1 opgave gennemført i denne runde.")).toBeVisible();
+  await expect(page.getByText("Du stoppede efter 1 af 5 opgaver.")).toBeVisible();
+});
+
+/**
+ * Release-safety preflight §2 — "validate practice-round ownership, lesson
+ * identity, practise mode and open status at the server boundary."
+ * Ownership alone (the prior session's `getOwnPracticeRound`) would not
+ * have caught either of these: a round for one lesson being used to claim
+ * an instance for a different lesson, or an already-finished round (whose
+ * snapshot is already frozen) still being treated as writable.
+ */
+test("getOwnOpenPracticeRoundForLesson rejects a round that belongs to a different lesson", async ({ page }) => {
+  const email = await signUpTestUser(page, "ch11-boundary-lesson-e2e");
+  const [user] = await db.select({ id: users.id }).from(users).where(eq(users.email, email)).limit(1);
+  const [lessonA] = await db.select().from(lessons).where(eq(lessons.catalogueCode, "HF-MAT-C-11-06")).limit(1);
+  const [lessonB] = await db.select().from(lessons).where(eq(lessons.catalogueCode, "HF-MAT-C-19-02")).limit(1);
+  if (!lessonA || !lessonB) throw new Error("pilot lessons not found");
+
+  const roundA = await getOrStartPracticeRound(user.id, lessonA.id);
+  await expect(getOwnOpenPracticeRoundForLesson(roundA.id, user.id, lessonB.id)).rejects.toThrow();
+});
+
+test("getOwnOpenPracticeRoundForLesson rejects an already-finished round", async ({ page }) => {
+  const email = await signUpTestUser(page, "ch11-boundary-finished-e2e");
+  const [user] = await db.select({ id: users.id }).from(users).where(eq(users.email, email)).limit(1);
+  const [lesson] = await db.select().from(lessons).where(eq(lessons.catalogueCode, "HF-MAT-C-11-06")).limit(1);
+  if (!lesson) throw new Error("HF-MAT-C-11-06 not found");
+
+  const round = await getOrStartPracticeRound(user.id, lesson.id);
+  await finishPracticeRound(round.id, user.id);
+  await expect(getOwnOpenPracticeRoundForLesson(round.id, user.id, lesson.id)).rejects.toThrow();
+});
+
+/**
+ * Release-safety preflight §2 — "prevent a previous (already-finished)
+ * round's active exercise from being silently reused as an uncounted
+ * question in a new round." Simulates the narrow case directly at the
+ * service layer (a round finishing while its own in-flight instance is
+ * still incomplete — not reachable through the normal UI today, but the
+ * server boundary must not depend on that): the stale instance must never
+ * be served under the new round, and must never be reparented onto it.
+ */
+test("a leftover incomplete instance from an old, now-finished round is closed out, never served under a new round", async ({ page }) => {
+  const email = await signUpTestUser(page, "ch11-stale-instance-e2e");
+  const [user] = await db.select({ id: users.id }).from(users).where(eq(users.email, email)).limit(1);
+  const [lesson] = await db.select().from(lessons).where(eq(lessons.catalogueCode, "HF-MAT-C-11-06")).limit(1);
+  if (!lesson) throw new Error("HF-MAT-C-11-06 not found");
+
+  const roundA = await getOrStartPracticeRound(user.id, lesson.id);
+  const staleResult = await getActiveExerciseInstance(user.id, lesson.catalogueCode, "practise", roundA.id);
+  if (staleResult.status !== "active") throw new Error("expected an active instance");
+  const staleInstanceId = staleResult.instance.id;
+
+  // Round A finishes (e.g. the student explicitly stops) while this
+  // instance is still unanswered — the exact leftover shape the directive
+  // describes.
+  await finishPracticeRound(roundA.id, user.id);
+  const roundB = await startNewPracticeRound(user.id, lesson.id);
+
+  const freshResult = await getActiveExerciseInstance(user.id, lesson.catalogueCode, "practise", roundB.id);
+  if (freshResult.status !== "active") throw new Error("expected an active instance");
+  expect(freshResult.instance.id).not.toEqual(staleInstanceId);
+
+  const [staleRow] = await db.select().from(exerciseInstances).where(eq(exerciseInstances.id, staleInstanceId)).limit(1);
+  expect(staleRow.isComplete).toBe(true);
+  expect(staleRow.correctCount).toBe(0);
+  expect(staleRow.totalCount).toBe(0);
+  expect(staleRow.practiceRoundId).toBe(roundA.id); // never reparented onto round B
+
+  const [freshRow] = await db.select().from(exerciseInstances).where(eq(exerciseInstances.id, freshResult.instance.id)).limit(1);
+  expect(freshRow.practiceRoundId).toBe(roundB.id);
 });

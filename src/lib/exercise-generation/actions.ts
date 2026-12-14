@@ -11,12 +11,13 @@ import { validateLinearEquationStep, type LinearEquationParams } from "./familie
 import { gradeSingleAnswerKey, type SingleAnswerSubmission } from "./grade-single-answer";
 import { classifyMisconception, illustrationKeyForFamily, prerequisiteRuleFor } from "./misconception";
 import { getFamilyApprovalStatus } from "./family-approval";
-import { getOwnPracticeRound } from "@/lib/lessons/practice-round-service";
+import { getOwnOpenPracticeRoundForLesson } from "@/lib/lessons/practice-round-service";
 import { decodePreviewInstanceId, resolvePreviewInstance, buildPreviewClientInstance } from "./preview";
 import { hasFamily, getFamily } from "./registry";
 import { misconceptionOccurrences } from "@/lib/db/schema/misconception-log";
 import {
   getActiveExerciseInstance,
+  getLessonIdByCatalogueCode,
   updateInstanceState,
   completeInstance,
   getInstanceParams,
@@ -72,7 +73,16 @@ export async function getOrCreateActiveInstance(
     return { status: "active", instance: buildPreviewClientInstance({ familyId: preview.familyId, catalogueCode, seed: preview.seed }) };
   }
   const user = await requireUser();
-  if (practiceRoundId) await getOwnPracticeRound(practiceRoundId, user.id);
+  if (practiceRoundId) {
+    // Release-safety preflight §2 — ownership alone isn't enough: the
+    // round must also belong to THIS lesson and still be open, or a
+    // client-supplied id could claim an instance for one lesson into a
+    // round for another, or into a round whose results are already
+    // frozen. A practice round is only ever meaningful in practise mode.
+    if (mode !== "practise") throw new Error("a practice round id is only valid in practise mode");
+    const lessonId = await getLessonIdByCatalogueCode(catalogueCode);
+    await getOwnOpenPracticeRoundForLesson(practiceRoundId, user.id, lessonId);
+  }
   return getActiveExerciseInstance(user.id, catalogueCode, mode, practiceRoundId);
 }
 

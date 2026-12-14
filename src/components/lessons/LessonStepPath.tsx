@@ -88,10 +88,17 @@ export function LessonStepPath({
   // GeneratedTriangleExercise's completion effect before this fix).
   const handleGraded = useCallback(() => markDone(current.id), [current.id]);
 
+  // Release-safety preflight §2 — a video step with no videoUrl yet shows
+  // only the "coming soon" placeholder; nothing was actually watched, so
+  // it must never be marked read (matches content-block-actions.ts's own
+  // server-side rejection of this exact case — this just avoids calling
+  // an action known to reject, rather than relying on that rejection).
+  const isUnavailableVideo = current.blockType === "video" && current.content.type === "video" && !current.content.videoUrl;
+
   async function handleContinue() {
     if (!isDone) {
-      if (SYNTHETIC_BLOCK_TYPES.has(current.blockType)) {
-        markDone(current.id);
+      if (SYNTHETIC_BLOCK_TYPES.has(current.blockType) || isUnavailableVideo) {
+        if (!isUnavailableVideo) markDone(current.id);
       } else {
         setIsMarking(true);
         try {

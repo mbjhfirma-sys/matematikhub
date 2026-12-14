@@ -15,6 +15,11 @@ export type PracticeRoundState = {
   retriedCount: number;
   assistedCount: number;
   misconceptionLabels: string[];
+  // Release-safety preflight §2 — frozen in the snapshot at finish time
+  // (practice-round-service.ts), so the UI can tell a genuinely completed
+  // round from one the student stopped early, instead of always showing
+  // the same "N questions done" regardless of why it closed.
+  reachedTarget: boolean;
 };
 
 /**
