@@ -7,20 +7,24 @@ latest entries, which are the two living documents updated every session.
 
 ## Right now — read this part first
 
-**A follow-up "MATHHUB — PILOT RELEASE GATE" directive (2026-12-14) corrected six targeted release
-defects in the practice-round feature from the two directives below, without reopening the
-architecture.** See the ledger's newest tail entry ("MATHHUB — PILOT RELEASE GATE") for full detail.
-Summary: practice-round membership is now an explicit FK (`exercise_instances.practice_round_id`,
-migration `0032`) instead of a createdAt time window, closing the orphan-instance, unrelated-route,
-and concurrent-tab gaps the directive named; finished-round results are frozen in a
-`result_snapshot` column at finish time so they can never silently change afterward; the 5-question
-target now really auto-finishes a round; `chapters.ts` tolerates production genuinely still lacking
-both `practice_rounds` (migration `0031`) and migration `0032` (Postgres `42P01`, confirmed absent
-by direct query — **no production migration has been run**); 4 new real-browser tests cover the
-specific defects; desktop/mobile practice-round and results screenshots were visually inspected and
-are clean, with one unrelated, out-of-scope mobile layout bug found and logged, not fixed. **This
-closes the release-gate directive's scope. The next phase ("reusable curriculum composition and
-measurable curriculum-authoring acceleration") is intentionally not started.**
+**A follow-up "MATHHUB — CURRICULUM COMPOSITION AND AUTHORING ACCELERATION" directive (2026-12-14)
+is now complete through its measurable pilot checkpoint, on top of `093e910`'s release-safety
+preflight (six further corrections to `c01f79f`, including a real regression this directive's own
+work surfaced and fixed in `chapter-resume.spec.ts` — see the ledger for the exact mechanism).**
+See the ledger's newest tail entry for full detail. Summary: five chapter-11 manuscript lessons
+(HF-MAT-C-11-01..05) now compose into ONE coherent learning module in the real chapter player —
+`src/lib/lessons/learning-modules.ts` (plain declarative config, no new table/migration) +
+`mergeAfsnitRowsByModule` in `chapters.ts` (the one reusable, one-time infrastructure extension) —
+reusing 100% existing exercise families and manuscript content, 0 new exercise-generation code.
+Real-browser-verified: one section, 5 practice steps, a cross-lesson "Næste" journey proven via a
+DB-seeded per-lesson note, and DB-verified evidence isolation (finishing one member lesson's
+practice round never marks another member's own step complete). Authoring-acceleration measurement
+(mandatory per the directive): building the underlying math capability for these 5 objectives took
+664 lines of hand-written TypeScript in a prior session; composing them into this module took 0 new
+family lines, just ~51 lines of config plus the one reusable infrastructure change — stated
+honestly as a composition-cost measurement, not a from-scratch-authoring one. **Stopped at this
+measurable pilot checkpoint, per the directive's own instruction — no platform-wide rollout, no
+bulk migration of the remaining curriculum.**
 
 **Prior context, still accurate:** A directive ("UNIFIED STUDENT LEARNING EXPERIENCE") pivoted
 priority (2026-12-13) from family-count maximization to a polished, reusable learning product. A

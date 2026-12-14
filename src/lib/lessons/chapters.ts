@@ -2,6 +2,7 @@ import { and, eq, inArray, isNotNull, asc } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { chapters, lessons, lessonContentBlocks, lessonContentBlockCompletions, practiceRounds, type LessonContentBlockContent } from "@/lib/db/schema";
 import { toClientContent, getDynamicActivityStepBlocks, type ClientLessonContentBlockContent } from "@/lib/lessons/content-blocks";
+import { findModuleForLessonCode } from "@/lib/lessons/learning-modules";
 
 export type ChapterListItem = { id: string; category: string; titleDa: string };
 
@@ -27,6 +28,15 @@ export type AfsnitStep = {
   questionCount: number | null;
   videoUrl: string | null;
   completed: boolean;
+  // Curriculum-composition directive §3: a module's AfsnitRow can combine
+  // several manuscript lessons' steps into one list, so each step carries
+  // its OWN owning lesson rather than inheriting a single id from its
+  // parent AfsnitRow — this is what lets StepBody/markStepRead/notes/
+  // discuss keep targeting the real, correct lesson per step even inside
+  // a merged module, and is the only reason this field exists (a
+  // non-grouped lesson's steps all just repeat its own lessonId, same as
+  // before this field existed).
+  lessonId: string;
   // Client-safe content (answer keys already stripped, same as
   // getPublishedContentBlocks) — lets the chapter page render and grade the
   // step directly instead of only linking out to /explore.
@@ -34,6 +44,17 @@ export type AfsnitStep = {
 };
 
 export type AfsnitRow = {
+  // Curriculum-composition directive §3: stable identity for this Afsnit
+  // *section* — the module's own id when several lessons are grouped
+  // together, otherwise the solo lesson's id (so every existing
+  // single-lesson chapter is unaffected: `id` and `lessonId` are simply
+  // equal there, exactly as `lessonId` alone used to serve both roles).
+  id: string;
+  // The REPRESENTATIVE lesson for section-level, single-lesson-oriented
+  // fields below (isWrittenPractice/catalogueCode) — for a merged module
+  // this is its first member lesson; per-step identity lives on
+  // AfsnitStep.lessonId instead, which is what the UI actually uses for
+  // notes/discuss/grading.
   lessonId: string;
   catalogueCode: string;
   titleDa: string;
@@ -45,6 +66,8 @@ export type AfsnitRow = {
   steps: AfsnitStep[];
   // Mirrors the lesson overview page's own branch (src/app/(app)/lessons/[lessonId]/page.tsx):
   // written-practice lessons (Q01/Q03-style) only have "respond", never practise/demonstrate.
+  // No module lesson is written-practice today; `.some(...)` over members
+  // is the honest generalization if one ever were.
   isWrittenPractice: boolean;
 };
 
@@ -168,7 +191,7 @@ export async function getChapterWithAfsnit(chapterId: string, userId: string, is
   // correctness, never curriculum completion.
   const practisedLessonIds = await fetchPractisedLessonIds(userId, lessonIds);
 
-  const afsnit: AfsnitRow[] = await Promise.all(
+  const perLessonAfsnit: AfsnitRow[] = await Promise.all(
     chapterLessons.map(async (lesson) => {
       const lessonBlocks = blocks.filter((b) => b.lessonId === lesson.id);
       const videoBlocks = lessonBlocks.filter((b) => b.blockType === "video");
@@ -183,6 +206,7 @@ export async function getChapterWithAfsnit(chapterId: string, userId: string, is
           questionCount: content.type === "quiz_set" ? content.questions.length : null,
           videoUrl: content.type === "video" ? content.videoUrl : null,
           completed: completedIds.has(b.id),
+          lessonId: lesson.id,
           content: toClientContent(content),
         };
       });
@@ -219,11 +243,13 @@ export async function getChapterWithAfsnit(chapterId: string, userId: string, is
           questionCount: null,
           videoUrl: null,
           completed: isRealPracticeStep && practisedLessonIds.has(lesson.id),
+          lessonId: lesson.id,
           content: dynamicBlock.content,
         });
       }
 
       return {
+        id: lesson.id,
         lessonId: lesson.id,
         catalogueCode: lesson.catalogueCode,
         titleDa: lesson.titleDa,
@@ -238,6 +264,12 @@ export async function getChapterWithAfsnit(chapterId: string, userId: string, is
     }),
   );
 
+  // Curriculum-composition directive §3 — merge any lessons that share a
+  // configured learning module into one AfsnitRow. Every other lesson's
+  // row (the overwhelming majority of the curriculum, today) passes
+  // through unchanged.
+  const mergedAfsnit = mergeAfsnitRowsByModule(perLessonAfsnit);
+
   const completionPercent = blocks.length > 0 ? Math.round((completedIds.size / blocks.length) * 100) : 0;
 
   const gradedCompletions = completions.filter((c) => c.totalCount != null && c.totalCount > 0);
@@ -250,7 +282,7 @@ export async function getChapterWithAfsnit(chapterId: string, userId: string, is
     category: chapter.category,
     titleDa: chapter.titleDa,
     descriptionDa: chapter.descriptionDa,
-    afsnit,
+    afsnit: mergedAfsnit,
     completionPercent,
     performancePercent,
   };
@@ -269,11 +301,65 @@ export async function getChapterWithAfsnit(chapterId: string, userId: string, is
 export function findResumePoint(chapter: Pick<ChapterDetail, "afsnit">): { lessonId: string; stepId: string | null } | null {
   for (const afsnit of chapter.afsnit) {
     const nextStep = afsnit.steps.find((s) => !s.completed);
-    if (nextStep) return { lessonId: afsnit.lessonId, stepId: nextStep.id };
+    // Curriculum-composition directive §3: resume by the STEP's own
+    // lessonId, not the Afsnit's — inside a merged module these can
+    // differ, and the step's own id is always the correct one to land on.
+    if (nextStep) return { lessonId: nextStep.lessonId, stepId: nextStep.id };
   }
   const last = chapter.afsnit[chapter.afsnit.length - 1];
-  if (last) return { lessonId: last.lessonId, stepId: last.steps[last.steps.length - 1]?.id ?? null };
+  const lastStep = last?.steps[last.steps.length - 1];
+  if (last) return { lessonId: lastStep?.lessonId ?? last.lessonId, stepId: lastStep?.id ?? null };
   return null;
+}
+
+/**
+ * Curriculum-composition directive §3 — the pure merge pass: lessons that
+ * share a configured learning module (learning-modules.ts) become one
+ * AfsnitRow, in the module's own declared lesson order; every other
+ * lesson's row passes through exactly as built. No DB access, so this is
+ * directly unit-testable on its own (tests/learning-modules.test.ts)
+ * without a database.
+ *
+ * Placement: a merged row appears at the position of the first of its
+ * member lessons encountered in `rows` — since `rows` is built from
+ * `chapterLessons` ordered by catalogueCode (ascending), and a module's
+ * lessons are normally contiguous codes, the merged section lands exactly
+ * where its first lesson would have, same as today's ordering.
+ */
+export function mergeAfsnitRowsByModule(rows: AfsnitRow[]): AfsnitRow[] {
+  const merged: AfsnitRow[] = [];
+  const consumedModuleIds = new Set<string>();
+
+  for (const row of rows) {
+    const lessonModule = findModuleForLessonCode(row.catalogueCode);
+    if (!lessonModule) {
+      merged.push(row);
+      continue;
+    }
+    if (consumedModuleIds.has(lessonModule.id)) continue; // already emitted at its first member's position
+    consumedModuleIds.add(lessonModule.id);
+
+    const members = lessonModule.lessonCodes
+      .map((code) => rows.find((r) => r.catalogueCode === code))
+      .filter((r): r is AfsnitRow => r !== undefined);
+    if (members.length === 0) continue; // none of this module's lessons are in this chapter
+
+    merged.push({
+      id: lessonModule.id,
+      lessonId: members[0].lessonId,
+      catalogueCode: members[0].catalogueCode,
+      titleDa: lessonModule.titleDa,
+      objectiveDa: lessonModule.objectiveDa,
+      videoTotal: members.reduce((sum, m) => sum + m.videoTotal, 0),
+      videoCompleted: members.reduce((sum, m) => sum + m.videoCompleted, 0),
+      quizTotal: members.reduce((sum, m) => sum + m.quizTotal, 0),
+      quizCompleted: members.reduce((sum, m) => sum + m.quizCompleted, 0),
+      steps: members.flatMap((m) => m.steps),
+      isWrittenPractice: members.some((m) => m.isWrittenPractice),
+    });
+  }
+
+  return merged;
 }
 
 export async function getChapterTitle(chapterId: string): Promise<string | null> {

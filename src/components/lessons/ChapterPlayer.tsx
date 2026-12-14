@@ -83,10 +83,18 @@ export function ChapterPlayer({
   initialNoteContent: string;
   initialDiscussHistory: DiscussMessage[];
 }) {
-  const [openLessonIds, setOpenLessonIds] = useState<Set<string>>(new Set([initialLessonId]));
+  // Curriculum-composition directive §3: a group (Afsnit section) can now
+  // span several lessons, so "which section is open/selected" (keyed by
+  // AfsnitRow.id) and "which lesson's notes/discuss/StepBody are active"
+  // (keyed by the SELECTED STEP's own lessonId) are two different things
+  // — they only happen to coincide for every non-grouped section, exactly
+  // as before this directive.
+  const initialGroup = chapter.afsnit.find((a) => a.steps.some((s) => s.lessonId === initialLessonId));
+  const [openGroupIds, setOpenGroupIds] = useState<Set<string>>(new Set([initialGroup?.id ?? initialLessonId]));
+  const [selectedGroupId, setSelectedGroupId] = useState(initialGroup?.id ?? initialLessonId);
   const [selectedLessonId, setSelectedLessonId] = useState(initialLessonId);
   const [selectedStepId, setSelectedStepId] = useState<string | null>(
-    initialStepId ?? chapter.afsnit.find((a) => a.lessonId === initialLessonId)?.steps[0]?.id ?? null,
+    initialStepId ?? initialGroup?.steps[0]?.id ?? null,
   );
   const [sideTab, setSideTab] = useState<"path" | "learners" | "discuss">("path");
   const [stageTab, setStageTab] = useState<"content" | "notes" | "resources">("content");
@@ -103,7 +111,7 @@ export function ChapterPlayer({
     () => new Set(chapter.afsnit.flatMap((a) => a.steps.filter((s) => s.completed).map((s) => s.id))),
   );
 
-  const selectedAfsnitForEffect = chapter.afsnit.find((a) => a.lessonId === selectedLessonId);
+  const selectedAfsnitForEffect = chapter.afsnit.find((a) => a.id === selectedGroupId);
   useEffect(() => {
     const step = selectedAfsnitForEffect?.steps.find((s) => s.id === selectedStepId);
     if (!step || GRADED_TYPES.has(step.blockType) || completedStepIds.has(step.id)) return;
@@ -167,7 +175,7 @@ export function ChapterPlayer({
   const completedSteps = realSteps.filter((s) => completedStepIds.has(s.id)).length;
   const progressPercent = totalSteps > 0 ? Math.round((completedSteps / totalSteps) * 100) : 0;
 
-  const selectedAfsnit = chapter.afsnit.find((a) => a.lessonId === selectedLessonId) ?? chapter.afsnit[0];
+  const selectedAfsnit = chapter.afsnit.find((a) => a.id === selectedGroupId) ?? chapter.afsnit[0];
   const selectedStep = selectedAfsnit?.steps.find((s) => s.id === selectedStepId) ?? selectedAfsnit?.steps[0] ?? null;
 
   // Known render-loop defect (ledger's own "Known Limitations Backlog" #11):
@@ -192,9 +200,9 @@ export function ChapterPlayer({
   // Flattened across all afsnit, in order — lets "Forrige"/"Næste" walk
   // straight through the whole chapter, crossing from one afsnit's last step
   // into the next afsnit's first step, instead of stopping at afsnit edges.
-  const flatSteps = chapter.afsnit.flatMap((a) => a.steps.map((s) => ({ lessonId: a.lessonId, stepId: s.id })));
+  const flatSteps = chapter.afsnit.flatMap((a) => a.steps.map((s) => ({ groupId: a.id, lessonId: s.lessonId, stepId: s.id })));
   const currentFlatIndex = selectedStep
-    ? flatSteps.findIndex((s) => s.lessonId === selectedLessonId && s.stepId === selectedStep.id)
+    ? flatSteps.findIndex((s) => s.groupId === selectedGroupId && s.stepId === selectedStep.id)
     : -1;
   const prevFlatStep = currentFlatIndex > 0 ? flatSteps[currentFlatIndex - 1] : null;
   const nextFlatStep =
@@ -203,19 +211,20 @@ export function ChapterPlayer({
   // Forrige/Næste bar, so a quiz can't be skipped past unanswered.
   const canAdvancePastSelected = !selectedStep || !GRADED_TYPES.has(selectedStep.blockType) || completedStepIds.has(selectedStep.id);
 
-  function toggleLesson(lessonId: string) {
-    setOpenLessonIds((prev) => {
+  function toggleGroup(groupId: string) {
+    setOpenGroupIds((prev) => {
       const next = new Set(prev);
-      if (next.has(lessonId)) next.delete(lessonId);
-      else next.add(lessonId);
+      if (next.has(groupId)) next.delete(groupId);
+      else next.add(groupId);
       return next;
     });
   }
 
-  function selectStep(lessonId: string, stepId: string) {
+  function selectStep(groupId: string, lessonId: string, stepId: string) {
+    setSelectedGroupId(groupId);
     setSelectedLessonId(lessonId);
     setSelectedStepId(stepId);
-    setOpenLessonIds((prev) => new Set(prev).add(lessonId));
+    setOpenGroupIds((prev) => new Set(prev).add(groupId));
   }
 
   return (
@@ -268,13 +277,13 @@ export function ChapterPlayer({
             <div>
               {chapter.afsnit.map((afsnit, i) => (
                 <AfsnitAccordion
-                  key={afsnit.lessonId}
+                  key={afsnit.id}
                   index={i}
                   afsnit={afsnit}
-                  isOpen={openLessonIds.has(afsnit.lessonId)}
-                  onToggle={() => toggleLesson(afsnit.lessonId)}
-                  selectedStepId={selectedLessonId === afsnit.lessonId ? selectedStepId : null}
-                  onSelectStep={(stepId) => selectStep(afsnit.lessonId, stepId)}
+                  isOpen={openGroupIds.has(afsnit.id)}
+                  onToggle={() => toggleGroup(afsnit.id)}
+                  selectedStepId={selectedGroupId === afsnit.id ? selectedStepId : null}
+                  onSelectStep={(lessonId, stepId) => selectStep(afsnit.id, lessonId, stepId)}
                   completedStepIds={completedStepIds}
                 />
               ))}
@@ -350,14 +359,14 @@ export function ChapterPlayer({
                   <Button
                     variant="secondary"
                     disabled={!prevFlatStep}
-                    onClick={() => prevFlatStep && selectStep(prevFlatStep.lessonId, prevFlatStep.stepId)}
+                    onClick={() => prevFlatStep && selectStep(prevFlatStep.groupId, prevFlatStep.lessonId, prevFlatStep.stepId)}
                   >
                     <ChevronLeft size={15} /> Forrige
                   </Button>
 
                   {nextFlatStep ? (
                     canAdvancePastSelected && (
-                      <Button onClick={() => selectStep(nextFlatStep.lessonId, nextFlatStep.stepId)}>
+                      <Button onClick={() => selectStep(nextFlatStep.groupId, nextFlatStep.lessonId, nextFlatStep.stepId)}>
                         Næste <ChevronRight size={15} />
                       </Button>
                     )
@@ -405,7 +414,7 @@ function AfsnitAccordion({
   isOpen: boolean;
   onToggle: () => void;
   selectedStepId: string | null;
-  onSelectStep: (stepId: string) => void;
+  onSelectStep: (lessonId: string, stepId: string) => void;
   completedStepIds: Set<string>;
 }) {
   return (
@@ -442,7 +451,7 @@ function AfsnitAccordion({
               <button
                 key={step.id}
                 type="button"
-                onClick={() => onSelectStep(step.id)}
+                onClick={() => onSelectStep(step.lessonId, step.id)}
                 className={`flex w-full items-center gap-2.5 border-l-[3px] px-3 py-2 pl-4 text-left ${
                   isCurrent
                     ? "border-brand-600 bg-brand-50 dark:bg-brand-900/30"

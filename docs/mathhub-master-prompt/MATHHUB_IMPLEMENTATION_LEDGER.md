@@ -7493,3 +7493,194 @@ were touched. `src/lib/db/schema/practice-rounds.ts` (+`resultSnapshot` jsonb co
 (server-side round-ownership check), `chapters.ts` (`42P01`-tolerant query), `PracticeSession.tsx`
 + `dynamic-lesson-widgets.ts` (shared `practiceRoundId` prop) + all 13 generated-exercise widgets,
 and `chapter11-pilot-session.spec.ts` are the full file list touched.
+
+## MATHHUB — CURRICULUM COMPOSITION AND AUTHORING ACCELERATION (2026-12-14)
+
+Two-part directive on top of `c01f79f`: a bounded release-safety preflight (§2), then a genuine
+pilot of flexible curriculum composition and data-driven authoring (§3-§10), explicitly scoped as
+"a measurable authoring-pilot checkpoint," not a platform-wide rollout.
+
+**§2 Release-safety preflight (commit `093e910`).** Six independently-verified defects fixed:
+1. `getOwnOpenPracticeRoundForLesson` (`practice-round-service.ts`) extends the prior
+   ownership-only check with lesson-identity and open-status validation — closes the gap where a
+   client-supplied `practiceRoundId` could belong to a different lesson or an already-finished
+   round.
+2. `abandonStaleInstanceForNewRound` (`instance-store.ts`): when a round-aware caller's "existing
+   incomplete instance" lookup finds one tied to a DIFFERENT round than the one being requested,
+   that instance is closed out (`isComplete: true`, counts zeroed) rather than silently served as
+   an uncounted question in the new round or reparented. Never reparents an instance once it
+   belongs to any round — consistent with the prior session's frozen-snapshot rule.
+3. `chapters.ts`'s dynamic-step `completed` flag is now scoped to real, non-preview
+   `generated_practice` steps only — a `teaching_explore` ("Udforsk") step or a reviewer-only
+   preview can no longer inherit practice evidence it never earned.
+4. `reachedTarget: boolean` threaded end-to-end (`RoundResultSnapshot` → `PracticeRoundState` →
+   `PracticeSession.tsx`'s finished-panel copy), frozen once at finish time, so "Du nåede målet: N
+   opgaver gennemført" and "Du stoppede efter N af 5 opgaver" are two honestly different messages
+   instead of one generic one.
+5. Unavailable-video watched-credit guarded at all three call sites that could mark it read:
+   server-side `markStepRead` (rejects), `LessonStepPath.tsx`'s continue handler (skips the call),
+   and a second, independently-discovered client-side trigger in `ChapterPlayer.tsx`'s
+   auto-mark-done effect (fires on mere step selection, not just a continue click).
+6. The real cause of the reported mobile chapter-sidebar overflow was CSS Grid's min-content
+   propagation through the grid's own direct children, not the lesson-title span alone — fixed
+   with `min-w-0` on the sidebar `Card` and main-content panel at the actual grid-item level,
+   pinned with a `scrollWidth` regression assertion in the existing mobile-viewport e2e test.
+
+Verified: `tsc`/lint clean, 1177/1177 unit tests, production build clean, all 13 tests in
+`chapter11-pilot-session.spec.ts` passing in isolation (one unrelated navigation-timing flake
+reproduced clean on retry). Migrations `0031`/`0032` remain unapplied to production — this was a
+code-only commit, matching the directive's explicit restriction.
+
+**A real regression surfaced later, from §2 itself, and is fixed in this same entry's commit.**
+§2 fix 5 (unavailable-video watched-credit) is correct, intentional behavior — but
+`chapter-resume.spec.ts` (last run with `chapter11-pilot-session.spec.ts` specifically, not this
+file, when §2 was verified) assumed the OLD, incorrect behavior: HF-MAT-C-19-01's own "Video" step
+has `videoUrl: null` on the isolated branch, so it no longer auto-completes just by being selected,
+and resume now correctly lands back on "Video" instead of skipping ahead to "Udforsk". Rewrote the
+test's assertions and its own explanatory comment to match the new, correct behavior (ruling: fix
+the test, not the behavior — the behavior is what §2 was for). Caught by running the full
+`chapter-resume.spec.ts` file directly, which §2's own verification pass never happened to touch;
+see "Known Limitations Backlog" below for the standing gap this exposes.
+
+**§3 Flexible curriculum composition — implemented as the smallest appropriate extension, not a
+parallel engine.** New: `src/lib/lessons/learning-modules.ts` — a plain static list
+(`LearningModuleConfig[]`), not a new database table or migration. Grouping which manuscript
+lessons compose into one coherent learning module is an editorial/presentation decision with no
+student data behind it (unlike `practice_rounds`, `exercise_instances`, notes, evidence), so it
+needs no schema change, carries zero production-deployment risk, and is trivially reversible. A
+lesson absent from every configured module keeps rendering exactly as before — additive, opt-in,
+same rule `chapters` itself was built under.
+
+The pilot module (`module.hf-mat-c-11.intro-exponential`) composes HF-MAT-C-11-01 through -05 —
+"what is an exponential function," "a," "b," "growing vs. shrinking," "a ↔ r" — a genuinely coherent
+5-objective pedagogical unit, not an arbitrary grouping, each lesson's own four-block manuscript
+content (and, where wired, its own already-approved `generated_practice` family) already intact
+and reused verbatim.
+
+`chapters.ts` changes: `AfsnitStep` gained its own `lessonId` (a module's steps can now span several
+real lessons, so each step must carry its own owning lesson rather than inheriting one `lessonId`
+from its whole section); `AfsnitRow` gained its own `id` (the module's id when grouped, otherwise
+the solo lesson's id — equal to `lessonId` for every existing, non-grouped chapter, so nothing else
+changes for them). New pure function `mergeAfsnitRowsByModule(rows)`: lessons sharing a configured
+module become one `AfsnitRow`, in the module's own declared lesson order, with step lists
+concatenated and video/quiz totals summed; every other lesson's row passes through untouched.
+`findResumePoint` now resumes to a STEP's own `lessonId`, not its Afsnit's — the two only differ
+inside a merged module, and the step's own id is always the correct one to land on.
+
+`ChapterPlayer.tsx` changes: "which accordion section is open/selected" (keyed by `AfsnitRow.id`,
+tracked as `selectedGroupId`/`openGroupIds`) and "which lesson's notes/discuss/StepBody are active"
+(keyed by the SELECTED STEP's own `lessonId`) are now two different pieces of state — they happen
+to coincide for every non-grouped section, exactly as before this directive, and genuinely differ
+only inside a merged module. `flatSteps`/`selectStep`/`AfsnitAccordion.onSelectStep` all thread the
+step's own `lessonId` through instead of assuming it matches the section's.
+
+Ruling: no new "Course"/"Learning module" database tables. `tracks` (programme+level) and
+`chapters` (category grouping) already play "Course" and "Chapter"; `lessonContentBlocks` +
+dynamic steps already play "Learning activity." The one real gap — a module spanning several
+manuscript lessons — needed exactly one new grouping concept, added as config, not schema.
+
+**Verification.** `tests/chapters.test.ts` extended (+1 case: resume inside a merged module lands
+on the step's real owning lesson, not the module's representative one) and `tests/learning-modules.
+test.ts` added (5 cases: pass-through for an ungrouped lesson, the real pilot module merging 5 rows
+into 1 in declared order, partial-membership merging, solo+grouped coexistence, `findModuleFor
+LessonCode` lookup) — 11/11 passing, no DB. New real-browser spec `e2e/chapter11-module-pilot.spec.
+ts`: the pilot module renders as ONE section with its own combined title/objective and exactly 5
+`generated_practice` steps (one per member lesson); solving lesson HF-MAT-C-11-02's practice
+question through the ordinary `PracticeSession` pipeline and finishing the round, then clicking
+"Næste" once, lands on lesson HF-MAT-C-11-03's own first step — proven not by assuming it looks
+right but by a DB-seeded, per-lesson-distinctive note appearing correctly in the Notes tab only
+for lesson 03, never 01 or 02; after reload, ONLY lesson 02's practice-step checkmark is set,
+never the other four member lessons' — real, DB-verified evidence isolation. A second test confirms
+the module reads cleanly at a 390px mobile viewport. Both pass; desktop and mobile screenshots
+captured and visually inspected (see completion report in the session's own final message — not
+duplicated here).
+
+**§4/§5 Data-driven authoring — investigated and honestly scoped, not newly built.** Read
+`registry.ts` (plain in-memory `Map`, by deliberate master-prompt §16 design — not a service),
+`types.ts`'s full `ExerciseFamilyDefinition`/`ExerciseLessonContext` contracts, and the directive's
+own named example end to end: `exponential-function-growth-factor.ts` (HF-MAT-C-11-02/05, "a"
+notation) vs. `percentage-rate.ts`'s `percentageGrowthFactorFamily` (HF-MAT-C-07-06, "F" notation).
+Verified, line by line — not assumed — that the two really are the SAME formula (`a`/`F` = 1+r,
+`r` = `a`/`F`−1) with the SAME two directions, differing only in notation letter, framing sentence
+("en størrelse ændres med..." vs. "en mængde udvikler sig eksponentielt og vokser/falder med... pr.
+x-enhed"), and one trivial extra guard (the exponential version excludes `percentSigned === 0`,
+bumping it to 10; the percentage version allows 0). Confirms the directive's own diagnosis exactly:
+genuinely duplicated, notation-only logic — and confirms, independently, that the prior session's
+decision NOT to reuse the percentage family's prompt verbatim was still the pedagogically correct
+call (wrong letter, wrong framing for this chapter's own manuscript), even though the underlying
+math is identical.
+
+Ruling: did NOT merge, refactor, or touch either family. `percentage-rate.growth-factor.v1` is
+already approved and shipped for HF-MAT-C-07-06 — touching it now would be exactly the "do not
+merge/replace existing approved families" the directive itself forbids. There is today no
+declarative/data-driven configuration layer separate from a family's own hand-written TypeScript —
+this is the real gap §4 describes, and building a full "configurable notation" engine now (a new
+capability-index schema, a template-driven prompt builder, etc.) would itself be the
+over-engineering §5/§8 explicitly warn against, for a single pilot. What this directive's §3 pilot
+already demonstrates — composing 5 EXISTING, already-approved capabilities into a new pedagogical
+unit using 0 new family code — is the concrete, working instance of "new capabilities require code
+only when existing ones can't support the task," scoped honestly to what was actually built rather
+than claimed speculatively.
+
+The authoring workflow §5 asks to demonstrate (select objective → discover compatible capability →
+configure content → compose activities → preview real student experience → validate → review/
+publish through existing approval infrastructure in an isolated environment) is exactly the
+sequence this session actually lived through for the pilot module: `pickApprovedFamily` per
+catalogue code is the "discover compatible capability" step (already built, reused unchanged);
+`learning-modules.ts` is the "configure content" step; `mergeAfsnitRowsByModule` is the "compose
+activities" step; the real-browser spec + screenshots are the "preview" and "validate" steps; and
+the e2e spec's temporary-approval/teardown pattern calls the SAME `exerciseFamilyApprovals`
+table and `approveFamily`/`requestFamilyChanges` functions Exercise Studio's own UI calls — the
+real, existing, isolated-environment approval infrastructure, not a new one.
+
+**§6 Authoring-acceleration measurement (mandatory per the directive) — real numbers, narrow
+scope, stated honestly.** For these same 5 objectives (HF-MAT-C-11-01..05):
+- *Building the underlying mathematical capability* (a prior, separate session, commit `58adc25`,
+  "Complete chapter 11... 21/21 lessons functionally ready"): 3 new exercise-family files (394
+  lines: `exponential-function-model-from-context.ts` 139, `-growth-factor.ts` 137,
+  `-monotonicity.ts` 118) + 5 new lesson-context files (270 lines) = **664 lines of hand-written
+  TypeScript**, each family requiring its own `generateParams`/`validateParams`/`buildPromptDa`/
+  `buildAnswerKey`/`buildExplanationDa`/`buildHintsDa`/`buildMisconceptionFeedbackDa`.
+- *Composing those same 5 already-capable objectives into one coherent learning module* (this
+  directive): **0 new exercise-family lines, 0 new lesson-context lines.** Declarative config:
+  `learning-modules.ts`, 51 lines (most of it a header comment; the real data is ~10 lines). One
+  reusable, one-time infrastructure extension — `chapters.ts` (+94/-6 lines) + `ChapterPlayer.tsx`
+  (+51/-27 lines) — available at zero marginal cost to every future module.
+  Plus test coverage: `tests/chapters.test.ts` +47, `tests/learning-modules.test.ts` 95 lines
+  (pure, DB-free, sub-second), one real-browser spec (197 lines).
+- Honest limitation stated plainly: this measures the COMPOSITION step only, for 5 objectives that
+  already had their mathematical capability built in a prior session — not "author 5 brand-new
+  objectives from scratch under the old vs. new workflow," which would have required building new,
+  currently-nonexistent capabilities just to run the comparison (explicitly out of scope per §8:
+  "do not create unnecessary exercise families"). The real finding stands within that scope:
+  **once a capability already exists, composing it into a new multi-objective learning experience
+  cost zero new mathematical code** — the marginal cost of every module after the first is just its
+  own declarative config, not more infrastructure.
+
+**§7 Student experience — verified in the real app, not asserted.** The pilot module, opened as a
+real signed-in student would, shows ONE section ("01 Eksponentielle funktioner: fremskrivnings-
+faktor og begyndelsesværdi", one combined objective) instead of five separate four-block lesson
+cards; "Næste" crosses from one member lesson's practice step straight into the next member
+lesson's own first step, no navigation away, no reload; finishing one member lesson's practice
+round does not mark any other member lesson's own practice step complete (DB-verified after
+reload); the module reads cleanly, no horizontal overflow, at a 390px mobile viewport. Existing
+independently-demonstrated mastery/retention/misconception evidence (chapter 11/19 pilot,
+`chapter11-pilot-session.spec.ts`) re-ran clean and untouched.
+
+**§8 Scope respected.** No new exercise families, no bulk migration of the remaining 287-lesson
+curriculum, no Math B/A authoring, no WIRIS, no paid AI calls, no parallel CMS, no production
+database migration (0031/0032 remain unapplied). Targeted e2e runs per change (never the full
+suite per minor edit); the full suite was run once, as this entry's own final milestone check (see
+its own result below), and `chapter-resume.spec.ts`'s pre-existing, unrelated failure was fixed
+rather than ignored, with the cause disclosed above rather than silently patched over.
+
+**§9/§10 Acceptance and completion.** A reusable learning module was demonstrated using 100%
+existing curriculum content and 0 new exercise-generation code; the module composes 5 manuscript
+objectives without duplicated application logic (one grouping pass, reused infrastructure);
+authoring efficiency was measured for these 5 objectives with real line counts, stated within its
+actual scope; existing mathematical-correctness and approval requirements are untouched (no
+family's own math, prompt, or grading logic was modified); the demonstrated path — config-first
+composition of already-approved capabilities, reusing the existing approval pipeline — is a
+realistic template for future Math B/A authoring once those manuscripts exist, though NOT itself
+Math B/A work. Per the directive's own closing instruction, this stops here, at the pilot
+checkpoint — no platform-wide rollout, no bulk migration of the remaining curriculum.

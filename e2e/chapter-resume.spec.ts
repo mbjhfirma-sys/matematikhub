@@ -14,10 +14,12 @@ import { signUpTestUser } from "./helpers";
  *
  * Reuses HF-MAT-C-19-01's "Hvad er statistik?" afsnit (already exercised
  * by statistics-representative-lesson.spec.ts), whose real step order is:
- * "Video" (selected by default, auto-completes), "Løst eksempel" (ungraded
- * worked example, auto-completes once selected), "Forstå hvorfor" (a
- * knowledge_check, completes only once answered correctly), "Udforsk" (an
- * ungraded interactive_explore).
+ * "Video" (selected by default; this lesson's video isn't recorded yet —
+ * videoUrl is null — so per the release-safety preflight's own fix it
+ * never gets watched credit just by being selected), "Løst eksempel"
+ * (ungraded worked example, auto-completes once selected), "Forstå
+ * hvorfor" (a knowledge_check, completes only once answered correctly),
+ * "Udforsk" (an ungraded interactive_explore).
  */
 
 async function openLessonAccordion(page: Page, lessonTitle: string) {
@@ -35,8 +37,9 @@ test("reopening the chapter resumes past two completed steps, with completion ma
   await page.goto(`/chapters/${lesson.chapterId}`);
   let container = await openLessonAccordion(page, "Hvad er statistik\\?");
 
-  // Step 1 ("Video") is selected by default on a fresh chapter and
-  // auto-completes (ungraded) just by being open.
+  // Step 1 ("Video") is selected by default on a fresh chapter, but this
+  // lesson has no video recorded yet — it must NOT get watched credit
+  // just by being open (release-safety preflight §2).
   await expect(page.getByRole("heading", { name: "Video" })).toBeVisible();
 
   // Step 2 ("Løst eksempel") — also ungraded, auto-completes on selection.
@@ -58,13 +61,14 @@ test("reopening the chapter resumes past two completed steps, with completion ma
   const step2Button = container.getByRole("button", { name: /^Forstå hvorfor/ });
   const step3Button = container.getByRole("button", { name: /^Udforsk/ });
 
-  // All three completed steps kept their checkmark across the reload.
-  await expect(videoButton.locator("svg.text-emerald-500")).toHaveCount(1);
+  // The two real completed steps kept their checkmark across the reload;
+  // "Video" never got one, since it has no real video to watch.
+  await expect(videoButton.locator("svg.text-emerald-500")).toHaveCount(0);
   await expect(step1Button.locator("svg.text-emerald-500")).toHaveCount(1);
   await expect(step2Button.locator("svg.text-emerald-500")).toHaveCount(1);
 
-  // Resume landed on "Udforsk", the first not-yet-completed step — not
-  // back at "Video".
-  await expect(step3Button).toHaveClass(/border-brand-600/);
-  await expect(videoButton).not.toHaveClass(/border-brand-600/);
+  // Resume landed back on "Video" — still the first not-yet-completed
+  // step in reading order — not "Udforsk".
+  await expect(videoButton).toHaveClass(/border-brand-600/);
+  await expect(step3Button).not.toHaveClass(/border-brand-600/);
 });
