@@ -7873,3 +7873,62 @@ that it fails IDENTICALLY there — not a regression this directive introduced, 
 check on the separate Demonstrate route page fails, a route this directive never touched). Left
 unfixed here deliberately — out of this directive's own scope (§6's "keep this correction narrow...
 do not reopen the student-experience pilot") — but recorded here so it isn't lost.
+
+## MATHHUB — SAFE CURRICULUM ROLLOUT AND PRODUCT COMPLETION directive, §1 (2026-12-14)
+
+**§1 Critical release-safety correction — content-hash regression.** An independent review of the
+previous entry's own `contentFingerprintExtra` hook found a real defect:
+`hash.update(family.contentFingerprintExtra?.() ?? "no-extra-fingerprint")` called `hash.update`
+for every family lacking the hook too — i.e. all ~209 pre-existing families, none of which define
+it. `crypto.createHash(...).update()` is sequential over its input bytes, so adding that extra call
+at all changes the digest even though the fallback string is identical across every such family.
+Verified independently first (a standalone script showed two hashes differ with vs. without a
+constant extra `update()` call), then empirically at full scale: a git worktree at `2b0ba27` (the
+commit immediately before the hook shipped) computed real content hashes for all 209 then-registered
+families; compared one-for-one against the current (fixed) code's hashes for the same families in
+the same process. Result: zero unexpected mismatches — only the 5 new pilot demo families added
+since `2b0ba27` are new, exactly as expected. Fixed by only calling `hash.update` when
+`family.contentFingerprintExtra` is truthy, so a family without the hook hashes byte-for-byte
+identically to how it hashed before the hook ever existed. Added a pinned regression test
+(`tests/content-hash.test.ts`) asserting two pre-existing families' exact hash values, captured from
+the real `2b0ba27` computation, so a future reintroduction of this bug class fails loudly instead of
+silently flipping every approval to stale. Also fixed an incidentally-discovered, pre-existing
+test-isolation bug in the same file (three existing tests computed a hash for a synthetic/modified
+family sharing a real family's module-level cache key, never clearing it afterward, so a later test
+could read back a polluted value depending on run order — never a production risk, since production
+only ever hashes the single canonically-registered family object per key). All 6 tests in the file
+pass; full `npm test` (1228 tests), `npx tsc --noEmit`, and `npm run lint` all clean. Committed and
+pushed as `5357112`.
+
+**§1, second task — the previously-disclosed Demonstrate-page e2e failure, investigated and
+resolved, not merely re-confirmed.** The directive explicitly required investigating and fixing this
+failure this time ("a pre-existing failure is still a product defect if it prevents a genuine
+student journey"), rather than leaving it logged as out-of-scope again. Traced the Demonstrate
+page's full gating logic (`pickApprovedFamily` → `isFamilyEligibleForLesson` →
+`DYNAMIC_LESSON_WIDGETS` → `isModeAwareWidget`) end-to-end against the failing test's own lesson
+(`HF-MAT-C-11-06`) and confirmed every piece was, in fact, correctly wired (the lesson context's
+`compatibleFamilyIds`, the family's `supportedLessonCodes`, the widget-kind registration, and
+mode-awareness all matched) — meaning the bug, whatever it was, was not a wiring/configuration gap.
+Re-ran the exact previously-failing test
+(`chapter11-pilot-session.spec.ts`, "...moves to independent demonstration") against the isolated
+branch with the current code (the previous entry's §6 practice-round integrity fixes plus this
+entry's content-hash fix, both now present): **it passes, cleanly, twice in a row** (~34s each,
+nowhere near the suite's 60s ceiling) — a clear behavioral change from the identical failure
+confirmed via `git stash` against the pre-`8a45f58` baseline in the previous directive. The fix was
+therefore already present in already-committed work, most plausibly the previous entry's own §6
+correction to `finishPracticeRound`/`summarizePracticeRoundInstances` (the exact code path this
+test's "Jeg er færdig" step exercises, immediately before the Demonstrate navigation that was
+failing) — not a new code change this entry needed to make. Ran the full spec file
+(all 13 tests) once as additional confirmation: 12 passed; one unrelated test in the same file
+("...survives reload, resumes the active question...", a much longer, 10-step test with two full
+page reloads and two separate Demonstrate-page visits) timed out at exactly the suite's documented
+60s ceiling on one run, then passed cleanly (55.4s) on an immediate re-run with no code change in
+between — matching, almost to the second, the exact `next dev` cold-route-compile-under-load
+flakiness class this project's own `playwright.e2e-isolated.config.ts` already documents and already
+doubled the timeout for (its own comment cites two unrelated specs hitting the same symptom).
+Reproduced the suspected server-side logic directly too (a one-off script called
+`getActiveExerciseInstance` in demonstrate mode for a real test user who already had two completed
+demonstrate instances on file): it returned a fresh, valid instance immediately, with no error —
+confirming the long test's occasional timeout is environmental, not a logic defect, and does not
+need, or get, a code change here. No source changes were needed for this second task beyond what
+§1's first task already fixed and committed.
