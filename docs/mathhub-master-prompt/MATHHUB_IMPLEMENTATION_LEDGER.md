@@ -7684,3 +7684,192 @@ composition of already-approved capabilities, reusing the existing approval pipe
 realistic template for future Math B/A authoring once those manuscripts exist, though NOT itself
 Math B/A work. Per the directive's own closing instruction, this stops here, at the pilot
 checkpoint — no platform-wide rollout, no bulk migration of the remaining curriculum.
+
+## MATHHUB — DATA-DRIVEN EXERCISE AUTHORING PILOT (2026-12-14)
+
+A second, directly-pasted directive, accepted on top of the curriculum-composition work above
+(commit `2b0ba27`). Between the two, the user also pasted a live Next.js runtime error (a chapter
+page crash); that was diagnosed and fixed first, independently, as commit `41532ac` — see its own
+message for the root cause (`drizzle-orm` 0.45.2 wraps every query failure in a `DrizzleQueryError`
+whose real `NeonDbError`, with the genuine Postgres `42P01` code, is nested at `.cause`, never
+copied onto the wrapper itself; `fetchPractisedLessonIds`'s existing tolerance check only looked at
+the wrapper). Not part of this directive's own scope, but it happened in the same session, before
+this entry's work began.
+
+**§1 Objective.** Make new exercise content primarily a matter of configuration, not repeated
+mathematical software development — while preserving the existing engine, approved families,
+registry, grading system, Exercise Studio and curriculum infrastructure untouched.
+
+**§2 The first reusable configurable capability.** `src/lib/exercise-generation/families/
+configurable/linear-relation-template.ts` (228 lines, new) — `createLinearRelationFamily(config)`
+generalizes the ONE underlying relationship `exponential-function.growth-factor.v1` (a = 1 + r) and
+`percentage-rate.growth-factor.v1` (F = 1 + r) already share, and that `function-notation.
+evaluate.v1`/`function-values.evaluate.v1` (y = a·x + b) share again: a linear relation
+y = slope·x + intercept, evaluated in either direction. A config supplies notation/wording,
+numeric ranges (fixed or randomized, with an optional difficulty-tier override), which direction(s)
+are asked, rounding/tolerance, explanations, hints and misconception feedback — `generateParams`/
+`validateParams`/`referenceCheck`/`buildAnswerKey`/`boundaryParams` are supplied ONCE, by the
+factory, for every config built from it. Randomization always draws the relation's own `x`-domain
+value first (`base`), regardless of which direction an instance ends up asking about — the same
+thing `exponential-function-growth-factor.ts` already does by hand (always drawing `percentSigned`,
+then either showing it or computing the factor from it) — so a config never needs to reason about
+which numeric domain "the given value" lives in per direction.
+
+Neither existing family was touched, migrated, or reimplemented on top of the new engine — both
+keep their own standalone, independently-approved code exactly as committed. The factory is
+additional capacity, proven by five NEW configs (§3), not a rewrite of what already shipped.
+
+**A real, confirmed integrity gap closed as part of §2, not an afterthought (§4's own explicit
+ask).** `content-hash.ts` source-hashes a family's `buildMisconceptionFeedbackDa` via `.toString()`
+(deliberate — see its own doc comment on why output-probing alone missed a real removed-hook
+change previously). But every family `createLinearRelationFamily` builds shares the IDENTICAL
+generic wrapper source for that hook — only the config it closes over differs, and a closure's
+`.toString()` reflects its own code, never the values it captured. Confirmed directly: stripped of
+the fix, two configs differing ONLY in their own misconception wording hash byte-for-byte identical
+(`tests/linear-relation-template.test.ts`'s own sanity-check assertion proves this collision is
+real, not theoretical). Fixed by adding `contentFingerprintExtra?: () => string` to
+`ExerciseFamilyDefinition` (`types.ts`, +16 lines) — folded into `computeFamilyContentHash`
+(`content-hash.ts`, +1 line) — which the factory points at a new, reusable
+`configContentFingerprint(config)` helper (`config-fingerprint.ts`, 27 lines) that recursively
+JSON-serializes a config's data AND every function's own source text. With the fix, the same
+two-configs-differing-only-in-wording case hashes differently, and a DB-backed demonstration (see
+§4 below) confirms `getFamilyApprovalStatus` correctly flips `approved` → `stale` the moment the
+stored hash no longer matches. Every OTHER existing family is unaffected — the hook stays optional
+and the new field defaults to absent, read as `"no-extra-fingerprint"`.
+
+**§3 Five original configurations, proving reusability — zero new generation/validation/grading
+logic per config.** All in `pilot-configs.ts` (222 lines for all five, including a shared
+`da()` Danish-decimal-comma formatter): three reuse the growth-factor relationship the directive
+names explicitly (`...growth-factor-demo-sales-growth.v1`, 36 lines, rate→factor; `...-population-
+decline.v1`, 27 lines, the inverse direction; `...-bacteria-culture.v1`, 36 lines, finer 3-decimal
+rounding plus a difficulty tier and an extra hand-picked boundary case); two deliberately exercise
+the SAME engine for a genuinely contrasting existing capability — linear function evaluation, the
+shape `function-values.evaluate.v1` already covers by hand — to prove the claim isn't special-cased
+to growth-factor (`function-values.linear-relation-demo-taxi-fare.v1`, 28 lines, a randomized
+slope/intercept per instance plus its own misconception hook for forgetting the start fee;
+`...-printer-rental.v1`, 17 lines, the inverse direction). Average: **28.8 configuration lines per
+exercise, 0 of them generation/validation/referenceCheck/boundaryParams logic.**
+
+Deliberately NOT wired into any real lesson's `compatibleFamilyIds` (real curriculum content) —
+`supportedLessonCodes` points at an already-existing lesson context (`HF-MAT-C-11-02`,
+`HF-MAT-C-09-05`) purely so `getLessonContext` has something real to resolve, confirmed this is
+genuinely isolated: `resolvePreviewInstance` additionally gates on that lesson's own
+`compatibleFamilyIds`, which correctly and visibly REFUSED to preview these (confirmed live against
+the isolated test branch, §4 below) until a human reviewer deliberately adds that pairing — no real
+student on `HF-MAT-C-11-02`/`HF-MAT-C-09-05` can reach one of these five today.
+
+Proof of correctness, matching the exact contract-test bar `tests/percentage-families.test.ts`
+already holds hand-written families to (`tests/authoring-pilot-configs.test.ts`, 27 tests;
+`tests/linear-relation-template.test.ts`, 10 engine-level tests): same-seed reproducibility;
+`fast-check` property testing (200 runs each) that every generated instance passes its own
+validation; the answer key agreeing with an INDEPENDENTLY recomputed value (a different arithmetic
+path than `buildAnswerKey` itself, 80 seeds each); `referenceCheck`'s own second oracle agreeing on
+every instance (40 seeds each); the misconception hook firing for its specific documented mistake.
+The project's own registry-wide `verifyFamilyMathematics` QA sweep (which runs automatically
+against every CURRENTLY REGISTERED family, these five included, the moment they're added to
+`families/index.ts`) caught a real defect before this reached "done": the first draft's
+`explanationDa`/`promptDa` leaked a raw JS decimal point (`"1.20"`) instead of Danish notation
+(`"1,20"`) wherever a non-integer factor or rate was displayed — fixed by routing every displayed
+decimal through a small local `da()` helper (fixed-width `toFixed` + comma/minus substitution,
+matching the existing hand-written families' own `formatDecimal2`/`formatSignedDecimal` pattern).
+Full suite re-run clean afterward (1227/1227).
+
+**§4 Workflow demonstrated end-to-end against the isolated test branch (`.tmp/demo-workflow.ts`,
+not committed — a verification script, not application code), real DB operations throughout, host
+confirmed as the isolated branch before any write:**
+- Configure → Validate: already proven above (§3's own property/independent-value tests).
+- Generate variations: `family.generateParams` with a real seed produces a complete, distinct
+  instance on demand.
+- Preview: `resolvePreviewInstance` (Exercise Studio's own code path) correctly and expectedly
+  refused, citing the untouched lesson pairing (exactly the isolation §3 claims, now independently
+  confirmed rather than merely asserted); the identical computation Exercise Studio would render
+  once that pairing exists (the same `generateParams`/`buildPromptDa`/`buildAnswerKey` calls)
+  produced a complete, correct prompt and answer key.
+- Review: `approveFamily` (the real, existing approval infrastructure, zero new approval code)
+  recorded a genuine approval row; `getFamilyApprovalStatus` read back `unreviewed` → `approved`
+  correctly. The stored content hash was then deliberately overwritten (simulating a post-approval
+  config edit that didn't bump `generatorVersion`) and `getFamilyApprovalStatus` correctly read back
+  `stale` — the exact DB-backed behavior the §2 content-hash fix exists to make possible for a
+  configured family. Demo approval row deleted afterward; nothing left behind on the isolated
+  branch.
+
+**§5 Authoring acceleration, measured honestly, within its own real scope.** Old-approach baseline:
+two REAL, already-committed, comparably-scoped hand-written families — `exponential-function-
+growth-factor.ts` (138 lines, commit `58adc25`) and `function-evaluate.ts`'s `function-values.
+evaluate.v1` (117 lines, commit `2efd40a`) — each independently implementing its OWN
+`generateParams`/`validateParams`/`referenceCheck`/formatting helpers from scratch; ~127 lines of
+original application logic per new family, none of it reusable by the next one. New approach: a
+228+27+16-line (271-line) factory + fingerprint-fix investment, written ONCE, after which each of
+the 5 pilot configs cost an average of **28.8 lines of pure configuration — zero new generation,
+validation, reference-check, or boundary-case logic** (the factory supplies all of that for every
+config for free). Break-even: the one-time 271-line investment pays for itself once
+271 ÷ (127 − 29) ≈ 2.8 → 3 new same-shape exercises are configured; this pilot already shipped 5,
+past break-even within the same session that built the engine. Verification time, actually
+measured in this session (not estimated): `authoring-pilot-configs.test.ts`'s 27 content-correctness
+tests ran in 1.17s; `linear-relation-template.test.ts`'s 10 engine-correctness tests (written ONCE,
+covering every future config) ran in 1.21s; the full 1227-test project suite (which also re-verifies
+every hand-written family's own contract tests) ran in ~27–28s before and after, unchanged;
+`npx tsc --noEmit` and `npm run build` both clean. Honest limitations, stated plainly rather than
+glossed over: (1) the engine covers exactly ONE mathematical shape (a linear relation in either
+direction) — a genuinely different shape (fractions, quadratics, trigonometry) still needs its own
+factory, built the traditional way, once; (2) a config can vary wording/ranges/direction/rounding/
+misconception text, never introduce new mathematical logic — by design, not a gap; (3) none of the
+5 demo configs mixes two directions with different natural rounding (growth-factor's real 2-vs-0-
+decimal split) in one config — each uses a single direction deliberately, to avoid a false
+generalization; a mixed-rounding config would need a small, deliberate factory extension not built
+here, since no existing config actually needed it; (4) "actual elapsed wall-clock authoring time"
+has no independent stopwatch instrumentation in this session — lines of original logic authored is
+reported as the honestly-measurable proxy instead of an invented time figure.
+
+**§6 Small, independently-identified integrity corrections (addressed during this directive's own
+targeted verification, kept narrow — the student-experience pilot itself was not reopened):**
+- Abandoned instances (`abandonStaleInstanceForNewRound`, a leftover never-answered instance closed
+  out administratively as `isComplete: true, correctCount: 0, totalCount: 0` when a new round
+  starts) were silently counted as successfully completed questions by
+  `summarizePracticeRoundInstances` — it checked `isComplete` alone. Fixed: also requires
+  `totalCount` to be truthy (a real completion, right or wrong, always has `totalCount >= 1`; an
+  administrative closure always has `0` or `null`). `practice-round-service.ts` now selects
+  `totalCount` alongside the other evidence fields it already read. Four new unit tests
+  (`tests/practice-round-summary.test.ts`) plus a new assertion in the existing, real
+  `e2e/chapter11-pilot-session.spec.ts` stale-instance test confirming round A's own live summary
+  reads `completedCount: 0` after its leftover instance is abandoned.
+- `finishPracticeRound` validated only that a round belonged to the requesting USER
+  (`getOwnPracticeRound`), never that it belonged to the LESSON the caller claims to be finishing —
+  `finishPracticeRoundAction`'s own `requireOwnLesson` only confirmed the lesson *exists*, not that
+  *this round* is *its* round. Fixed: `finishPracticeRound` now takes and validates `lessonId`,
+  the same belt-and-suspenders discipline `getOwnOpenPracticeRoundForLesson` already applies to
+  claiming an instance. Every call site updated (`practice-round-actions.ts`'s `toState` and
+  `finishPracticeRoundAction`; two direct test-layer calls in `chapter11-pilot-session.spec.ts`).
+- Migrations 0031/0032 remain unapplied to production, unchanged, not touched by this directive.
+
+**§7 Scope respected.** No Math B/A authoring, no WIRIS, no bulk migration of existing families
+(both existing growth-factor/evaluate families are byte-for-byte untouched), no new CMS, no paid AI
+calls, no unauthorized production database change (every write in §4's demonstration ran against
+the isolated test branch, host confirmed before any write, and was cleaned up afterward). Targeted
+verification throughout (`npx tsc --noEmit`, the specific new/changed test files, then the full
+1227-test suite and `npm run build` once as this entry's own milestone check) — the full 22-minute
+isolated browser suite was NOT re-run wholesale; instead, the two real specs this directive's own
+`practice-round-service.ts` signature change actually touches
+(`chapter11-pilot-session.spec.ts`, `chapter-resume.spec.ts`) were run directly against the
+isolated branch.
+
+**§8 Completion.** Five working, original, gradeable exercises authored through configuration,
+demonstrated end-to-end (generate → validate → preview → review, including a genuine stale-approval
+transition) against the real approval infrastructure on the isolated test branch; the measured
+authoring-line delta and its honest limitations are above; `practice-round-summary.ts`'s
+abandoned-instance gap and `finishPracticeRound`'s missing lesson-identity check are fixed and
+tested. Stops here, at this measurable checkpoint — no platform-wide rollout of the configurable
+engine, no new families added to any real lesson's curriculum content.
+
+**A pre-existing, unrelated e2e failure found during this directive's own targeted verification,
+disclosed rather than silently left out of this entry:** `chapter11-pilot-session.spec.ts`'s
+"a student practises several questions in one sitting, then moves to independent demonstration"
+fails waiting for the Demonstrate page's own heading after clicking "Vis hvad du kan" (13 of the
+other 14 targeted tests across both re-run spec files passed). Confirmed, by stashing every change
+this directive made and re-running that one test alone against the untouched `41532ac` baseline,
+that it fails IDENTICALLY there — not a regression this directive introduced, and not caused by
+`finishPracticeRound`'s new `lessonId` parameter (the test reaches and passes the "Jeg er færdig"/
+"Du stoppede efter 2 af 5 opgaver." assertions that exercise it; only the POST-navigation heading
+check on the separate Demonstrate route page fails, a route this directive never touched). Left
+unfixed here deliberately — out of this directive's own scope (§6's "keep this correction narrow...
+do not reopen the student-experience pilot") — but recorded here so it isn't lost.

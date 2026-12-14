@@ -548,7 +548,7 @@ test("getOwnOpenPracticeRoundForLesson rejects an already-finished round", async
   if (!lesson) throw new Error("HF-MAT-C-11-06 not found");
 
   const round = await getOrStartPracticeRound(user.id, lesson.id);
-  await finishPracticeRound(round.id, user.id);
+  await finishPracticeRound(round.id, user.id, lesson.id);
   await expect(getOwnOpenPracticeRoundForLesson(round.id, user.id, lesson.id)).rejects.toThrow();
 });
 
@@ -575,7 +575,7 @@ test("a leftover incomplete instance from an old, now-finished round is closed o
   // Round A finishes (e.g. the student explicitly stops) while this
   // instance is still unanswered — the exact leftover shape the directive
   // describes.
-  await finishPracticeRound(roundA.id, user.id);
+  await finishPracticeRound(roundA.id, user.id, lesson.id);
   const roundB = await startNewPracticeRound(user.id, lesson.id);
 
   const freshResult = await getActiveExerciseInstance(user.id, lesson.catalogueCode, "practise", roundB.id);
@@ -590,4 +590,12 @@ test("a leftover incomplete instance from an old, now-finished round is closed o
 
   const [freshRow] = await db.select().from(exerciseInstances).where(eq(exerciseInstances.id, freshResult.instance.id)).limit(1);
   expect(freshRow.practiceRoundId).toBe(roundB.id);
+
+  // Curriculum-composition directive §6 — this abandoned, never-answered
+  // instance (isComplete=true, totalCount=0, purely an administrative
+  // closure) must never count as a successfully completed question in
+  // round A's own summary.
+  const [frozenRoundA] = await db.select().from(practiceRounds).where(eq(practiceRounds.id, roundA.id)).limit(1);
+  const roundASummary = await getPracticeRoundSummary(frozenRoundA);
+  expect(roundASummary.completedCount).toBe(0);
 });

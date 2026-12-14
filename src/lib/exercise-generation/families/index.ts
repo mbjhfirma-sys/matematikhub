@@ -192,6 +192,7 @@ import { probabilityRepeatedTrialsFamily } from "./probability-repeated-trials";
 import { probabilityTreeDiagramFamily } from "./probability-tree-diagram";
 import { probabilityCombinatorialCountingFamily } from "./probability-combinatorial-counting";
 import { probabilityExpectedValueFamily } from "./probability-expected-value";
+import { AUTHORING_PILOT_DEMO_FAMILIES } from "./configurable/pilot-configs";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- heterogeneous over each family's own TParams/TAnswerKey, same necessity as registry.ts's own map.
 const ALL_FAMILIES: ExerciseFamilyDefinition<any, any>[] = [
@@ -404,6 +405,11 @@ const ALL_FAMILIES: ExerciseFamilyDefinition<any, any>[] = [
   goldenRatioFamily,
   populationForecastFamily,
   scienceModelPeriodGrowthDecayFamily,
+  // Data-driven exercise authoring pilot §3 — five configured (not
+  // hand-coded) demonstration families proving `createLinearRelationFamily`
+  // generalizes; not wired into any real lesson's `compatibleFamilyIds`
+  // (see pilot-configs.ts's own doc comment).
+  ...AUTHORING_PILOT_DEMO_FAMILIES,
 ];
 
 /** Side-effect import point — every registered family is wired in here,

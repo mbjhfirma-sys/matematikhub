@@ -116,9 +116,18 @@ export async function getOwnOpenPracticeRoundForLesson(roundId: string, userId: 
  * `finishedAt` — so from this point on, reading this round's results
  * never re-queries `exercise_instances` again, regardless of what
  * happens to any instance that was (or wasn't) claimed into it later.
+ *
+ * Curriculum-composition directive §6 — "validate lesson identity when
+ * closing a round": `getOwnPracticeRound` only checks that the round
+ * belongs to this USER, not that it belongs to the lesson the caller
+ * claims to be finishing. `lessonId` closes that gap the same way
+ * `getOwnOpenPracticeRoundForLesson` already does for claiming an
+ * instance — a round for one lesson must never be closed by a request
+ * that only verified the LESSON exists, not that this round is ITS round.
  */
-export async function finishPracticeRound(roundId: string, userId: string): Promise<PracticeRoundRow> {
+export async function finishPracticeRound(roundId: string, userId: string, lessonId: string): Promise<PracticeRoundRow> {
   const round = await getOwnPracticeRound(roundId, userId);
+  if (round.lessonId !== lessonId) throw new Error("practice round does not belong to this lesson");
   if (round.finishedAt !== null) return round;
 
   const snapshot = await computeLivePracticeRoundSummary(round);
@@ -146,6 +155,7 @@ async function computeLivePracticeRoundSummary(round: PracticeRoundRow): Promise
       isComplete: exerciseInstances.isComplete,
       hintUsed: exerciseInstances.hintUsed,
       studentState: exerciseInstances.studentState,
+      totalCount: exerciseInstances.totalCount,
     })
     .from(exerciseInstances)
     .where(eq(exerciseInstances.practiceRoundId, round.id))

@@ -94,6 +94,7 @@ export function computeFamilyContentHash(family: ExerciseFamilyDefinition<unknow
   hash.update(gradeAnswerField.toString());
   hash.update(gradeExactFraction.toString());
   hash.update(family.buildMisconceptionFeedbackDa?.toString() ?? "no-misconception-hook");
+  hash.update(family.contentFingerprintExtra?.() ?? "no-extra-fingerprint");
   const probeOne = (params: unknown) =>
     hash.update(
       JSON.stringify({

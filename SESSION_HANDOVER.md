@@ -7,24 +7,41 @@ latest entries, which are the two living documents updated every session.
 
 ## Right now — read this part first
 
-**A follow-up "MATHHUB — CURRICULUM COMPOSITION AND AUTHORING ACCELERATION" directive (2026-12-14)
-is now complete through its measurable pilot checkpoint, on top of `093e910`'s release-safety
-preflight (six further corrections to `c01f79f`, including a real regression this directive's own
-work surfaced and fixed in `chapter-resume.spec.ts` — see the ledger for the exact mechanism).**
-See the ledger's newest tail entry for full detail. Summary: five chapter-11 manuscript lessons
-(HF-MAT-C-11-01..05) now compose into ONE coherent learning module in the real chapter player —
-`src/lib/lessons/learning-modules.ts` (plain declarative config, no new table/migration) +
-`mergeAfsnitRowsByModule` in `chapters.ts` (the one reusable, one-time infrastructure extension) —
-reusing 100% existing exercise families and manuscript content, 0 new exercise-generation code.
-Real-browser-verified: one section, 5 practice steps, a cross-lesson "Næste" journey proven via a
-DB-seeded per-lesson note, and DB-verified evidence isolation (finishing one member lesson's
-practice round never marks another member's own step complete). Authoring-acceleration measurement
-(mandatory per the directive): building the underlying math capability for these 5 objectives took
-664 lines of hand-written TypeScript in a prior session; composing them into this module took 0 new
-family lines, just ~51 lines of config plus the one reusable infrastructure change — stated
-honestly as a composition-cost measurement, not a from-scratch-authoring one. **Stopped at this
-measurable pilot checkpoint, per the directive's own instruction — no platform-wide rollout, no
-bulk migration of the remaining curriculum.**
+**A follow-up "MATHHUB — DATA-DRIVEN EXERCISE AUTHORING PILOT" directive (2026-12-14) is now
+complete through its measurable checkpoint, on top of the curriculum-composition directive below
+and an independent live runtime-crash fix (`41532ac`, a `drizzle-orm` error-wrapping bug in
+`fetchPractisedLessonIds` — see its own commit message).** See the ledger's newest tail entry for
+full detail. Summary: one new, reusable, typed configuration engine
+(`createLinearRelationFamily`, `families/configurable/linear-relation-template.ts`) generalizes the
+linear relation `exponential-function.growth-factor.v1`/`function-values.evaluate.v1` already share
+by hand; 5 new, original, isolated-pilot exercises (`pilot-configs.ts`) each cost ~29 lines of pure
+configuration, 0 new generation/validation/grading logic, proven to the same contract-test bar
+hand-written families meet. A real integrity gap in `content-hash.ts` (every configurable family
+sharing identical wrapper source for its misconception hook) was found and fixed
+(`contentFingerprintExtra`), confirmed end-to-end against the isolated test branch's real approval
+infrastructure (`unreviewed` → `approved` → `stale`). Two independently-identified small
+integrity fixes alongside it: abandoned (never-answered) practice instances no longer silently
+count as completed; `finishPracticeRound` now validates lesson identity, not just ownership.
+**Stopped at this measurable checkpoint, per the directive's own instruction — no platform-wide
+rollout, no new families added to any real lesson's curriculum content.**
+
+**Prior context, still accurate — the curriculum-composition directive (2026-12-14):** completed
+through its own measurable pilot checkpoint, on top of `093e910`'s release-safety preflight (six
+further corrections to `c01f79f`, including a real regression this directive's own work surfaced
+and fixed in `chapter-resume.spec.ts` — see the ledger for the exact mechanism). Summary: five
+chapter-11 manuscript lessons (HF-MAT-C-11-01..05) now compose into ONE coherent learning module in
+the real chapter player — `src/lib/lessons/learning-modules.ts` (plain declarative config, no new
+table/migration) + `mergeAfsnitRowsByModule` in `chapters.ts` (the one reusable, one-time
+infrastructure extension) — reusing 100% existing exercise families and manuscript content, 0 new
+exercise-generation code. Real-browser-verified: one section, 5 practice steps, a cross-lesson
+"Næste" journey proven via a DB-seeded per-lesson note, and DB-verified evidence isolation
+(finishing one member lesson's practice round never marks another member's own step complete).
+Authoring-acceleration measurement (mandatory per the directive): building the underlying math
+capability for these 5 objectives took 664 lines of hand-written TypeScript in a prior session;
+composing them into this module took 0 new family lines, just ~51 lines of config plus the one
+reusable infrastructure change — stated honestly as a composition-cost measurement, not a
+from-scratch-authoring one. Stopped at that directive's own measurable pilot checkpoint too — no
+platform-wide rollout, no bulk migration of the remaining curriculum.
 
 **Prior context, still accurate:** A directive ("UNIFIED STUDENT LEARNING EXPERIENCE") pivoted
 priority (2026-12-13) from family-count maximization to a polished, reusable learning product. A

@@ -217,6 +217,22 @@ export type ExerciseFamilyDefinition<TParams, TAnswerKey> = {
    * something from its params.
    */
   noIndependentCheckNeeded?: string;
+  /**
+   * Extra data to fold into this family's content hash (`content-hash.ts`),
+   * beyond what output-probing `generateParams`/`buildPromptDa`/
+   * `buildExplanationDa`/`buildHintsDa`/`buildAnswerKey` and source-hashing
+   * `buildMisconceptionFeedbackDa` already cover. Exists for a family whose
+   * real behavior is driven by data a SHARED wrapper function closes over,
+   * rather than by that wrapper's own source text — a configurable-family
+   * factory (`families/configurable/`) is the first real case: every
+   * family it builds shares identical wrapper source for
+   * `buildMisconceptionFeedbackDa`, so without this hook, editing a
+   * config's own wording/threshold logic would never move the hash even
+   * though the family's real behavior changed. A hand-written family needs
+   * nothing here — its functions' own source text already is the thing
+   * that changed.
+   */
+  contentFingerprintExtra?: () => string;
 };
 
 /**

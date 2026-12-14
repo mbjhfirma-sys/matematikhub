@@ -36,7 +36,7 @@ async function toState(round: PracticeRoundRow): Promise<PracticeRoundState> {
   if (round.finishedAt === null) {
     const summary = await getPracticeRoundSummary(round);
     if (summary.completedCount >= round.targetCount) {
-      const finished = await finishPracticeRound(round.id, round.userId);
+      const finished = await finishPracticeRound(round.id, round.userId, round.lessonId);
       return toState(finished);
     }
     return { roundId: round.id, targetCount: round.targetCount, finished: false, ...summary };
@@ -66,7 +66,7 @@ export async function getPracticeRoundStateAction(lessonId: string): Promise<Pra
 export async function finishPracticeRoundAction(lessonId: string, roundId: string): Promise<PracticeRoundState> {
   const user = await requireUser();
   await requireOwnLesson(lessonId);
-  const round = await finishPracticeRound(roundId, user.id);
+  const round = await finishPracticeRound(roundId, user.id, lessonId);
   return toState(round);
 }
 
