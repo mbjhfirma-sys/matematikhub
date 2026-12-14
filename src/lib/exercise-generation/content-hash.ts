@@ -94,7 +94,19 @@ export function computeFamilyContentHash(family: ExerciseFamilyDefinition<unknow
   hash.update(gradeAnswerField.toString());
   hash.update(gradeExactFraction.toString());
   hash.update(family.buildMisconceptionFeedbackDa?.toString() ?? "no-misconception-hook");
-  hash.update(family.contentFingerprintExtra?.() ?? "no-extra-fingerprint");
+  // Release-safety correction (independent review, 2026-12-14): a bare
+  // `?? "no-extra-fingerprint"` fallback still calls `hash.update` with
+  // that constant string for EVERY family lacking this hook — i.e.
+  // every family that existed before it did. `hash.update` is sequential
+  // over its input bytes, so adding that call at all changes the digest
+  // versus before this hook existed, even though the fallback string is
+  // identical across every such family — silently invalidating every
+  // pre-existing approval the moment this shipped (confirmed: computing
+  // the hash with vs. without this line, for the same family, produces
+  // two different digests). Only call `hash.update` when a family
+  // actually defines the hook, so a family without one hashes BYTE-FOR-
+  // BYTE identically to before this field existed.
+  if (family.contentFingerprintExtra) hash.update(family.contentFingerprintExtra());
   const probeOne = (params: unknown) =>
     hash.update(
       JSON.stringify({

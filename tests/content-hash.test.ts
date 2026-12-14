@@ -43,6 +43,10 @@ void test("computeFamilyContentHash: changes when the family's own prompt/explan
   const changed = { ...base, buildExplanationDa: () => "a deliberately different explanation, nothing else touched" };
   const after = computeFamilyContentHash(changed);
   assert.notEqual(before, after, "changing only the explanation text must change the content hash even though nothing else did");
+  // `changed` shares `base`'s own cache key (familyId:generatorVersion) —
+  // clear again so this synthetic variant's hash never leaks into a LATER
+  // test's lookup of the real, registered family under that same key.
+  _clearContentHashCacheForTests();
 });
 
 test("computeFamilyContentHash: a different lesson context changes the hash even when generateParams never reads it (the common case today)", () => {
@@ -60,6 +64,10 @@ test("computeFamilyContentHash: a different lesson context changes the hash even
     JSON.stringify(getLessonContext("HF-MAT-C-01-02")),
     "sanity check: these two real contexts must actually differ for this test to mean anything",
   );
+  // `pointedAtADifferentLesson` shares `base`'s own cache key — clear
+  // again so this synthetic variant's hash never leaks into a LATER
+  // test's lookup of the real, registered family under that same key.
+  _clearContentHashCacheForTests();
 });
 
 test("computeFamilyContentHash: a misconception-feedback hook being added or removed changes the hash (catches a shared-validator-shaped change, not just the family's own text)", () => {
@@ -73,4 +81,38 @@ test("computeFamilyContentHash: a misconception-feedback hook being added or rem
   const withoutHook = { ...withHook, buildMisconceptionFeedbackDa: undefined };
   const hashWithoutHook = computeFamilyContentHash(withoutHook);
   assert.notEqual(hashWithHook, hashWithoutHook);
+  // `withoutHook` shares `withHook`'s own cache key — clear again so this
+  // synthetic variant's hash never leaks into a LATER test's lookup of
+  // the real, registered family under that same key (confirmed: this is
+  // exactly what made the pinned regression test below flaky against
+  // test execution order before this cleanup was added).
+  _clearContentHashCacheForTests();
+});
+
+/**
+ * Release-safety correction (independent review, 2026-12-14): adding the
+ * `contentFingerprintExtra` hook (commit `8a45f58`) introduced a real
+ * regression — `hash.update(family.contentFingerprintExtra?.() ?? "no-
+ * extra-fingerprint")` called `hash.update` with that fallback string for
+ * EVERY family lacking the hook, i.e. every family that existed before it
+ * did. `hash.update` is sequential over its own input bytes: adding that
+ * call at all changes the digest versus before the hook existed, even
+ * though the fallback string is identical across every such family —
+ * which would have silently flipped every pre-existing `approved` family
+ * to `stale` the moment this shipped. These two pinned values were
+ * captured by actually computing `computeFamilyContentHash` for these
+ * exact two families at commit `2b0ba27` (the last commit before the hook
+ * was introduced) in the same execution environment (a real git worktree
+ * checkout, not a re-derivation) — a family without the hook must keep
+ * hashing to EXACTLY this value, forever, regardless of what hook any
+ * OTHER family in the codebase defines.
+ */
+void test("computeFamilyContentHash: a family without contentFingerprintExtra pins to its exact pre-existing (commit 2b0ba27) hash value — release-safety regression", () => {
+  const numberSets = getFamily("number-sets.classify.v1");
+  assert.equal(numberSets.contentFingerprintExtra, undefined, "sanity check: this family genuinely has no hook");
+  assert.equal(computeFamilyContentHash(numberSets), "dcefbd89c4c58439405caa20bf3a5e58d461cc6d1091a9785352d323569f02c9");
+
+  const orderOfOperations = getFamily("order-of-operations.evaluate.v1");
+  assert.equal(orderOfOperations.contentFingerprintExtra, undefined, "sanity check: this family genuinely has no hook either");
+  assert.equal(computeFamilyContentHash(orderOfOperations), "6a87c5eb95d7c7e4202fa33ea5f9f3bdcf4a8feefb4a185ebae4c69f70cfa4b2");
 });
