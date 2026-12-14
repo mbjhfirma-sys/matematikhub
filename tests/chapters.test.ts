@@ -1,7 +1,42 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { findResumePoint } from "../src/lib/lessons/chapters";
+import { findResumePoint, isUndefinedTableError } from "../src/lib/lessons/chapters";
 import type { ChapterDetail, AfsnitRow, AfsnitStep } from "../src/lib/lessons/chapters";
+
+/**
+ * Regression: drizzle-orm 0.45.2's neon-http driver wraps every query
+ * failure in its own DrizzleQueryError, which never carries the real
+ * Postgres error code itself — only the original error, nested at
+ * `.cause`, has it. A chapter-page crash in production (2026-12-14)
+ * traced back to this: the "undefined_table" (42P01) tolerance check
+ * looked at the wrong object's `.code` and never matched, so the error
+ * propagated uncaught instead of being treated as "no practice_rounds
+ * table yet".
+ */
+test("isUndefinedTableError: matches a direct 42P01 code", () => {
+  const error = Object.assign(new Error("relation does not exist"), { code: "42P01" });
+  assert.equal(isUndefinedTableError(error), true);
+});
+
+test("isUndefinedTableError: matches a 42P01 nested at .cause (DrizzleQueryError wrapping)", () => {
+  const cause = Object.assign(new Error("relation does not exist"), { code: "42P01" });
+  const wrapper = Object.assign(new Error("Failed query: select ..."), { cause });
+  assert.equal(isUndefinedTableError(wrapper), true);
+});
+
+test("isUndefinedTableError: does not match an unrelated error code, direct or nested", () => {
+  const direct = Object.assign(new Error("syntax error"), { code: "42601" });
+  assert.equal(isUndefinedTableError(direct), false);
+
+  const cause = Object.assign(new Error("syntax error"), { code: "42601" });
+  const wrapper = Object.assign(new Error("Failed query: select ..."), { cause });
+  assert.equal(isUndefinedTableError(wrapper), false);
+});
+
+test("isUndefinedTableError: does not match a non-Error value", () => {
+  assert.equal(isUndefinedTableError("boom"), false);
+  assert.equal(isUndefinedTableError(null), false);
+});
 
 /**
  * Learning-integrity corrective pass ("UNIFIED STUDENT LEARNING

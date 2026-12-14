@@ -102,6 +102,20 @@ const QUIZ_LIKE_TYPES = new Set(["knowledge_check", "quiz_set"]);
  * column existed: no guided-practice evidence on file. Any other error
  * still propagates — this is not a blanket catch-and-ignore.
  */
+/**
+ * drizzle-orm wraps every driver-level query failure in its own
+ * `DrizzleQueryError`, which never carries the real Postgres error code
+ * itself — only the original error, on `.cause`, has it. Check both so
+ * this keeps working regardless of which layer the code ends up on.
+ */
+export function isUndefinedTableError(error: unknown): boolean {
+  if (!(error instanceof Error)) return false;
+  if ("code" in error && (error as { code?: string }).code === "42P01") return true;
+  const cause = (error as { cause?: unknown }).cause;
+  if (cause instanceof Error && "code" in cause && (cause as { code?: string }).code === "42P01") return true;
+  return false;
+}
+
 async function fetchPractisedLessonIds(userId: string, lessonIds: string[]): Promise<Set<string>> {
   try {
     const rows = await db
@@ -110,7 +124,7 @@ async function fetchPractisedLessonIds(userId: string, lessonIds: string[]): Pro
       .where(and(eq(practiceRounds.userId, userId), inArray(practiceRounds.lessonId, lessonIds), isNotNull(practiceRounds.finishedAt)));
     return new Set(rows.map((r) => r.lessonId));
   } catch (error) {
-    if (error instanceof Error && "code" in error && (error as { code?: string }).code === "42P01") return new Set();
+    if (isUndefinedTableError(error)) return new Set();
     throw error;
   }
 }
