@@ -50,6 +50,7 @@ export function GeneratedTriangleExercise({
   catalogueCode,
   onGraded,
   preview,
+  practiceRoundId,
 }: {
   catalogueCode: string;
   /** Called once completion is reached (including a resumed, already-complete
@@ -57,6 +58,9 @@ export function GeneratedTriangleExercise({
    * without needing its own copy of the completion logic. */
   onGraded?: () => void;
   preview?: { familyId: string; seed: string };
+  /** Set only when rendered inside a guided practice round (PracticeSession)
+   * — see its own comment for why. */
+  practiceRoundId?: string;
 }) {
   const [loadState, setLoadState] = useState<"loading" | "not_approved" | "ready">("loading");
   const [instance, setInstance] = useState<ClientExerciseInstance | null>(null);
@@ -74,7 +78,7 @@ export function GeneratedTriangleExercise({
 
   useEffect(() => {
     let cancelled = false;
-    getOrCreateActiveInstance(catalogueCode, preview).then((result) => {
+    getOrCreateActiveInstance(catalogueCode, preview, "practise", practiceRoundId).then((result) => {
       if (cancelled) return;
       if (result.status === "not_approved") {
         setLoadState("not_approved");
@@ -91,7 +95,7 @@ export function GeneratedTriangleExercise({
       cancelled = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- `preview` is a fresh object literal on every parent render; its own familyId/seed fields are the real, stable dependency
-  }, [catalogueCode, preview?.familyId, preview?.seed]);
+  }, [catalogueCode, preview?.familyId, preview?.seed, practiceRoundId]);
 
   if (loadState === "loading") {
     return (

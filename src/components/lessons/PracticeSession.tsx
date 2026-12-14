@@ -12,6 +12,13 @@ type GeneratedWidgetComponent = React.ComponentType<{
   onGraded?: () => void;
   preview?: { familyId: string; seed: string };
   mode?: "practise" | "demonstrate";
+  // Release-gate directive §1 — threaded only by `PersistedPracticeRound`
+  // below, so an exercise instance a widget creates or resumes while
+  // inside a real guided round gets explicitly claimed into it. Every
+  // other caller of these same widgets (the standalone /practise page,
+  // Demonstrate, teaching mode, Exercise Studio preview) never passes
+  // this, by construction, and so never inflates a round's progress.
+  practiceRoundId?: string;
 }>;
 
 type PracticeSessionProps = {
@@ -157,11 +164,15 @@ function PersistedPracticeRound({ Widget, catalogueCode, onGraded, lessonId, sho
           <span className="block text-xs text-neutral-400">
             Spørgsmål {questionNumber} af {round.targetCount}
           </span>
-          <Widget key={attemptKey} catalogueCode={catalogueCode} onGraded={handleQuestionGraded} />
+          <Widget key={attemptKey} catalogueCode={catalogueCode} onGraded={handleQuestionGraded} practiceRoundId={round.roundId} />
         </>
       )}
 
-      {showContinuePrompt && (
+      {/* Release-gate directive §2 — reaching the target now finishes the
+          round on its own (toState's own auto-finish check), so a question
+          that triggers that must show ONLY the finished panel below, never
+          this "keep going" banner at the same time. */}
+      {showContinuePrompt && !round.finished && (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 dark:border-emerald-900 dark:bg-emerald-950/40">
           <span className="text-sm font-medium text-emerald-800 dark:text-emerald-300">
             {round.completedCount} {round.completedCount === 1 ? "opgave" : "opgaver"} gennemført i denne øvelsesrunde.

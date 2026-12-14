@@ -3,6 +3,7 @@ import { pgTable, uuid, text, jsonb, timestamp, boolean, integer, uniqueIndex } 
 import { users } from "./auth";
 import { lessons, reviewDecisionEnum } from "./lessons";
 import { practiceModeEnum } from "./practice";
+import { practiceRounds } from "./practice-rounds";
 
 /**
  * Family-level review (master prompt's own explicit instruction: review and
@@ -100,6 +101,18 @@ export const exerciseInstances = pgTable(
   // client-supplied flag, so a request can't claim "demonstrate" to skip
   // the independent-assessment rules from the outside.
   mode: practiceModeEnum("mode").notNull().default("practise"),
+  /**
+   * Release-gate directive §1 — the explicit, server-controlled
+   * association between this instance and the practice round it counts
+   * toward, set only by a round-aware caller (never a client-supplied
+   * value). Null means "not part of any round": a preview, a Demonstrate
+   * instance, or practise done through a route that isn't the guided
+   * round UI (e.g. the standalone /practise page) — none of those may
+   * inflate a round's progress just by falling inside its time window.
+   * `onDelete: "set null"` rather than cascade: a round row going away
+   * must never take real student exercise evidence with it.
+   */
+  practiceRoundId: uuid("practice_round_id").references(() => practiceRounds.id, { onDelete: "set null" }),
   seed: text("seed").notNull(),
   params: jsonb("params").notNull().$type<unknown>(),
   promptDa: text("prompt_da").notNull(),

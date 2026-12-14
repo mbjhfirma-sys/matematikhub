@@ -11,6 +11,7 @@ import { validateLinearEquationStep, type LinearEquationParams } from "./familie
 import { gradeSingleAnswerKey, type SingleAnswerSubmission } from "./grade-single-answer";
 import { classifyMisconception, illustrationKeyForFamily, prerequisiteRuleFor } from "./misconception";
 import { getFamilyApprovalStatus } from "./family-approval";
+import { getOwnPracticeRound } from "@/lib/lessons/practice-round-service";
 import { decodePreviewInstanceId, resolvePreviewInstance, buildPreviewClientInstance } from "./preview";
 import { hasFamily, getFamily } from "./registry";
 import { misconceptionOccurrences } from "@/lib/db/schema/misconception-log";
@@ -58,13 +59,21 @@ export async function getOrCreateActiveInstance(
   catalogueCode: string,
   preview?: { familyId: string; seed: string },
   mode: "practise" | "demonstrate" = "practise",
+  // Release-gate directive §1 — only ever supplied by a round-aware
+  // caller (PracticeSession's widgets). Verified server-side against the
+  // requesting user before use: a client could in principle call this
+  // server action directly with an arbitrary id, and an unverified id
+  // would let that request claim one of its own exercise instances into
+  // someone else's round. Never trusted on its own.
+  practiceRoundId?: string,
 ): Promise<ActiveInstanceResult> {
   if (preview) {
     await requireReviewer();
     return { status: "active", instance: buildPreviewClientInstance({ familyId: preview.familyId, catalogueCode, seed: preview.seed }) };
   }
   const user = await requireUser();
-  return getActiveExerciseInstance(user.id, catalogueCode, mode);
+  if (practiceRoundId) await getOwnPracticeRound(practiceRoundId, user.id);
+  return getActiveExerciseInstance(user.id, catalogueCode, mode, practiceRoundId);
 }
 
 /**

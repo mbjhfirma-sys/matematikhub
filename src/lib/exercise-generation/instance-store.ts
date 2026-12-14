@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, isNull } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { exerciseInstances } from "@/lib/db/schema/exercise-generation";
 import { lessons, skills } from "@/lib/db/schema/lessons";
@@ -128,10 +128,41 @@ async function deriveDifficultyLevelForLesson(userId: string, lessonId: string) 
   return deriveDifficultyLevel(evidence);
 }
 
+/**
+ * Release-gate directive §1 ("previously unfinished exercises are
+ * handled intentionally"): an incomplete instance found with no round of
+ * its own yet (a true orphan — predates any round, or came from a route
+ * that never claims one) becomes this round's own question the moment a
+ * round-aware caller touches it, via one conditional UPDATE. An instance
+ * that already belongs to SOME round — this one or a different, possibly
+ * already-finished one — is never reparented: moving it would retroactively
+ * change a round's results after the fact, which directive §2/§3
+ * explicitly forbids for a finished round.
+ */
+async function claimOrphanInstanceForRound(instanceId: string, practiceRoundId: string): Promise<typeof exerciseInstances.$inferSelect> {
+  const [claimed] = await db
+    .update(exerciseInstances)
+    .set({ practiceRoundId })
+    .where(and(eq(exerciseInstances.id, instanceId), isNull(exerciseInstances.practiceRoundId)))
+    .returning();
+  if (claimed) return claimed;
+  const [row] = await db.select().from(exerciseInstances).where(eq(exerciseInstances.id, instanceId)).limit(1);
+  if (!row) throw new Error(`exercise instance ${instanceId} disappeared while claiming it for a practice round`);
+  return row;
+}
+
 export async function getActiveExerciseInstance(
   userId: string,
   catalogueCode: string,
   mode: "practise" | "demonstrate" = "practise",
+  // Release-gate directive §1 — set only by a round-aware caller
+  // (PracticeSession's widgets, via getOrCreateActiveInstance) that has
+  // already verified this round belongs to the requesting user. Absent
+  // for every other entry point (the standalone /practise page, the
+  // Demonstrate page, teaching mode, Exercise Studio preview) — those
+  // never claim or create a round-associated instance, which is exactly
+  // what keeps their activity from inflating a round's progress.
+  practiceRoundId?: string,
 ): Promise<ActiveInstanceResult> {
   const [lesson] = await db.select({ id: lessons.id }).from(lessons).where(eq(lessons.catalogueCode, catalogueCode)).limit(1);
   if (!lesson) throw new Error(`${catalogueCode} not found`);
@@ -158,7 +189,12 @@ export async function getActiveExerciseInstance(
     )
     .orderBy(desc(exerciseInstances.createdAt))
     .limit(1);
-  if (existing) return { status: "active", instance: toClient(existing) };
+  if (existing) {
+    if (practiceRoundId && existing.practiceRoundId === null) {
+      return { status: "active", instance: toClient(await claimOrphanInstanceForRound(existing.id, practiceRoundId)) };
+    }
+    return { status: "active", instance: toClient(existing) };
+  }
 
   // No incomplete instance on file — generate a fresh one. The seed is
   // randomly chosen (not a fixed/reused value) because this is live
@@ -216,6 +252,7 @@ export async function getActiveExerciseInstance(
       answerKey: family.buildAnswerKey(params),
       stage: family.initialStage,
       studentState: {},
+      practiceRoundId: practiceRoundId ?? null,
     })
     .onConflictDoNothing()
     .returning();
@@ -236,6 +273,13 @@ export async function getActiveExerciseInstance(
     .orderBy(desc(exerciseInstances.createdAt))
     .limit(1);
   if (!wonByConcurrentRequest) throw new Error(`${catalogueCode}: lost the active-instance insert race but no concurrent instance was found afterward`);
+  // The concurrent request that actually won may have inserted without a
+  // round id (e.g. a simultaneous /practise visit) — if this caller is
+  // round-aware and the winning row is still an orphan, claim it here too,
+  // same as the "already existed" branch above.
+  if (practiceRoundId && wonByConcurrentRequest.practiceRoundId === null) {
+    return { status: "active", instance: toClient(await claimOrphanInstanceForRound(wonByConcurrentRequest.id, practiceRoundId)) };
+  }
   return { status: "active", instance: toClient(wonByConcurrentRequest) };
 }
 

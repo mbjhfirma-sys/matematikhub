@@ -7,21 +7,35 @@ latest entries, which are the two living documents updated every session.
 
 ## Right now — read this part first
 
-**A new directive ("UNIFIED STUDENT LEARNING EXPERIENCE") pivoted priority (2026-12-13) from
-family-count maximization to a polished, reusable learning product.** A follow-up directive
-("COMPLETE THE LEARNING EXPERIENCE PILOT", same day) then finished what that first increment
-started. See the ledger's two tail entries for full detail — read both, in order. Summary: a
+**A follow-up "MATHHUB — PILOT RELEASE GATE" directive (2026-12-14) corrected six targeted release
+defects in the practice-round feature from the two directives below, without reopening the
+architecture.** See the ledger's newest tail entry ("MATHHUB — PILOT RELEASE GATE") for full detail.
+Summary: practice-round membership is now an explicit FK (`exercise_instances.practice_round_id`,
+migration `0032`) instead of a createdAt time window, closing the orphan-instance, unrelated-route,
+and concurrent-tab gaps the directive named; finished-round results are frozen in a
+`result_snapshot` column at finish time so they can never silently change afterward; the 5-question
+target now really auto-finishes a round; `chapters.ts` tolerates production genuinely still lacking
+both `practice_rounds` (migration `0031`) and migration `0032` (Postgres `42P01`, confirmed absent
+by direct query — **no production migration has been run**); 4 new real-browser tests cover the
+specific defects; desktop/mobile practice-round and results screenshots were visually inspected and
+are clean, with one unrelated, out-of-scope mobile layout bug found and logged, not fixed. **This
+closes the release-gate directive's scope. The next phase ("reusable curriculum composition and
+measurable curriculum-authoring acceleration") is intentionally not started.**
+
+**Prior context, still accurate:** A directive ("UNIFIED STUDENT LEARNING EXPERIENCE") pivoted
+priority (2026-12-13) from family-count maximization to a polished, reusable learning product. A
+follow-up directive ("COMPLETE THE LEARNING EXPERIENCE PILOT", same day) then finished what that
+first increment started. See the ledger's relevant tail entries for full detail. Summary: a
 statistics-claim-evaluate.v1 wording/rounding fix; graded-completion overwrite protection now
 atomic (and `markStepRead` rejects graded block types at the server boundary); a real, persisted
 `practice_rounds` table backs `PracticeSession` (survives reload, resumes the active question,
 reports an evidence-based results breakdown, offers an explicit "practice more" action); chapter
 resume now keys off a FINISHED round, not "ever touched" (an earlier, instance-level signal broke
-resume worse than the original bug — see the second entry's own ruling); independent-Demonstrate
+resume worse than the original bug — see that entry's own ruling); independent-Demonstrate
 evidence and assisted-vs-independent classification are verified end-to-end with real DB evidence,
 for chapter 11 and chapter 19 alike, with no new exercise family or grading engine. **§5 onward
 (full Course→Chapter→Module→Activity composition, broader interface pass, cross-curriculum
-rollout) is intentionally still not started** — read the ledger's second tail entry before
-continuing this work.
+rollout) is intentionally still not started.**
 
 Last verified: **2026-12-12**. Chapters 01–24 are all complete (see the per-chapter table below
 for exact numbers; the long narrative below this point, through "Earlier, per a prior...", is the

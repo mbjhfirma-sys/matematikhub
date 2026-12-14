@@ -7405,3 +7405,91 @@ items of this directive. §5 (Course→Chapter→Module→Activity composition) 
 the broader interface pass (§7), and the reusability/efficiency/acceptance-criteria sign-off
 (§8-§10) remain not started — out of scope for this increment, which was specifically about
 finishing what the first increment started, not expanding further.
+
+## MATHHUB — PILOT RELEASE GATE (2026-12-14)
+
+Directive accepted commit `227fbf5` as substantial progress and asked for six targeted release
+corrections, explicitly forbidding reopening the unified learning-experience architecture.
+
+**§1 Explicit, server-controlled practice-round membership (schema change).** The prior session's
+membership test was a createdAt time window — reusable by an unfinished pre-round instance, and
+inflatable by any other same-lesson route. Replaced with a real FK: `exercise_instances.
+practice_round_id` (nullable `uuid`, `references practice_rounds.id, onDelete: "set null"`,
+migration `0032`). Rules, enforced in `instance-store.ts`:
+- An instance is only ever round-associated when a round-aware caller passes a `practiceRoundId`.
+  Routes that never pass one — the standalone `/practise` page, Demonstrate, teaching mode, Exercise
+  Studio preview, `PrerequisiteDetour` — never produce round-associated instances, so "unrelated
+  routes don't inflate progress" holds by construction, not heuristic.
+- An orphan incomplete instance (`practice_round_id IS NULL`) found by a round-aware caller is
+  claimed via one conditional `UPDATE ... WHERE id = ? AND practice_round_id IS NULL`
+  (`claimOrphanInstanceForRound`) — this is what makes a pre-existing unfinished exercise become
+  the new round's own question, intentionally, exactly once.
+- An instance that already belongs to ANY round — including an already-finished one — is NEVER
+  reparented. Combined with the frozen snapshot (§2), this is what keeps a finished round's results
+  from silently changing later.
+- `getOrCreateActiveInstance` (a `"use server"` action, directly client-callable) verifies a
+  supplied `practiceRoundId` belongs to the requesting user via `getOwnPracticeRound` BEFORE using
+  it, closing the obvious cross-user forgery path a client-supplied round id would otherwise open.
+- Threaded `practiceRoundId?: string` through all 13 generated-exercise widgets (not just the two
+  the pilot chapters use) — ruling: `PracticeSession` is shared infrastructure for every lesson's
+  `generated_practice` step curriculum-wide, so leaving most widget kinds unable to ever report
+  round-tracked progress once membership became FK-only would have been a new regression for those
+  lessons, not a neutral scope-narrowing. Considered and rejected a "FK-match OR legacy time-window
+  fallback" hybrid as leaky and inconsistent in favor of full FK-only correctness.
+- Concurrent-tab safety carried over unchanged from the existing `onConflictDoNothing`/re-select
+  race-loser pattern in `getOrStartPracticeRound` and `getActiveExerciseInstance`; the new claim
+  path reuses the same conditional-UPDATE idiom rather than introducing a second concurrency model.
+
+**§2 Real completion behavior, not a decorative counter.** `practice-round-actions.ts`'s `toState`
+now auto-finishes a round the moment `completedCount >= targetCount` (calls `finishPracticeRound`
+itself, then re-derives state on the now-finished branch) — the five-question target has real,
+self-closing behavior. Stopping early remains the student's own explicit "Jeg er færdig" action;
+neither path misrepresents an unfinished round as complete. Only `generated_practice` evidence
+(`exercise_instances` rows) ever feeds a round's completion count — Udforsk, preview and video steps
+keep their own pre-existing, unrelated completion semantics untouched.
+
+**§3 Production compatibility, verified, not assumed.** Confirmed by direct read-only query that
+production (`DATABASE_URL`, host `ep-wandering-cherry-aes8ah88`) currently has **neither** the
+`practice_rounds` table (migration `0031`, prior session) **nor** the new columns (migration `0032`,
+this session) — the whole practice-round feature would already crash in production if deployed as
+code-only, independent of anything in this directive. `chapters.ts`'s chapter-service query against
+`practice_rounds` is now tolerant of that exact gap: `fetchPractisedLessonIds` catches Postgres
+`42P01` (`undefined_table`, confirmed as `NeonDbError`'s `.code` field) specifically and returns "no
+round evidence yet" rather than throwing — because in this project a `main` push and a production
+migration are two independently-authorized events. No production migration was run or attempted;
+every `drizzle-kit migrate` invocation this session had `DATABASE_URL` overridden to
+`TEST_DATABASE_URL` (host `ep-royal-pond-aeg9buf9`, confirmed distinct) in that single shell
+invocation only. **Full §3 report, migration SQL, and safe deployment sequence**: see
+`SESSION_HANDOVER.md`'s "Right now" section.
+
+**§4 Visual verification.** Captured and inspected real screenshots (desktop + mobile, practice
+round + results) for HF-MAT-C-11-06's `generated_practice` step. All four read cleanly: readable
+math, sane spacing, a clear "Spørgsmål N af 5" progress indicator, and a results panel whose counts
+visibly match what was just answered. Found, while capturing the mobile shots, a genuine **pre-
+existing, out-of-scope** horizontal-overflow bug at 390px width: the chapter page's own
+"Kapitelindhold" sidebar card (`DIV.rounded-xl.border.border-neutral-200`, not anything in the
+practice-round/results widget) renders ~545px wide, pushing `scrollWidth` to 561 against a 390px
+viewport. Ruling: NOT fixed — predates this session, unrelated to the generated-practice/results
+feature this directive is about, and fixing it would mean touching chapter-page layout code the
+directive's own §6/§4 ("do not redesign the entire interface") puts out of scope. Logged here so it
+isn't silently lost; a candidate for a future, dedicated small fix.
+
+**§5 Targeted verification, not a repeated full suite.** `chapter11-pilot-session.spec.ts` gained 4
+new real-browser tests, run together with the file's 6 pre-existing ones (10/10 pass): a pre-
+existing unfinished exercise gets claimed into a newly-started round; two concurrent
+`getOrCreateActiveInstance` calls against the same lesson never corrupt round membership; a finished
+round's reported results stay frozen even if an exercise instance is later associated with that
+round id; and reaching the 5-question target auto-finishes the round without misrepresenting an
+early stop. Reload/resume and chapter-resume-checkmark coverage were already present from the prior
+increment and re-confirmed still passing, not re-written. A full `npm run test:e2e:isolated` run (all
+106 specs) was also executed as this directive's final checkpoint — not repeated per minor
+correction, run once, at the end, per §5's own instruction.
+
+**§6 Scope.** No new curriculum families, CMS, WIRIS, Math B/A authoring, or strict screening engine
+were touched. `src/lib/db/schema/practice-rounds.ts` (+`resultSnapshot` jsonb column),
+`src/lib/db/schema/exercise-generation.ts` (+`practiceRoundId` FK), migration `0032`,
+`practice-round-service.ts` (frozen-snapshot-on-finish, `getOwnPracticeRound`),
+`practice-round-actions.ts` (auto-finish), `instance-store.ts` (orphan-claim), `actions.ts`
+(server-side round-ownership check), `chapters.ts` (`42P01`-tolerant query), `PracticeSession.tsx`
++ `dynamic-lesson-widgets.ts` (shared `practiceRoundId` prop) + all 13 generated-exercise widgets,
+and `chapter11-pilot-session.spec.ts` are the full file list touched.

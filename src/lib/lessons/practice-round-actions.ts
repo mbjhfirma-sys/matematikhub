@@ -17,14 +17,27 @@ export type PracticeRoundState = {
   misconceptionLabels: string[];
 };
 
+/**
+ * Release-gate directive §2 — "ensure the five-question target has
+ * meaningful behavior": once real persisted evidence shows the student
+ * has reached `targetCount`, the round closes itself here rather than
+ * silently letting "Næste opgave" generate a 6th, 7th, ... question past
+ * the target with no round ever finishing on its own. Stopping BEFORE
+ * the target stays the student's own explicit choice
+ * (`finishPracticeRoundAction`'s "Jeg er færdig" button); reaching it is
+ * not a choice to make, it's the round's own completion condition.
+ */
 async function toState(round: PracticeRoundRow): Promise<PracticeRoundState> {
+  if (round.finishedAt === null) {
+    const summary = await getPracticeRoundSummary(round);
+    if (summary.completedCount >= round.targetCount) {
+      const finished = await finishPracticeRound(round.id, round.userId);
+      return toState(finished);
+    }
+    return { roundId: round.id, targetCount: round.targetCount, finished: false, ...summary };
+  }
   const summary = await getPracticeRoundSummary(round);
-  return {
-    roundId: round.id,
-    targetCount: round.targetCount,
-    finished: round.finishedAt !== null,
-    ...summary,
-  };
+  return { roundId: round.id, targetCount: round.targetCount, finished: true, ...summary };
 }
 
 async function requireOwnLesson(lessonId: string): Promise<void> {

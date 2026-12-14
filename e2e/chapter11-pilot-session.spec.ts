@@ -5,7 +5,8 @@ import { lessons, users, practiceRounds, skills } from "../src/lib/db/schema";
 import { exerciseInstances, exerciseFamilyApprovals } from "../src/lib/db/schema/exercise-generation";
 import { skillEvidence } from "../src/lib/db/schema/evidence";
 import { getFamilyApprovalStatus } from "../src/lib/exercise-generation/family-approval";
-import { getOrStartPracticeRound } from "../src/lib/lessons/practice-round-service";
+import { getActiveExerciseInstance, completeInstance } from "../src/lib/exercise-generation/instance-store";
+import { getOrStartPracticeRound, getPracticeRoundSummary } from "../src/lib/lessons/practice-round-service";
 import { signUpTestUser } from "./helpers";
 
 /**
@@ -341,6 +342,147 @@ test("getOrStartPracticeRound is race-safe: two concurrent calls for the same (u
     .from(practiceRounds)
     .where(and(eq(practiceRounds.userId, user.id), eq(practiceRounds.lessonId, lesson.id)));
   expect(openRounds.length).toBe(1);
+});
+
+/**
+ * "MATHHUB — PILOT RELEASE GATE" directive §1/§5: an instance created
+ * before any round existed (the exact shape a standalone /practise visit,
+ * or simply revisiting the lesson, would leave behind) must become part
+ * of the round that starts around it, not sit invisibly uncounted.
+ */
+test("a pre-existing unfinished exercise (created before any round existed) is claimed into the round that starts around it", async ({ page }) => {
+  const email = await signUpTestUser(page, "ch11-orphan-claim-e2e");
+  const [user] = await db.select({ id: users.id }).from(users).where(eq(users.email, email)).limit(1);
+  const [lesson] = await db.select().from(lessons).where(eq(lessons.catalogueCode, "HF-MAT-C-11-06")).limit(1);
+  if (!lesson || !lesson.chapterId) throw new Error("HF-MAT-C-11-06 or its chapterId not found");
+
+  // The exact call a round-unaware caller (e.g. the standalone /practise
+  // page) makes — no practiceRoundId, so the resulting instance is a
+  // true orphan.
+  const orphan = await getActiveExerciseInstance(user.id, lesson.catalogueCode, "practise");
+  if (orphan.status !== "active") throw new Error("expected an active instance");
+  const [orphanRowBefore] = await db.select().from(exerciseInstances).where(eq(exerciseInstances.id, orphan.instance.id)).limit(1);
+  expect(orphanRowBefore.practiceRoundId).toBeNull();
+
+  await page.goto(`/chapters/${lesson.chapterId}`);
+  const container = await openLessonAccordion(page, "Beregning af funktionsværdier");
+  await container.getByRole("button", { name: /^Øv dig/ }).first().click();
+  await expect(page.getByText("Spørgsmål 1 af 5")).toBeVisible();
+
+  // Wait for the widget's OWN getOrCreateActiveInstance call — a
+  // separate round-trip from the progress text above — to actually
+  // resolve (and claim the orphan) before checking the database.
+  await page.getByPlaceholder("Dit svar").waitFor();
+  const [claimedRow] = await db.select().from(exerciseInstances).where(eq(exerciseInstances.id, orphan.instance.id)).limit(1);
+  expect(claimedRow.practiceRoundId).not.toBeNull();
+
+  // Completing it now counts toward the round — it wasn't silently
+  // excluded just because it predates the round.
+  await answerCurrentQuestionCorrectly(page, user.id, lesson.id);
+  await expect(page.getByText("1 opgave gennemført i denne øvelsesrunde.")).toBeVisible();
+});
+
+/**
+ * Directive §2: the five-question target must have real, self-contained
+ * behavior — reaching it finishes the round on its own, with no explicit
+ * "Jeg er færdig" click anywhere in this test.
+ */
+test("reaching the five-question target finishes the round automatically, without an explicit 'Jeg er færdig' click", async ({ page }) => {
+  const email = await signUpTestUser(page, "ch11-target-autofinish-e2e");
+  const [user] = await db.select({ id: users.id }).from(users).where(eq(users.email, email)).limit(1);
+  const [lesson] = await db.select().from(lessons).where(eq(lessons.catalogueCode, "HF-MAT-C-11-06")).limit(1);
+  if (!lesson || !lesson.chapterId) throw new Error("HF-MAT-C-11-06 or its chapterId not found");
+
+  await page.goto(`/chapters/${lesson.chapterId}`);
+  const container = await openLessonAccordion(page, "Beregning af funktionsværdier");
+  await container.getByRole("button", { name: /^Øv dig/ }).first().click();
+
+  for (let i = 0; i < 5; i++) {
+    await answerCurrentQuestionCorrectly(page, user.id, lesson.id);
+    if (i < 4) await page.getByRole("button", { name: "Næste opgave" }).click();
+  }
+
+  await expect(page.getByText("5 opgaver gennemført i denne runde.")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Jeg er færdig" })).toHaveCount(0);
+
+  const [round] = await db
+    .select()
+    .from(practiceRounds)
+    .where(and(eq(practiceRounds.userId, user.id), eq(practiceRounds.lessonId, lesson.id)))
+    .orderBy(desc(practiceRounds.startedAt))
+    .limit(1);
+  expect(round.finishedAt).not.toBeNull();
+  expect(round.resultSnapshot).not.toBeNull();
+});
+
+/**
+ * Directive §1/§2: "finished-round results cannot silently change
+ * afterward." Proves the frozen snapshot, not just the UI text — a real
+ * exercise instance completed afterward and directly associated with the
+ * already-finished round (the exact shape a stray late claim would take)
+ * must have zero effect on what the round reports, both from the service
+ * and from the page.
+ */
+test("a finished round's results stay fixed even if another exercise instance later ends up associated with it", async ({ page }) => {
+  const email = await signUpTestUser(page, "ch11-stable-results-e2e");
+  const [user] = await db.select({ id: users.id }).from(users).where(eq(users.email, email)).limit(1);
+  const [lesson] = await db.select().from(lessons).where(eq(lessons.catalogueCode, "HF-MAT-C-11-06")).limit(1);
+  if (!lesson || !lesson.chapterId) throw new Error("HF-MAT-C-11-06 or its chapterId not found");
+
+  await page.goto(`/chapters/${lesson.chapterId}`);
+  const container = await openLessonAccordion(page, "Beregning af funktionsværdier");
+  await container.getByRole("button", { name: /^Øv dig/ }).first().click();
+  await answerCurrentQuestionCorrectly(page, user.id, lesson.id);
+  await page.getByRole("button", { name: "Jeg er færdig" }).click();
+  await expect(page.getByText("1 opgave gennemført i denne runde.")).toBeVisible();
+
+  const [round] = await db
+    .select()
+    .from(practiceRounds)
+    .where(and(eq(practiceRounds.userId, user.id), eq(practiceRounds.lessonId, lesson.id)))
+    .orderBy(desc(practiceRounds.startedAt))
+    .limit(1);
+  expect(round.finishedAt).not.toBeNull();
+  const snapshotAtFinish = round.resultSnapshot;
+
+  const another = await getActiveExerciseInstance(user.id, lesson.catalogueCode, "practise", round.id);
+  if (another.status !== "active") throw new Error("expected an active instance");
+  await completeInstance(another.instance.id, user.id, 1, 1);
+
+  const summaryAfter = await getPracticeRoundSummary(round);
+  expect(summaryAfter).toEqual(snapshotAtFinish);
+
+  await page.reload();
+  const refreshedContainer = await openLessonAccordion(page, "Beregning af funktionsværdier");
+  await refreshedContainer.getByRole("button", { name: /^Øv dig/ }).first().click();
+  await expect(page.getByText("1 opgave gennemført i denne runde.")).toBeVisible();
+});
+
+/**
+ * Directive §1: "concurrent browser tabs cannot corrupt round membership"
+ * — the instance-level counterpart to the existing round-level race test
+ * below, covering the new claim-on-concurrent-insert path.
+ */
+test("concurrent exercise-instance creation for the same (user, lesson, round) never creates two active instances or leaves one unclaimed", async ({ page }) => {
+  const email = await signUpTestUser(page, "ch11-instance-race-e2e");
+  const [user] = await db.select({ id: users.id }).from(users).where(eq(users.email, email)).limit(1);
+  const [lesson] = await db.select().from(lessons).where(eq(lessons.catalogueCode, "HF-MAT-C-11-06")).limit(1);
+  if (!lesson) throw new Error("HF-MAT-C-11-06 not found");
+
+  const round = await getOrStartPracticeRound(user.id, lesson.id);
+  const [a, b] = await Promise.all([
+    getActiveExerciseInstance(user.id, lesson.catalogueCode, "practise", round.id),
+    getActiveExerciseInstance(user.id, lesson.catalogueCode, "practise", round.id),
+  ]);
+  if (a.status !== "active" || b.status !== "active") throw new Error("expected both concurrent calls to return an active instance");
+  expect(a.instance.id).toEqual(b.instance.id);
+
+  const activeInstances = await db
+    .select()
+    .from(exerciseInstances)
+    .where(and(eq(exerciseInstances.userId, user.id), eq(exerciseInstances.lessonId, lesson.id), eq(exerciseInstances.mode, "practise"), eq(exerciseInstances.isComplete, false)));
+  expect(activeInstances.length).toBe(1);
+  expect(activeInstances[0].practiceRoundId).toBe(round.id);
 });
 
 test("the persisted practice round works at a mobile viewport", async ({ page }) => {

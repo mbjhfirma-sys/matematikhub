@@ -1,0 +1,3 @@
+ALTER TABLE "practice_rounds" ADD COLUMN "result_snapshot" jsonb;--> statement-breakpoint
+ALTER TABLE "exercise_instances" ADD COLUMN "practice_round_id" uuid;--> statement-breakpoint
+ALTER TABLE "exercise_instances" ADD CONSTRAINT "exercise_instances_practice_round_id_practice_rounds_id_fk" FOREIGN KEY ("practice_round_id") REFERENCES "public"."practice_rounds"("id") ON DELETE set null ON UPDATE no action;

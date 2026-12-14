@@ -53,6 +53,7 @@ export function GeneratedExpressionExercise({
   onGraded,
   preview,
   mode,
+  practiceRoundId,
 }: {
   catalogueCode: string;
   onGraded?: () => void;
@@ -60,6 +61,9 @@ export function GeneratedExpressionExercise({
   /** "demonstrate" fetches/creates a separate, independently-tracked
    * instance from the student's practise one. Defaults to "practise". */
   mode?: "practise" | "demonstrate";
+  /** Set only when rendered inside a guided practice round (PracticeSession)
+   * — see its own comment for why. */
+  practiceRoundId?: string;
 }) {
   const [loadState, setLoadState] = useState<"loading" | "not_approved" | "ready">("loading");
   const [instance, setInstance] = useState<ClientExerciseInstance | null>(null);
@@ -98,14 +102,14 @@ export function GeneratedExpressionExercise({
 
   useEffect(() => {
     let cancelled = false;
-    getOrCreateActiveInstance(catalogueCode, preview, mode).then((result) => {
+    getOrCreateActiveInstance(catalogueCode, preview, mode, practiceRoundId).then((result) => {
       if (!cancelled) applyActiveInstanceResult(result);
     });
     return () => {
       cancelled = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- `preview` is a fresh object literal on every parent render; its own familyId/seed fields are the real, stable dependency
-  }, [catalogueCode, preview?.familyId, preview?.seed, mode]);
+  }, [catalogueCode, preview?.familyId, preview?.seed, mode, practiceRoundId]);
 
   async function handleFreshFollowUp() {
     setIsLoadingFollowUp(true);
@@ -119,7 +123,7 @@ export function GeneratedExpressionExercise({
       setExplanationDa(null);
       setHintUsed(false);
       setPreviewWrongAttempts(0);
-      applyActiveInstanceResult(await getOrCreateActiveInstance(catalogueCode, preview, mode));
+      applyActiveInstanceResult(await getOrCreateActiveInstance(catalogueCode, preview, mode, practiceRoundId));
     } finally {
       setIsLoadingFollowUp(false);
     }

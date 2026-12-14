@@ -22,6 +22,11 @@ type GeneratedWidgetComponent = React.ComponentType<{
   // this — declared here (optional) so the Demonstrate page can pass it
   // through a plain record lookup without an excess-property error.
   mode?: "practise" | "demonstrate";
+  // Release-gate directive §1 — see PracticeSession.tsx's own copy of
+  // this type for the full rationale. Declared here too so this same
+  // record lookup works from PracticeSession without an excess-property
+  // error.
+  practiceRoundId?: string;
 }>;
 
 const WIDGET_COMPONENT_BY_KIND: Record<DynamicWidgetKind, GeneratedWidgetComponent> = {

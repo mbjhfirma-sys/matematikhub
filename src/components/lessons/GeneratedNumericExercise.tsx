@@ -37,6 +37,7 @@ export function GeneratedNumericExercise({
   onGraded,
   preview,
   mode,
+  practiceRoundId,
 }: {
   catalogueCode: string;
   onGraded?: () => void;
@@ -46,6 +47,9 @@ export function GeneratedNumericExercise({
    * auto-remediation on it until the student explicitly asks for a hint
    * (see actions.ts's own comment on this). Defaults to "practise". */
   mode?: "practise" | "demonstrate";
+  /** Set only when rendered inside a guided practice round (PracticeSession)
+   * — see its own comment for why. */
+  practiceRoundId?: string;
 }) {
   const [loadState, setLoadState] = useState<"loading" | "not_approved" | "ready">("loading");
   const [instance, setInstance] = useState<ClientExerciseInstance | null>(null);
@@ -85,14 +89,14 @@ export function GeneratedNumericExercise({
 
   useEffect(() => {
     let cancelled = false;
-    getOrCreateActiveInstance(catalogueCode, preview, mode).then((result) => {
+    getOrCreateActiveInstance(catalogueCode, preview, mode, practiceRoundId).then((result) => {
       if (!cancelled) applyActiveInstanceResult(result);
     });
     return () => {
       cancelled = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- `preview` is a fresh object literal on every parent render; its own familyId/seed fields are the real, stable dependency
-  }, [catalogueCode, preview?.familyId, preview?.seed, mode]);
+  }, [catalogueCode, preview?.familyId, preview?.seed, mode, practiceRoundId]);
 
   /**
    * "After guided remediation, generate a fresh independent question to
@@ -112,7 +116,7 @@ export function GeneratedNumericExercise({
       setExplanationDa(null);
       setHintUsed(false);
       setPreviewWrongAttempts(0);
-      applyActiveInstanceResult(await getOrCreateActiveInstance(catalogueCode, preview, mode));
+      applyActiveInstanceResult(await getOrCreateActiveInstance(catalogueCode, preview, mode, practiceRoundId));
     } finally {
       setIsLoadingFollowUp(false);
     }

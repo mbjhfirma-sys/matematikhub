@@ -68,6 +68,30 @@ const QUIZ_LIKE_TYPES = new Set(["knowledge_check", "quiz_set"]);
 /** Video/quiz counts are real counts of `video` / `knowledge_check`+`quiz_set`
  * content blocks per lesson (Afsnit), not total embedded questions — matches
  * counting path *nodes*, same as the reference's "X/Y Videoer" / "X/Y Quiz". */
+/**
+ * Release-gate directive §3 ("production compatibility"): code and
+ * database migrations deploy on two independently-authorized schedules
+ * in this project — a code push can reach production before migration
+ * 0031 (which creates `practice_rounds`) is explicitly approved and run
+ * there. Until it is, Postgres's own "undefined_table" (42P01) is the
+ * ONE expected failure querying a table that doesn't exist yet, and it
+ * means exactly what every chapter page already assumed before this
+ * column existed: no guided-practice evidence on file. Any other error
+ * still propagates — this is not a blanket catch-and-ignore.
+ */
+async function fetchPractisedLessonIds(userId: string, lessonIds: string[]): Promise<Set<string>> {
+  try {
+    const rows = await db
+      .selectDistinct({ lessonId: practiceRounds.lessonId })
+      .from(practiceRounds)
+      .where(and(eq(practiceRounds.userId, userId), inArray(practiceRounds.lessonId, lessonIds), isNotNull(practiceRounds.finishedAt)));
+    return new Set(rows.map((r) => r.lessonId));
+  } catch (error) {
+    if (error instanceof Error && "code" in error && (error as { code?: string }).code === "42P01") return new Set();
+    throw error;
+  }
+}
+
 export async function getChapterWithAfsnit(chapterId: string, userId: string, isReviewerUser = false): Promise<ChapterDetail | null> {
   const [chapter] = await db.select().from(chapters).where(eq(chapters.id, chapterId)).limit(1);
   if (!chapter) return null;
@@ -142,14 +166,7 @@ export async function getChapterWithAfsnit(chapterId: string, userId: string, is
   // dynamic steps stay excluded from videoTotal/quizTotal/completionPercent
   // below exactly as before, so this only fixes resume/progress-bar
   // correctness, never curriculum completion.
-  const practisedLessonIds = new Set(
-    (
-      await db
-        .selectDistinct({ lessonId: practiceRounds.lessonId })
-        .from(practiceRounds)
-        .where(and(eq(practiceRounds.userId, userId), inArray(practiceRounds.lessonId, lessonIds), isNotNull(practiceRounds.finishedAt)))
-    ).map((r) => r.lessonId),
-  );
+  const practisedLessonIds = await fetchPractisedLessonIds(userId, lessonIds);
 
   const afsnit: AfsnitRow[] = await Promise.all(
     chapterLessons.map(async (lesson) => {

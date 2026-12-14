@@ -225,6 +225,13 @@
       "when": 1797184883805,
       "tag": "0031_redundant_black_queen",
       "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "7",
+      "when": 1797194251596,
+      "tag": "0032_tiresome_rocket_racer",
+      "breakpoints": true
     }
   ]
 }

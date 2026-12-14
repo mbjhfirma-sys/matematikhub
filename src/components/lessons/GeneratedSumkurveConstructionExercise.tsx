@@ -38,10 +38,14 @@ export function GeneratedSumkurveConstructionExercise({
   catalogueCode,
   onGraded,
   preview,
+  practiceRoundId,
 }: {
   catalogueCode: string;
   onGraded?: () => void;
   preview?: { familyId: string; seed: string };
+  /** Set only when rendered inside a guided practice round (PracticeSession)
+   * — see its own comment for why. */
+  practiceRoundId?: string;
 }) {
   const [loadState, setLoadState] = useState<"loading" | "not_approved" | "ready">("loading");
   const [instance, setInstance] = useState<ClientExerciseInstance | null>(null);
@@ -78,14 +82,14 @@ export function GeneratedSumkurveConstructionExercise({
 
   useEffect(() => {
     let cancelled = false;
-    getOrCreateActiveInstance(catalogueCode, preview).then((result) => {
+    getOrCreateActiveInstance(catalogueCode, preview, "practise", practiceRoundId).then((result) => {
       if (!cancelled) applyActiveInstanceResult(result);
     });
     return () => {
       cancelled = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- `preview` is a fresh object literal on every parent render; its own familyId/seed fields are the real, stable dependency
-  }, [catalogueCode, preview?.familyId, preview?.seed]);
+  }, [catalogueCode, preview?.familyId, preview?.seed, practiceRoundId]);
 
   const params = instance?.params as SumkurveConstructParams | undefined;
   const n = params ? params.boundaries.length : 0;
@@ -143,7 +147,7 @@ export function GeneratedSumkurveConstructionExercise({
       setIsComplete(false);
       setExplanationDa(null);
       setHintUsed(false);
-      applyActiveInstanceResult(await getOrCreateActiveInstance(catalogueCode, preview));
+      applyActiveInstanceResult(await getOrCreateActiveInstance(catalogueCode, preview, "practise", practiceRoundId));
     } finally {
       setIsLoadingFollowUp(false);
     }
