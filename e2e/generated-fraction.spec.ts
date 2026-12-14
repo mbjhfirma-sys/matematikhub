@@ -88,7 +88,13 @@ test.describe("HF-MAT-C-02 fraction families — GeneratedFractionExercise", () 
     await lastStep.click();
 
     const diagram = page.locator('svg[role="img"][aria-label*="markeret"]');
-    await expect(diagram).toBeVisible();
+    // UNIFIED LEARNING EXPERIENCE directive §10: HF-MAT-C-02-01 now has a
+    // curated sequence (curated-sequences.ts), so resolving which family
+    // this step needs chains an extra approval-aware lookup (slot's own
+    // family, then the lesson-wide fallback) before the instance itself
+    // is fetched — a longer, but still brief, "Henter øvelse…" than the
+    // default timeout assumes.
+    await expect(diagram).toBeVisible({ timeout: 10000 });
     const ariaLabel = (await diagram.getAttribute("aria-label")) ?? "";
     const m = ariaLabel.match(/^(\d+) af (\d+) dele markeret/);
     if (!m) throw new Error(`could not parse fraction diagram aria-label: ${ariaLabel}`);

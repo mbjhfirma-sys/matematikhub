@@ -11,6 +11,7 @@ import { getLessonContext, getLessonContextOrNull } from "./lesson-contexts";
 import { getFamilyApprovalStatus } from "./family-approval";
 import { isFamilyEligibleForLesson } from "./family-eligibility";
 import { deriveDifficultyLevel } from "@/lib/adaptive/difficulty";
+import { getCuratedSequence, curatedFamilyIdForIndex } from "@/lib/lessons/curated-sequences";
 
 registerAllFamilies();
 
@@ -88,6 +89,84 @@ export async function pickApprovedFamily(catalogueCode: string) {
     if (status === "approved") return family;
   }
   return null;
+}
+
+/**
+ * Same safety bar as `pickApprovedFamily` (compatible with this lesson's
+ * context AND independently approved), but for a caller that already
+ * knows WHICH compatible family it wants — UNIFIED LEARNING EXPERIENCE
+ * directive §10's curated sequence, where the slot (not "the first
+ * approved match") decides the family. Returns null on any mismatch
+ * (not registered, not compatible, not approved) so the caller can fall
+ * back rather than ever serving an unreviewed or unrelated family.
+ */
+async function pickApprovedFamilyById(catalogueCode: string, familyId: string) {
+  const context = getLessonContextOrNull(catalogueCode);
+  if (!context) return null;
+  if (!context.compatibleFamilyIds.includes(familyId)) return null;
+  if (!hasFamily(familyId)) return null;
+  const family = getFamily(familyId);
+  if (!isFamilyEligibleForLesson(family, catalogueCode)) return null;
+  const status = await getFamilyApprovalStatus(family.familyId, family.generatorVersion);
+  return status === "approved" ? family : null;
+}
+
+/**
+ * How many questions this round has already completed — the index into
+ * a curated sequence (directive §10). Counts `exercise_instances` rows
+ * already claimed to this round, not the round's own `targetCount`,
+ * so it reflects real progress regardless of how the round got there.
+ */
+async function countCompletedInRound(practiceRoundId: string): Promise<number> {
+  const rows = await db
+    .select({ isComplete: exerciseInstances.isComplete })
+    .from(exerciseInstances)
+    .where(eq(exerciseInstances.practiceRoundId, practiceRoundId));
+  return rows.filter((r) => r.isComplete).length;
+}
+
+/**
+ * The familyId a curated sequence's current step should use, for this
+ * (catalogueCode, completedCount) — approval-aware (falls back to
+ * `pickApprovedFamily`'s single lesson-wide choice if the slot's own
+ * family isn't yet approved), so this is the ONE shared source of truth
+ * both real instance generation (`resolveFamilyForActiveInstance` below)
+ * and the round's own client-facing `currentFamilyId`
+ * (practice-round-actions.ts's `toState`) must agree on. They must never
+ * resolve this independently: a round whose displayed `currentFamilyId`
+ * named a family the server didn't actually end up approving/serving
+ * would pick the WRONG widget for whatever instance the student is
+ * really answering (confirmed by two pre-existing e2e specs that
+ * approve only fraction-meaning.visualize.v1 for HF-MAT-C-02-01 — before
+ * this shared resolver, the widget tried to render
+ * fraction-meaning.identify-part.v1's UI for an instance that was
+ * actually a visualize instance underneath).
+ *
+ * Null exactly when this lesson has no curated sequence at all (the
+ * common case, for every lesson besides HF-MAT-C-02-01 today) — callers
+ * fall back to their own plain, pre-existing behavior in that case.
+ */
+export async function resolveRoundFamilyId(catalogueCode: string, completedCount: number): Promise<string | null> {
+  const sequence = getCuratedSequence(catalogueCode);
+  if (!sequence) return null;
+  const slotFamilyId = curatedFamilyIdForIndex(catalogueCode, completedCount);
+  const bySlot = slotFamilyId ? await pickApprovedFamilyById(catalogueCode, slotFamilyId) : null;
+  if (bySlot) return bySlot.familyId;
+  const fallback = await pickApprovedFamily(catalogueCode);
+  return fallback?.familyId ?? null;
+}
+
+/**
+ * The family a fresh instance should use for this request — `pickApprovedFamily`'s
+ * single lesson-wide choice, UNLESS a round-aware caller is working through a
+ * curated sequence (directive §10), in which case `resolveRoundFamilyId` picks
+ * which slot's family to serve next, approval-aware.
+ */
+async function resolveFamilyForActiveInstance(catalogueCode: string, practiceRoundId: string | undefined) {
+  if (!practiceRoundId || !getCuratedSequence(catalogueCode)) return pickApprovedFamily(catalogueCode);
+  const completedCount = await countCompletedInRound(practiceRoundId);
+  const familyId = await resolveRoundFamilyId(catalogueCode, completedCount);
+  return familyId && hasFamily(familyId) ? getFamily(familyId) : null;
 }
 
 /**
@@ -194,7 +273,7 @@ export async function getActiveExerciseInstance(
   const lessonId = await getLessonIdByCatalogueCode(catalogueCode);
 
   const context = getLessonContext(catalogueCode);
-  const family = await pickApprovedFamily(catalogueCode);
+  const family = await resolveFamilyForActiveInstance(catalogueCode, practiceRoundId);
   if (!family) return { status: "not_approved", compatibleFamilyIds: [...context.compatibleFamilyIds] };
 
   // Scoped by mode too — a demonstrate-mode request must never resume (or
@@ -217,9 +296,19 @@ export async function getActiveExerciseInstance(
     .limit(1);
   if (existing) {
     if (practiceRoundId && existing.practiceRoundId === null) {
-      return { status: "active", instance: toClient(await claimOrphanInstanceForRound(existing.id, practiceRoundId)) };
-    }
-    if (practiceRoundId && existing.practiceRoundId !== null && existing.practiceRoundId !== practiceRoundId) {
+      if (existing.familyId === family.familyId) {
+        return { status: "active", instance: toClient(await claimOrphanInstanceForRound(existing.id, practiceRoundId)) };
+      }
+      // Directive §10 (curated sequence): an orphan's own family can
+      // differ from what THIS round currently needs — e.g. left over
+      // from a non-round-aware route (Øv dig, /practice-dynamic) for the
+      // same lesson before this round ever claimed anything. Claiming it
+      // anyway would hand the student an instance/widget mismatch, so
+      // treat it exactly like the "stale instance from a different
+      // round" case just below: close it out, then fall through to
+      // generate a fresh, correctly-matched instance.
+      await abandonStaleInstanceForNewRound(existing.id);
+    } else if (practiceRoundId && existing.practiceRoundId !== null && existing.practiceRoundId !== practiceRoundId) {
       // A leftover instance from a different round (release-safety
       // preflight §2) — close it out rather than serve it under this
       // round, then fall through to generate a genuinely fresh one below.

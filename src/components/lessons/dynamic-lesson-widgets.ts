@@ -12,7 +12,7 @@ import { GeneratedCoordinatePairExercise } from "@/components/lessons/GeneratedC
 import { GeneratedCasWorkflowExercise } from "@/components/lessons/GeneratedCasWorkflowExercise";
 import { GeneratedBoxplotConstructionExercise } from "@/components/lessons/GeneratedBoxplotConstructionExercise";
 import { GeneratedSumkurveConstructionExercise } from "@/components/lessons/GeneratedSumkurveConstructionExercise";
-import { DYNAMIC_WIDGET_KIND_BY_LESSON, MODE_AWARE_WIDGET_KINDS, type DynamicWidgetKind } from "@/lib/lessons/dynamic-widget-kinds";
+import { DYNAMIC_WIDGET_KIND_BY_LESSON, DYNAMIC_WIDGET_KIND_BY_FAMILY, MODE_AWARE_WIDGET_KINDS, type DynamicWidgetKind } from "@/lib/lessons/dynamic-widget-kinds";
 
 type GeneratedWidgetComponent = React.ComponentType<{
   catalogueCode: string;
@@ -76,3 +76,20 @@ export function isModeAwareWidget(catalogueCode: string): boolean {
   const kind = DYNAMIC_WIDGET_KIND_BY_LESSON[catalogueCode];
   return !!kind && MODE_AWARE_WIDGET_KINDS.has(kind);
 }
+
+/**
+ * UNIFIED LEARNING EXPERIENCE directive §10 — a curated sequence's
+ * per-slot widget, keyed by the family the round's current step needs
+ * (`PracticeRoundState.currentFamilyId`), instead of the lesson's one
+ * fixed `DYNAMIC_LESSON_WIDGETS[catalogueCode]` entry. A plain pre-built
+ * record (not a lookup function) deliberately — `PracticeSession.tsx`
+ * indexes it directly (`WIDGET_COMPONENT_BY_FAMILY[id]`), the same
+ * "look up a component from a plain Record" shape every other caller of
+ * `DYNAMIC_LESSON_WIDGETS` already uses, which keeps the component
+ * reference something React (and the static-components lint rule) can
+ * see is a stable, pre-existing value — never one freshly built inside
+ * a render.
+ */
+export const WIDGET_COMPONENT_BY_FAMILY: Record<string, GeneratedWidgetComponent> = Object.fromEntries(
+  Object.entries(DYNAMIC_WIDGET_KIND_BY_FAMILY).map(([familyId, kind]) => [familyId, WIDGET_COMPONENT_BY_KIND[kind]]),
+);

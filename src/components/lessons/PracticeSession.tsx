@@ -6,6 +6,7 @@ import Link from "next/link";
 import { CheckCircle2, RefreshCw, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { getPracticeRoundStateAction, finishPracticeRoundAction, startNewPracticeRoundAction, type PracticeRoundState } from "@/lib/lessons/practice-round-actions";
+import { WIDGET_COMPONENT_BY_FAMILY } from "@/components/lessons/dynamic-lesson-widgets";
 
 type GeneratedWidgetComponent = React.ComponentType<{
   catalogueCode: string;
@@ -157,6 +158,20 @@ function PersistedPracticeRound({ Widget, catalogueCode, onGraded, lessonId, sho
     }
   }
 
+  // UNIFIED LEARNING EXPERIENCE directive §10: a curated sequence (round.
+  // currentFamilyId set) can need a DIFFERENT widget per step than this
+  // lesson's one fixed `Widget` prop — resolved from the family the
+  // server says this step actually needs, never guessed client-side.
+  // Every other lesson (currentFamilyId null, or no registered kind for
+  // it yet) keeps rendering the exact same fixed `Widget` as before. A
+  // plain Record index, not a lookup function call — the same shape
+  // every other `DYNAMIC_LESSON_WIDGETS[catalogueCode]` caller already
+  // uses — so the component reference stays one React (and the
+  // static-components lint rule) can see is pre-existing and stable,
+  // never freshly built inside a render.
+  const currentFamilyId = round?.currentFamilyId ?? null;
+  const ActiveWidget = (currentFamilyId && WIDGET_COMPONENT_BY_FAMILY[currentFamilyId]) || Widget;
+
   if (round === null) return null; // one round-trip to resume/start the persisted round before rendering anything
 
   const questionNumber = Math.min(round.completedCount + 1, round.targetCount);
@@ -172,7 +187,7 @@ function PersistedPracticeRound({ Widget, catalogueCode, onGraded, lessonId, sho
           <span className="block text-xs text-neutral-400">
             Spørgsmål {questionNumber} af {round.targetCount}
           </span>
-          <Widget key={attemptKey} catalogueCode={catalogueCode} onGraded={handleQuestionGraded} practiceRoundId={round.roundId} />
+          <ActiveWidget key={attemptKey} catalogueCode={catalogueCode} onGraded={handleQuestionGraded} practiceRoundId={round.roundId} />
         </>
       )}
 

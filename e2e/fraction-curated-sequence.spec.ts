@@ -1,0 +1,132 @@
+import { test, expect, type Page } from "@playwright/test";
+import { eq } from "drizzle-orm";
+import { db } from "../src/lib/db";
+import { lessons } from "../src/lib/db/schema";
+import { exerciseFamilyApprovals } from "../src/lib/db/schema/exercise-generation";
+import { getFamilyApprovalStatus } from "../src/lib/exercise-generation/family-approval";
+import { signUpTestUser } from "./helpers";
+
+/**
+ * UNIFIED LEARNING EXPERIENCE directive §10 — proves the curated-sequence
+ * mechanism end to end in a real browser: HF-MAT-C-02-01's guided-practice
+ * round now serves fraction-meaning.identify-part.v1 for its first two
+ * questions and fraction-meaning.visualize.v1 for its next two
+ * (curated-sequences.ts), switching WIDGETS per question (one "Dit svar"
+ * field vs. separate "tæller"/"nævner" fields) rather than just varying
+ * the same family's numbers. The round's own target is the sequence's
+ * length (4), not the lesson-wide default of 8, so finishing question 4
+ * must finish the round.
+ *
+ * Same temporary-approval discipline as the other generated-*.spec.ts files.
+ */
+const FAMILIES = [
+  { familyId: "fraction-meaning.identify-part.v1", generatorVersion: "fraction-meaning-identify-part-v1" },
+  { familyId: "fraction-meaning.visualize.v1", generatorVersion: "fraction-meaning-v1" },
+];
+
+const approvalRowIds: string[] = [];
+
+test.beforeAll(async () => {
+  for (const f of FAMILIES) {
+    const before = await getFamilyApprovalStatus(f.familyId, f.generatorVersion);
+    if (before !== "unreviewed") {
+      throw new Error(`refusing to run: ${f.familyId}@${f.generatorVersion} is already "${before}", not "unreviewed"`);
+    }
+  }
+  for (const f of FAMILIES) {
+    const [inserted] = await db
+      .insert(exerciseFamilyApprovals)
+      .values({
+        familyId: f.familyId,
+        generatorVersion: f.generatorVersion,
+        decision: "approved",
+        reviewer: "e2e-test-temporary@fraction-curated-sequence.spec.ts",
+        notes: "Temporary, test-only approval — removed in afterAll. Not a real production publication decision.",
+      })
+      .returning({ id: exerciseFamilyApprovals.id });
+    approvalRowIds.push(inserted.id);
+  }
+});
+
+test.afterAll(async () => {
+  for (const id of approvalRowIds) {
+    await db.delete(exerciseFamilyApprovals).where(eq(exerciseFamilyApprovals.id, id));
+  }
+  for (const f of FAMILIES) {
+    const after = await getFamilyApprovalStatus(f.familyId, f.generatorVersion);
+    if (after !== "unreviewed") {
+      throw new Error(`cleanup failed: ${f.familyId}@${f.generatorVersion} is "${after}" after teardown, expected "unreviewed"`);
+    }
+  }
+});
+
+async function exploreUrl(catalogueCode: string) {
+  const [lesson] = await db.select().from(lessons).where(eq(lessons.catalogueCode, catalogueCode)).limit(1);
+  if (!lesson) throw new Error(`${catalogueCode} not found`);
+  return `/lessons/${lesson.id}/explore`;
+}
+
+/** Slot 0/1 — fraction-meaning.identify-part.v1's single-field widget. */
+async function answerIdentifyPart(page: Page) {
+  await expect(page.getByPlaceholder("Dit svar")).toBeVisible();
+  const prompt = (await page.locator("main p.font-medium").first().textContent()) ?? "";
+  const m = prompt.match(/I brøken (\d+)\/(\d+), hvad er (tælleren|nævneren)\?/);
+  if (!m) throw new Error(`expected an identify-part prompt, got: ${prompt}`);
+  const [, numerator, denominator, askFor] = m;
+  await page.getByPlaceholder("Dit svar").fill(askFor === "tælleren" ? numerator : denominator);
+  await page.getByRole("button", { name: "Tjek svar", exact: true }).click();
+  await expect(page.getByText("Rigtigt!")).toBeVisible();
+}
+
+/** Slot 2/3 — fraction-meaning.visualize.v1's two-field widget; the figure
+ * IS the question, so the answer is read off its own aria-label. */
+async function answerVisualize(page: Page) {
+  // A longer timeout than the default: this fires right after a
+  // "Næste opgave" click that just remounted a DIFFERENT widget
+  // component (not just a fresh instance of the same one), which needs
+  // its own network round-trip to fetch/create the instance before
+  // anything but "Henter øvelse…" is on screen.
+  await expect(page.getByPlaceholder("tæller")).toBeVisible({ timeout: 10000 });
+  const label = await page.locator('[role="img"][aria-label*="dele markeret"]').getAttribute("aria-label");
+  const m = label?.match(/(\d+) af (\d+) dele markeret/);
+  if (!m) throw new Error(`expected a FractionBarDiagram aria-label, got: ${label}`);
+  const [, shaded, denominator] = m;
+  await page.getByPlaceholder("tæller").fill(shaded);
+  await page.getByPlaceholder("nævner").fill(denominator);
+  await page.getByRole("button", { name: "Tjek svar", exact: true }).click();
+  await expect(page.getByText("Rigtigt!")).toBeVisible();
+}
+
+test("HF-MAT-C-02-01's guided-practice round serves a curated, heterogeneous sequence: identify-part twice, then visualize twice, finishing at 4", async ({ page }) => {
+  await signUpTestUser(page, "fraction-curated-seq-e2e");
+  await page.goto(await exploreUrl("HF-MAT-C-02-01"));
+
+  const stepButtons = page.locator("div.flex.gap-2.overflow-x-auto button");
+  const lastStep = stepButtons.last();
+  await expect(lastStep).toBeVisible();
+  await lastStep.click();
+  await expect(page.getByText("Øv dig — ny opgave hver gang")).toBeVisible();
+
+  await expect(page.getByText("Spørgsmål 1 af 4")).toBeVisible();
+  await answerIdentifyPart(page);
+  await page.getByRole("button", { name: "Næste opgave", exact: true }).click();
+
+  await expect(page.getByText("Spørgsmål 2 af 4")).toBeVisible();
+  await answerIdentifyPart(page);
+  await page.getByRole("button", { name: "Næste opgave", exact: true }).click();
+
+  // The real proof: the widget itself switches from the single "Dit svar"
+  // field to the separate tæller/nævner fields, not just new numbers in
+  // the same field.
+  await expect(page.getByText("Spørgsmål 3 af 4")).toBeVisible();
+  await expect(page.getByPlaceholder("Dit svar")).toHaveCount(0);
+  await answerVisualize(page);
+  await page.getByRole("button", { name: "Næste opgave", exact: true }).click();
+
+  await expect(page.getByText("Spørgsmål 4 af 4")).toBeVisible();
+  await answerVisualize(page);
+
+  // Reaching the sequence's own length (4) finishes the round on its own —
+  // the lesson-wide default of 8 must not apply to a curated lesson.
+  await expect(page.getByText("Du nåede målet: 4 opgaver gennemført.")).toBeVisible();
+});

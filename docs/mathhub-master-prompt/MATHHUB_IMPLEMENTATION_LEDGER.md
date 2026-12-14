@@ -8084,3 +8084,118 @@ author Stage 3 as several plain `lessonContentBlocks` rows sequenced via the exi
 `LessonStepPath` Forrige/Næste navigation, with no round/target/finish-summary concept. The user
 chose (a), extend the practice-round engine — recorded here so later work in this area can be
 checked against that decision rather than re-litigated.
+
+## MATHHUB — UNIFIED LEARNING EXPERIENCE, SEQUENTIAL EXERCISES AND CURRICULUM ROLLOUT, batch 2 (2026-12-14)
+
+**Stage 3 mechanism built as a vertical slice on the fractions pilot ("prove the hardest, riskiest
+part once, before replicating the pattern"), per the user's batch-1 decision to extend the
+practice-round engine rather than build a second engine:**
+
+- **`src/lib/lessons/curated-sequences.ts` (new):** a plain, additive, git-tracked
+  `CURATED_SEQUENCES: Record<catalogueCode, {familyId}[]>` config (no migration — mirrors
+  `learning-modules.ts`'s own pattern), plus `getCuratedSequence`/`curatedTargetCount`/
+  `curatedFamilyIdForIndex`. HF-MAT-C-02-01 now has a 4-slot sequence:
+  `fraction-meaning.identify-part.v1` ×2 (new family, below — directive §10 objectives "identify
+  numerator"/"identify denominator"), then `fraction-meaning.visualize.v1` ×2 (the *existing*
+  family, reused directly per §9's "do not interpret two generated exercises as requiring two new
+  TypeScript families" — covers "interpret a fraction bar"/"write the fraction from a figure").
+  7 new unit tests.
+- **`src/lib/exercise-generation/families/fraction-meaning-identify-part.ts` (new family):**
+  shows a proper fraction (numerator always < denominator — the improper-fraction/multiple-wholes
+  territory stays visualize's own) and randomly asks for tæller or nævner; `DecimalField` answer
+  key (plain integer echo), reuses the existing `GeneratedNumericExercise` widget — no new widget
+  code for this one. Registered in `families/index.ts`; added to HF-MAT-C-02-01's
+  `compatibleFamilyIds`. 10 new unit tests (reproducibility/diversity, proper-fraction-only,
+  both askFor values occur, grading, prompt/explanation content) in `tests/fraction.test.ts`,
+  matching that file's existing `checkReproducibilityAndDiversity` convention. Math-verification
+  gate: 81 samples checked, 0 issues, publication-eligible. Claude-Code review report written
+  (`docs/mathhub-master-prompt/claude-code-reviews/fraction-meaning.identify-part.v1.json`,
+  verdict `approve`) and confirmed valid via `apply-claude-code-reviews.ts --dry-run` (1
+  would_approve) — **the real, non-dry-run approval against production has deliberately NOT been
+  run**; the family stays `unreviewed` in production until the user explicitly asks for that step,
+  exactly the same dry-run-then-explicit-confirm discipline chapter 17's publication used. Until
+  then this is fully inert in production: `pickApprovedFamily` skips an unapproved family by
+  construction, so HF-MAT-C-02-01 keeps behaving exactly as it did before this batch for any real
+  student.
+- **`src/lib/lessons/dynamic-widget-kinds.ts`:** new, additive `DYNAMIC_WIDGET_KIND_BY_FAMILY`
+  map and `widgetKindForFamily` — keyed by familyId, not lesson code, since widget shape is a
+  property of the family. Does **not** touch the existing `DYNAMIC_WIDGET_KIND_BY_LESSON` (zero
+  regression risk to the other 286 lessons' single-fixed-widget behavior). Realizes that module's
+  own forward-looking comment from an earlier pass ("this becomes a real... dispatch only once a
+  lesson genuinely offers more than one [family], which none do yet"). 3 new unit tests.
+- **`src/components/lessons/dynamic-lesson-widgets.ts`:** new `WIDGET_COMPONENT_BY_FAMILY` plain
+  `Record` (not a lookup function) built from the map above — deliberately a plain Record, not a
+  function call, so `PracticeSession.tsx` can index it directly and the
+  `react-hooks/static-components` lint rule (correctly) sees a pre-existing, stable component
+  reference rather than something "created during render"; a function-call version of this was
+  tried first and rejected by that rule.
+- **`src/lib/exercise-generation/instance-store.ts`:** new `pickApprovedFamilyById` (same safety
+  bar as `pickApprovedFamily` — compatible AND approved — but for a caller naming which compatible
+  family it wants) and new, **exported** `resolveRoundFamilyId(catalogueCode, completedCount)` —
+  the single shared source of truth for "which family should this curated-sequence step use,"
+  approval-aware (falls back to `pickApprovedFamily`'s plain choice if the slot's own family isn't
+  approved yet). `getActiveExerciseInstance`'s real generation path and
+  `practice-round-actions.ts`'s client-facing `currentFamilyId` both call this *same* function —
+  they must never resolve it independently (see the regression this caught, below). Also: an
+  orphaned instance (no `practiceRoundId` yet) is now only silently claimed into a round if its
+  own `familyId` matches what this request actually needs; a mismatched orphan (e.g. left over
+  from Øv dig or `/practice-dynamic` for the same lesson before the round ever claimed anything)
+  is abandoned and a correctly-matched instance generated fresh instead, closing a real
+  instance/widget-mismatch gap the curated-sequence feature would otherwise have opened.
+- **`src/lib/lessons/practice-round-actions.ts`:** `PracticeRoundState` gained `currentFamilyId:
+  string | null` (null for every lesson without a curated sequence — unchanged behavior); `toState`
+  now takes `catalogueCode` (sourced from `requireOwnLesson`, extended to return it) and calls
+  `resolveRoundFamilyId`; `getOrStartPracticeRound`/`startNewPracticeRound` now receive
+  `curatedTargetCount(catalogueCode) ?? undefined`, so HF-MAT-C-02-01's round target is honestly 4
+  today (matching its 4 real slots) instead of claiming the lesson-wide default of 8 for a
+  sequence that doesn't have 8 real slots yet — grows automatically as more slots are added.
+  Confirmed zero effect on every other lesson (`getOrStartPracticeRound` never rewrites an
+  *existing* round's stored `targetCount`, only a freshly-inserted one; the chapter 11/HF-MAT-C-01
+  e2e specs asserting "8" belong to lessons with no curated sequence at all).
+- **`src/components/lessons/PracticeSession.tsx`:** `PersistedPracticeRound` resolves
+  `ActiveWidget` from `WIDGET_COMPONENT_BY_FAMILY[round.currentFamilyId]`, falling back to the
+  `Widget` prop unchanged when `currentFamilyId` is null (every lesson without a curated sequence)
+  or has no registered kind — never crashes, never silently renders a mismatched widget.
+
+**A regression this batch caught before it reached the e2e suite, not after:** the first version
+computed `currentFamilyId` with the plain, non-approval-aware `curatedFamilyIdForIndex` directly.
+Two pre-existing specs (`generated-fraction.spec.ts`, `fraction-meaning-batch-g1.spec.ts`) approve
+*only* `fraction-meaning.visualize.v1` for HF-MAT-C-02-01 (not `identify-part`) — under the naive
+version, the round's real served instance correctly fell back to visualize (via
+`resolveFamilyForActiveInstance`'s own fallback), but the *widget* still tried to render
+identify-part's UI (resolved from the raw, approval-blind slot index), producing an
+instance/widget mismatch real students would also have hit the moment one curated family wasn't
+approved yet. Caught by running the existing fraction e2e specs as a regression check, root-caused
+with `systematic-debugging`-style evidence (the error-context snapshot, not a guess), and fixed by
+extracting the one shared, approval-aware `resolveRoundFamilyId` both call sites now use — not by
+loosening either test. Both specs pass unchanged in logic afterward (only a timeout bump, matching
+this project's own existing precedent for a widget-mount assertion right after a round-step
+transition, e.g. `generated-practice-in-lesson-flow.spec.ts`'s own `{ timeout: 10000 }`).
+
+**New end-to-end proof:** `e2e/fraction-curated-sequence.spec.ts` — drives a real round through
+all 4 slots in a real browser, asserting the WIDGET itself changes (single "Dit svar" field →
+separate "tæller"/"nævner" fields), not just new numbers in the same field, then confirms reaching
+slot 4 finishes the round at "Du nåede målet: 4 opgaver gennemført." (not the lesson-wide default
+of 8). Verification run: targeted — new spec plus a 10-file regression set covering every shared
+system touched (fraction families/widgets, the generated-practice-in-lesson-flow, both chapter 11
+round-completion specs, the practice-dynamic approval gate, demonstrate mode, Exercise Studio
+preview) — 30/32 passed on the first broad run, both failures root-caused (one real regression,
+fixed and reverified above; one pre-existing, unrelated flake in `demonstrate-mode-integration.spec.ts`
+for a lesson with no curated sequence at all, confirmed by re-running that file alone: 5/5 passed).
+Full unit suite 1252/1252 (up from 1232 — 20 new tests this batch); lint clean (only pre-existing,
+unrelated `.tmp/` scratch-file warnings from earlier sessions). Full `npm run build` / full isolated
+e2e suite deferred to the next real milestone (per this repo's own risk-based verification policy —
+this batch's shared-infrastructure change already got its own full regression set above, not just
+targeted unit tests), rather than re-running the entire ~20-minute suite after every incremental
+slice inside the same batch.
+
+**Not yet done, by design (next batch):** only 2 of §10's 8 example fraction objectives are built
+(identify numerator/denominator via the new family; interpret a fraction bar/write the fraction
+via the reused existing family). Remaining: construct/shade a fraction model (the one objective
+genuinely needing a new interactive widget, per §10's "provide an actual usable model, not just
+large text-answer fields"), determine the complementary fraction, determine whole quantities from
+fractional parts, and the applied-problem framing — each a new small family following the exact
+TDD/registration/review-report pattern established above, to be added as `CURATED_SEQUENCES`
+grows from 4 slots toward 8. §11 (contrasting-topic verification) and §12 (curriculum-wide
+rollout) remain explicitly deferred until the fractions pilot's full 8-objective sequence is built
+and verified, per the directive's own ordering.

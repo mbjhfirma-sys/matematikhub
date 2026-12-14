@@ -75,7 +75,13 @@ test("HF-MAT-C-02-01 via the real Mine kurser chapter journey: worked example (n
     await page.reload();
     const reopened = await openLessonAccordion(page, "Hvad er en brøk\\?");
     await selectStep(reopened, "Øv dig — ny opgave hver gang");
-    await expect(page.getByPlaceholder("tæller")).toBeVisible();
+    // UNIFIED LEARNING EXPERIENCE directive §10: HF-MAT-C-02-01 now has a
+    // curated sequence (curated-sequences.ts), so resolving which family
+    // this step needs chains an extra approval-aware lookup (slot's own
+    // family, then the lesson-wide fallback, since only visualize is
+    // approved here) before the instance itself is fetched — a longer,
+    // but still brief, "Henter øvelse…" than the default timeout assumes.
+    await expect(page.getByPlaceholder("tæller")).toBeVisible({ timeout: 10000 });
     await expect(page.getByPlaceholder("nævner")).toBeVisible();
   } finally {
     await db.delete(exerciseFamilyApprovals).where(eq(exerciseFamilyApprovals.id, approval.id));

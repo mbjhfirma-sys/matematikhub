@@ -5,6 +5,8 @@ import { db } from "@/lib/db";
 import { lessons } from "@/lib/db/schema";
 import { requireUser } from "@/lib/auth/session";
 import { finishPracticeRound, getOrStartPracticeRound, getPracticeRoundSummary, startNewPracticeRound, type PracticeRoundRow } from "./practice-round-service";
+import { curatedTargetCount } from "./curated-sequences";
+import { resolveRoundFamilyId } from "@/lib/exercise-generation/instance-store";
 
 export type PracticeRoundState = {
   roundId: string;
@@ -20,6 +22,12 @@ export type PracticeRoundState = {
   // round from one the student stopped early, instead of always showing
   // the same "N questions done" regardless of why it closed.
   reachedTarget: boolean;
+  // UNIFIED LEARNING EXPERIENCE directive §10 — set only for a lesson
+  // with a curated sequence (curated-sequences.ts), to whichever family
+  // the NEXT question (at completedCount's index) should use; null once
+  // finished (no "current" question) and null for every other lesson,
+  // which keeps rendering its one fixed Widget exactly as before.
+  currentFamilyId: string | null;
 };
 
 /**
@@ -32,22 +40,23 @@ export type PracticeRoundState = {
  * (`finishPracticeRoundAction`'s "Jeg er færdig" button); reaching it is
  * not a choice to make, it's the round's own completion condition.
  */
-async function toState(round: PracticeRoundRow): Promise<PracticeRoundState> {
+async function toState(round: PracticeRoundRow, catalogueCode: string): Promise<PracticeRoundState> {
   if (round.finishedAt === null) {
     const summary = await getPracticeRoundSummary(round);
     if (summary.completedCount >= round.targetCount) {
       const finished = await finishPracticeRound(round.id, round.userId, round.lessonId);
-      return toState(finished);
+      return toState(finished, catalogueCode);
     }
-    return { roundId: round.id, targetCount: round.targetCount, finished: false, ...summary };
+    return { roundId: round.id, targetCount: round.targetCount, finished: false, ...summary, currentFamilyId: await resolveRoundFamilyId(catalogueCode, summary.completedCount) };
   }
   const summary = await getPracticeRoundSummary(round);
-  return { roundId: round.id, targetCount: round.targetCount, finished: true, ...summary };
+  return { roundId: round.id, targetCount: round.targetCount, finished: true, ...summary, currentFamilyId: null };
 }
 
-async function requireOwnLesson(lessonId: string): Promise<void> {
-  const [lesson] = await db.select({ id: lessons.id }).from(lessons).where(eq(lessons.id, lessonId)).limit(1);
+async function requireOwnLesson(lessonId: string): Promise<string> {
+  const [lesson] = await db.select({ catalogueCode: lessons.catalogueCode }).from(lessons).where(eq(lessons.id, lessonId)).limit(1);
   if (!lesson) throw new Error("Lektionen findes ikke.");
+  return lesson.catalogueCode;
 }
 
 /** Called on mount by PracticeSession — resumes the student's existing
@@ -55,9 +64,9 @@ async function requireOwnLesson(lessonId: string): Promise<void> {
  * or starts a fresh one, and returns its real persisted progress so far. */
 export async function getPracticeRoundStateAction(lessonId: string): Promise<PracticeRoundState> {
   const user = await requireUser();
-  await requireOwnLesson(lessonId);
-  const round = await getOrStartPracticeRound(user.id, lessonId);
-  return toState(round);
+  const catalogueCode = await requireOwnLesson(lessonId);
+  const round = await getOrStartPracticeRound(user.id, lessonId, curatedTargetCount(catalogueCode) ?? undefined);
+  return toState(round, catalogueCode);
 }
 
 /** Closes the student's current open round for this lesson, then returns
@@ -65,9 +74,9 @@ export async function getPracticeRoundStateAction(lessonId: string): Promise<Pra
  * finished round just returns that same summary unchanged. */
 export async function finishPracticeRoundAction(lessonId: string, roundId: string): Promise<PracticeRoundState> {
   const user = await requireUser();
-  await requireOwnLesson(lessonId);
+  const catalogueCode = await requireOwnLesson(lessonId);
   const round = await finishPracticeRound(roundId, user.id, lessonId);
-  return toState(round);
+  return toState(round, catalogueCode);
 }
 
 /** The student's own explicit "practice more" action after a round has
@@ -75,7 +84,7 @@ export async function finishPracticeRoundAction(lessonId: string, roundId: strin
  * (that stays on getPracticeRoundStateAction's resume behavior). */
 export async function startNewPracticeRoundAction(lessonId: string): Promise<PracticeRoundState> {
   const user = await requireUser();
-  await requireOwnLesson(lessonId);
-  const round = await startNewPracticeRound(user.id, lessonId);
-  return toState(round);
+  const catalogueCode = await requireOwnLesson(lessonId);
+  const round = await startNewPracticeRound(user.id, lessonId, curatedTargetCount(catalogueCode) ?? undefined);
+  return toState(round, catalogueCode);
 }

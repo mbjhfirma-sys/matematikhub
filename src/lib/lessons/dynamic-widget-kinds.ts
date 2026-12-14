@@ -33,6 +33,25 @@ export type DynamicWidgetKind =
   | "boxplot-construct"
   | "sumkurve-construct";
 
+/**
+ * UNIFIED LEARNING EXPERIENCE directive §10 — the "ask which family is
+ * active, then pick a widget" dispatch the comment above anticipated,
+ * now that a lesson genuinely can offer more than one family in the same
+ * step (a curated sequence, curated-sequences.ts). Keyed by familyId
+ * because widget shape is fundamentally a property of the FAMILY (what
+ * answer kind/visual aid it needs), not the lesson — additive only:
+ * `DYNAMIC_WIDGET_KIND_BY_LESSON` above is untouched, so every lesson
+ * without a curated sequence keeps its one fixed widget unchanged.
+ */
+export const DYNAMIC_WIDGET_KIND_BY_FAMILY: Record<string, DynamicWidgetKind> = {
+  "fraction-meaning.identify-part.v1": "numeric",
+  "fraction-meaning.visualize.v1": "fraction",
+};
+
+export function widgetKindForFamily(familyId: string): DynamicWidgetKind | null {
+  return DYNAMIC_WIDGET_KIND_BY_FAMILY[familyId] ?? null;
+}
+
 export const DYNAMIC_WIDGET_KIND_BY_LESSON: Record<string, DynamicWidgetKind> = {
   "HF-MAT-C-17-07": "triangle",
   "HF-MAT-C-05-06": "equation-steps",

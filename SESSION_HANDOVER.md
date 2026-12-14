@@ -8,24 +8,29 @@ latest entries, which are the two living documents updated every session.
 ## Right now — read this part first
 
 **A "MATHHUB — UNIFIED LEARNING EXPERIENCE, SEQUENTIAL EXERCISES AND CURRICULUM ROLLOUT" directive
-(2026-12-14) is in progress — batch 1 (the §2-table bug fixes) done and verified.** The practice-
-round/completion machinery had a real defect: one correct answer completed a whole guided-practice
-activity, early exits still earned credit, and generated practice was excluded from chapter
-completion entirely. Fixed all three (`PracticeSession.tsx`, `chapters.ts`'s new `isRequiredStep`
-+ corrected `fetchPractisedLessonIds`), bumped the practice-round target from 5 to 8, fixed a real
-mislabeling bug (`/practice-dynamic` called a genuinely real, persisted attempt a "preview"), and
-fixed a real pedagogical bug in `fraction-meaning.visualize.v1`'s explanation/hint text (it told
-students to count parts across *every* figure as the denominator — wrong for the manuscript's own
-10/8-as-two-pizzas example). Updated 9 e2e specs that had encoded the old, now-incorrect behavior.
-**Full isolated e2e suite: 115/115 passed.** Found, read-only-verified, and flagged (not acted on):
-production has never had migrations 0031/0032 applied, so `practice_rounds` doesn't exist there yet
-— 124 real users, 593 real approvals, but 0 real `exercise_instances` rows; this whole feature area
-is currently invisible in production, which the §12 curriculum-wide rollout will eventually need a
-user-authorized migration to change. Asked the user, rather than guessing, how to build §3's
-sequential multi-problem "Udforsk og løs opgaver" stage — **decision: extend the practice-round
-engine** (a curated, heterogeneous task sequence reusing `practice_rounds`/`PracticeSession`'s own
-progress/resume/completion machinery) rather than plain sequenced content blocks. That build is the
-next concrete step; not started yet. See the ledger's newest two entries for full detail.
+(2026-12-14) is in progress — batch 1 (the §2-table bug fixes) and batch 2 (Stage 3's engine, as a
+vertical slice) both done and verified.** Batch 1: the practice-round/completion machinery had a
+real defect (one correct answer completed a whole guided-practice activity; early exits still
+earned credit; generated practice was excluded from chapter completion) — fixed, bumped the
+practice-round target from 5 to 8, fixed a `/practice-dynamic` mislabeling bug, fixed a real
+pedagogical bug in `fraction-meaning.visualize.v1`'s explanation/hint text. **Full isolated e2e
+suite: 115/115.** Found, read-only-verified, flagged (not acted on): production has never had
+migrations 0031/0032 applied, so `practice_rounds` doesn't exist there yet (124 real users, 593
+real approvals, 0 real `exercise_instances` rows) — §12's eventual rollout will need a
+user-authorized migration for this. User decision (asked, not assumed): Stage 3 extends the
+practice-round engine, not a second engine. Batch 2 built that extension as a vertical slice on
+HF-MAT-C-02-01: a new, additive `curated-sequences.ts` config, a new small family
+(`fraction-meaning.identify-part.v1`, reuses the existing numeric widget), and the round
+engine/widget-resolution wiring needed for ONE round to serve a heterogeneous, per-step family —
+proven end-to-end in a real browser (widget itself switches mid-round, round finishes at its own
+sequence length). One real regression was caught and fixed before it reached production (widget
+selection wasn't approval-aware the same way instance generation already was — both now call one
+shared resolver). The new family's Claude-Code review is written and dry-run-confirmed, but **its
+real production approval has deliberately not been run** — it stays inert (unreviewed) in
+production until explicitly asked for, same discipline as chapter 17's publication. Next: the
+remaining 6 of §10's 8 example fraction objectives (one needs a genuinely new interactive
+fraction-model widget), growing `CURATED_SEQUENCES` from 4 slots to 8, before §11/§12. See the
+ledger's newest entries for full detail.
 
 **Prior context, still accurate — the safe curriculum rollout directive (2026-12-14), now
 complete:** §1 fixed a release-safety content-hash regression and resolved a Demonstrate-page e2e

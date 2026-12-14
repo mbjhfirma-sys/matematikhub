@@ -20,6 +20,7 @@ import { gradeAnswerField } from "../src/lib/curriculum-pipeline/answer-kinds";
 import { createRng } from "../src/lib/exercise-generation/rng";
 import { getLessonContext } from "../src/lib/exercise-generation/lesson-contexts";
 import { fractionMeaningVisualizeFamily, type FractionMeaningParams } from "../src/lib/exercise-generation/families/fraction-meaning";
+import { fractionMeaningIdentifyPartFamily, type IdentifyPartParams } from "../src/lib/exercise-generation/families/fraction-meaning-identify-part";
 import { fractionSimplifyReduceFamily } from "../src/lib/exercise-generation/families/fraction-simplify";
 import {
   fractionAdditionFamily,
@@ -252,6 +253,50 @@ void test("fraction-meaning.visualize.v1: real diversity includes a mixed-number
     if (params.shadedParts > params.denominator) foundMixed = true;
   }
   assert.ok(foundMixed, "expected at least one mixed-number instance across 100 seeds");
+});
+
+// fraction-meaning.identify-part.v1 (UNIFIED LEARNING EXPERIENCE directive
+// §10, Stage 3 curated sequence) — answer key is a DecimalField (a plain
+// integer echo of whichever part was asked for).
+checkReproducibilityAndDiversity(fractionMeaningIdentifyPartFamily as never, 10);
+
+void test("fraction-meaning.identify-part.v1: never generates an improper fraction (numerator < denominator) — this lesson's visualize family already owns that territory", () => {
+  const context = getLessonContext("HF-MAT-C-02-01");
+  for (let i = 0; i < 100; i++) {
+    const rng = createRng(`proper-only-check:${i}`);
+    const params = fractionMeaningIdentifyPartFamily.generateParams(rng, context);
+    assert.ok(params.numerator < params.denominator, `expected a proper fraction, got ${params.numerator}/${params.denominator}`);
+  }
+});
+
+void test("fraction-meaning.identify-part.v1: real diversity includes both askFor values", () => {
+  const context = getLessonContext("HF-MAT-C-02-01");
+  const seen = new Set<string>();
+  for (let i = 0; i < 100; i++) {
+    const rng = createRng(`ask-for-diversity:${i}`);
+    seen.add(fractionMeaningIdentifyPartFamily.generateParams(rng, context).askFor);
+  }
+  assert.deepEqual(seen, new Set(["numerator", "denominator"]));
+});
+
+void test("fraction-meaning.identify-part.v1: answer key grades the correct part as correct and the other part as incorrect", () => {
+  const numeratorParams: IdentifyPartParams = { numerator: 3, denominator: 8, askFor: "numerator" };
+  const numeratorKey = fractionMeaningIdentifyPartFamily.buildAnswerKey(numeratorParams);
+  assert.ok(gradeAnswerField(numeratorKey, "3").correct);
+  assert.ok(!gradeAnswerField(numeratorKey, "8").correct);
+
+  const denominatorParams: IdentifyPartParams = { numerator: 3, denominator: 8, askFor: "denominator" };
+  const denominatorKey = fractionMeaningIdentifyPartFamily.buildAnswerKey(denominatorParams);
+  assert.ok(gradeAnswerField(denominatorKey, "8").correct);
+  assert.ok(!gradeAnswerField(denominatorKey, "3").correct);
+});
+
+void test("fraction-meaning.identify-part.v1: prompt names the actual fraction and explanation names the correct part", () => {
+  const params: IdentifyPartParams = { numerator: 3, denominator: 8, askFor: "numerator" };
+  const prompt = fractionMeaningIdentifyPartFamily.buildPromptDa(params);
+  assert.ok(prompt.includes("3") && prompt.includes("8"), `expected the fraction's own numbers in: ${prompt}`);
+  const explanation = fractionMeaningIdentifyPartFamily.buildExplanationDa(params);
+  assert.ok(explanation.includes("3"), `expected the numerator's value in: ${explanation}`);
 });
 
 // The remaining six families all use ExactFractionAnswerKey — shared

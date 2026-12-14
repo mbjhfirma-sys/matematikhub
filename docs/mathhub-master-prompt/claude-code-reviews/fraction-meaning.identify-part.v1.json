@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "familyId": "fraction-meaning.identify-part.v1",
+  "generatorVersion": "fraction-meaning-identify-part-v1",
+  "contentHash": "14f3fbd48026a11e7955606dd69e8493a7720b9d44de88913050197ab9296247",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": [
+    "HF-MAT-C-02-01"
+  ],
+  "reviewedDifficultyLevels": [
+    "foundational",
+    "standard",
+    "challenge"
+  ],
+  "reviewer": {
+    "kind": "claude_code_session",
+    "model": "claude-sonnet-5"
+  },
+  "findings": [
+    {
+      "criterion": "manuskript-sammenhæng",
+      "severity": "ok",
+      "note": "UNIFIED LEARNING EXPERIENCE directive §10's Stage 3 curated sequence, objectives 'identify numerator' and 'identify denominator'. Always generates a proper fraction (numerator < denominator) — deliberately stays out of the manuscript's own improper-fraction/multiple-wholes territory, which fraction-meaning.visualize.v1 already owns and this same sequence also reuses. One family randomly asks for either tæller or nævner, giving real variety across the sequence's two slots that use it without two near-duplicate families."
+    },
+    {
+      "criterion": "dansk sprogkvalitet",
+      "severity": "ok",
+      "note": "Klart, kort dansk: 'I brøken N/M, hvad er tælleren/nævneren?'. Forklaringen navngiver korrekt placeringen (over/under brøkstregen) og betydningen (antal valgte dele / antal lige store dele i helheden), i overensstemmelse med lektionens egne definitioner."
+    },
+    {
+      "criterion": "notation",
+      "severity": "ok",
+      "note": "N/M-notation konsekvent med fraction-meaning.visualize.v1's egen brug i samme lektion. Svaret er et rent heltal (DecimalField, decimalPlaces: 0), ingen brøk-notation krævet af eleven her — korrekt, da opgaven tester begrebsforståelse (tæller vs. nævner), ikke selve brøkskrivningen."
+    },
+    {
+      "criterion": "hint-kvalitet",
+      "severity": "ok",
+      "note": "Hintet forklarer metoden (tælleren står over brøkstregen, nævneren under) uden at afsløre facit for den konkrete brøk — eleven skal stadig selv anvende reglen på N/M."
+    }
+  ],
+  "mathVerificationSnapshot": {
+    "passed": true,
+    "samplesChecked": 81,
+    "hasIndependentReferenceCheck": false,
+    "boundaryCasesChecked": 0,
+    "mathVerificationStatus": "exempt"
+  },
+  "verdict": "approve",
+  "summary": "Ny, lille familie til Stage 3's kuraterede opgaverække (curated-sequences.ts). Verificeret: altid ægte brøk (tæller < nævner), begge forespørgselstyper (tæller/nævner) forekommer i generering, facit svarer korrekt til den efterspurgte del, prompt/forklaring navngiver altid brøkens egne tal.",
+  "knownLimitations": [],
+  "reviewedAt": "2026-12-14T00:00:00.000Z"
+}

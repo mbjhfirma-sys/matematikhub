@@ -10,6 +10,7 @@ import { orderOfOperationsEvaluateFamily } from "./order-of-operations";
 import { numberRepresentationsConvertFamily } from "./number-representations";
 import { roundingPrecisionFamily } from "./rounding-precision";
 import { fractionMeaningVisualizeFamily } from "./fraction-meaning";
+import { fractionMeaningIdentifyPartFamily } from "./fraction-meaning-identify-part";
 import { fractionSimplifyReduceFamily } from "./fraction-simplify";
 import {
   fractionAdditionFamily,
@@ -206,6 +207,7 @@ const ALL_FAMILIES: ExerciseFamilyDefinition<any, any>[] = [
   numberRepresentationsConvertFamily,
   roundingPrecisionFamily,
   fractionMeaningVisualizeFamily,
+  fractionMeaningIdentifyPartFamily,
   fractionSimplifyReduceFamily,
   fractionAdditionFamily,
   fractionSubtractionFamily,
