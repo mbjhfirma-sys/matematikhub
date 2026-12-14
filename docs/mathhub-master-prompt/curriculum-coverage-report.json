@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-13T11:20:00.933Z",
+  "generatedAt": "2026-12-14T16:35:47.669Z",
   "notCoveredByThisReport": [
     "Danish text/notation quality (requires human or Claude-Code-review reading of the actual prompts/explanations)",
     "Whether the real interactive visual is genuinely pedagogically appropriate, not just present (requires an actual browser check)",
@@ -186,7 +186,7 @@
       ],
       "hasWorkedExample": true,
       "hasReasoningCheck": true,
-      "studentCompletionCount": 3
+      "studentCompletionCount": 4
     },
     {
       "catalogueCode": "HF-MAT-C-02-02",
@@ -209,7 +209,7 @@
       ],
       "hasWorkedExample": true,
       "hasReasoningCheck": true,
-      "studentCompletionCount": 0
+      "studentCompletionCount": 1
     },
     {
       "catalogueCode": "HF-MAT-C-02-03",
@@ -393,7 +393,7 @@
       ],
       "hasWorkedExample": true,
       "hasReasoningCheck": true,
-      "studentCompletionCount": 0
+      "studentCompletionCount": 2
     },
     {
       "catalogueCode": "HF-MAT-C-03-04",
@@ -416,7 +416,7 @@
       ],
       "hasWorkedExample": true,
       "hasReasoningCheck": true,
-      "studentCompletionCount": 0
+      "studentCompletionCount": 1
     },
     {
       "catalogueCode": "HF-MAT-C-03-05",
@@ -485,7 +485,7 @@
       ],
       "hasWorkedExample": true,
       "hasReasoningCheck": true,
-      "studentCompletionCount": 0
+      "studentCompletionCount": 1
     },
     {
       "catalogueCode": "HF-MAT-C-04-01",
@@ -3724,10 +3724,12 @@
       "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
-        "video"
+        "knowledge_check",
+        "video",
+        "worked_example"
       ],
-      "hasWorkedExample": false,
-      "hasReasoningCheck": false,
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
       "studentCompletionCount": 0
     },
     {
@@ -3744,10 +3746,12 @@
       "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
-        "video"
+        "knowledge_check",
+        "video",
+        "worked_example"
       ],
-      "hasWorkedExample": false,
-      "hasReasoningCheck": false,
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
       "studentCompletionCount": 0
     },
     {
@@ -3764,10 +3768,12 @@
       "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
-        "video"
+        "knowledge_check",
+        "video",
+        "worked_example"
       ],
-      "hasWorkedExample": false,
-      "hasReasoningCheck": false,
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
       "studentCompletionCount": 0
     },
     {
@@ -3784,10 +3790,12 @@
       "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
-        "video"
+        "knowledge_check",
+        "video",
+        "worked_example"
       ],
-      "hasWorkedExample": false,
-      "hasReasoningCheck": false,
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
       "studentCompletionCount": 0
     },
     {
@@ -3804,10 +3812,12 @@
       "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
-        "video"
+        "knowledge_check",
+        "video",
+        "worked_example"
       ],
-      "hasWorkedExample": false,
-      "hasReasoningCheck": false,
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
       "studentCompletionCount": 0
     },
     {
@@ -3824,10 +3834,12 @@
       "hasDynamicWidgetWired": true,
       "pipelineStage": "unprocessed",
       "blockTypesPresent": [
-        "video"
+        "knowledge_check",
+        "video",
+        "worked_example"
       ],
-      "hasWorkedExample": false,
-      "hasReasoningCheck": false,
+      "hasWorkedExample": true,
+      "hasReasoningCheck": true,
       "studentCompletionCount": 0
     },
     {

@@ -7932,3 +7932,68 @@ demonstrate instances on file): it returned a fresh, valid instance immediately,
 confirming the long test's occasional timeout is environmental, not a logic defect, and does not
 need, or get, a code change here. No source changes were needed for this second task beyond what
 §1's first task already fixed and committed.
+
+## MATHHUB — SAFE CURRICULUM ROLLOUT AND PRODUCT COMPLETION directive, §2/§3 (2026-12-14)
+
+**§2 — searched the full 287-lesson curriculum for a genuine, unaddressed real curriculum use of
+the configurable linear-relation engine; found none, and did not force one.** A lesson context
+"names a family that isn't built yet" for exactly 4 of 287 lessons (HF-MAT-C-05-03, 09-01, 09-02,
+13-13) — checked programmatically (every `compatibleFamilyIds` entry against the live registry, not
+a guess). All 4 are already deliberately authored, in their own context file's comments, as
+content-only/conceptual lessons: HF-MAT-C-05-03 asks WHY the balance principle preserves equality
+(a reasoning check, not a computation); 09-01/09-02 ask whether a rule/arrow-diagram IS a function
+and which variable is independent vs. dependent (classification/identification, not slope-intercept
+evaluation); 13-13 is a critical-thinking lesson about a model's own range of validity, whose
+computable sub-skill is already exercised by chapter 11's own exponential-function families. None is
+shaped like the linear-relation engine's y=slope·x+intercept evaluation, and forcing a numeric
+family onto any of them would violate the directive's own "do not force numeric exercises into
+lessons where reasoning/interpretation is the actual objective" and "do not create redundant
+families merely to demonstrate reuse." Conclusion, stated plainly rather than manufactured: the
+configurable linear-relation engine currently has no further real, unaddressed curriculum slot
+beyond the lessons the previous directive's hand-written families (growth-factor, function-values-
+evaluate) already serve — its demonstrated reusability stands on the previous entry's pilot and
+contract tests, not on a forced "real" deployment here.
+
+**§3 — a genuine, concrete "missing lesson activities" gap found and closed instead: chapter 17's
+remaining worked-example/reasoning-check content.** Regenerated the real coverage report
+(`coverage-report.ts`) rather than trusting the stale (2026-12-13) copy. It surfaced a clean,
+measurable discrepancy: chapter 17 (Trigonometri) showed 19/20 approved family but only 13/20
+functionally ready — 6 lessons (HF-MAT-C-17-01 through 17-06, the trigonometry-intro/unit-circle
+foundations built, approved and widget-wired in a prior session) had an approved family and a wired
+widget but no worked example and no reasoning check, the one gap category `seed-chapter17-lessons.ts`
+(17-08/09/11-20) and `seed-chapter17-10-manual.ts` (the one content-only reasoning lesson in
+between) didn't yet cover. Authored `tools/curriculum-pipeline/seed-chapter17-01-06-lessons.ts`,
+following the exact same `processFreshLesson`/`FreshLessonSeed` pattern as every prior chapter-17
+seed script, with every worked-example number copied directly from each lesson's own
+lesson-context record (itself manuscript-extracted), never invented — committed as `bbb0837`.
+
+Verified the complete pathway before touching production, per this directive's own instruction:
+ran the real (non-dry-run) script against the isolated test branch first (temporary approvals
+inserted for all 6 families, confirmed `unreviewed` beforehand and restored to `unreviewed`
+afterward; the 12 newly-inserted content-block rows inspected, then deleted, leaving the branch
+exactly as found). That run surfaced a real, useful finding: the engine's own pre-existing
+safety guard (`checkFreshLesson`'s "refuse if this lesson's blocks already have completion rows")
+correctly skipped HF-MAT-C-17-01 on the isolated branch — which turned out to be from completions
+the isolated branch's own past e2e runs had accumulated on that lesson, not from real students.
+A fresh dry-run against PRODUCTION showed the opposite, true picture: 0 completions on
+HF-MAT-C-17-01's video block there, so all 6 lessons were genuinely eligible. Flagged this
+discrepancy explicitly rather than silently acting on the stale assumption, and got the user's
+explicit go-ahead to include HF-MAT-C-17-01 once the real production numbers were in front of them.
+
+Executed against production (content-authoring insert into an existing table, not a schema
+migration — within the standing commit/publish authorization, the same established pattern as
+every prior `seed-chapterNN-lessons.ts` run) only after: the script was committed and pushed first;
+a fresh production dry-run confirmed exactly which lessons were eligible; the code path was
+re-confirmed to only ever INSERT two new rows per lesson, never touch existing
+rows/approvals/progress; and a recovery point was confirmed available (Neon's `history_retention_
+seconds` for this project is 21600 — a continuous 6-hour point-in-time-restore window, verified via
+the Neon API, not assumed). All 6 inserts succeeded; verified directly against the live database
+afterward (each of the 6 lessons now carries its original `video` block plus a published
+`worked_example` and a published `knowledge_check`, in the correct sort order).
+
+**Measured result (regenerated coverage report, committed alongside this entry):** chapter 17 moved
+from 13/20 to **19/20 functionally ready** (the remaining 1, HF-MAT-C-17-10, is the content-only
+reasoning lesson, by design, not a gap). Platform total moved from **249/287 to 255/287
+functionally ready for a real student** — approved-family and context counts unchanged (250/287,
+287/287), confirming this was purely a content-activity gap closed, not a capability or approval
+change.

@@ -7,8 +7,26 @@ latest entries, which are the two living documents updated every session.
 
 ## Right now — read this part first
 
-**A follow-up "MATHHUB — DATA-DRIVEN EXERCISE AUTHORING PILOT" directive (2026-12-14) is now
-complete through its measurable checkpoint, on top of the curriculum-composition directive below
+**A "MATHHUB — SAFE CURRICULUM ROLLOUT AND PRODUCT COMPLETION" directive (2026-12-14) is in
+progress, §1-§3 done so far.** §1: fixed a real release-safety regression in the previous
+directive's own `contentFingerprintExtra` hook (it was calling `hash.update` even for families
+without the hook, which would have silently invalidated all ~209 pre-existing families' approvals —
+verified via a git-worktree comparison against commit `2b0ba27`, zero unexpected changes, pinned
+regression test added); also investigated and resolved the previously-disclosed Demonstrate-page
+e2e failure (now passes reliably — fixed by already-committed work, not a new change). Committed as
+`5357112`/`1c539e6`. §2: searched the full curriculum for a genuine real use of the configurable
+linear-relation engine beyond its pilot; found none (the only 4 lessons naming an unbuilt family are
+all deliberately conceptual/content-only, not shaped like the engine) — documented honestly rather
+than forced. §3: found and closed a real, concrete gap instead — chapter 17's HF-MAT-C-17-01
+through 17-06 had an approved family and widget but no worked-example/reasoning-check content.
+Authored it from each lesson's own manuscript-derived context, verified end-to-end on the isolated
+branch first, then published to production with the user's explicit confirmation (`bbb0837`).
+**Platform total: 255/287 functionally ready (up from 249/287)** — see the ledger's newest entry.
+§4-§7 (extend chapter-composition to another chapter, broader rollout, final report) not yet
+started.
+
+**Prior context, still accurate — the data-driven exercise authoring pilot (2026-12-14):** complete
+through its measurable checkpoint, on top of the curriculum-composition directive below
 and an independent live runtime-crash fix (`41532ac`, a `drizzle-orm` error-wrapping bug in
 `fetchPractisedLessonIds` — see its own commit message).** See the ledger's newest tail entry for
 full detail. Summary: one new, reusable, typed configuration engine
