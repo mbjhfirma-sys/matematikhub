@@ -37,3 +37,20 @@ void test("curatedFamilyIdForIndex: clamps to the last slot when the index runs 
   const sequence = getCuratedSequence("HF-MAT-C-02-01")!;
   assert.equal(curatedFamilyIdForIndex("HF-MAT-C-02-01", sequence.length + 5), sequence[sequence.length - 1].familyId);
 });
+
+// directive §11 — contrasting-topic verification sequences, one per
+// topic area, each reusing only already-approved families.
+void test("getCuratedSequence: each §11 contrasting-topic lesson has a 3-4 slot technical-verification sequence", () => {
+  const expected: Record<string, number> = {
+    "HF-MAT-C-05-06": 3, // equations/algebra
+    "HF-MAT-C-17-07": 3, // geometry/trigonometry
+    "HF-MAT-C-19-18": 3, // statistics
+    "HF-MAT-C-11-06": 3, // exponential functions
+  };
+  for (const [catalogueCode, length] of Object.entries(expected)) {
+    const sequence = getCuratedSequence(catalogueCode);
+    assert.ok(sequence, `expected a curated sequence for ${catalogueCode}`);
+    assert.equal(sequence!.length, length, `expected ${catalogueCode} to have ${length} slots`);
+    assert.equal(curatedTargetCount(catalogueCode), length);
+  }
+});

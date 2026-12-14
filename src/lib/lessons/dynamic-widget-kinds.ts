@@ -51,6 +51,12 @@ export const DYNAMIC_WIDGET_KIND_BY_FAMILY: Record<string, DynamicWidgetKind> = 
   "fraction-meaning.complement.v1": "numeric",
   "fraction-meaning.whole-from-part.v1": "numeric",
   "fraction-meaning.applied-problem.v1": "numeric",
+  // directive §11 — contrasting-topic verification, same reuse-only
+  // discipline as the fraction entries above.
+  "linear-equation.two-step.v1": "equation-steps",
+  "triangle-task.sin.right-triangle.v1": "triangle",
+  "statistics-boxplot.construct.v1": "boxplot-construct",
+  "exponential-function.evaluate.v1": "numeric",
 };
 
 export function widgetKindForFamily(familyId: string): DynamicWidgetKind | null {

@@ -30,8 +30,24 @@ families' Claude-Code reviews are written and dry-run-confirmed, but **their rea
 approval has deliberately not been run** — they stay inert (unreviewed) in production until
 explicitly asked for, same discipline as chapter 17's publication. **Full milestone verification
 just run once, clean: `tsc`, lint, `npm test` 1284/1284, `npm run build`, and the full isolated
-e2e suite 116/116** — zero regression to any of the other 286 lessons. Next: §11 (verify the
-mechanism against contrasting topics) before §12 (curriculum-wide rollout). See the ledger's
+e2e suite 116/116** — zero regression to any of the other 286 lessons.
+
+**§11 (verify the mechanism against contrasting topics) is also now done**, per the user's own
+explicit scoping: one representative lesson each for exponential functions
+(`HF-MAT-C-11-06`), equations/algebra (`HF-MAT-C-05-06`), statistics (`HF-MAT-C-19-18`), and
+geometry/trigonometry (`HF-MAT-C-17-07`), each a 3-slot `CURATED_SEQUENCES` entry repeating its one
+real eligible approved family — pure config, zero engine/widget code changes. Found and fixed two
+real bugs in the new e2e specs themselves (not production code): waiting on "Næste opgave" as a
+per-question completion signal breaks on a sequence's LAST question (it goes straight to the
+round-complete screen instead); a page reload does not restore the practice stage on its own
+(`LessonStepPath`'s active step is unpersisted client state) — both documented in the ledger's §11
+entry for §12 to not repeat. Also confirmed (and left alone, out of scope) a pre-existing
+eligibility inconsistency: several lesson contexts list a second family in `compatibleFamilyIds`
+that the family's own `supportedLessonCodes` doesn't actually cover. **`tsc`/lint/`npm test`
+1287/1287/`build` clean; the 4 new specs run together, 4/4 passed; the full e2e suite was
+deliberately not re-run** (pure-additive config only, ran clean at the §10 milestone moments
+earlier) — per the user's own "avoid repeating the entire suite for individual content changes."
+Next: §12 (curriculum-wide rollout across all 287 lessons, in coherent batches). See the ledger's
 newest entries for full detail.
 
 **Prior context, still accurate — the safe curriculum rollout directive (2026-12-14), now

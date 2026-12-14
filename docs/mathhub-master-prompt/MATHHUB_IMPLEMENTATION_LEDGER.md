@@ -8273,3 +8273,89 @@ other 286 lessons' existing behavior, not just the 8 fraction specs.
 **§10 is now complete.** Next: §11 (verify the mechanism generalizes to contrasting topics —
 exponential functions, equations/algebra, statistics, geometry/trigonometry) before §12
 (curriculum-wide rollout across all 287 lessons), per the directive's own explicit ordering.
+
+## §11 — curated-sequence mechanism verified across four contrasting topics
+
+The user's own scoping for §11 (given verbatim, mid-session): four representative lessons —
+exponential functions, equations/algebra, statistics, geometry/trigonometry — each a 2-4 slot
+curated sequence reusing existing approved families and the existing engine only, explicitly
+**not** a completed student lesson (that bar stays 6-8 varied guided problems + 2 independent
+practice problems), verifying progression/grading/resume/visual rendering/completion, before
+moving to §12's curriculum-wide rollout. No new families, no new engine, no production
+migrations/approvals without explicit authorization, and no repeated full-suite runs for
+individual content changes.
+
+**Lesson/family choice per topic**, each added to `CURATED_SEQUENCES` as its one eligible
+approved family repeated 3× (3 slots — within the directive's own 2-4 verification range):
+
+- `HF-MAT-C-05-06` (equations/algebra) → `linear-equation.two-step.v1`
+- `HF-MAT-C-17-07` (geometry/trigonometry) → `triangle-task.sin.right-triangle.v1`
+- `HF-MAT-C-19-18` (statistics) → `statistics-boxplot.construct.v1`
+- `HF-MAT-C-11-06` (exponential functions) → `exponential-function.evaluate.v1`
+
+Each topic's lesson was deliberately chosen to have only ONE real eligible family, not because
+richer lessons don't exist, but because investigating multi-family statistics candidates first
+surfaced a genuine, pre-existing cross-file inconsistency: a lesson context's `compatibleFamilyIds`
+listing a family does **not** by itself make that family eligible for the lesson —
+`isFamilyEligibleForLesson` also requires the family's own `supportedLessonCodes` to include that
+exact code, and several statistics pairs fail this silently (`statistics-quartiles.quartile-set.v1`
+lists `19-18` as compatible but its own `supportedLessonCodes` is only 19-12/13/15;
+`grouped-stats.sumkurve-interpolate.v1` vs `20-10`; `statistics-basics.frequency-table.v1` vs
+`19-06`; `grouped-stats.histogram-read.v1` vs `20-09`). Confirmed directly against the real
+`isFamilyEligibleForLesson` function (not just by reading the lesson-context files) before
+committing to a lesson/family plan — building the original richer 2-family plan would have
+silently collapsed to the single first-match family at runtime for every slot configured with the
+ineligible one. Left uncorrected as a pre-existing, out-of-scope inconsistency, documented inline
+in `curated-sequences.ts`'s own comment for whoever does §12's batches touching these lessons.
+
+**Two genuine findings, both in e2e test code, not production code** — the kind of mistake §12's
+much larger batch of curated-sequence specs would otherwise repeat four more times:
+
+1. **"Wait for 'Næste opgave' after every answer" breaks on the last slot of any sequence.** All
+   four first-draft specs reused the fraction pilot's "Næste opgave" visibility as the per-question
+   completion signal — but that button only appears between questions; the LAST correct answer in
+   a sequence goes straight to the round-completion screen ("Du nåede målet...") and never shows
+   it. All four specs hung on their final question until this was diagnosed by querying the
+   isolated branch directly for the actual round/instance rows left behind (`practiceRounds`,
+   `exerciseInstances` — confirming per-topic the round legitimately reached `completedCount: 3` on
+   3 distinct, correctly-graded instances, not a false completion). Fixed by waiting on each
+   family's own real grading signal inside the per-question helper instead — literal "Rigtigt!" for
+   the numeric-style widgets (exponential, boxplot-construct — confirmed against
+   `statistical-chart-board.spec.ts`'s own established pattern), the family's own stable
+   `explanationDa` opening phrase for triangle (`/Derfor bruger vi sinus/`, confirmed against
+   `generated-triangle.spec.ts`) — and moving the "Næste opgave" click to the caller, between
+   questions only, exactly mirroring `fraction-curated-sequence.spec.ts`'s own already-correct
+   structure, which this session should have followed from the start instead of generalizing a new
+   pattern.
+2. **A page reload does not, by itself, return to the practice stage.** `LessonStepPath.tsx:69`
+   tracks which lesson block is active as plain client-side `useState(0)` with no persistence
+   (no URL param, no storage) — a reload remounts the whole step path at block 0, same as a brand
+   new visit, regardless of any open round server-side. The equation spec's mid-round resume check
+   initially reloaded and asserted the practice stage was still showing, which doesn't hold for
+   this URL shape (unlike the existing, established triangle/equation specs, which resume-check
+   against a dedicated `/practice-dynamic` route that resumes itself on load). Fixed by re-clicking
+   the same step button after reload, before asserting the resumed prompt/transcript — what's
+   actually under test either way is the SERVER-side round/instance resume
+   (`instance-store.ts`), which did survive correctly; the client's remembered scroll position
+   through the lesson never claimed to.
+
+**Verification performed:** `npx tsc --noEmit` clean; `npm run lint` clean (only pre-existing,
+unrelated warnings/errors in gitignored `.tmp/` scratch files from earlier sessions — nothing
+under `src/`, `tests/`, or `e2e/`); `npm test` **1287/1287**; `npm run build` succeeded; all four
+new specs (`equation-curated-sequence.spec.ts`, `triangle-curated-sequence.spec.ts`,
+`statistics-curated-sequence.spec.ts`, `exponential-curated-sequence.spec.ts`) run together in one
+targeted isolated invocation — **4/4 passed** — each covering progression (`Spørgsmål N af 3`),
+grading (family-specific correct-feedback), resume (equation spec's mid-round reload + re-entry),
+visual rendering (triangle's JSXGraph board, statistics' SVG board, both asserted visible), and
+completion (`Du nåede målet: 3 opgaver gennemført.`). The full 116+ spec isolated e2e suite was
+**not** re-run: every change here is either a new, independent e2e spec or a pure-additive
+`CURATED_SEQUENCES`/`DYNAMIC_WIDGET_KIND_BY_FAMILY` config entry — no shared widget/component code
+changed, and the full suite ran clean at the §10 milestone immediately prior to this — consistent
+with the directive's own explicit "avoid repeatedly running the entire test suite for individual
+content changes."
+
+**§11 is now complete across all four required topics.** The curated-sequence engine, approved
+families, and visual components needed zero code changes to serve any of them — only configuration
+— confirming the mechanism genuinely generalizes rather than being fraction-specific. Next: §12,
+the curriculum-wide rollout across all 287 lessons, in coherent batches, per the directive's own
+explicit ordering.

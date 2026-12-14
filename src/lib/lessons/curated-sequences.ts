@@ -36,6 +36,54 @@ export const CURATED_SEQUENCES: Readonly<Record<string, CuratedSequence>> = {
     // opposite direction (part from whole), wrapped in a concrete scenario.
     { familyId: "fraction-meaning.applied-problem.v1" },
   ],
+  // UNIFIED LEARNING EXPERIENCE directive §11 — "verify the mechanism
+  // generalizes to contrasting topics" before §12's curriculum-wide
+  // rollout. Each of the 4 lessons below already has its family already
+  // APPROVED in production — zero new families, zero changes to the
+  // curated-sequence engine itself, only new config entries +
+  // DYNAMIC_WIDGET_KIND_BY_FAMILY lookups. Each sequence repeats its
+  // lesson's one genuinely-eligible family across 3 slots (§9: reusing
+  // one family across slots is deliberate, not padding) — the directive's
+  // own explicit "2-4 slots is acceptable for technical verification, but
+  // is NOT a completed student lesson": these are verification slices,
+  // not claimed as finished §10-style pilots.
+  //
+  // Investigated a genuinely heterogeneous (2-family) pick for each
+  // lesson first: several lesson contexts in this curriculum (19-18,
+  // 20-10, 19-06, 20-09, 20-16) list a SECOND family in their own
+  // `compatibleFamilyIds` that the family's own `supportedLessonCodes`
+  // does not actually include — a pre-existing inconsistency (confirmed
+  // via `isFamilyEligibleForLesson`), not something this batch
+  // introduced, and out of this directive's scope to correct. Picked the
+  // one family that IS genuinely eligible in each case instead of
+  // building on the broken assumption.
+  "HF-MAT-C-05-06": [
+    // Equations/algebra — this lesson's only compatible family, reused
+    // across slots per §9 (rng varies the equation's own coefficients).
+    { familyId: "linear-equation.two-step.v1" },
+    { familyId: "linear-equation.two-step.v1" },
+    { familyId: "linear-equation.two-step.v1" },
+  ],
+  "HF-MAT-C-17-07": [
+    // Geometry/trigonometry — same single-family-reused pattern.
+    { familyId: "triangle-task.sin.right-triangle.v1" },
+    { familyId: "triangle-task.sin.right-triangle.v1" },
+    { familyId: "triangle-task.sin.right-triangle.v1" },
+  ],
+  "HF-MAT-C-19-18": [
+    // Statistics — the interactive construction widget (keyboard-nudge
+    // the 5 boxplot landmarks), already this lesson's own approved
+    // family; repeated per §9.
+    { familyId: "statistics-boxplot.construct.v1" },
+    { familyId: "statistics-boxplot.construct.v1" },
+    { familyId: "statistics-boxplot.construct.v1" },
+  ],
+  "HF-MAT-C-11-06": [
+    // Exponential functions — same single-family-reused pattern.
+    { familyId: "exponential-function.evaluate.v1" },
+    { familyId: "exponential-function.evaluate.v1" },
+    { familyId: "exponential-function.evaluate.v1" },
+  ],
 };
 
 export function getCuratedSequence(catalogueCode: string): CuratedSequence | null {
