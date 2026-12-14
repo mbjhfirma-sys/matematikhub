@@ -10,18 +10,20 @@ import { signUpTestUser } from "./helpers";
  * UNIFIED LEARNING EXPERIENCE directive §10 — proves the curated-sequence
  * mechanism end to end in a real browser: HF-MAT-C-02-01's guided-practice
  * round now serves fraction-meaning.identify-part.v1 for its first two
- * questions and fraction-meaning.visualize.v1 for its next two
- * (curated-sequences.ts), switching WIDGETS per question (one "Dit svar"
- * field vs. separate "tæller"/"nævner" fields) rather than just varying
- * the same family's numbers. The round's own target is the sequence's
- * length (4), not the lesson-wide default of 8, so finishing question 4
- * must finish the round.
+ * questions, fraction-meaning.visualize.v1 for the next two, then
+ * fraction-meaning.build-model.v1 for the fifth (curated-sequences.ts),
+ * switching WIDGETS per question (one "Dit svar" field, then separate
+ * "tæller"/"nævner" fields, then a row of clickable parts) rather than
+ * just varying the same family's numbers. The round's own target is the
+ * sequence's length (5), not the lesson-wide default of 8, so finishing
+ * question 5 must finish the round.
  *
  * Same temporary-approval discipline as the other generated-*.spec.ts files.
  */
 const FAMILIES = [
   { familyId: "fraction-meaning.identify-part.v1", generatorVersion: "fraction-meaning-identify-part-v1" },
   { familyId: "fraction-meaning.visualize.v1", generatorVersion: "fraction-meaning-v1" },
+  { familyId: "fraction-meaning.build-model.v1", generatorVersion: "fraction-meaning-build-model-v1" },
 ];
 
 const approvalRowIds: string[] = [];
@@ -97,7 +99,28 @@ async function answerVisualize(page: Page) {
   await expect(page.getByText("Rigtigt!")).toBeVisible();
 }
 
-test("HF-MAT-C-02-01's guided-practice round serves a curated, heterogeneous sequence: identify-part twice, then visualize twice, finishing at 4", async ({ page }) => {
+/** Slot 4 — fraction-meaning.build-model.v1's clickable-parts widget; the
+ * student constructs the model by clicking exactly `numerator` of the
+ * `denominator` part buttons, read from the prompt's own fraction. */
+async function answerBuildModel(page: Page) {
+  const group = page.getByRole("group", { name: /Model med \d+ lige store dele/ });
+  await expect(group).toBeVisible({ timeout: 10000 });
+  const prompt = (await page.locator("main p.font-medium").first().textContent()) ?? "";
+  const m = prompt.match(/brøken (\d+)\/(\d+)/);
+  if (!m) throw new Error(`expected a build-model prompt naming the target fraction, got: ${prompt}`);
+  const numerator = Number(m[1]);
+  for (let i = 0; i < numerator; i++) {
+    await group.getByRole("button", { name: `Del ${i + 1}`, exact: true }).click();
+  }
+  // Anchored to the progress line's own exact shape ("N af M dele
+  // markeret") — a loose substring match on "N af" would also hit the
+  // prompt's own wording ("...så N af dem er markeret").
+  await expect(page.getByText(new RegExp(`^${numerator} af \\d+ dele markeret$`))).toBeVisible();
+  await page.getByRole("button", { name: "Tjek svar", exact: true }).click();
+  await expect(page.getByText("Rigtigt!")).toBeVisible();
+}
+
+test("HF-MAT-C-02-01's guided-practice round serves a curated, heterogeneous sequence: identify-part twice, visualize twice, build-model once, finishing at 5", async ({ page }) => {
   await signUpTestUser(page, "fraction-curated-seq-e2e");
   await page.goto(await exploreUrl("HF-MAT-C-02-01"));
 
@@ -107,26 +130,32 @@ test("HF-MAT-C-02-01's guided-practice round serves a curated, heterogeneous seq
   await lastStep.click();
   await expect(page.getByText("Øv dig — ny opgave hver gang")).toBeVisible();
 
-  await expect(page.getByText("Spørgsmål 1 af 4")).toBeVisible();
+  await expect(page.getByText("Spørgsmål 1 af 5")).toBeVisible();
   await answerIdentifyPart(page);
   await page.getByRole("button", { name: "Næste opgave", exact: true }).click();
 
-  await expect(page.getByText("Spørgsmål 2 af 4")).toBeVisible();
+  await expect(page.getByText("Spørgsmål 2 af 5")).toBeVisible();
   await answerIdentifyPart(page);
   await page.getByRole("button", { name: "Næste opgave", exact: true }).click();
 
   // The real proof: the widget itself switches from the single "Dit svar"
   // field to the separate tæller/nævner fields, not just new numbers in
   // the same field.
-  await expect(page.getByText("Spørgsmål 3 af 4")).toBeVisible();
+  await expect(page.getByText("Spørgsmål 3 af 5")).toBeVisible();
   await expect(page.getByPlaceholder("Dit svar")).toHaveCount(0);
   await answerVisualize(page);
   await page.getByRole("button", { name: "Næste opgave", exact: true }).click();
 
-  await expect(page.getByText("Spørgsmål 4 af 4")).toBeVisible();
+  await expect(page.getByText("Spørgsmål 4 af 5")).toBeVisible();
   await answerVisualize(page);
+  await page.getByRole("button", { name: "Næste opgave", exact: true }).click();
 
-  // Reaching the sequence's own length (4) finishes the round on its own —
+  // A third, genuinely different widget — clickable parts, not a typed field.
+  await expect(page.getByText("Spørgsmål 5 af 5")).toBeVisible();
+  await expect(page.getByPlaceholder("tæller")).toHaveCount(0);
+  await answerBuildModel(page);
+
+  // Reaching the sequence's own length (5) finishes the round on its own —
   // the lesson-wide default of 8 must not apply to a curated lesson.
-  await expect(page.getByText("Du nåede målet: 4 opgaver gennemført.")).toBeVisible();
+  await expect(page.getByText("Du nåede målet: 5 opgaver gennemført.")).toBeVisible();
 });

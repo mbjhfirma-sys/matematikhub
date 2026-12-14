@@ -25,6 +25,9 @@ export const CURATED_SEQUENCES: Readonly<Record<string, CuratedSequence>> = {
     // (objectives 3-4) — the existing family, reused directly per §9.
     { familyId: "fraction-meaning.visualize.v1" },
     { familyId: "fraction-meaning.visualize.v1" },
+    // "construct/shade a fraction model" (objective 5) — the one
+    // objective needing a genuinely new interactive widget (§10).
+    { familyId: "fraction-meaning.build-model.v1" },
   ],
 };
 

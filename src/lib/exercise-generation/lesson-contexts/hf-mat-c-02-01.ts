@@ -56,8 +56,9 @@ const context_hf_mat_c_02_01: ExerciseLessonContext = {
   compatibleFamilyIds: [
       "fraction-meaning.visualize.v1",
       // UNIFIED LEARNING EXPERIENCE directive §10 — Stage 3's curated
-      // sequence (curated-sequences.ts) draws on this family too.
+      // sequence (curated-sequences.ts) draws on these too.
       "fraction-meaning.identify-part.v1",
+      "fraction-meaning.build-model.v1",
     ],
 };
 

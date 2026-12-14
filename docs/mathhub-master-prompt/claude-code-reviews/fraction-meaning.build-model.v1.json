@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "familyId": "fraction-meaning.build-model.v1",
+  "generatorVersion": "fraction-meaning-build-model-v1",
+  "contentHash": "2b2520147f7436e7e894282ee8724d5264a3e89dd61969d08d7d742cebb653a1",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": [
+    "HF-MAT-C-02-01"
+  ],
+  "reviewedDifficultyLevels": [
+    "foundational",
+    "standard",
+    "challenge"
+  ],
+  "reviewer": {
+    "kind": "claude_code_session",
+    "model": "claude-sonnet-5"
+  },
+  "findings": [
+    {
+      "criterion": "manuskript-sammenhæng",
+      "severity": "ok",
+      "note": "UNIFIED LEARNING EXPERIENCE directive §10's Stage 3 curated sequence, objective 'construct/shade a fraction model'. Always a proper fraction (numerator < denominator), consistent with this lesson's basic 'del af en helhed' framing before improper fractions (owned by fraction-meaning.visualize.v1, reused elsewhere in this sequence). Pairs with a genuinely interactive widget (GeneratedFractionModelExercise — a clickable row of denominator equal parts the student shades themselves), not a text-answer field, directly satisfying the directive's own 'provide an actual usable model' instruction for this objective."
+    },
+    {
+      "criterion": "dansk sprogkvalitet",
+      "severity": "ok",
+      "note": "Klart dansk: 'Byg en model af brøken N/M: klik for at markere M lige store dele, så N af dem er markeret.' Forklaringen gør eksplicit, at det er ANTALLET af markerede dele der tæller, ikke hvilke specifikke dele — korrekt og pædagogisk vigtigt, da brøker ikke afhænger af positur."
+    },
+    {
+      "criterion": "notation",
+      "severity": "ok",
+      "note": "N/M-notation konsekvent med de to andre familier i samme kuraterede række. Svaret er et rent heltal (antal markerede dele), gradueret som en DecimalField mod params.numerator — samme grader-infrastruktur som identify-part, ingen ny grading-mekanisme indført for den nye input-modalitet."
+    },
+    {
+      "criterion": "hint-kvalitet",
+      "severity": "ok",
+      "note": "Hintet forklarer interaktionen (klik for at (af)markere) og metoden (tæl de markerede, sammenlign med tælleren) uden at afsløre facit for den konkrete brøk."
+    }
+  ],
+  "mathVerificationSnapshot": {
+    "passed": true,
+    "samplesChecked": 81,
+    "hasIndependentReferenceCheck": false,
+    "boundaryCasesChecked": 0,
+    "mathVerificationStatus": "exempt"
+  },
+  "verdict": "approve",
+  "summary": "Ny, lille familie + ny widget til Stage 3's kuraterede opgaverække (curated-sequences.ts). Verificeret: altid ægte brøk (tæller < nævner), facit svarer korrekt til det efterspurgte antal markerede dele, prompt/forklaring navngiver altid brøkens egne tal og gør grading-kriteriet (antal, ikke placering) eksplicit.",
+  "knownLimitations": [],
+  "reviewedAt": "2026-12-14T00:00:00.000Z"
+}

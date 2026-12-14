@@ -8189,13 +8189,36 @@ this batch's shared-infrastructure change already got its own full regression se
 targeted unit tests), rather than re-running the entire ~20-minute suite after every incremental
 slice inside the same batch.
 
-**Not yet done, by design (next batch):** only 2 of §10's 8 example fraction objectives are built
-(identify numerator/denominator via the new family; interpret a fraction bar/write the fraction
-via the reused existing family). Remaining: construct/shade a fraction model (the one objective
-genuinely needing a new interactive widget, per §10's "provide an actual usable model, not just
-large text-answer fields"), determine the complementary fraction, determine whole quantities from
-fractional parts, and the applied-problem framing — each a new small family following the exact
-TDD/registration/review-report pattern established above, to be added as `CURATED_SEQUENCES`
-grows from 4 slots toward 8. §11 (contrasting-topic verification) and §12 (curriculum-wide
-rollout) remain explicitly deferred until the fractions pilot's full 8-objective sequence is built
-and verified, per the directive's own ordering.
+**Batch 2 continued, same session — objective 5, "construct/shade a fraction model":** the one
+objective genuinely needing a new interactive widget (§10: "provide an actual usable model, not
+just large text-answer fields"), not another text-field family. New
+`fraction-meaning.build-model.v1` family (proper fractions only, `DecimalField` answer key — the
+target numerator) paired with a new widget, `GeneratedFractionModelExercise.tsx`: a row of
+`denominator` equal, clickable `<button aria-pressed>` parts the student shades/unshades
+themselves, submitted through the *same* `submitGeneratedSingleAnswer` text pipeline as every
+other single-value family (`String(shaded.size)`) — graded by count, not by which specific parts
+are shaded, since that's what actually makes a model correct. Modeled on
+`GeneratedPointPlacementExercise.tsx`'s shape (another click-based widget with no typed field),
+not the larger `GeneratedNumericExercise.tsx`, since this objective doesn't need its prerequisite-
+detour machinery. New `DynamicWidgetKind` ("fraction-model-build") added to
+`DYNAMIC_WIDGET_KIND_BY_FAMILY` only — zero change to the by-lesson map. `CURATED_SEQUENCES`
+grows from 4 to 5 slots; round target is still computed automatically from the sequence's own
+length (now honestly 5, not a hardcoded number). 7 new unit tests (1259/1259 total). Claude-Code
+review written and dry-run-confirmed (same discipline as `identify-part` — real approval not
+run). `fraction-curated-sequence.spec.ts` extended to drive all 5 slots in a real browser,
+proving the mechanism now generalizes to a *third* genuinely different widget modality (typed
+field → two-field → clickable buttons), not just two. One test-selector bug of my own was caught
+and fixed in the same run (a loose text match on "N af" also matched the prompt's own wording,
+"...så N af dem er markeret" — not a production bug; fixed by anchoring the regex to the progress
+line's exact shape). Full 26-spec regression set (every spec from the previous check, plus this
+one) green afterward.
+
+**Not yet done, by design (next batch):** 5 of §10's 8 example fraction objectives are built
+(identify numerator/denominator; interpret a fraction bar/write the fraction from a figure;
+construct/shade a model). Remaining three: determine the complementary fraction, determine whole
+quantities from fractional parts, and the applied-problem framing — each a new small family
+following the exact TDD/registration/review-report pattern established above (all reuse the
+existing `GeneratedNumericExercise` widget; no further new widget code expected), to be added as
+`CURATED_SEQUENCES` grows from 5 slots toward 8. §11 (contrasting-topic verification) and §12
+(curriculum-wide rollout) remain explicitly deferred until the fractions pilot's full 8-objective
+sequence is built and verified, per the directive's own ordering.

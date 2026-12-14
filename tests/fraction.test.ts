@@ -21,6 +21,7 @@ import { createRng } from "../src/lib/exercise-generation/rng";
 import { getLessonContext } from "../src/lib/exercise-generation/lesson-contexts";
 import { fractionMeaningVisualizeFamily, type FractionMeaningParams } from "../src/lib/exercise-generation/families/fraction-meaning";
 import { fractionMeaningIdentifyPartFamily, type IdentifyPartParams } from "../src/lib/exercise-generation/families/fraction-meaning-identify-part";
+import { fractionMeaningBuildModelFamily, type BuildModelParams } from "../src/lib/exercise-generation/families/fraction-meaning-build-model";
 import { fractionSimplifyReduceFamily } from "../src/lib/exercise-generation/families/fraction-simplify";
 import {
   fractionAdditionFamily,
@@ -297,6 +298,37 @@ void test("fraction-meaning.identify-part.v1: prompt names the actual fraction a
   assert.ok(prompt.includes("3") && prompt.includes("8"), `expected the fraction's own numbers in: ${prompt}`);
   const explanation = fractionMeaningIdentifyPartFamily.buildExplanationDa(params);
   assert.ok(explanation.includes("3"), `expected the numerator's value in: ${explanation}`);
+});
+
+// fraction-meaning.build-model.v1 (UNIFIED LEARNING EXPERIENCE directive
+// §10, Stage 3 — "construct/shade a fraction model") — answer key is a
+// DecimalField (the target numerator; the widget submits how many of the
+// denominator's equal parts the student shaded).
+checkReproducibilityAndDiversity(fractionMeaningBuildModelFamily as never, 10);
+
+void test("fraction-meaning.build-model.v1: never generates an improper fraction (numerator < denominator) — a single-figure model only", () => {
+  const context = getLessonContext("HF-MAT-C-02-01");
+  for (let i = 0; i < 100; i++) {
+    const rng = createRng(`build-model-proper-only:${i}`);
+    const params = fractionMeaningBuildModelFamily.generateParams(rng, context);
+    assert.ok(params.numerator < params.denominator, `expected a proper fraction, got ${params.numerator}/${params.denominator}`);
+  }
+});
+
+void test("fraction-meaning.build-model.v1: answer key grades the target numerator as correct and any other count as incorrect", () => {
+  const params: BuildModelParams = { numerator: 3, denominator: 8 };
+  const key = fractionMeaningBuildModelFamily.buildAnswerKey(params);
+  assert.ok(gradeAnswerField(key, "3").correct);
+  assert.ok(!gradeAnswerField(key, "2").correct);
+  assert.ok(!gradeAnswerField(key, "8").correct);
+});
+
+void test("fraction-meaning.build-model.v1: prompt and explanation both name the actual target fraction", () => {
+  const params: BuildModelParams = { numerator: 3, denominator: 8 };
+  const prompt = fractionMeaningBuildModelFamily.buildPromptDa(params);
+  assert.ok(prompt.includes("3") && prompt.includes("8"), `expected the fraction's own numbers in: ${prompt}`);
+  const explanation = fractionMeaningBuildModelFamily.buildExplanationDa(params);
+  assert.ok(explanation.includes("3") && explanation.includes("8"), `expected the fraction's own numbers in: ${explanation}`);
 });
 
 // The remaining six families all use ExactFractionAnswerKey — shared

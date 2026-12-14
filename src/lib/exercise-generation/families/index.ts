@@ -11,6 +11,7 @@ import { numberRepresentationsConvertFamily } from "./number-representations";
 import { roundingPrecisionFamily } from "./rounding-precision";
 import { fractionMeaningVisualizeFamily } from "./fraction-meaning";
 import { fractionMeaningIdentifyPartFamily } from "./fraction-meaning-identify-part";
+import { fractionMeaningBuildModelFamily } from "./fraction-meaning-build-model";
 import { fractionSimplifyReduceFamily } from "./fraction-simplify";
 import {
   fractionAdditionFamily,
@@ -208,6 +209,7 @@ const ALL_FAMILIES: ExerciseFamilyDefinition<any, any>[] = [
   roundingPrecisionFamily,
   fractionMeaningVisualizeFamily,
   fractionMeaningIdentifyPartFamily,
+  fractionMeaningBuildModelFamily,
   fractionSimplifyReduceFamily,
   fractionAdditionFamily,
   fractionSubtractionFamily,

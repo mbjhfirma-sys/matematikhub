@@ -31,7 +31,8 @@ export type DynamicWidgetKind =
   | "coordinate-pair"
   | "cas-workflow"
   | "boxplot-construct"
-  | "sumkurve-construct";
+  | "sumkurve-construct"
+  | "fraction-model-build";
 
 /**
  * UNIFIED LEARNING EXPERIENCE directive §10 — the "ask which family is
@@ -46,6 +47,7 @@ export type DynamicWidgetKind =
 export const DYNAMIC_WIDGET_KIND_BY_FAMILY: Record<string, DynamicWidgetKind> = {
   "fraction-meaning.identify-part.v1": "numeric",
   "fraction-meaning.visualize.v1": "fraction",
+  "fraction-meaning.build-model.v1": "fraction-model-build",
 };
 
 export function widgetKindForFamily(familyId: string): DynamicWidgetKind | null {

@@ -12,6 +12,7 @@ import { GeneratedCoordinatePairExercise } from "@/components/lessons/GeneratedC
 import { GeneratedCasWorkflowExercise } from "@/components/lessons/GeneratedCasWorkflowExercise";
 import { GeneratedBoxplotConstructionExercise } from "@/components/lessons/GeneratedBoxplotConstructionExercise";
 import { GeneratedSumkurveConstructionExercise } from "@/components/lessons/GeneratedSumkurveConstructionExercise";
+import { GeneratedFractionModelExercise } from "@/components/lessons/GeneratedFractionModelExercise";
 import { DYNAMIC_WIDGET_KIND_BY_LESSON, DYNAMIC_WIDGET_KIND_BY_FAMILY, MODE_AWARE_WIDGET_KINDS, type DynamicWidgetKind } from "@/lib/lessons/dynamic-widget-kinds";
 
 type GeneratedWidgetComponent = React.ComponentType<{
@@ -43,6 +44,7 @@ const WIDGET_COMPONENT_BY_KIND: Record<DynamicWidgetKind, GeneratedWidgetCompone
   "cas-workflow": GeneratedCasWorkflowExercise,
   "boxplot-construct": GeneratedBoxplotConstructionExercise,
   "sumkurve-construct": GeneratedSumkurveConstructionExercise,
+  "fraction-model-build": GeneratedFractionModelExercise,
 };
 
 /**
