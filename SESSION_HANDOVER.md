@@ -47,8 +47,24 @@ that the family's own `supportedLessonCodes` doesn't actually cover. **`tsc`/lin
 1287/1287/`build` clean; the 4 new specs run together, 4/4 passed; the full e2e suite was
 deliberately not re-run** (pure-additive config only, ran clean at the §10 milestone moments
 earlier) — per the user's own "avoid repeating the entire suite for individual content changes."
-Next: §12 (curriculum-wide rollout across all 287 lessons, in coherent batches). See the ledger's
-newest entries for full detail.
+
+**§12 is explicitly NOT done and NOT abandoned — stopped at the user's own instruction for a
+comprehensive handover + strategic review, before any batch work was attempted.** A read-only
+survey of PRODUCTION's real approval state (not assumed) found there is no remaining stock of
+"free" lessons for config-only curation: of 287 lessons, **0 have 2+ eligible+approved families,
+253 have exactly 1 (so a curated-sequence entry would be a no-op vs. the existing fallback), 34
+have 0.** Of those 34: 4 reference a family that was never built at all (real new-capability gap —
+`linear-equation.balance-principle.v1`, `function-machine.explore.v1` ×2, `interest-timeline.compound-growth.v1`);
+30 reference a family that's approved but ruled ineligible for that lesson — a spot-check of 5 of
+those 30 (reading each lesson's own `laeringsmaal`, not assuming the topical label was enough)
+found 4 real pedagogical mismatches, so this is individual-review work, not a batch script. Also
+still true and unresolved: 5 of the fraction pilot's own 6 new families remain unreviewed in real
+production (dry-run-confirmed only), and migrations 0031/0032 are still unapplied there — so
+**none of §10/§11's work is actually live for real students yet**, independent of whatever §12
+becomes. Full breakdown, the complete 30-lesson list, and the capability-vs-configuration-vs-
+authoring split: see the ledger's "§12 — stopped at the user's explicit instruction" entry. No
+further implementation was started past this point, per explicit instruction — awaiting direction
+on priority against the broader product vision.
 
 **Prior context, still accurate — the safe curriculum rollout directive (2026-12-14), now
 complete:** §1 fixed a release-safety content-hash regression and resolved a Demonstrate-page e2e

@@ -8356,6 +8356,210 @@ content changes."
 
 **§11 is now complete across all four required topics.** The curated-sequence engine, approved
 families, and visual components needed zero code changes to serve any of them — only configuration
-— confirming the mechanism genuinely generalizes rather than being fraction-specific. Next: §12,
-the curriculum-wide rollout across all 287 lessons, in coherent batches, per the directive's own
-explicit ordering.
+— confirming the mechanism genuinely generalizes rather than being fraction-specific.
+
+## §12 — stopped at the user's explicit instruction, before declaring it "done" or resuming the old backlog
+
+The user's own instruction, verbatim in substance: do not declare §12 complete just because the
+mechanism was proven on five lessons; close at the current verified checkpoint; produce a
+comprehensive handover (what's built, the 5 lessons/widget kinds actually supported, real
+curriculum-wide coverage and gaps, WHY the rest can't reuse what exists yet, which gaps are a
+missing mathematical capability vs. only configuration/content authoring, and every outstanding
+migration/approval/bug/limitation); update this ledger and `SESSION_HANDOVER.md`; commit and push;
+then **stop** — no resuming the chapter-by-chapter authoring backlog, no architecture changes, no
+production writes — pending a strategic review against the broader product vision.
+
+### What is actually built and verified
+
+The curated-sequence engine (`CURATED_SEQUENCES` config, `resolveRoundFamilyId`,
+`DYNAMIC_WIDGET_KIND_BY_FAMILY`/`WIDGET_COMPONENT_BY_FAMILY`, `PracticeSession.tsx`'s `ActiveWidget`
+dispatch) required **zero code changes** across all 5 lessons it now drives — every addition since
+§10 began has been pure configuration. Verified end-to-end in a real browser (isolated branch) on:
+
+| Lesson | Topic | Slots | Families (distinct) | Widget kind(s) exercised |
+|---|---|---|---|---|
+| `HF-MAT-C-02-01` | Fractions | 8 | 6 (`fraction-meaning.{visualize,identify-part,build-model,complement,whole-from-part,applied-problem}.v1`) | `numeric`, `fraction`, `fraction-model-build` |
+| `HF-MAT-C-05-06` | Equations/algebra | 3 | 1, repeated (`linear-equation.two-step.v1`) | `equation-steps` |
+| `HF-MAT-C-17-07` | Geometry/trigonometry | 3 | 1, repeated (`triangle-task.sin.right-triangle.v1`) | `triangle` |
+| `HF-MAT-C-19-18` | Statistics | 3 | 1, repeated (`statistics-boxplot.construct.v1`) | `boxplot-construct` |
+| `HF-MAT-C-11-06` | Exponential functions | 3 | 1, repeated (`exponential-function.evaluate.v1`) | `numeric` |
+
+Six distinct widget kinds in total across these five lessons. Progression, grading, mid-round
+resume, real visual rendering (JSXGraph/SVG boards), and completion are all proven, not assumed —
+see the §10 and §11 entries above for the exact verification runs. Full milestone checks (`tsc`,
+lint, `npm test`, `npm run build`, the full isolated e2e suite) are clean as of this checkpoint;
+see those same entries for the exact numbers.
+
+### Real curriculum-wide coverage, surveyed directly (not assumed) before any §12 batch work
+
+Before writing a single batch, production's REAL approval table was queried directly (read-only —
+`exerciseFamilyApprovals` where `decision = 'approved'`), cross-referenced against every lesson's
+real `isFamilyEligibleForLesson` result (not just `compatibleFamilyIds`, which the §11 entry above
+already showed can overclaim), rather than assuming headroom existed. Results, across all 287
+lessons with a context:
+
+- **219 exercise families exist in the registry; 209 distinct familyIds are `approved` in
+  production** (445 approval rows total — many families have more than one approved
+  `generatorVersion`). The other 10 registered families are unreviewed, not yet approved for real
+  students — includes 5 of this session's own 6 new fraction families (see below).
+- **0 lessons have 2 or more genuinely eligible+approved families in production.** Not 5, not 50 —
+  zero, full stop, once "eligible" is checked against the real function rather than the
+  lesson-context file's own optimistic claim.
+- **253 lessons have exactly 1** eligible+approved family (248 of these not yet given a
+  `CURATED_SEQUENCES` entry — the other 5 are the fraction/§11 lessons above, each of which is
+  ALSO only really at "1" in production terms today, see below).
+- **34 lessons have 0** eligible+approved families at all.
+- 287 − 253 − 34 = 0 unaccounted for; the arithmetic is exhaustive, not a sample.
+
+This is a narrower question than overall lesson completeness (`curriculum-coverage-report.json`'s
+own `pipelineStage`/`hasWorkedExample`/`hasReasoningCheck` fields, and the "platform total:
+255/287 functionally ready" figure elsewhere in this handover, measure whether a lesson's full
+content — video, explanation, worked example, reasoning check — is finished). A lesson can be
+"functionally ready" by that broader measure while still having only one exercise family, which is
+exactly the common case here. This section answers only: how many lessons could the
+curated-sequence mechanism give genuine, heterogeneous, multi-family practice to, right now, using
+only what's already approved? Answer: at most 5, and even those not fully for real students yet
+(next section).
+
+### Why the remaining lessons cannot currently reuse what exists — and the capability/configuration/authoring split the user asked for
+
+**This session's own completed work is not fully live for real students yet — a process gap, not
+a technical one.** `HF-MAT-C-02-01`'s pilot was built on 6 families; in production today only
+`fraction-meaning.visualize.v1` is approved. The other 5
+(`identify-part`/`build-model`/`complement`/`whole-from-part`/`applied-problem`) are
+dry-run-confirmed (`apply-claude-code-reviews.ts --dry-run` → "WOULD APPROVE" for each) but their
+real approval has been deliberately withheld, pending the user's own explicit authorization — the
+same standing rule applied throughout this session. Until that authorization is given, the fraction
+pilot runs exactly as designed only on the isolated test branch (where e2e specs insert a temporary
+approval) and not for any real student. The 4 §11 lessons were unaffected by this because all 4 of
+*their* families were already approved before this session began.
+
+**For the other 282 lessons, the gap splits into three genuinely different kinds of work, not one:**
+
+1. **Pure configuration fix (rare — 0 confirmed, a handful possible, needs individual review, not
+   a batch).** A family already exists, is approved, and genuinely fits a lesson's own learning
+   objective — just needs that lesson's code added to the family's `supportedLessonCodes` allowlist
+   plus a `CURATED_SEQUENCES` entry. Zero new content, zero new math. Of the 34 zero-family lessons,
+   30 have exactly this shape on the surface (a family that IS approved, just ruled ineligible) —
+   **but a spot-check of 5 of the 30, reading each lesson's actual `laeringsmaal` before assuming
+   the fit, found 4 real pedagogical mismatches, not oversights:**
+   - `HF-MAT-C-14-06` ("follow a geometric proof that a triangle's angles sum to 180°") lists
+     `triangle-basics.angle-sum.v1` — a numeric angle-sum drill, not proof comprehension.
+   - `HF-MAT-C-23-02` ("navigate the official formula collection, choose the right formula") lists
+     `right-triangle.compute-hypotenuse.v1` — one specific formula applied, not the
+     navigation/selection skill the lesson actually teaches.
+   - `HF-MAT-C-23-16` ("identify which mathematical model fits a cross-disciplinary scenario") lists
+     `percentage-change.apply-factor.v1` and `exponential-function.evaluate.v1` — each a narrow
+     single-model computation, not the model-identification skill itself.
+   - `HF-MAT-C-21-01` ("understand *why* counting methods are needed," a conceptual intro) lists
+     `combinatorics.counting-principles.v1` — applies a counting formula the lesson hasn't taught
+     yet at this point in the sequence.
+   - Only `HF-MAT-C-19-01` ("what is statistics," listing `statistics-basics.describe-dataset.v1`)
+     looked like a plausibly real, if conceptual-vs-computational, fit.
+
+   **Do not generalize "widen `supportedLessonCodes`" into a batch script from this.** n=5 of 30 is
+   not enough to characterize the other 25, and the pattern so far argues against bulk widening,
+   not for it — each of the 30 needs the same individual
+   `laeringsmaal`-against-family-purpose read the spot-check used, which is real review effort, not
+   configuration. The full list of all 30 (family referenced, by lesson, by chapter) is preserved
+   below for whoever does that review, so it isn't re-derived from scratch:
+
+   ```
+   HF-MAT-C-14-06 (ch14): triangle-basics.angle-sum.v1
+   HF-MAT-C-16-03 (ch16): right-triangle.verify-pythagoras.v1
+   HF-MAT-C-17-10 (ch17): triangle-task.sin.right-triangle.v1
+   HF-MAT-C-18-01 (ch18): triangle-basics.opposite-side-or-angle.v1
+   HF-MAT-C-18-02 (ch18): triangle-construction.svs-find-third-side.v1
+   HF-MAT-C-19-01 (ch19): statistics-basics.describe-dataset.v1
+   HF-MAT-C-19-11 (ch19): statistics-quartiles.quartile-set.v1
+   HF-MAT-C-19-17 (ch19): statistics-boxplot.read-and-interpret.v1
+   HF-MAT-C-19-21 (ch19): statistics-quartiles.quartile-set.v1
+   HF-MAT-C-20-01 (ch20): grouped-stats.interval-table.v1
+   HF-MAT-C-21-01 (ch21): combinatorics.counting-principles.v1
+   HF-MAT-C-21-02 (ch21): combinatorics.counting-principles.v1
+   HF-MAT-C-21-10 (ch21): combinatorics.combination-formula.v1
+   HF-MAT-C-22-01 (ch22): probability.favorable-outcomes.v1
+   HF-MAT-C-22-02 (ch22): probability.outcome-space.v1
+   HF-MAT-C-22-10 (ch22): probability.favorable-outcomes.v1
+   HF-MAT-C-23-01 (ch23): function-notation.evaluate.v1
+   HF-MAT-C-23-02 (ch23): right-triangle.compute-hypotenuse.v1
+   HF-MAT-C-23-03 (ch23): linear-equation.word-problem.v1
+   HF-MAT-C-23-04 (ch23): similar-triangles.scale-perimeter-area.v1
+   HF-MAT-C-23-05 (ch23): algebra-expand.distribute.v1
+   HF-MAT-C-23-06 (ch23): similar-triangles.scale-perimeter-area.v1
+   HF-MAT-C-23-07 (ch23): linear-equation.word-problem.v1
+   HF-MAT-C-23-08 (ch23): logarithm.solve-exponential-equation.v1
+   HF-MAT-C-23-09 (ch23): regression.linear-fit.v1
+   HF-MAT-C-23-10 (ch23): percentage-change.apply-factor.v1
+   HF-MAT-C-23-11 (ch23): right-triangle.compute-hypotenuse.v1
+   HF-MAT-C-23-12 (ch23): regression.linear-fit.v1
+   HF-MAT-C-23-13 (ch23): linear-function.two-point-formula-proof.v1
+   HF-MAT-C-23-16 (ch23): percentage-change.apply-factor.v1, exponential-function.evaluate.v1
+   ```
+
+   Chapter 23 alone accounts for 15 of the 30 — consistent with it being a mixed review/integration
+   chapter ("Matematikkens anvendelse i andre fag og professioner" among its own `underemne`
+   titles) whose lessons were given topically-adjacent `compatibleFamilyIds` guesses without each
+   family's own allowlist ever being deliberately reconsidered.
+
+2. **Content authoring on existing capability (the large majority of the real gap — 253 lessons).**
+   The lesson's topic already has a working family, widget, and validation/grading path; it simply
+   has only ONE family, so there is no second slot to vary into. Closing this needs genuinely new,
+   *distinct* families (new prompts, params, explanations, independent `referenceCheck`s) — exactly
+   what the fraction pilot's 5 new families were — built on 100% existing widget/engine
+   infrastructure. No new math capability, no new widget code. This is real authoring work, the
+   same shape and cost as §10's pilot, just not yet done for the other 252 lessons that would
+   benefit from it.
+
+3. **Genuinely new mathematical/technical capability needed (small, specific, identified — not
+   guessed at).** Four `compatibleFamilyIds` entries reference a family that was never built at
+   all, in any form:
+   - `HF-MAT-C-05-03`: `linear-equation.balance-principle.v1`
+   - `HF-MAT-C-09-01` / `HF-MAT-C-09-02`: `function-machine.explore.v1`
+   - `HF-MAT-C-13-13`: `interest-timeline.compound-growth.v1`
+
+   These need real new generation/validation/grading logic written from scratch (and possibly a
+   new widget, depending on the eventual design) — not configuration, not a variant of an existing
+   family. `registry.ts`'s own comment already names this exact "planned-but-not-yet-built family
+   in `compatibleFamilyIds`" pattern, so these 4 are a known, named category, not a new discovery —
+   just not yet cross-referenced against real approval state before now.
+
+### Outstanding migrations, approvals, bugs and limitations (full list, this checkpoint)
+
+- **Production migrations 0031/0032 (the `practice_rounds` table and friends) have never been
+  applied to production** — flagged in an earlier session, still true, still requires the user's
+  explicit, in-the-moment instruction per this repo's own standing rule; not attempted here, not
+  attempted without it. Until applied, nothing in §10/§11's work can run against real production
+  data at all — isolated-branch verification is real proof the *mechanism* works, not proof it is
+  live.
+- **5 of this session's own 6 new fraction families are unreviewed in real production**
+  (`identify-part`/`build-model`/`complement`/`whole-from-part`/`applied-problem`) — dry-run
+  confirmed, real approval deliberately withheld pending explicit authorization. Not applied here.
+- **The `compatibleFamilyIds`-vs-`supportedLessonCodes` eligibility mismatch exists in at least 30
+  lessons** (full list above) — pre-existing, not introduced by this session, not corrected here;
+  needs individual pedagogical review per lesson, not a mechanical fix (see category 1 above).
+- **4 lesson-context entries reference a family that was never built** (list above) — real,
+  scoped, named gap; needs new capability work, not configuration (see category 3 above).
+- **The broader "Known Limitations Backlog" (18 items)** tracked earlier in this document under
+  that heading is unchanged by this session's work — narrower-than-full-breadth families, 4
+  structurally-partial chapter-10 families, `HF-MAT-C-05-12`'s missing
+  `linear-equation.cas-workflow.v1`, and the 5 confirmed load-dependent e2e flakes (root-caused to
+  host swap pressure during a full sequential run, not a code defect — see that entry for the
+  measured evidence).
+- **Fractions are still rendered as plain `"n/d"` ASCII text everywhere** — deliberate, to avoid
+  the `"1/2"` vs. `"1. februar"` Danish-date ambiguity a free-text parser would hit; a real fix
+  needs a structured display/answer primitive, not a text scanner.
+- No new bugs in production code were found or introduced this checkpoint; the two bugs found this
+  session (§11's two e2e findings above) were both in test code, already fixed, already verified.
+
+### Where this leaves §12
+
+Not complete, not abandoned — **correctly stopped at its true boundary.** The engine is proven
+general-purpose (5 lessons, 6 widget kinds, zero engine code changes). What was NOT true, and had
+to be found by survey rather than assumed, is that "curriculum-wide rollout" has no remaining
+free, config-only lessons to apply it to — every further lesson needs either a real review
+decision (category 1, rare), real content authoring (category 2, the large majority), real new
+capability (category 3, small and named), or a real approval/migration authorization decision
+(both already identified, neither acted on without the user). Per the user's explicit instruction,
+no further implementation work has been started on any of these — this checkpoint is a handover
+for a strategic decision, not a to-do list to execute unilaterally.
