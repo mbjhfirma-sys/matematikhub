@@ -57,6 +57,16 @@ const GRADED_TYPES = new Set(["knowledge_check", "quiz_set", "interactive_exerci
 // it's the one that actually hit this.
 const SYNTHETIC_BLOCK_TYPES = new Set(["generated_practice", "teaching_explore"]);
 
+// Used by `current`'s own check further down (handleContinue's release-
+// safety guard) — a video block with no recording yet can never be marked
+// done (release-safety preflight §2). The resume initializer below does
+// NOT need this: resuming one block past the furthest completed block
+// (rather than at the first not-completed one) gets the stuck-video case
+// right without a video-specific skip.
+function blockIsUnavailableVideo(block: ClientLessonContentBlock): boolean {
+  return block.blockType === "video" && block.content.type === "video" && !block.content.videoUrl;
+}
+
 export function LessonStepPath({
   blocks,
   initialCompletedIds,
@@ -66,7 +76,23 @@ export function LessonStepPath({
   initialCompletedIds: string[];
   lessonId: string;
 }) {
-  const [currentIndex, setCurrentIndex] = useState(0);
+  // Learning-integrity corrective pass, bug #4: resume at the student's
+  // actual position instead of always reopening at block 0. Resuming at
+  // the first NOT-completed block (by lookup alone) breaks for a lesson's
+  // leading video, which never completes by design (release-safety
+  // preflight §2, every lesson today) — a fresh student who has completed
+  // nothing would get skipped straight past it. Resuming one block past
+  // the FURTHEST completed block instead gets both cases right: a fresh
+  // student (nothing completed) lands on block 0 same as before, and a
+  // student who completed everything reachable after an uncompletable
+  // video lands past it, clamped to the last block once nothing remains.
+  const [currentIndex, setCurrentIndex] = useState(() => {
+    let lastCompleted = -1;
+    for (let i = 0; i < blocks.length; i++) {
+      if (initialCompletedIds.includes(blocks[i].id)) lastCompleted = i;
+    }
+    return Math.min(lastCompleted + 1, blocks.length - 1);
+  });
   const [completed, setCompleted] = useState<Set<string>>(new Set(initialCompletedIds));
   const [isMarking, setIsMarking] = useState(false);
 
@@ -93,7 +119,7 @@ export function LessonStepPath({
   // it must never be marked read (matches content-block-actions.ts's own
   // server-side rejection of this exact case — this just avoids calling
   // an action known to reject, rather than relying on that rejection).
-  const isUnavailableVideo = current.blockType === "video" && current.content.type === "video" && !current.content.videoUrl;
+  const isUnavailableVideo = blockIsUnavailableVideo(current);
 
   async function handleContinue() {
     if (!isDone) {
