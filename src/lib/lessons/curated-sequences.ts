@@ -55,6 +55,16 @@ export const CURATED_SEQUENCES: Readonly<Record<string, CuratedSequence>> = {
     { familyId: "fraction-simplify.reduce.v1" },
     { familyId: "fraction-simplify.extend.v1" },
   ],
+  "HF-MAT-C-02-03": [
+    { familyId: "fraction-arithmetic.addition.v1" },
+    { familyId: "fraction-arithmetic.addition-chocolate.v1" },
+    { familyId: "fraction-arithmetic.addition.v1" },
+    { familyId: "fraction-arithmetic.addition-chocolate.v1" },
+    { familyId: "fraction-arithmetic.addition.v1" },
+    { familyId: "fraction-arithmetic.addition-chocolate.v1" },
+    { familyId: "fraction-arithmetic.addition.v1" },
+    { familyId: "fraction-arithmetic.addition-chocolate.v1" },
+  ],
   // UNIFIED LEARNING EXPERIENCE directive §11 — "verify the mechanism
   // generalizes to contrasting topics" before §12's curriculum-wide
   // rollout. Each of the 4 lessons below already has its family already

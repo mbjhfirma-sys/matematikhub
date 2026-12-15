@@ -57,6 +57,7 @@ void test("curatedVariantForIndex: HF-MAT-C-02-01's two identify-part slots cove
 void test("getCuratedSequence: each completed chapter-02 lesson has an 8-slot sequence alternating its two real families", () => {
   const expected: Record<string, [string, string]> = {
     "HF-MAT-C-02-02": ["fraction-simplify.reduce.v1", "fraction-simplify.extend.v1"],
+    "HF-MAT-C-02-03": ["fraction-arithmetic.addition.v1", "fraction-arithmetic.addition-chocolate.v1"],
   };
   for (const [catalogueCode, [familyA, familyB]] of Object.entries(expected)) {
     const sequence = getCuratedSequence(catalogueCode);

@@ -198,6 +198,54 @@ export const fractionAdditionFamily: ExerciseFamilyDefinition<FractionBinaryOpPa
   },
 };
 
+/**
+ * fraction-arithmetic.addition-chocolate.v1 — same lesson (HF-MAT-C-02-03),
+ * same mathematics as `fractionAdditionFamily`, a chocolate-bar framing for
+ * round-to-round variety (manuscript: "Fra den første tager jeg ét stykke,
+ * og fra den anden tager jeg tre..."). Reuses `fractionAdditionFamily`'s
+ * own referenceCheck/buildAnswerKey/buildHintsDa/buildMisconceptionFeedbackDa
+ * unchanged — only the prompt/explanation wording differs. The manuscript's
+ * own example happens to share a denominator; buildAdditionSubtractionCandidate
+ * also draws different denominators ~60% of the time, so the story describes
+ * two bars each cut into their own number of pieces rather than assuming
+ * they match.
+ */
+export const fractionAdditionChocolateFamily: ExerciseFamilyDefinition<FractionBinaryOpParams, ExactFractionAnswerKey> = {
+  familyId: "fraction-arithmetic.addition-chocolate.v1",
+  generatorVersion: "fraction-arithmetic-v1",
+  supportedLessonCodes: ["HF-MAT-C-02-03"],
+  requiredConcepts: ["faellesnaevner", "addition-af-broeker"],
+  initialStage: "answer",
+  pedagogicalPurpose: ["guided_practice", "real_world_application"],
+
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  generateParams: (rng: Rng, context: ExerciseLessonContext) => generateWithRetry(rng, buildAdditionSubtractionCandidate),
+  validateParams: validateOperands,
+  referenceCheck: fractionAdditionFamily.referenceCheck,
+
+  buildPromptDa(params) {
+    return `Du har to chokoladeplader. Den første er delt i ${params.aD} lige store stykker, og du tager ${params.aN} af dem. Den anden er delt i ${params.bD} lige store stykker, og du tager ${params.bN} af dem. Hvor meget chokolade har du tilsammen, som brøk af én hel plade? Forkort hvis muligt.`;
+  },
+
+  buildAnswerKey: fractionAdditionFamily.buildAnswerKey,
+
+  buildExplanationDa(params) {
+    const a = toFraction(params.aN, params.aD);
+    const b = toFraction(params.bN, params.bD);
+    const sum = addFractions(a, b);
+    if (params.aD === params.bD) {
+      return `Begge plader er delt i lige mange stykker (${params.aD}), så du lægger bare stykkerne sammen: ${params.aN}/${params.aD} + ${params.bN}/${params.bD} = ${params.aN + params.bN}/${params.aD}${reducedSuffix(params.aN + params.bN, params.aD, sum)}${magnitudeNote(sum)} af en hel plade.`;
+    }
+    const lcd = leastCommonDenominator(a, b);
+    const scaledAN = params.aN * (lcd / params.aD);
+    const scaledBN = params.bN * (lcd / params.bD);
+    return `De to plader er skåret i forskelligt mange stykker, så du skal først gøre stykkerne lige store: fællesnævner for ${params.aD} og ${params.bD} er ${lcd}. ${params.aN}/${params.aD} = ${scaledAN}/${lcd} og ${params.bN}/${params.bD} = ${scaledBN}/${lcd}. Tilsammen har du ${scaledAN}/${lcd} + ${scaledBN}/${lcd} = ${scaledAN + scaledBN}/${lcd}${reducedSuffix(scaledAN + scaledBN, lcd, sum)}${magnitudeNote(sum)} af en hel plade.`;
+  },
+
+  buildHintsDa: fractionAdditionFamily.buildHintsDa,
+  buildMisconceptionFeedbackDa: fractionAdditionFamily.buildMisconceptionFeedbackDa,
+};
+
 export const fractionSubtractionFamily: ExerciseFamilyDefinition<FractionBinaryOpParams, ExactFractionAnswerKey> = {
   familyId: "fraction-arithmetic.subtraction.v1",
   generatorVersion: "fraction-arithmetic-v1",

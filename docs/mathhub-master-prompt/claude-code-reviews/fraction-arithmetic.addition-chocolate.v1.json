@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "familyId": "fraction-arithmetic.addition-chocolate.v1",
+  "generatorVersion": "fraction-arithmetic-v1",
+  "contentHash": "e80de08bdec1cd345d73e5704994e3f8d47f1baf5f3a910f7cf49583d97865ed",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": [
+    "HF-MAT-C-02-03"
+  ],
+  "reviewedDifficultyLevels": [
+    "foundational",
+    "standard",
+    "challenge"
+  ],
+  "reviewer": {
+    "kind": "claude_code_session",
+    "model": "claude-sonnet-5"
+  },
+  "findings": [
+    {
+      "criterion": "manuskript-sammenhæng",
+      "severity": "ok",
+      "note": "Manuskriptets åbningseksempel er netop 'to [ens] chokoladeplader' delt i stykker; familien generaliserer det til den forskellige-nævner-case manuskriptet selv dækker (via rektangler) ved at lade hver plade have sit eget antal stykker — tro mod manuskriptets metode (fællesnævner, forlæng, læg tællere sammen) i begge tilfælde."
+    },
+    {
+      "criterion": "dansk sprogkvalitet",
+      "severity": "ok",
+      "note": "'Den første er delt i N lige store stykker, og du tager M af dem' er klart og grammatisk korrekt; 'lige mange stykker' (samme-nævner-forklaringen) vs. 'lige store stykker' (prompten) bruges korrekt adskilt — henholdsvis antal og størrelse."
+    },
+    {
+      "criterion": "notation",
+      "severity": "ok",
+      "note": "Brøknotation i forklaringen er konsekvent med søsterfamilien (fraction-arithmetic.addition.v1); blandet-tal-parentesen '(= 1 7/20)' genbruger samme magnitudeNote-konvention."
+    },
+    {
+      "criterion": "hint-kvalitet",
+      "severity": "ok",
+      "note": "Hintet (genbrugt fra fractionAdditionFamily) peger på metoden (fællesnævner, læg tællere sammen) uden at afsløre tallet."
+    },
+    {
+      "criterion": "matematisk korrekthed",
+      "severity": "ok",
+      "note": "referenceCheck, buildAnswerKey, buildHintsDa og buildMisconceptionFeedbackDa er alle fractionAdditionFamily's egne, allerede uafhængigt verificerede funktioner, genbrugt uændret — kun buildPromptDa/buildExplanationDa (ren tekst, ingen ny matematik) er nye. mathVerificationSnapshot bekræfter 81/81 samples uden fund."
+    }
+  ],
+  "mathVerificationSnapshot": {
+    "passed": true,
+    "samplesChecked": 81,
+    "hasIndependentReferenceCheck": true,
+    "boundaryCasesChecked": 0,
+    "mathVerificationStatus": "verified"
+  },
+  "verdict": "approve",
+  "summary": "Ingen fejl fundet. passed:true, 0 issues, 81 samples. Samme matematik og graderingslogik som fraction-arithmetic.addition.v1 — kun ordlyden (chokoladeplade-ramme) er ny.",
+  "knownLimitations": [],
+  "reviewedAt": "2026-12-15T00:00:00.000Z"
+}

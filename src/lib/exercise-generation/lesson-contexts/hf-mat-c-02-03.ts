@@ -51,6 +51,7 @@ const context_hf_mat_c_02_03: ExerciseLessonContext = {
     ],
   compatibleFamilyIds: [
       "fraction-arithmetic.addition.v1",
+      "fraction-arithmetic.addition-chocolate.v1",
     ],
 };
 

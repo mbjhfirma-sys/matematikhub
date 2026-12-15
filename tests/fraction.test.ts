@@ -31,6 +31,7 @@ import {
   fractionSubtractionFamily,
   fractionMultiplicationFamily,
   fractionDivisionFamily,
+  fractionAdditionChocolateFamily,
 } from "../src/lib/exercise-generation/families/fraction-arithmetic";
 import { fractionAlgebraSimplifyFamily } from "../src/lib/exercise-generation/families/fraction-algebra";
 
@@ -590,6 +591,17 @@ checkExactFractionFamily(fractionAdditionFamily as never, 10);
 checkExactFractionFamily(fractionSubtractionFamily as never, 10);
 checkExactFractionFamily(fractionMultiplicationFamily as never, 10);
 checkExactFractionFamily(fractionDivisionFamily as never, 10);
+checkExactFractionFamily(fractionAdditionChocolateFamily as never, 10);
+
+void test("fraction-arithmetic.addition-chocolate.v1: same math as the abstract addition family, different wording", () => {
+  const context = getLessonContext("HF-MAT-C-02-03");
+  const rng = createRng("chocolate:1");
+  const params = fractionAdditionChocolateFamily.generateParams(rng, context);
+  assert.equal(fractionAdditionChocolateFamily.validateParams(params).length, 0);
+  const key = fractionAdditionChocolateFamily.buildAnswerKey(params);
+  assert.deepEqual(key, fractionAdditionFamily.buildAnswerKey(params));
+  assert.ok(fractionAdditionChocolateFamily.buildPromptDa(params).toLowerCase().includes("chokolade"));
+});
 
 void test("fraction-arithmetic.subtraction.v1: a negative result is graded correctly (sign lives on the numerator)", () => {
   const context = getLessonContext("HF-MAT-C-02-04");

@@ -249,7 +249,12 @@ function FractionVisualAid({ familyId, params }: { familyId: string; params: unk
       </div>
     );
   }
-  if (familyId === "fraction-arithmetic.addition.v1" || familyId === "fraction-arithmetic.division.v1" || familyId === "fraction-arithmetic.subtraction.v1") {
+  if (
+    familyId === "fraction-arithmetic.addition.v1" ||
+    familyId === "fraction-arithmetic.division.v1" ||
+    familyId === "fraction-arithmetic.subtraction.v1" ||
+    familyId === "fraction-arithmetic.addition-chocolate.v1"
+  ) {
     const p = params as FractionBinaryOpParams;
     return (
       <div className="flex flex-wrap justify-center gap-4 rounded-xl border border-neutral-200 p-4 dark:border-neutral-800">
