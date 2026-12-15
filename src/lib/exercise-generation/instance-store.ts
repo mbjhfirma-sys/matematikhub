@@ -127,11 +127,9 @@ async function countCompletedInRound(practiceRoundId: string): Promise<number> {
 
 /**
  * The familyId a curated sequence's current step should use, for this
- * (catalogueCode, completedCount) — approval-aware (falls back to
- * `pickApprovedFamily`'s single lesson-wide choice if the slot's own
- * family isn't yet approved), so this is the ONE shared source of truth
- * both real instance generation (`resolveFamilyForActiveInstance` below)
- * and the round's own client-facing `currentFamilyId`
+ * (catalogueCode, completedCount) — this is the ONE shared source of
+ * truth both real instance generation (`resolveFamilyForActiveInstance`
+ * below) and the round's own client-facing `currentFamilyId`
  * (practice-round-actions.ts's `toState`) must agree on. They must never
  * resolve this independently: a round whose displayed `currentFamilyId`
  * named a family the server didn't actually end up approving/serving
@@ -142,31 +140,57 @@ async function countCompletedInRound(practiceRoundId: string): Promise<number> {
  * fraction-meaning.identify-part.v1's UI for an instance that was
  * actually a visualize instance underneath).
  *
- * Null exactly when this lesson has no curated sequence at all (the
- * common case, for every lesson besides HF-MAT-C-02-01 today) — callers
- * fall back to their own plain, pre-existing behavior in that case.
+ * Null whenever this lesson has no curated sequence at all (the common
+ * case, for every lesson besides HF-MAT-C-02-01 today), OR — learning-
+ * integrity corrective pass, bug #6 — the sequence isn't FULLY approved
+ * yet: it used to fall back PER SLOT, independently, whenever that one
+ * slot's own family wasn't approved, while any slot whose family DID
+ * happen to be approved served it anyway — a silently inconsistent,
+ * partially-honest mix with no signal anywhere that the sequence wasn't
+ * really intact. Now, every distinct family the sequence names must be
+ * approved before ANY slot is served from it; otherwise this returns
+ * null for every slot alike, and callers fall back to their own plain,
+ * pre-existing, lesson-wide behavior — never a per-slot substitution.
+ *
+ * Every distinct family's approval is checked ONCE, in parallel
+ * (`Promise.all`, not a sequential loop or a separate pre-check call) —
+ * found necessary by actually running the pre-existing, fully-approved
+ * e2e spec, not reasoned about in advance: a 6-distinct-family sequence
+ * like HF-MAT-C-02-01's, checked one DB round trip at a time (first
+ * attempt: sequential loop; second attempt: parallel loop but as a
+ * SEPARATE pre-check still followed by its own extra round trip for the
+ * slot's own family) measurably regressed real request latency (~0.2-
+ * 0.3s baseline to ~1.5-2s, then ~2-3s, confirmed by two live isolated-
+ * branch runs with server-side timing logs) and made that spec time out
+ * before reaching slot 6, then slot 7, before reliably passing once this
+ * version — one parallel round of checks, reused for both the overall
+ * usability verdict and the slot's own result — brought it back under
+ * budget.
  */
 export async function resolveRoundFamilyId(catalogueCode: string, completedCount: number): Promise<string | null> {
   const sequence = getCuratedSequence(catalogueCode);
   if (!sequence) return null;
+  const distinctFamilyIds = [...new Set(sequence.map((slot) => slot.familyId))];
+  const approvedFamilies = await Promise.all(distinctFamilyIds.map((familyId) => pickApprovedFamilyById(catalogueCode, familyId)));
+  if (approvedFamilies.some((family) => family === null)) return null;
   const slotFamilyId = curatedFamilyIdForIndex(catalogueCode, completedCount);
-  const bySlot = slotFamilyId ? await pickApprovedFamilyById(catalogueCode, slotFamilyId) : null;
-  if (bySlot) return bySlot.familyId;
-  const fallback = await pickApprovedFamily(catalogueCode);
-  return fallback?.familyId ?? null;
+  const slotIndex = slotFamilyId ? distinctFamilyIds.indexOf(slotFamilyId) : -1;
+  return slotIndex >= 0 ? (approvedFamilies[slotIndex]?.familyId ?? null) : null;
 }
 
 /**
  * The family a fresh instance should use for this request — `pickApprovedFamily`'s
  * single lesson-wide choice, UNLESS a round-aware caller is working through a
- * curated sequence (directive §10), in which case `resolveRoundFamilyId` picks
- * which slot's family to serve next, approval-aware.
+ * curated sequence (directive §10) that is fully approved (bug #6 — never a
+ * partially-approved one), in which case `resolveRoundFamilyId` picks which
+ * slot's family to serve next.
  */
 async function resolveFamilyForActiveInstance(catalogueCode: string, practiceRoundId: string | undefined) {
   if (!practiceRoundId || !getCuratedSequence(catalogueCode)) return pickApprovedFamily(catalogueCode);
   const completedCount = await countCompletedInRound(practiceRoundId);
   const familyId = await resolveRoundFamilyId(catalogueCode, completedCount);
-  return familyId && hasFamily(familyId) ? getFamily(familyId) : null;
+  if (familyId && hasFamily(familyId)) return getFamily(familyId);
+  return pickApprovedFamily(catalogueCode);
 }
 
 /**
