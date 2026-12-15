@@ -48,7 +48,6 @@ export const fractionMeaningIdentifyPartFamily: ExerciseFamilyDefinition<Identif
   initialStage: "answer",
   pedagogicalPurpose: ["guided_practice"],
 
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   generateParams(rng: Rng, context: ExerciseLessonContext, difficulty, variant): IdentifyPartParams {
     for (let attempt = 0; attempt < MAX_GENERATION_ATTEMPTS; attempt++) {
       const candidate = buildCandidate(rng, variant);
