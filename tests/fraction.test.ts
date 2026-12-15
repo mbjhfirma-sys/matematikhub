@@ -25,7 +25,7 @@ import { fractionMeaningBuildModelFamily, type BuildModelParams } from "../src/l
 import { fractionMeaningComplementFamily, type ComplementParams } from "../src/lib/exercise-generation/families/fraction-meaning-complement";
 import { fractionMeaningWholeFromPartFamily, type WholeFromPartParams } from "../src/lib/exercise-generation/families/fraction-meaning-whole-from-part";
 import { fractionMeaningAppliedProblemFamily, type AppliedProblemParams } from "../src/lib/exercise-generation/families/fraction-meaning-applied-problem";
-import { fractionSimplifyReduceFamily } from "../src/lib/exercise-generation/families/fraction-simplify";
+import { fractionSimplifyReduceFamily, fractionSimplifyExtendFamily } from "../src/lib/exercise-generation/families/fraction-simplify";
 import {
   fractionAdditionFamily,
   fractionSubtractionFamily,
@@ -556,6 +556,34 @@ void test("fraction-simplify.reduce.v1: the generated fraction is genuinely redu
     const params = fractionSimplifyReduceFamily.generateParams(rng, context);
     assert.ok(independentGcd(params.numerator, params.denominator) > 1);
   }
+});
+
+// Not checkExactFractionFamily: that helper also asserts the answer key is
+// in lowest terms, which is false by design here (extending is the exact
+// inverse of reducing). checkReproducibilityAndDiversity covers the half
+// of it that still applies; lowest-terms-specific correctness is covered
+// by the two tests below instead.
+checkReproducibilityAndDiversity(fractionSimplifyExtendFamily as never, 10);
+
+void test("fraction-simplify.extend.v1: always a proper fraction extended to a genuine multiple of its own denominator", () => {
+  const context = getLessonContext("HF-MAT-C-02-02");
+  for (let i = 0; i < 100; i++) {
+    const rng = createRng(`extend:${i}`);
+    const p = fractionSimplifyExtendFamily.generateParams(rng, context);
+    assert.ok(p.numerator >= 1 && p.numerator < p.denominator);
+    assert.ok(p.targetDenominator > p.denominator);
+    assert.equal(p.targetDenominator % p.denominator, 0);
+  }
+});
+
+void test("fraction-simplify.extend.v1: answer key scales the numerator by the exact same factor as the denominator", () => {
+  const key = fractionSimplifyExtendFamily.buildAnswerKey({ numerator: 2, denominator: 5, targetDenominator: 15 });
+  assert.deepEqual(key, { kind: "exact-fraction", numerator: 6, denominator: 15 });
+});
+
+void test("fraction-simplify.extend.v1: validateParams rejects a target that is not a genuine multiple of the original denominator", () => {
+  assert.ok(fractionSimplifyExtendFamily.validateParams({ numerator: 1, denominator: 4, targetDenominator: 6 }).length > 0);
+  assert.ok(fractionSimplifyExtendFamily.validateParams({ numerator: 1, denominator: 4, targetDenominator: 4 }).length > 0);
 });
 
 checkExactFractionFamily(fractionAdditionFamily as never, 10);

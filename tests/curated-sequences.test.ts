@@ -47,6 +47,28 @@ void test("curatedVariantForIndex: HF-MAT-C-02-01's two identify-part slots cove
   assert.equal(curatedVariantForIndex("HF-MAT-C-02-01", 1), "denominator");
 });
 
+// Chapter 02 completion plan (2026-12-15) — each of HF-MAT-C-02-02..07 gets
+// an 8-slot sequence alternating its one pre-existing approved family with
+// one new, equally-real sibling, so a round shows genuine variety instead of
+// the same single question shape 8 times, without shrinking the round's own
+// length (bug #5's own "a short sequence presents as a complete round" shape
+// is deliberately not reintroduced here — see that plan's own Global
+// Constraints). Extended by each of that plan's own tasks as they land.
+void test("getCuratedSequence: each completed chapter-02 lesson has an 8-slot sequence alternating its two real families", () => {
+  const expected: Record<string, [string, string]> = {
+    "HF-MAT-C-02-02": ["fraction-simplify.reduce.v1", "fraction-simplify.extend.v1"],
+  };
+  for (const [catalogueCode, [familyA, familyB]] of Object.entries(expected)) {
+    const sequence = getCuratedSequence(catalogueCode);
+    assert.ok(sequence, `expected a curated sequence for ${catalogueCode}`);
+    assert.equal(sequence!.length, 8, `expected ${catalogueCode} to have 8 slots`);
+    assert.equal(curatedTargetCount(catalogueCode), 8);
+    assert.ok(sequence!.some((slot) => slot.familyId === familyA));
+    assert.ok(sequence!.some((slot) => slot.familyId === familyB));
+    assert.ok(sequence!.every((slot) => slot.familyId === familyA || slot.familyId === familyB));
+  }
+});
+
 // directive §11 — contrasting-topic verification sequences, one per
 // topic area, each reusing only already-approved families.
 void test("getCuratedSequence: each §11 contrasting-topic lesson has a 3-4 slot technical-verification sequence", () => {

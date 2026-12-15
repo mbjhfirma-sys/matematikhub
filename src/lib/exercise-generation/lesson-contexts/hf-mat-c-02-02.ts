@@ -52,6 +52,7 @@ const context_hf_mat_c_02_02: ExerciseLessonContext = {
     ],
   compatibleFamilyIds: [
       "fraction-simplify.reduce.v1",
+      "fraction-simplify.extend.v1",
     ],
 };
 

@@ -233,7 +233,7 @@ function FractionVisualAid({ familyId, params }: { familyId: string; params: unk
       </div>
     );
   }
-  if (familyId === "fraction-simplify.reduce.v1") {
+  if (familyId === "fraction-simplify.reduce.v1" || familyId === "fraction-simplify.extend.v1") {
     const p = params as FractionSimplifyParams;
     return (
       <div className="flex justify-center rounded-xl border border-neutral-200 p-4 dark:border-neutral-800">

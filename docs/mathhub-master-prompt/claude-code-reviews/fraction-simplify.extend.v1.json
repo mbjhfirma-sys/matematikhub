@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "familyId": "fraction-simplify.extend.v1",
+  "generatorVersion": "fraction-simplify-extend-v1",
+  "contentHash": "1ecd659681f4e3f39e31628194662ae06e742ee71afe1c4f54a39fbdf00e1d43",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": [
+    "HF-MAT-C-02-02"
+  ],
+  "reviewedDifficultyLevels": [
+    "foundational",
+    "standard",
+    "challenge"
+  ],
+  "reviewer": {
+    "kind": "claude_code_session",
+    "model": "claude-sonnet-5"
+  },
+  "findings": [
+    {
+      "criterion": "manuskript-sammenhæng",
+      "severity": "ok",
+      "note": "Manuskriptet selv demonstrerer 'forlænge' som den omvendte operation af 'forkorte' (1/2 → 3/6, ganget med 3) og slår fast at tæller og nævner altid skal ganges med samme tal. Familiens prompt/forklaring følger nøjagtig samme struktur og sprogbrug ('ganget med N') som manuskriptets egen gennemgang."
+    },
+    {
+      "criterion": "dansk sprogkvalitet",
+      "severity": "ok",
+      "note": "'Forlæng brøken X/Y, så nævneren bliver Z.' og forklaringens 'Nævneren skal ændres fra ... altså ganget med ...' er grammatisk korrekt og i samme stil som fraction-simplify.reduce.v1's eget sprog."
+    },
+    {
+      "criterion": "notation",
+      "severity": "ok",
+      "note": "Konsekvent 'tæller/nævner'-notation (f.eks. '6/8'), ingen blanding med decimaltal i denne familie."
+    },
+    {
+      "criterion": "hint-kvalitet",
+      "severity": "ok",
+      "note": "Hintet ('find hvor mange gange større den nye nævner er ... gang tælleren med det samme tal') giver metoden, aldrig selve svaret."
+    },
+    {
+      "criterion": "matematisk korrekthed",
+      "severity": "ok",
+      "note": "generateParams (fraction-simplify.ts) sætter ingen krav om at udgangsbrøken selv er i laveste fremstilling — f.eks. forekommer 4/8 blandt de genererede eksempler. Dette er bevidst og matematisk uproblematisk: 'forlæng X/Y til nævner Z' er en selvstændig, veldefineret opgave uanset om X/Y kunne forkortes først, og lektionen (HF-MAT-C-02-02) introducerer forkortning og forlængelse som to uafhængige færdigheder snarere end et krav om at forkorte før man forlænger. referenceCheck kræver bevidst IKKE laveste fællesform (requireLowestTerms=false), modsat reduce.v1 — det er selve pointen med 'forlænge'."
+    }
+  ],
+  "mathVerificationSnapshot": {
+    "passed": true,
+    "samplesChecked": 81,
+    "hasIndependentReferenceCheck": true,
+    "boundaryCasesChecked": 0,
+    "mathVerificationStatus": "verified"
+  },
+  "verdict": "approve",
+  "summary": "Ingen fejl fundet. passed:true, 0 issues, 81 samples efter rettelse af referenceCheck (requireLowestTerms skiftet fra true til false, da denne families korrekte svar bevidst er den uforkortede forlængede brøk).",
+  "knownLimitations": [],
+  "reviewedAt": "2026-12-15T00:00:00.000Z"
+}

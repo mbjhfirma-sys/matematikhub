@@ -88,3 +88,83 @@ export const fractionSimplifyReduceFamily: ExerciseFamilyDefinition<FractionSimp
     return ["Find det største tal, som går op i både tæller og nævner, og dividér begge dele med det."];
   },
 };
+
+/**
+ * fraction-simplify.extend.v1 — HF-MAT-C-02-02's own OTHER named skill
+ * ("forlænge"), closing a real gap: the lesson's own `learningObjective`
+ * names both "forkorte og forlænge," and `calculationMethodsTaught` lists
+ * "forlænge en brøk til en given nævner" as its own method, but
+ * `fraction-simplify.reduce.v1` above only ever asks the student to
+ * reduce. Deliberately kept as its own sibling family, not a variant hint
+ * on the existing one — "reduce this" and "extend this to a given target"
+ * are different operations on different given information (reduce: only
+ * the fraction; extend: the fraction AND a target denominator), not two
+ * framings of the same question the way identify-part's numerator/
+ * denominator variant is.
+ */
+export type FractionExtendParams = { numerator: number; denominator: number; targetDenominator: number };
+
+function buildExtendCandidate(rng: Rng): FractionExtendParams {
+  const d = randInt(rng, 2, 8); // same legible-visual cap buildCandidate above uses
+  const n = randInt(rng, 1, d - 1);
+  const factor = randInt(rng, 2, 4);
+  return { numerator: n, denominator: d, targetDenominator: d * factor };
+}
+
+function validateExtendParams(params: FractionExtendParams): string[] {
+  const issues: string[] = [];
+  if (params.denominator <= 0 || params.targetDenominator <= 0) issues.push("denominators must be positive");
+  if (params.numerator <= 0 || params.numerator >= params.denominator) issues.push("numerator must describe a proper fraction");
+  if (issues.length > 0) return issues;
+  if (params.targetDenominator <= params.denominator) issues.push("targetDenominator must be strictly greater than denominator");
+  else if (params.targetDenominator % params.denominator !== 0) issues.push("targetDenominator must be a multiple of denominator");
+  return issues;
+}
+
+const MAX_EXTEND_GENERATION_ATTEMPTS = 20;
+
+export const fractionSimplifyExtendFamily: ExerciseFamilyDefinition<FractionExtendParams, ExactFractionAnswerKey> = {
+  familyId: "fraction-simplify.extend.v1",
+  generatorVersion: "fraction-simplify-extend-v1",
+  supportedLessonCodes: ["HF-MAT-C-02-02"],
+  requiredConcepts: ["forlaenge-broek", "faelles-faktor"],
+  initialStage: "answer",
+  pedagogicalPurpose: ["guided_practice"],
+
+  generateParams(rng: Rng): FractionExtendParams {
+    for (let attempt = 0; attempt < MAX_EXTEND_GENERATION_ATTEMPTS; attempt++) {
+      const candidate = buildExtendCandidate(rng);
+      if (validateExtendParams(candidate).length === 0) return candidate;
+    }
+    throw new Error("fraction-simplify.extend.v1: exhausted generation attempts without a valid instance");
+  },
+
+  validateParams: validateExtendParams,
+
+  referenceCheck(params, answerKey) {
+    // Unlike fraction-simplify.reduce.v1, the correct answer here is the
+    // deliberately-unreduced extended fraction (e.g. 7/8 → 14/16), so
+    // lowest terms must NOT be required.
+    const factor = params.targetDenominator / params.denominator;
+    return verifyExactFraction(answerKey.numerator, answerKey.denominator, params.numerator * factor, params.targetDenominator, false);
+  },
+
+  buildPromptDa(params) {
+    return `Forlæng brøken ${params.numerator}/${params.denominator}, så nævneren bliver ${params.targetDenominator}.`;
+  },
+
+  buildAnswerKey(params): ExactFractionAnswerKey {
+    const factor = params.targetDenominator / params.denominator;
+    return { kind: "exact-fraction", numerator: params.numerator * factor, denominator: params.targetDenominator };
+  },
+
+  buildExplanationDa(params) {
+    const factor = params.targetDenominator / params.denominator;
+    const scaledNumerator = params.numerator * factor;
+    return `Nævneren skal ændres fra ${params.denominator} til ${params.targetDenominator}, altså ganget med ${factor}. Gang tælleren med det samme tal: ${params.numerator}/${params.denominator} = ${scaledNumerator}/${params.targetDenominator}.`;
+  },
+
+  buildHintsDa() {
+    return ["Find hvor mange gange større den nye nævner er end den gamle, og gang tælleren med det samme tal."];
+  },
+};

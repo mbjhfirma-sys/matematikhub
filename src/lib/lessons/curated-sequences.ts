@@ -36,6 +36,25 @@ export const CURATED_SEQUENCES: Readonly<Record<string, CuratedSequence>> = {
     // opposite direction (part from whole), wrapped in a concrete scenario.
     { familyId: "fraction-meaning.applied-problem.v1" },
   ],
+  // Chapter 02 completion plan (2026-12-15) — each lesson below had
+  // exactly one approved family (so every round repeated the same single
+  // question shape 8 times) before this pass; each now alternates that
+  // family with one new, equally-real sibling covering a genuinely
+  // different (but still lesson-aligned) aspect of the same skill. 8
+  // slots, not fewer — preserves each lesson's existing round length
+  // exactly, deliberately not the "2-4 slots" shape the §11 lessons below
+  // use for technical verification (that shape is bug #5 when mistaken
+  // for a finished lesson; these are real, finished lessons).
+  "HF-MAT-C-02-02": [
+    { familyId: "fraction-simplify.reduce.v1" },
+    { familyId: "fraction-simplify.extend.v1" },
+    { familyId: "fraction-simplify.reduce.v1" },
+    { familyId: "fraction-simplify.extend.v1" },
+    { familyId: "fraction-simplify.reduce.v1" },
+    { familyId: "fraction-simplify.extend.v1" },
+    { familyId: "fraction-simplify.reduce.v1" },
+    { familyId: "fraction-simplify.extend.v1" },
+  ],
   // UNIFIED LEARNING EXPERIENCE directive §11 — "verify the mechanism
   // generalizes to contrasting topics" before §12's curriculum-wide
   // rollout. Each of the 4 lessons below already has its family already

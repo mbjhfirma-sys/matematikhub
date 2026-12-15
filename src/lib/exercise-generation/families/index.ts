@@ -15,7 +15,7 @@ import { fractionMeaningBuildModelFamily } from "./fraction-meaning-build-model"
 import { fractionMeaningComplementFamily } from "./fraction-meaning-complement";
 import { fractionMeaningWholeFromPartFamily } from "./fraction-meaning-whole-from-part";
 import { fractionMeaningAppliedProblemFamily } from "./fraction-meaning-applied-problem";
-import { fractionSimplifyReduceFamily } from "./fraction-simplify";
+import { fractionSimplifyReduceFamily, fractionSimplifyExtendFamily } from "./fraction-simplify";
 import {
   fractionAdditionFamily,
   fractionSubtractionFamily,
@@ -217,6 +217,7 @@ const ALL_FAMILIES: ExerciseFamilyDefinition<any, any>[] = [
   fractionMeaningWholeFromPartFamily,
   fractionMeaningAppliedProblemFamily,
   fractionSimplifyReduceFamily,
+  fractionSimplifyExtendFamily,
   fractionAdditionFamily,
   fractionSubtractionFamily,
   fractionMultiplicationFamily,
