@@ -49,6 +49,7 @@ const context_hf_mat_c_02_04: ExerciseLessonContext = {
     ],
   compatibleFamilyIds: [
       "fraction-arithmetic.subtraction.v1",
+      "fraction-arithmetic.subtraction-cake.v1",
     ],
 };
 

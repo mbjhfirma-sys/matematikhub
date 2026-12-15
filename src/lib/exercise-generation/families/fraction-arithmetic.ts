@@ -301,6 +301,73 @@ export const fractionSubtractionFamily: ExerciseFamilyDefinition<FractionBinaryO
   },
 };
 
+/**
+ * fraction-arithmetic.subtraction-cake.v1 — same lesson (HF-MAT-C-02-04),
+ * same mathematics as `fractionSubtractionFamily`, a cake framing for
+ * round-to-round variety (manuscript: "en kage, som er delt i otte lige
+ * store stykker... jeg fjerner to af dem"). When the two operands share a
+ * denominator this maps directly onto the manuscript's own single-cake
+ * scenario; when they don't (buildAdditionSubtractionCandidate draws
+ * different denominators ~60% of the time), the removed amount is framed
+ * as a piece from a same-size cake cut into a different number of slices
+ * — same resolution Task 2 used for addition's differently-cut bars.
+ *
+ * Unlike the abstract fractionSubtractionFamily — whose own lesson
+ * deliberately teaches that a subtraction can go negative (manuscript
+ * worked example: 1/4 − 3/4 = −1/2) — a physical cake can't have more
+ * removed from it than it holds, so this family's own generator rejects
+ * candidates where the difference would be negative. The abstract sibling
+ * still covers the negative-difference concept on its own curated-sequence
+ * slots; this one only needs to stay plausible as a real-world story.
+ */
+function buildCakeSubtractionCandidate(rng: Rng): FractionBinaryOpParams {
+  for (let attempt = 0; attempt < MAX_GENERATION_ATTEMPTS; attempt++) {
+    const candidate = buildAdditionSubtractionCandidate(rng);
+    if (validateOperands(candidate).length === 0 && candidate.aN * candidate.bD >= candidate.bN * candidate.aD) {
+      return candidate;
+    }
+  }
+  throw new Error("fraction-arithmetic.subtraction-cake.v1: exhausted generation attempts without a valid non-negative instance");
+}
+
+export const fractionSubtractionCakeFamily: ExerciseFamilyDefinition<FractionBinaryOpParams, ExactFractionAnswerKey> = {
+  familyId: "fraction-arithmetic.subtraction-cake.v1",
+  generatorVersion: "fraction-arithmetic-v1",
+  supportedLessonCodes: ["HF-MAT-C-02-04"],
+  requiredConcepts: ["faellesnaevner", "subtraktion-af-broeker"],
+  initialStage: "answer",
+  pedagogicalPurpose: ["guided_practice", "real_world_application"],
+
+  generateParams: buildCakeSubtractionCandidate,
+  validateParams: validateOperands,
+  referenceCheck: fractionSubtractionFamily.referenceCheck,
+
+  buildPromptDa(params) {
+    if (params.aD === params.bD) {
+      return `Du har en kage delt i ${params.aD} lige store stykker, og du har ${params.aN} af dem. Du fjerner ${params.bN} ${params.bN === 1 ? "stykke" : "stykker"}. Hvor meget kage har du tilbage, som brøk af én hel kage? Forkort hvis muligt.`;
+    }
+    return `Du har en kage delt i ${params.aD} lige store stykker, og du har ${params.aN} af dem. En anden kage af samme størrelse er delt i ${params.bD} lige store stykker. Du fjerner et stykke kage, der svarer til ${params.bN} af de ${params.bD} stykker. Hvor meget kage har du tilbage, som brøk af én hel kage? Forkort hvis muligt.`;
+  },
+
+  buildAnswerKey: fractionSubtractionFamily.buildAnswerKey,
+
+  buildExplanationDa(params) {
+    const a = toFraction(params.aN, params.aD);
+    const b = toFraction(params.bN, params.bD);
+    const difference = subtractFractions(a, b);
+    if (params.aD === params.bD) {
+      return `Stykkerne er allerede lige store (nævneren er ${params.aD}), så du trækker bare stykkerne fra hinanden: ${params.aN}/${params.aD} − ${params.bN}/${params.bD} = ${params.aN - params.bN}/${params.aD}${reducedSuffix(params.aN - params.bN, params.aD, difference)}${magnitudeNote(difference)} af en hel kage.`;
+    }
+    const lcd = leastCommonDenominator(a, b);
+    const scaledAN = params.aN * (lcd / params.aD);
+    const scaledBN = params.bN * (lcd / params.bD);
+    return `De to kager er skåret i forskelligt mange stykker, så du skal først gøre stykkerne lige store: fællesnævner for ${params.aD} og ${params.bD} er ${lcd}. ${params.aN}/${params.aD} = ${scaledAN}/${lcd} og ${params.bN}/${params.bD} = ${scaledBN}/${lcd}. Tilbage har du ${scaledAN}/${lcd} − ${scaledBN}/${lcd} = ${scaledAN - scaledBN}/${lcd}${reducedSuffix(scaledAN - scaledBN, lcd, difference)}${magnitudeNote(difference)} af en hel kage.`;
+  },
+
+  buildHintsDa: fractionSubtractionFamily.buildHintsDa,
+  buildMisconceptionFeedbackDa: fractionSubtractionFamily.buildMisconceptionFeedbackDa,
+};
+
 export const fractionMultiplicationFamily: ExerciseFamilyDefinition<FractionBinaryOpParams, ExactFractionAnswerKey> = {
   familyId: "fraction-arithmetic.multiplication.v1",
   generatorVersion: "fraction-arithmetic-v1",

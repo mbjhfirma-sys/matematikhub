@@ -32,6 +32,7 @@ import {
   fractionMultiplicationFamily,
   fractionDivisionFamily,
   fractionAdditionChocolateFamily,
+  fractionSubtractionCakeFamily,
 } from "../src/lib/exercise-generation/families/fraction-arithmetic";
 import { fractionAlgebraSimplifyFamily } from "../src/lib/exercise-generation/families/fraction-algebra";
 
@@ -592,6 +593,7 @@ checkExactFractionFamily(fractionSubtractionFamily as never, 10);
 checkExactFractionFamily(fractionMultiplicationFamily as never, 10);
 checkExactFractionFamily(fractionDivisionFamily as never, 10);
 checkExactFractionFamily(fractionAdditionChocolateFamily as never, 10);
+checkExactFractionFamily(fractionSubtractionCakeFamily as never, 10);
 
 void test("fraction-arithmetic.addition-chocolate.v1: same math as the abstract addition family, different wording", () => {
   const context = getLessonContext("HF-MAT-C-02-03");
@@ -601,6 +603,31 @@ void test("fraction-arithmetic.addition-chocolate.v1: same math as the abstract 
   const key = fractionAdditionChocolateFamily.buildAnswerKey(params);
   assert.deepEqual(key, fractionAdditionFamily.buildAnswerKey(params));
   assert.ok(fractionAdditionChocolateFamily.buildPromptDa(params).toLowerCase().includes("chokolade"));
+});
+
+void test("fraction-arithmetic.subtraction-cake.v1: same math as the abstract subtraction family, different wording", () => {
+  const context = getLessonContext("HF-MAT-C-02-04");
+  const rng = createRng("cake:1");
+  const params = fractionSubtractionCakeFamily.generateParams(rng, context);
+  assert.equal(fractionSubtractionCakeFamily.validateParams(params).length, 0);
+  const key = fractionSubtractionCakeFamily.buildAnswerKey(params);
+  assert.deepEqual(key, fractionSubtractionFamily.buildAnswerKey(params));
+  assert.ok(fractionSubtractionCakeFamily.buildPromptDa(params).toLowerCase().includes("kage"));
+});
+
+void test("fraction-arithmetic.subtraction-cake.v1: uses singular 'stykke' when removing exactly 1 piece, same denominator", () => {
+  const prompt = fractionSubtractionCakeFamily.buildPromptDa({ aN: 3, aD: 4, bN: 1, bD: 4 });
+  assert.ok(prompt.includes("1 stykke."), prompt);
+  assert.ok(!prompt.includes("1 stykker"), prompt);
+});
+
+void test("fraction-arithmetic.subtraction-cake.v1: never generates a negative difference (unlike its abstract sibling, a real cake can't lose more than it holds)", () => {
+  const context = getLessonContext("HF-MAT-C-02-04");
+  for (let i = 0; i < 200; i++) {
+    const rng = createRng(`cake-nonneg:${i}`);
+    const params = fractionSubtractionCakeFamily.generateParams(rng, context);
+    assert.ok(params.aN * params.bD >= params.bN * params.aD, `${JSON.stringify(params)} would subtract more cake than exists`);
+  }
 });
 
 void test("fraction-arithmetic.subtraction.v1: a negative result is graded correctly (sign lives on the numerator)", () => {

@@ -58,6 +58,7 @@ void test("getCuratedSequence: each completed chapter-02 lesson has an 8-slot se
   const expected: Record<string, [string, string]> = {
     "HF-MAT-C-02-02": ["fraction-simplify.reduce.v1", "fraction-simplify.extend.v1"],
     "HF-MAT-C-02-03": ["fraction-arithmetic.addition.v1", "fraction-arithmetic.addition-chocolate.v1"],
+    "HF-MAT-C-02-04": ["fraction-arithmetic.subtraction.v1", "fraction-arithmetic.subtraction-cake.v1"],
   };
   for (const [catalogueCode, [familyA, familyB]] of Object.entries(expected)) {
     const sequence = getCuratedSequence(catalogueCode);

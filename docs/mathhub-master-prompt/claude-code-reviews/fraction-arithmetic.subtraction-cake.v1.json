@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "familyId": "fraction-arithmetic.subtraction-cake.v1",
+  "generatorVersion": "fraction-arithmetic-v1",
+  "contentHash": "348896a52083853d42f55bcaee659783a40841c5ea539a9a2f2f644a0746d05c",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": [
+    "HF-MAT-C-02-04"
+  ],
+  "reviewedDifficultyLevels": [
+    "foundational",
+    "standard",
+    "challenge"
+  ],
+  "reviewer": {
+    "kind": "claude_code_session",
+    "model": "claude-sonnet-5"
+  },
+  "findings": [
+    {
+      "criterion": "manuskript-sammenhæng",
+      "severity": "ok",
+      "note": "Manuskriptets åbningseksempel er netop 'en kage... delt i otte lige store stykker... jeg fjerner to af dem'; familien følger samme metode (fællesnævner, forlæng, træk tællere fra hinanden) for forskellig-nævner-tilfældet."
+    },
+    {
+      "criterion": "dansk sprogkvalitet",
+      "severity": "ok",
+      "note": "Rettet under udvikling: 'Du fjerner 1 stykker' var forkert bøjning (ental 'stykke' vs. flertal 'stykker'); buildPromptDa skelner nu korrekt på bN===1, bekræftet af en dedikeret test. Ingen tilsvarende fejl i den forskellig-nævner-gren ('svarer til N af de M stykker' bøjer altid efter det samlede antal, aldrig efter N)."
+    },
+    {
+      "criterion": "notation",
+      "severity": "ok",
+      "note": "Brøknotation i forklaringen konsekvent med fraction-arithmetic.subtraction.v1; '0/6 = 0' og mixed-number-parenteser genbruger samme reducedSuffix/magnitudeNote-konvention."
+    },
+    {
+      "criterion": "hint-kvalitet",
+      "severity": "ok",
+      "note": "Hintet (genbrugt fra fractionSubtractionFamily) peger på metoden uden at afsløre tallet."
+    },
+    {
+      "criterion": "matematisk korrekthed",
+      "severity": "ok",
+      "note": "referenceCheck/buildAnswerKey/buildHintsDa/buildMisconceptionFeedbackDa er fractionSubtractionFamily's egne, allerede uafhængigt verificerede funktioner. generateParams afviger bevidst fra den abstrakte søsterfamilies generator: lektionens eget manuskript og conceptsIntroduced lærer eksplicit at et resultat KAN blive negativt (1/4 − 3/4 = −1/2) — matematisk korrekt for abstrakt subtraktion, men en rigtig kage kan ikke miste mere, end den har. Denne families generator forkaster derfor (med retry, samme mønster som MAX_GENERATION_ATTEMPTS andre steder i filen) kandidater med negativt resultat; det negative tilfælde dækkes stadig af den abstrakte søsterfamilies egne pladser i den fælles 8-slots sekvens. Pinnet af en dedikeret test."
+    }
+  ],
+  "mathVerificationSnapshot": {
+    "passed": true,
+    "samplesChecked": 81,
+    "hasIndependentReferenceCheck": true,
+    "boundaryCasesChecked": 0,
+    "mathVerificationStatus": "verified"
+  },
+  "verdict": "approve",
+  "summary": "Ingen fejl fundet efter rettelse af entals/flertals-bøjningen. passed:true, 0 issues, 81 samples. Samme matematik og graderingslogik som fraction-arithmetic.subtraction.v1, bevidst begrænset til ikke-negative resultater for en fysisk plausibel kage-historie.",
+  "knownLimitations": [],
+  "reviewedAt": "2026-12-15T00:00:00.000Z"
+}
