@@ -4,6 +4,7 @@ import { chapters, lessons, lessonContentBlocks, lessonContentBlockCompletions, 
 import { toClientContent, getDynamicActivityStepBlocks, type ClientLessonContentBlockContent } from "@/lib/lessons/content-blocks";
 import { findModuleForLessonCode } from "@/lib/lessons/learning-modules";
 import { getPracticeRoundSummary } from "@/lib/lessons/practice-round-service";
+import { isRequiredStep } from "@/lib/lessons/step-requirements";
 
 export type ChapterListItem = { id: string; category: string; titleDa: string };
 
@@ -117,23 +118,12 @@ export function isUndefinedTableError(error: unknown): boolean {
   return false;
 }
 
-/**
- * UNIFIED LEARNING EXPERIENCE directive §7: the one predicate that
- * decides whether a step counts toward completionPercent at all. A
- * teaching_explore ("Udforsk") step stays optional, exactly as before;
- * a generated_practice step is required UNLESS it's a reviewer-only
- * preview of an unapproved family (never persisted, never real student
- * evidence); every real authored content block stays required, exactly
- * as completionPercent always treated it. Pure and DB-free so the rule
- * itself is directly unit-testable (tests/chapters.test.ts).
- */
-export function isRequiredStep(step: Pick<AfsnitStep, "blockType" | "content">): boolean {
-  if (step.blockType === "teaching_explore") return false;
-  if (step.blockType === "generated_practice") {
-    return !(step.content as { preview?: unknown }).preview;
-  }
-  return true;
-}
+// Moved to its own DB-free module so ChapterPlayer.tsx (a client
+// component) can import the rule without pulling `db` into the browser
+// bundle — re-exported here unchanged (the import above is the same
+// binding) so existing imports from this file (tests/chapters.test.ts
+// included) keep working.
+export { isRequiredStep };
 
 /**
  * UNIFIED LEARNING EXPERIENCE directive §7: a lesson only counts as

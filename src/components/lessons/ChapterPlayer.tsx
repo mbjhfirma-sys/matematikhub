@@ -16,6 +16,7 @@ import {
   ArrowRight,
 } from "lucide-react";
 import type { ChapterDetail, AfsnitRow, AfsnitStep } from "@/lib/lessons/chapters";
+import { isRequiredStep } from "@/lib/lessons/step-requirements";
 import { STEP_ICONS, StepBody } from "@/components/lessons/LessonStepPath";
 import { markStepRead } from "@/lib/lessons/content-block-actions";
 import { NotesEditor } from "@/components/notes/NotesEditor";
@@ -164,16 +165,26 @@ export function ChapterPlayer({
   }, [selectedLessonId, sideTab, discussCache]);
 
   // Learning-integrity corrective pass: the server's own chapter.completionPercent
-  // (chapters.ts) deliberately excludes dynamic steps (generated_practice/
-  // teaching_explore) from its denominator — "do not allow unlimited practice
-  // generation to artificially inflate course completion percentages". This
-  // progress bar previously counted them anyway (a real frontend/server
-  // calculation mismatch): fixed by excluding the same SYNTHETIC_BLOCK_TYPES
-  // here too, so the two completion numbers agree wherever both are shown.
-  const realSteps = chapter.afsnit.flatMap((a) => a.steps.filter((s) => !SYNTHETIC_BLOCK_TYPES.has(s.blockType)));
+  // (chapters.ts) excludes teaching_explore and a reviewer-only preview
+  // generated_practice from its denominator, but DOES count a REQUIRED
+  // generated_practice step (UNIFIED LEARNING EXPERIENCE directive §7 —
+  // "required practice counts exactly once toward completion"). This
+  // progress bar previously used a blanket SYNTHETIC_BLOCK_TYPES exclusion
+  // instead (a real frontend/server calculation mismatch, dropping a
+  // required practice step from Y entirely): fixed by reusing the server's
+  // own `isRequiredStep` here too, so the two completion numbers agree
+  // wherever both are shown.
+  const realSteps = chapter.afsnit.flatMap((a) => a.steps.filter(isRequiredStep));
   const totalSteps = realSteps.length;
   const completedSteps = realSteps.filter((s) => completedStepIds.has(s.id)).length;
   const progressPercent = totalSteps > 0 ? Math.round((completedSteps / totalSteps) * 100) : 0;
+  // Bug #2 of the same pass: "Kapitel gennemført" was gated only on
+  // `canAdvancePastSelected`, which only ever looks at the SELECTED step —
+  // true for any ungraded step regardless of position, so clicking
+  // straight to the chapter's last step while skipping an earlier
+  // required (and not yet done) practice step showed this anyway. Gate it
+  // on every required step across the whole chapter being done instead.
+  const allRequiredStepsDone = totalSteps > 0 && completedSteps === totalSteps;
 
   const selectedAfsnit = chapter.afsnit.find((a) => a.id === selectedGroupId) ?? chapter.afsnit[0];
   const selectedStep = selectedAfsnit?.steps.find((s) => s.id === selectedStepId) ?? selectedAfsnit?.steps[0] ?? null;
@@ -371,7 +382,7 @@ export function ChapterPlayer({
                       </Button>
                     )
                   ) : (
-                    canAdvancePastSelected && (
+                    allRequiredStepsDone && (
                       <span className="flex items-center gap-1.5 text-sm font-medium text-emerald-600 dark:text-emerald-400">
                         <CheckCircle2 size={15} /> Kapitel gennemført
                       </span>
