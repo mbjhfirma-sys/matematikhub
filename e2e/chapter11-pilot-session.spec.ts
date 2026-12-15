@@ -426,6 +426,97 @@ test("reaching the eight-question target finishes the round automatically, witho
   expect(round.resultSnapshot).not.toBeNull();
 });
 
+async function nextStepIsUnlocked(page: Page): Promise<boolean> {
+  const kapitelDone = await page.getByText("Kapitel gennemført").count();
+  const nextButton = await page.getByRole("button", { name: "Næste", exact: true }).count();
+  return kapitelDone > 0 || nextButton > 0;
+}
+
+/**
+ * Learning-integrity corrective pass, bug #3: PracticeSession's own
+ * completion gate used to check `state.finished` (true both when the
+ * round reaches its target AND when it's closed early by a concurrent
+ * "Jeg er færdig" in another tab) instead of `state.reachedTarget`.
+ * Reproduced deterministically the same way this file's other race tests
+ * are (calling the service layer directly to force the exact ordering a
+ * second tab would produce, rather than relying on real wall-clock
+ * timing): a second "tab" finishes the round early while this tab's own
+ * widget is still mid-question, then this tab grades that question —
+ * ChapterPlayer must not unlock the next step from that grading alone.
+ *
+ * Uses HF-MAT-C-19-02, not the chapter-11 pilot lesson above: HF-MAT-C-
+ * 11-06 now carries a 3-slot curated sequence (curated-sequences.ts, added
+ * by the later §11 verification pass), which overrides its round target to
+ * 3 — a pre-existing, already-ledgered condition (learning-integrity bug
+ * #5, explicitly deferred to when chapter 11 itself is processed), not
+ * something this task touches. HF-MAT-C-19-02 has no curated sequence, so
+ * its round target is the real default (8), keeping this test scoped to
+ * the `reachedTarget`/`finished` distinction alone.
+ */
+test("grading a question after a concurrent 'Jeg er færdig' already finished the round early does not unlock the next step", async ({ page }) => {
+  const email = await signUpTestUser(page, "ch19-race-ongraded-e2e");
+  const [user] = await db.select({ id: users.id }).from(users).where(eq(users.email, email)).limit(1);
+  const [lesson] = await db.select().from(lessons).where(eq(lessons.catalogueCode, "HF-MAT-C-19-02")).limit(1);
+  if (!lesson || !lesson.chapterId) throw new Error("HF-MAT-C-19-02 or its chapterId not found");
+
+  await page.goto(`/chapters/${lesson.chapterId}`);
+  const container = await openLessonAccordion(page, "Ugrupperede observationer");
+  await container.getByRole("button", { name: /^Øv dig/ }).first().click();
+
+  await answerCurrentQuestionCorrectly(page, user.id, lesson.id);
+  await expect(page.getByText("1 opgave gennemført i denne øvelsesrunde.")).toBeVisible();
+  await page.getByRole("button", { name: "Næste opgave" }).click();
+  await page.getByPlaceholder("Dit svar").waitFor();
+  expect(await nextStepIsUnlocked(page)).toBe(false);
+
+  // A second tab finishes the SAME round early (1 of 8, reachedTarget
+  // false) while this tab's second question is still active and
+  // unanswered — the exact ordering a single tab's own "Jeg er færdig"
+  // button cannot produce, since it hides the active widget immediately.
+  const [round] = await db
+    .select()
+    .from(practiceRounds)
+    .where(and(eq(practiceRounds.userId, user.id), eq(practiceRounds.lessonId, lesson.id)))
+    .orderBy(desc(practiceRounds.startedAt))
+    .limit(1);
+  await finishPracticeRound(round.id, user.id, lesson.id);
+
+  // This tab now grades its still-active second question — the widget's
+  // own onGraded fires regardless of the round's state elsewhere, fetching
+  // a round state that is now finished=true but reachedTarget=false.
+  await answerCurrentQuestionCorrectly(page, user.id, lesson.id);
+  await expect(page.getByText("Du stoppede efter 1 af 8 opgaver.")).toBeVisible();
+
+  expect(await nextStepIsUnlocked(page)).toBe(false);
+});
+
+/**
+ * The positive-path counterpart to the race test above, on the same
+ * unaffected lesson: genuinely reaching the round's target DOES unlock the
+ * containing step's own "Næste"/"Kapitel gennemført" control in
+ * ChapterPlayer, with no reload — the bug-#3 fix above must not regress
+ * this, the far more common case.
+ */
+test("genuinely reaching the round's target unlocks the next step", async ({ page }) => {
+  const email = await signUpTestUser(page, "ch19-target-unlocks-e2e");
+  const [user] = await db.select({ id: users.id }).from(users).where(eq(users.email, email)).limit(1);
+  const [lesson] = await db.select().from(lessons).where(eq(lessons.catalogueCode, "HF-MAT-C-19-02")).limit(1);
+  if (!lesson || !lesson.chapterId) throw new Error("HF-MAT-C-19-02 or its chapterId not found");
+
+  await page.goto(`/chapters/${lesson.chapterId}`);
+  const container = await openLessonAccordion(page, "Ugrupperede observationer");
+  await container.getByRole("button", { name: /^Øv dig/ }).first().click();
+  expect(await nextStepIsUnlocked(page)).toBe(false);
+
+  for (let i = 0; i < 8; i++) {
+    await answerCurrentQuestionCorrectly(page, user.id, lesson.id);
+    if (i < 7) await page.getByRole("button", { name: "Næste opgave" }).click();
+  }
+
+  await expect(page.getByText("Du nåede målet: 8 opgaver gennemført.")).toBeVisible();
+  expect(await nextStepIsUnlocked(page)).toBe(true);
+});
+
 /**
  * Directive §1/§2: "finished-round results cannot silently change
  * afterward." Proves the frozen snapshot, not just the UI text — a real

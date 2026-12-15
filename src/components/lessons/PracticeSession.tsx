@@ -120,14 +120,16 @@ function PersistedPracticeRound({ Widget, catalogueCode, onGraded, lessonId, sho
   // answer must NOT complete the whole activity... complete the required
   // exercise sequence first." onGraded() bubbles up to LessonStepPath/
   // ChapterPlayer's own step-done tracking, so it must fire only once the
-  // freshly-fetched round state says the round itself is finished
-  // (reached its target, or the student explicitly stopped it) — never on
-  // every individual graded question.
+  // freshly-fetched round state says the round actually reached its
+  // target — `state.finished` alone is NOT enough: it is also true once
+  // the round is closed early (the student's own "Jeg er færdig", or a
+  // concurrent tab finishing it while this one is still mid-question),
+  // which must never grant step-level completion credit.
   const handleQuestionGraded = useCallback(async () => {
     const state = await getPracticeRoundStateAction(lessonId);
     setRound(state);
     setShowContinuePrompt(true);
-    if (state.finished) onGraded();
+    if (state.reachedTarget) onGraded();
   }, [onGraded, lessonId]);
 
   function handleNextQuestion() {
