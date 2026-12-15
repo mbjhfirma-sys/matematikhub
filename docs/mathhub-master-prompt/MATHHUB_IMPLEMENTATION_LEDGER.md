@@ -8563,3 +8563,113 @@ capability (category 3, small and named), or a real approval/migration authoriza
 (both already identified, neither acted on without the user). Per the user's explicit instruction,
 no further implementation work has been started on any of these — this checkpoint is a handover
 for a strategic decision, not a to-do list to execute unilaterally.
+
+## §13 — practice-round learning-integrity corrective pass (2026-12-15), resuming past §12's checkpoint
+
+After reviewing §12's strategic handover, the user's own instruction (pasted in chat, not
+committed as a separate spec file) named 6 specific learning-integrity bugs in the practice-round/
+curated-sequence machinery to fix FIRST, as phase 1 of a larger directive, before resuming any
+chapter-content work — explicit priority: targeted verification over repetitive full-suite runs,
+a final independent review where available, production migrations/approvals to stay unauthorized,
+then continue directly into automatic exercise variation, configuration-driven authoring,
+contextual SVGs, chapter 02 completion, then chapter 07. Planned via `superpowers:writing-plans`
+(`docs/superpowers/plans/2026-12-15-practice-round-integrity-fixes.md`, 5 tasks), executed inline
+(`superpowers:executing-plans`, native execution on a mid-tier session model, directly on `main`
+per this repo's own standing commit authorization and this session's established direct-to-main
+convention — no worktree).
+
+**The 6 bugs, each fixed with a real browser e2e test watched RED for the right reason first:**
+
+1. **`ChapterPlayer`'s progress denominator excluded a REQUIRED `generated_practice` step
+   entirely** (blanket `SYNTHETIC_BLOCK_TYPES` exclusion, not the narrower "optional or
+   reviewer-preview only" rule `isRequiredStep` already encoded server-side) — fixed by reusing
+   `isRequiredStep` client-side too, via a new DB-free module (`src/lib/lessons/step-requirements.ts`)
+   so the client bundle never pulls in `db` (found by a real runtime crash, not reasoned about in
+   advance — see Task 3's own ledger ruling, now deleted with the plan workspace; the crash and fix
+   are preserved here and in the commit itself, `f177dc7`).
+2. **"Kapitel gennemført" was gated only on the currently-selected step's own advanceability**,
+   true for any ungraded step regardless of position — a student could jump straight to a
+   chapter's structurally last step via the sidebar, skipping an earlier required (and undone)
+   practice step, and see the chapter marked complete anyway. Fixed (`f177dc7`, same commit as #1)
+   by gating it on every required step across the WHOLE chapter being done
+   (`allRequiredStepsDone = totalSteps > 0 && completedSteps === totalSteps`).
+3. **`PracticeSession`'s own step-completion callback fired on `state.finished`**, which is also
+   true once a round is closed EARLY (the student's own "Jeg er færdig", or a concurrent second
+   tab) — early-exiting with the target never reached still granted step-level completion credit.
+   Fixed (`eeb43ff`) by gating on `state.reachedTarget` (`completedCount >= targetCount`,
+   independent of how/why the round closed) instead.
+4. **The standalone Udforsk page (`LessonStepPath`) always reopened at block 0 on reload**, never
+   at the student's actual position — confirmed via direct DB survey that EVERY published lesson
+   today starts with an unrecorded video block that can never be marked done by design, which ruled
+   out the naive "resume at first not-completed block" fix (it would land back on the stuck video
+   forever). Fixed (`7eaf089`) with "resume one block past the FURTHEST completed block," clamped
+   to the last index — correct for a fresh student (lands on block 0), a partially-done student
+   (lands past the stuck video), and a fully-done student (lands on the last block, no crash).
+5. *(Reserved — the four 3-slot "technical verification" lessons presenting as complete chapters;
+   explicitly deferred to when chapter 11 itself is processed, per the user's own agreed phase
+   sequencing. Not touched by this pass. Confirmed, via the full e2e suite re-run below, to be the
+   ONLY pre-existing failures left in the suite — 6 tests, all in
+   `e2e/chapter11-pilot-session.spec.ts`, all tied to `HF-MAT-C-11-06`'s own hardcoded "af 8"
+   assumptions breaking against its newer 3-slot/target-3 curated sequence.)*
+6. **A curated sequence with only SOME of its families approved fell back per-slot**, independently
+   — an unapproved slot picked whichever family the lesson's own `pickApprovedFamily` found first,
+   while an approved slot served its own family regardless, producing a silently inconsistent mix
+   with no signal anywhere that the sequence wasn't really intact. Fixed (`a26cc57`) by making the
+   sequence an all-or-nothing unit: `resolveRoundFamilyId` now checks every distinct family's
+   approval in ONE parallel pass and returns `null` for every slot alike unless all are approved,
+   with callers falling back to the lesson's ordinary single-family choice — never a per-slot
+   patchwork. **This fix went through two false starts caught by actually running the pre-existing,
+   unrelated `fraction-curated-sequence.spec.ts` as a regression check** (not assumed safe because
+   the new test alone was green): the brief's own proposed sequential-loop-then-separate-lookup
+   shape cost 2 DB round-trips per resolution and measurably regressed real request latency enough
+   to time the test out; the shipped version collapses both into one shared parallel lookup,
+   verified back to baseline timing by two consecutive clean runs.
+
+**A 7th, related gap closed in the same pass (not one of the 6, but tangled with #6's own fix):**
+identify-part's own 50/50 coin flip for which sub-skill (numerator vs. denominator) to ask about
+could, across the curated sequence's two identify-part slots, ask the same one twice and never
+cover the other — a real, not merely theoretical, coverage gap. Closed (`1229b06`) by giving
+`CuratedSequenceSlot` an optional `variant` hint, threaded through `generateParams`'s existing
+additive-optional-parameter convention (the same shape `difficulty` already uses) into
+`fraction-meaning.identify-part.v1`, which now picks `askFor` deterministically when a slot
+supplies one. The family's existing free Claude-Code review was re-run (its content hash changed)
+and re-approved the change (dry-run only — `tools/curriculum-pipeline/claude-code-reviews/
+fraction-meaning.identify-part.v1.json`, no real production approval touched).
+
+**Final review:** no subagent tool was usable this session (the `context-mode` plugin's own hook
+rewrites an `Agent` tool call's `prompt` after auto mode's permission classifier has already
+reviewed the original input, so the classifier correctly refuses the call both on the first attempt
+and on the one permitted retry with the hook's own modified input quoted back) — performed as a
+self-review instead, reading every file's diff across all 6 commits in full against
+`requesting-code-review/code-reviewer.md`'s template, cross-checked against the live source (not
+just the diff) for the claims that mattered most: `reachedTarget`'s real computation, that the
+by-id family lookup underlying fix #6 never substitutes a different family, and `isRequiredStep`'s
+full import graph after the client/server module split. **Zero Critical or Important findings** —
+no fix pass was needed. Three considered-and-declined points, recorded as the final review's own
+rulings (not minors): `ChapterPlayer`'s new completion guard would never show "Kapitel gennemført"
+for a hypothetical zero-required-step chapter (none exist in the real 24-chapter curriculum today;
+mirrors the pre-existing `progressPercent` zero-guard); `LessonStepPath`'s "furthest-completed+1"
+resume heuristic depends on the component's current strictly-sequential navigation (no sidebar) —
+would need revisiting if it ever grows one; Task 1's concurrent-tab race is covered by a
+deterministic single-session simulation, not a literal two-`BrowserContext` test, per the plan's
+own pre-implementation scope call.
+
+**Verification, run once at this milestone (not after every task, per the user's own "avoid
+repetitive full-suite testing"):** `npx tsc --noEmit` clean; `npm run lint` clean except 11
+pre-existing, out-of-scope problems in gitignored `.tmp/*.ts` scratch scripts (one genuine
+in-scope lint regression — a now-stale `eslint-disable` comment the `variant` parameter addition
+made unnecessary under this project's after-used `no-unused-vars` config — found and fixed in its
+own commit, `81bf654`); `npm test` **1290/1290**; `npm run build` succeeded; full isolated e2e
+suite **120/126** — the 6 failures confirmed, line-for-line, to be the exact pre-existing bug-#5
+failures named above, not a new regression. All 6 commits (`eeb43ff`, `7eaf089`, `f177dc7`,
+`a26cc57`, `1229b06`, `81bf654`) pushed to `origin/main`.
+
+**Outstanding, unchanged from §12 — none of this pass makes anything newly live for real
+students:** production migrations 0031/0032 (the `practice_rounds` table) are still unapplied to
+production; 5 of the 6 fraction families are still unreviewed/unapproved for real students
+(dry-run-confirmed only); bug #5's four 3-slot verification lessons stay deferred to when chapter
+11 is processed. Per the user's own explicit instruction, work continues directly from here into
+phase 2 — automatic exercise variation, configuration-driven authoring, contextual SVGs, and
+completing chapter 02, then chapter 07 — without pausing for a new go-ahead; this supersedes "chapter
+13 next" in `SESSION_HANDOVER.md`'s "Exact next tasks" only for as long as this phase is in
+progress, not as a reversal of that longer-term plan.

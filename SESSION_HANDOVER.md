@@ -7,6 +7,18 @@ latest entries, which are the two living documents updated every session.
 
 ## Right now — read this part first
 
+**§13 (2026-12-15) is done and pushed: the 6 practice-round/curated-sequence learning-integrity
+bugs the user identified after reviewing §12's handover are all fixed, verified, and on
+`origin/main` (6 commits, `eeb43ff`..`81bf654`).** Full detail, each bug, and the final
+self-review (no subagent tool available this session) are in the ledger's own "§13" entry — read
+that before touching `PracticeSession.tsx`, `LessonStepPath.tsx`, `ChapterPlayer.tsx`,
+`instance-store.ts`'s `resolveRoundFamilyId`, or `curated-sequences.ts` again. **Per the user's own
+explicit instruction, work continues directly from here into phase 2 — automatic exercise
+variation, configuration-driven authoring, contextual SVGs, and completing chapter 02, then
+chapter 07 — which supersedes "chapter 13 next" below for as long as this phase is in progress.**
+Production migrations 0031/0032 and the 5 still-unreviewed fraction families remain exactly as
+unauthorized/unapproved as §12 left them — nothing in §13 changed that.
+
 **A "MATHHUB — UNIFIED LEARNING EXPERIENCE, SEQUENTIAL EXERCISES AND CURRICULUM ROLLOUT" directive
 (2026-12-14) is in progress — batch 1 (the §2-table bug fixes) and batch 2 (Stage 3's engine, as a
 vertical slice) both done and verified.** Batch 1: the practice-round/completion machinery had a
@@ -685,6 +697,11 @@ For anything not listed here, grep the ledger's section headers (`grep -n "^#" d
    a rendering-polish pass.
 
 ## Exact next tasks, in priority order
+
+**Superseded for now, per the user's own explicit §13 instruction: automatic exercise variation,
+configuration-driven authoring, contextual SVGs, and completing chapter 02, then chapter 07, come
+before item 1 below.** This list's own chapter-13-first ordering resumes once that phase is done;
+it is not reversed, just deferred.
 
 **Chapters 01-12 are now the solid, reusable foundation — 01-04/06=7/7 or 6/6, 05=9/13 (2 honest
 backlog gaps, see below), 07-08=10/10, 09=12/13 (one honest exception, HF-MAT-C-09-02), 10=18/18,
