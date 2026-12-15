@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { getCuratedSequence, curatedTargetCount, curatedFamilyIdForIndex } from "../src/lib/lessons/curated-sequences";
+import { getCuratedSequence, curatedTargetCount, curatedFamilyIdForIndex, curatedVariantForIndex } from "../src/lib/lessons/curated-sequences";
 
 void test("getCuratedSequence: returns null for a lesson with no curated sequence", () => {
   assert.equal(getCuratedSequence("HF-MAT-C-99-99"), null);
@@ -36,6 +36,15 @@ void test("curatedFamilyIdForIndex: returns each slot's own familyId in order", 
 void test("curatedFamilyIdForIndex: clamps to the last slot when the index runs past the sequence's length", () => {
   const sequence = getCuratedSequence("HF-MAT-C-02-01")!;
   assert.equal(curatedFamilyIdForIndex("HF-MAT-C-02-01", sequence.length + 5), sequence[sequence.length - 1].familyId);
+});
+
+void test("curatedVariantForIndex: undefined for a lesson with no curated sequence", () => {
+  assert.equal(curatedVariantForIndex("HF-MAT-C-99-99", 0), undefined);
+});
+
+void test("curatedVariantForIndex: HF-MAT-C-02-01's two identify-part slots cover both numerator and denominator", () => {
+  assert.equal(curatedVariantForIndex("HF-MAT-C-02-01", 0), "numerator");
+  assert.equal(curatedVariantForIndex("HF-MAT-C-02-01", 1), "denominator");
 });
 
 // directive §11 — contrasting-topic verification sequences, one per

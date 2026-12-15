@@ -141,8 +141,15 @@ export type ExerciseFamilyDefinition<TParams, TAnswerKey> = {
    * caller always passes "standard" when a family hasn't opted into real
    * difficulty tiers, which is a no-op for a family that ignores the
    * parameter entirely.
+   *
+   * `variant` is the same kind of optional, additive hint, one layer
+   * further: a curated sequence's own slot (directive §10) may pin a
+   * sub-skill to cover (e.g. identify-part's "numerator" vs
+   * "denominator") instead of leaving it to that family's own internal
+   * coin flip. A family that doesn't define any variants simply never
+   * reads the 4th argument, same as `difficulty` before it.
    */
-  generateParams: (rng: Rng, context: ExerciseLessonContext, difficulty?: DifficultyLevel) => TParams;
+  generateParams: (rng: Rng, context: ExerciseLessonContext, difficulty?: DifficultyLevel, variant?: string) => TParams;
   /** Re-checks params independently of generateParams's own construction
    * logic — the same discipline `validate.ts` already applies to
    * hand-authored content, now applied to generated content too. */

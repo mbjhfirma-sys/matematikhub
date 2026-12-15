@@ -21,10 +21,11 @@ import type { DecimalField } from "@/lib/curriculum-pipeline/answer-kinds";
 
 export type IdentifyPartParams = { numerator: number; denominator: number; askFor: "numerator" | "denominator" };
 
-function buildCandidate(rng: Rng): IdentifyPartParams {
+function buildCandidate(rng: Rng, variant?: string): IdentifyPartParams {
   const denominator = randInt(rng, 2, 12);
   const numerator = randInt(rng, 1, denominator - 1);
-  const askFor: "numerator" | "denominator" = rng() < 0.5 ? "numerator" : "denominator";
+  const askFor: "numerator" | "denominator" =
+    variant === "numerator" || variant === "denominator" ? variant : rng() < 0.5 ? "numerator" : "denominator";
   return { numerator, denominator, askFor };
 }
 
@@ -48,9 +49,9 @@ export const fractionMeaningIdentifyPartFamily: ExerciseFamilyDefinition<Identif
   pedagogicalPurpose: ["guided_practice"],
 
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  generateParams(rng: Rng, context: ExerciseLessonContext): IdentifyPartParams {
+  generateParams(rng: Rng, context: ExerciseLessonContext, difficulty, variant): IdentifyPartParams {
     for (let attempt = 0; attempt < MAX_GENERATION_ATTEMPTS; attempt++) {
-      const candidate = buildCandidate(rng);
+      const candidate = buildCandidate(rng, variant);
       if (validateParams(candidate).length === 0) return candidate;
     }
     throw new Error("fraction-meaning.identify-part.v1: exhausted generation attempts without a valid instance");

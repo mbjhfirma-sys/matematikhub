@@ -11,7 +11,7 @@ import { getLessonContext, getLessonContextOrNull } from "./lesson-contexts";
 import { getFamilyApprovalStatus } from "./family-approval";
 import { isFamilyEligibleForLesson } from "./family-eligibility";
 import { deriveDifficultyLevel } from "@/lib/adaptive/difficulty";
-import { getCuratedSequence, curatedFamilyIdForIndex } from "@/lib/lessons/curated-sequences";
+import { getCuratedSequence, curatedFamilyIdForIndex, curatedVariantForIndex } from "@/lib/lessons/curated-sequences";
 
 registerAllFamilies();
 
@@ -179,18 +179,24 @@ export async function resolveRoundFamilyId(catalogueCode: string, completedCount
 }
 
 /**
- * The family a fresh instance should use for this request — `pickApprovedFamily`'s
- * single lesson-wide choice, UNLESS a round-aware caller is working through a
- * curated sequence (directive §10) that is fully approved (bug #6 — never a
- * partially-approved one), in which case `resolveRoundFamilyId` picks which
- * slot's family to serve next.
+ * The family a fresh instance should use for this request, together with
+ * the curated slot's own variant hint (if any) — `pickApprovedFamily`'s
+ * single lesson-wide choice (no variant hint), UNLESS a round-aware
+ * caller is working through a curated sequence (directive §10) that is
+ * fully approved (bug #6 — never a partially-approved one), in which
+ * case `resolveRoundFamilyId` picks which slot's family to serve next
+ * and that same slot's `curatedVariantForIndex` travels with it.
  */
 async function resolveFamilyForActiveInstance(catalogueCode: string, practiceRoundId: string | undefined) {
-  if (!practiceRoundId || !getCuratedSequence(catalogueCode)) return pickApprovedFamily(catalogueCode);
+  if (!practiceRoundId || !getCuratedSequence(catalogueCode)) {
+    const family = await pickApprovedFamily(catalogueCode);
+    return family ? { family, variant: undefined } : null;
+  }
   const completedCount = await countCompletedInRound(practiceRoundId);
   const familyId = await resolveRoundFamilyId(catalogueCode, completedCount);
-  if (familyId && hasFamily(familyId)) return getFamily(familyId);
-  return pickApprovedFamily(catalogueCode);
+  if (familyId && hasFamily(familyId)) return { family: getFamily(familyId), variant: curatedVariantForIndex(catalogueCode, completedCount) };
+  const family = await pickApprovedFamily(catalogueCode);
+  return family ? { family, variant: undefined } : null;
 }
 
 /**
@@ -297,8 +303,9 @@ export async function getActiveExerciseInstance(
   const lessonId = await getLessonIdByCatalogueCode(catalogueCode);
 
   const context = getLessonContext(catalogueCode);
-  const family = await resolveFamilyForActiveInstance(catalogueCode, practiceRoundId);
-  if (!family) return { status: "not_approved", compatibleFamilyIds: [...context.compatibleFamilyIds] };
+  const resolved = await resolveFamilyForActiveInstance(catalogueCode, practiceRoundId);
+  if (!resolved) return { status: "not_approved", compatibleFamilyIds: [...context.compatibleFamilyIds] };
+  const { family, variant } = resolved;
 
   // Scoped by mode too — a demonstrate-mode request must never resume (or
   // be silently handed) an incomplete PRACTISE instance, since that
@@ -365,7 +372,7 @@ export async function getActiveExerciseInstance(
     seed = randomUUID();
     const rng = createRng(`${family.familyId}:${family.generatorVersion}:${catalogueCode}:${seed}`);
     const difficulty = await deriveDifficultyLevelForLesson(userId, lessonId);
-    params = family.generateParams(rng, context, difficulty);
+    params = family.generateParams(rng, context, difficulty, variant);
     issues = family.validateParams(params);
     if (issues.length === 0) break;
   }

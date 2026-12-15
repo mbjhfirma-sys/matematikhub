@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "familyId": "fraction-meaning.identify-part.v1",
   "generatorVersion": "fraction-meaning-identify-part-v1",
-  "contentHash": "14f3fbd48026a11e7955606dd69e8493a7720b9d44de88913050197ab9296247",
+  "contentHash": "a5cda4f72961ceb841d35405bd1a20059425cc0e4f1b41f7acb6a2831a6dc2bf",
   "reviewPolicyVersion": "claude-code-review-v2",
   "reviewedLessonCodes": [
     "HF-MAT-C-02-01"
@@ -20,7 +20,7 @@
     {
       "criterion": "manuskript-sammenhæng",
       "severity": "ok",
-      "note": "UNIFIED LEARNING EXPERIENCE directive §10's Stage 3 curated sequence, objectives 'identify numerator' and 'identify denominator'. Always generates a proper fraction (numerator < denominator) — deliberately stays out of the manuscript's own improper-fraction/multiple-wholes territory, which fraction-meaning.visualize.v1 already owns and this same sequence also reuses. One family randomly asks for either tæller or nævner, giving real variety across the sequence's two slots that use it without two near-duplicate families."
+      "note": "UNIFIED LEARNING EXPERIENCE directive §10's Stage 3 curated sequence, objectives 'identify numerator' and 'identify denominator'. Always generates a proper fraction (numerator < denominator) — deliberately stays out of the manuscript's own improper-fraction/multiple-wholes territory, which fraction-meaning.visualize.v1 already owns and this same sequence also reuses. Re-reviewed after this family's own learning-integrity fix (Task 5, 2026-12-15): generateParams now accepts an optional variant hint ('numerator'/'denominator') that, when a curated sequence slot supplies it, picks askFor deterministically instead of the prior coin flip — closing a real coverage gap (the old random 50/50 could, in principle, ask the same sub-skill twice across the sequence's two identify-part slots and never cover the other one at all). Every other caller (variant omitted) is byte-for-byte unchanged: same coin flip, same output shape. No new prompt wording, notation, or hint text was introduced — this is a selection-logic change only, so the prior review's own findings on language/notation/hints still hold."
     },
     {
       "criterion": "dansk sprogkvalitet",
@@ -46,7 +46,7 @@
     "mathVerificationStatus": "exempt"
   },
   "verdict": "approve",
-  "summary": "Ny, lille familie til Stage 3's kuraterede opgaverække (curated-sequences.ts). Verificeret: altid ægte brøk (tæller < nævner), begge forespørgselstyper (tæller/nævner) forekommer i generering, facit svarer korrekt til den efterspurgte del, prompt/forklaring navngiver altid brøkens egne tal.",
+  "summary": "Ny, lille familie til Stage 3's kuraterede opgaverække (curated-sequences.ts). Verificeret: altid ægte brøk (tæller < nævner), begge forespørgselstyper (tæller/nævner) forekommer i generering, facit svarer korrekt til den efterspurgte del, prompt/forklaring navngiver altid brøkens egne tal. Re-reviewed 2026-12-15: added an optional variant hint so a curated sequence slot can pin askFor deterministically (closing a real, not merely theoretical, sub-skill-coverage gap); standalone/no-hint behavior is unchanged, confirmed by the unit test pinning the pre-existing random-diversity behavior unchanged alongside new tests pinning the deterministic-hint behavior.",
   "knownLimitations": [],
-  "reviewedAt": "2026-12-14T00:00:00.000Z"
+  "reviewedAt": "2026-12-15T00:00:00.000Z"
 }

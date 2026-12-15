@@ -283,6 +283,18 @@ void test("fraction-meaning.identify-part.v1: real diversity includes both askFo
   assert.deepEqual(seen, new Set(["numerator", "denominator"]));
 });
 
+void test("fraction-meaning.identify-part.v1: a variant hint deterministically picks askFor regardless of rng", () => {
+  const context = getLessonContext("HF-MAT-C-02-01");
+  for (let i = 0; i < 20; i++) {
+    const rng = createRng(`variant-numerator:${i}`);
+    assert.equal(fractionMeaningIdentifyPartFamily.generateParams(rng, context, undefined, "numerator").askFor, "numerator");
+  }
+  for (let i = 0; i < 20; i++) {
+    const rng = createRng(`variant-denominator:${i}`);
+    assert.equal(fractionMeaningIdentifyPartFamily.generateParams(rng, context, undefined, "denominator").askFor, "denominator");
+  }
+});
+
 void test("fraction-meaning.identify-part.v1: answer key grades the correct part as correct and the other part as incorrect", () => {
   const numeratorParams: IdentifyPartParams = { numerator: 3, denominator: 8, askFor: "numerator" };
   const numeratorKey = fractionMeaningIdentifyPartFamily.buildAnswerKey(numeratorParams);

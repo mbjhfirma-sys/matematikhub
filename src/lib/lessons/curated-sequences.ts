@@ -12,15 +12,15 @@
  * exercises as requiring two new TypeScript families") — each slot is a
  * genuinely meaningful step in the sequence, not padding.
  */
-export type CuratedSequenceSlot = { readonly familyId: string };
+export type CuratedSequenceSlot = { readonly familyId: string; readonly variant?: string };
 export type CuratedSequence = readonly CuratedSequenceSlot[];
 
 export const CURATED_SEQUENCES: Readonly<Record<string, CuratedSequence>> = {
   "HF-MAT-C-02-01": [
     // "identify numerator" / "identify denominator" (§10's example objectives
     // 1-2) — one family, randomly asking for either part each draw.
-    { familyId: "fraction-meaning.identify-part.v1" },
-    { familyId: "fraction-meaning.identify-part.v1" },
+    { familyId: "fraction-meaning.identify-part.v1", variant: "numerator" },
+    { familyId: "fraction-meaning.identify-part.v1", variant: "denominator" },
     // "interpret a fraction bar" / "write the fraction from a figure"
     // (objectives 3-4) — the existing family, reused directly per §9.
     { familyId: "fraction-meaning.visualize.v1" },
@@ -102,4 +102,14 @@ export function curatedFamilyIdForIndex(catalogueCode: string, completedCount: n
   if (!sequence || sequence.length === 0) return null;
   const index = Math.min(Math.max(completedCount, 0), sequence.length - 1);
   return sequence[index].familyId;
+}
+
+/** Mirrors `curatedFamilyIdForIndex` exactly, for the slot's own variant
+ * hint (e.g. which sub-skill identify-part should ask about), if it has
+ * one. */
+export function curatedVariantForIndex(catalogueCode: string, completedCount: number): string | undefined {
+  const sequence = CURATED_SEQUENCES[catalogueCode];
+  if (!sequence || sequence.length === 0) return undefined;
+  const index = Math.min(Math.max(completedCount, 0), sequence.length - 1);
+  return sequence[index].variant;
 }
