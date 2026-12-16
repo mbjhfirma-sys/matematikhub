@@ -11,10 +11,13 @@ import { IconBox } from "@/components/ui/Card";
 
 export default async function ChapterPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ chapterId: string }>;
+  searchParams: Promise<{ lesson?: string; step?: string }>;
 }) {
   const { chapterId } = await params;
+  const { lesson: requestedLessonId, step: requestedStepId } = await searchParams;
   const user = await requireUser();
 
   const chapter = await getChapterWithAfsnit(chapterId, user.id, isReviewer(user.email));
@@ -22,12 +25,21 @@ export default async function ChapterPage({
 
   const CategoryIcon = categoryIcon(chapter.category);
 
+  // Student-experience integration correction: a legacy per-lesson route
+  // (redirected here now) names the exact lesson it wants via `?lesson=`.
+  // Only honored when that lesson genuinely belongs to THIS chapter — a
+  // stale bookmark or hand-edited link naming a foreign lesson must fall
+  // back to the normal resume point, never render a mismatched step.
+  const requestedStep = requestedLessonId
+    ? chapter.afsnit.flatMap((a) => a.steps).find((s) => s.lessonId === requestedLessonId && (!requestedStepId || s.id === requestedStepId))
+    : undefined;
+
   // Resume on the student's actual first not-yet-completed step — derived
   // from the completion data already loaded, no separate "last visited"
   // query needed.
   const resumePoint = findResumePoint(chapter);
-  const initialLessonId = resumePoint?.lessonId ?? chapter.afsnit[0]?.lessonId ?? null;
-  const initialStepId = resumePoint?.stepId ?? null;
+  const initialLessonId = requestedStep?.lessonId ?? resumePoint?.lessonId ?? chapter.afsnit[0]?.lessonId ?? null;
+  const initialStepId = requestedStep?.id ?? resumePoint?.stepId ?? null;
   const [initialNote, initialDiscussHistory] = initialLessonId
     ? await Promise.all([getOrCreateNote(initialLessonId), getLessonDiscussionHistory(initialLessonId)])
     : [null, []];

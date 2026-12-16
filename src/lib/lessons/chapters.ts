@@ -8,6 +8,15 @@ import { isRequiredStep } from "@/lib/lessons/step-requirements";
 
 export type ChapterListItem = { id: string; category: string; titleDa: string };
 
+/** Reverse of the usual chapter→lessons direction — for a legacy per-lesson
+ * route (student-facing integration correction) that only has a lessonId
+ * and needs to redirect into that lesson's chapter. A plain column read:
+ * `lessons.chapterId` is a direct (nullable) FK, no join needed. */
+export async function getChapterIdForLesson(lessonId: string): Promise<string | null> {
+  const [row] = await db.select({ chapterId: lessons.chapterId }).from(lessons).where(eq(lessons.id, lessonId)).limit(1);
+  return row?.chapterId ?? null;
+}
+
 /** For the Courses page — which chapters exist per category, so lessons
  * already grouped into one can be shown as a chapter card instead of in the
  * flat per-category grid. */
