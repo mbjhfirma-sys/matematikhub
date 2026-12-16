@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "familyId": "fraction-algebra.simplify.v1",
   "generatorVersion": "fraction-algebra-v1",
-  "contentHash": "fd2b891b116f83bbbfdf0d8fefeefe1fb8ee1a2353bba9efec7386ef982ebc9d",
+  "contentHash": "981e2dd5fe598e16752d8a431d22ad4704a14b6b9bb4b14ee38e471acfc888e6",
   "reviewPolicyVersion": "claude-code-review-v2",
   "reviewedLessonCodes": [
     "HF-MAT-C-02-07"
@@ -46,6 +46,11 @@
       "criterion": "contentHash-refresh",
       "severity": "ok",
       "note": "2026-12-12 independent-audit correction: contentHash refreshed only. The shared gradeAnswerField decimal-grading fix (a malformed submission like \"20abc\" or \"20/7\" is no longer silently truncated to its valid numeric prefix and accepted) changed that validator's source text, which every family's content hash includes unconditionally — regardless of whether that family uses the decimal answer kind at all. This family's own prompt/explanation/hints/answer-key content is unchanged; verified unchanged by this script reading the same generator code, and re-verified mathematically fresh by apply-claude-code-reviews.ts before any DB write."
+    },
+    {
+      "criterion": "contentHash-refresh",
+      "severity": "ok",
+      "note": "2026-12-16 chapter-02-completion final-review correction: contentHash refreshed. computeFamilyContentHash hashes this family's own code plus the FULL lesson-context record for HF-MAT-C-02-07 (JSON.stringify(getLessonContext(...))); that record's compatibleFamilyIds gained \"fraction-algebra.simplify-with-cancellation.v1\" in the chapter-02-completion pass, which is the sole cause of this hash change. This family's own generateParams/validateParams/buildPromptDa/buildAnswerKey/buildExplanationDa/buildHintsDa/referenceCheck are byte-for-byte unchanged; verified unchanged by diffing this review against the live source, and re-verified mathematically fresh by apply-claude-code-reviews.ts before any DB write. Caught by an independent fresh-context final review, not by any test — flagged to the user as a production-approval-timing decision before this refreshed hash is applied to the real exerciseFamilyApprovals table (this family is currently production-approved under the OLD hash)."
     }
   ],
   "mathVerificationSnapshot": {
