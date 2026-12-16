@@ -53,6 +53,7 @@ const context_hf_mat_c_02_05: ExerciseLessonContext = {
     ],
   compatibleFamilyIds: [
       "fraction-arithmetic.multiplication.v1",
+      "fraction-arithmetic.multiplication-groups.v1",
     ],
 };
 

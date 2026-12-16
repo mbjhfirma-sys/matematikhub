@@ -420,6 +420,67 @@ export const fractionMultiplicationFamily: ExerciseFamilyDefinition<FractionBina
   },
 };
 
+/**
+ * fraction-arithmetic.multiplication-groups.v1 — same lesson
+ * (HF-MAT-C-02-05), same mathematics as `fractionMultiplicationFamily`, an
+ * area-model-narrating sibling for round-to-round variety. The lesson's
+ * own learningObjective names explaining the calculation visually via
+ * "arealmodeller" — `FractionVisualAid` already renders `FractionAreaModel`
+ * for this lesson's existing family, so this one reuses that exact visual
+ * (wired below) and narrates the prompt/explanation directly against it,
+ * rather than the abstract family's plain "beregn og forkort" instruction.
+ * `buildMultiplicationCandidate` draws a whole-number first operand (aD
+ * === 1) ~25% of the time — exactly when `FractionAreaModel` itself
+ * degenerates from a grid to repeated bars, and exactly when the "del af
+ * det hele" (part of the whole) framing below would be a false promise,
+ * since a whole number > 1 times a proper fraction can exceed one whole.
+ * buildPromptDa/buildExplanationDa branch on aD === 1 to match: a
+ * repeated-groups story there (consistent with the bars visual), the
+ * grid/area story otherwise (where both factors are genuine proper
+ * fractions, so the product can never exceed either one).
+ */
+export const fractionMultiplicationGroupsFamily: ExerciseFamilyDefinition<FractionBinaryOpParams, ExactFractionAnswerKey> = {
+  familyId: "fraction-arithmetic.multiplication-groups.v1",
+  generatorVersion: "fraction-arithmetic-v1",
+  supportedLessonCodes: ["HF-MAT-C-02-05"],
+  requiredConcepts: ["multiplikation-af-broeker", "arealmodel"],
+  initialStage: "answer",
+  pedagogicalPurpose: ["guided_practice"],
+
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  generateParams: (rng: Rng, context: ExerciseLessonContext) => generateWithRetry(rng, buildMultiplicationCandidate),
+  validateParams: validateOperands,
+  referenceCheck: fractionMultiplicationFamily.referenceCheck,
+
+  buildPromptDa(params) {
+    // aD === 1 means the first factor is a whole number > 1 (the only way
+    // buildMultiplicationCandidate produces that) — then the product can
+    // exceed one whole, so the "del af det hele" (part of the whole)
+    // framing below would be a false promise. Use a repeated-groups story
+    // instead, matching FractionAreaModel's own degeneration to bars.
+    if (params.aD === 1) {
+      return `Du har ${params.aN} grupper, og hver gruppe er en del svarende til ${operandText(params.bN, params.bD)} af en hel størrelse — forestil dig gentagne bjælker som i videoen. Hvor meget har du tilsammen? Forkort hvis muligt.`;
+    }
+    return `Du finder ${operandText(params.aN, params.aD)} af en hel størrelse, og derefter ${operandText(params.bN, params.bD)} af DEN del — forestil dig arealmodellen fra videoen (et rektangel delt i felter). Hvor stor en del af det hele får du til sidst? Forkort hvis muligt.`;
+  },
+
+  buildAnswerKey: fractionMultiplicationFamily.buildAnswerKey,
+
+  buildExplanationDa(params) {
+    const product = multiplyFractions(toFraction(params.aN, params.aD), toFraction(params.bN, params.bD));
+    if (params.aD === 1) {
+      return `Du har ${params.aN} grupper af hver ${params.bN}/${params.bD}. Lagt sammen svarer det til at gange tæller med tæller og nævner med nævner: ${params.aN}/1 × ${params.bN}/${params.bD} = ${params.aN * params.bN}/${params.bD}${reducedSuffix(params.aN * params.bN, params.bD, product)}${magnitudeNote(product)}.`;
+    }
+    // Only reached when both factors are genuine proper fractions (aN<aD,
+    // bN<bD), so aN*bN < aD*bD always holds — "N of M fields" never claims
+    // more pieces than the grid actually has.
+    return `I arealmodellen deles det hele i ${params.aD * params.bD} lige store felter (${params.aD} i den ene retning, ${params.bD} i den anden), og ${params.aN * params.bN} af dem hører til din del (${params.aN} × ${params.bN}). Det svarer til at gange tæller med tæller og nævner med nævner: ${params.aN}/${params.aD} × ${params.bN}/${params.bD} = ${params.aN * params.bN}/${params.aD * params.bD}${reducedSuffix(params.aN * params.bN, params.aD * params.bD, product)}${magnitudeNote(product)}.`;
+  },
+
+  buildHintsDa: fractionMultiplicationFamily.buildHintsDa,
+  buildMisconceptionFeedbackDa: fractionMultiplicationFamily.buildMisconceptionFeedbackDa,
+};
+
 export const fractionDivisionFamily: ExerciseFamilyDefinition<FractionBinaryOpParams, ExactFractionAnswerKey> = {
   familyId: "fraction-arithmetic.division.v1",
   generatorVersion: "fraction-arithmetic-v1",

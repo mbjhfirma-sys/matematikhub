@@ -33,6 +33,7 @@ import {
   fractionDivisionFamily,
   fractionAdditionChocolateFamily,
   fractionSubtractionCakeFamily,
+  fractionMultiplicationGroupsFamily,
 } from "../src/lib/exercise-generation/families/fraction-arithmetic";
 import { fractionAlgebraSimplifyFamily } from "../src/lib/exercise-generation/families/fraction-algebra";
 
@@ -594,6 +595,41 @@ checkExactFractionFamily(fractionMultiplicationFamily as never, 10);
 checkExactFractionFamily(fractionDivisionFamily as never, 10);
 checkExactFractionFamily(fractionAdditionChocolateFamily as never, 10);
 checkExactFractionFamily(fractionSubtractionCakeFamily as never, 10);
+checkExactFractionFamily(fractionMultiplicationGroupsFamily as never, 10);
+
+void test("fraction-arithmetic.multiplication-groups.v1: same math as the abstract multiplication family, different wording", () => {
+  const context = getLessonContext("HF-MAT-C-02-05");
+  const rng = createRng("groups:1");
+  const params = fractionMultiplicationGroupsFamily.generateParams(rng, context);
+  assert.equal(fractionMultiplicationGroupsFamily.validateParams(params).length, 0);
+  const key = fractionMultiplicationGroupsFamily.buildAnswerKey(params);
+  assert.deepEqual(key, fractionMultiplicationFamily.buildAnswerKey(params));
+  const prompt = fractionMultiplicationGroupsFamily.buildPromptDa(params).toLowerCase();
+  assert.ok(prompt.includes("del") || prompt.includes("areal"), prompt);
+});
+
+void test("fraction-arithmetic.multiplication-groups.v1: a whole-number first factor never promises a result bounded by one whole", () => {
+  // aD===1 means aN is a whole number that can exceed 1 (e.g. 3), so the
+  // product with a proper fraction can exceed one whole (3 * 2/5 = 6/5) —
+  // the grid/"del af det hele" framing must not be used for this case.
+  const params = { aN: 3, aD: 1, bN: 2, bD: 5 };
+  const prompt = fractionMultiplicationGroupsFamily.buildPromptDa(params);
+  assert.ok(!prompt.includes("del af det hele"), prompt);
+  assert.ok(prompt.includes("tilsammen"), prompt);
+});
+
+void test("fraction-arithmetic.multiplication-groups.v1: explanation never claims more occupied fields than the grid's own total", () => {
+  for (let i = 0; i < 200; i++) {
+    const rng = createRng(`groups-fields:${i}`);
+    const params = fractionMultiplicationGroupsFamily.generateParams(rng, getLessonContext("HF-MAT-C-02-05"));
+    const explanation = fractionMultiplicationGroupsFamily.buildExplanationDa(params);
+    const match = explanation.match(/deles det hele i (\d+) lige store felter.*og (\d+) af dem/);
+    if (match) {
+      const [, total, occupied] = match;
+      assert.ok(Number(occupied) <= Number(total), explanation);
+    }
+  }
+});
 
 void test("fraction-arithmetic.addition-chocolate.v1: same math as the abstract addition family, different wording", () => {
   const context = getLessonContext("HF-MAT-C-02-03");

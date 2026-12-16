@@ -241,7 +241,7 @@ function FractionVisualAid({ familyId, params }: { familyId: string; params: unk
       </div>
     );
   }
-  if (familyId === "fraction-arithmetic.multiplication.v1") {
+  if (familyId === "fraction-arithmetic.multiplication.v1" || familyId === "fraction-arithmetic.multiplication-groups.v1") {
     const p = params as FractionBinaryOpParams;
     return (
       <div className="flex justify-center rounded-xl border border-neutral-200 p-4 dark:border-neutral-800">

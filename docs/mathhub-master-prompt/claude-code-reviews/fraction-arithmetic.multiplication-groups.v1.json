@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "familyId": "fraction-arithmetic.multiplication-groups.v1",
+  "generatorVersion": "fraction-arithmetic-v1",
+  "contentHash": "464c379e26e49a6b38072e44276922cf317e517325661f7d54a4167bc6772a0a",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": [
+    "HF-MAT-C-02-05"
+  ],
+  "reviewedDifficultyLevels": [
+    "foundational",
+    "standard",
+    "challenge"
+  ],
+  "reviewer": {
+    "kind": "claude_code_session",
+    "model": "claude-sonnet-5"
+  },
+  "findings": [
+    {
+      "criterion": "manuskript-sammenhæng",
+      "severity": "ok",
+      "note": "Manuskriptet bruger netop arealmodellen (rektangel delt i rækker/kolonner, felter talt) for brøk-gange-brøk, og skriver et helt tal som en brøk over 1 for det andet tilfælde uden at forsøge en arealmodel-fortælling der. Familien følger samme skel: gitter/areal-fortælling når begge faktorer er ægte brøker, gentagne-grupper-fortælling når den første faktor er et helt tal."
+    },
+    {
+      "criterion": "dansk sprogkvalitet",
+      "severity": "ok",
+      "note": "Rettet under udvikling: for et helt tal > 1 som første faktor lovede prompten fejlagtigt 'hvor stor en del af det hele' (antyder ≤ 1), selvom resultatet kan overstige én helhed (f.eks. 3 × 2/5 = 6/5); og forklaringen sagde direkte '6 af dem' om en gitter, der kun havde 5 felter i alt — en selvmodsigelse. Begge rettet ved at skelne på aD===1 (gentagne grupper, 'hvor meget har du tilsammen', ingen felt-optælling) vs. aD!==1 (ægte gitter, hvor optaget<total altid holder per konstruktion). Pinnet af to nye tests."
+    },
+    {
+      "criterion": "notation",
+      "severity": "ok",
+      "note": "operandText bruges konsekvent for et helt tal (ingen '3/1' i prompten); brøknotation i forklaringen matcher fraction-arithmetic.multiplication.v1."
+    },
+    {
+      "criterion": "hint-kvalitet",
+      "severity": "ok",
+      "note": "Hintet (genbrugt fra fractionMultiplicationFamily) peger på metoden uden at afsløre tallet."
+    },
+    {
+      "criterion": "matematisk korrekthed",
+      "severity": "ok",
+      "note": "referenceCheck/buildAnswerKey/buildHintsDa/buildMisconceptionFeedbackDa er fractionMultiplicationFamily's egne, allerede uafhængigt verificerede funktioner. Gitter-forklaringens 'N af M felter'-påstand er nu matematisk garanteret sand (aN<aD og bN<bD i den gren, så aN×bN<aD×bD altid), pinnet af en property-test over 200 genererede instanser."
+    }
+  ],
+  "mathVerificationSnapshot": {
+    "passed": true,
+    "samplesChecked": 81,
+    "hasIndependentReferenceCheck": true,
+    "boundaryCasesChecked": 0,
+    "mathVerificationStatus": "verified"
+  },
+  "verdict": "approve",
+  "summary": "Ingen fejl fundet efter rettelse af de to sprog-/logik-fejl i det hele-tal-tilfælde. passed:true, 0 issues, 81 samples. Samme matematik og graderingslogik som fraction-arithmetic.multiplication.v1.",
+  "knownLimitations": [],
+  "reviewedAt": "2026-12-16T00:00:00.000Z"
+}
