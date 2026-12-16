@@ -153,7 +153,14 @@ export const fractionAlgebraCancellationFamily: ExerciseFamilyDefinition<Fractio
   },
 
   buildPromptDa(params) {
-    return `Forkort brøken (${params.coeffA}x)/(${params.coeffB}x) mest muligt. Skriv svaret som en brøk, fx "2/1" hvis resultatet er et helt tal.`;
+    // No concrete numeric example here (deliberately, independent review
+    // 2026-12-16): a fixed example like 'fx "2/1"' would literally BE the
+    // answer whenever coeffA/coeffB happens to reduce to that same ratio
+    // (confirmed: (6x)/(3x) and (8x)/(4x) both do), handing it to the
+    // student outright. Naming the format rule generically, with no
+    // numbers at all, can never collide with any generated instance's
+    // own answer.
+    return `Forkort brøken (${params.coeffA}x)/(${params.coeffB}x) mest muligt. Skriv svaret som en brøk — hvis resultatet er et helt tal, så skriv tallet i tælleren og 1 i nævneren.`;
   },
 
   buildAnswerKey(params): ExactFractionAnswerKey {

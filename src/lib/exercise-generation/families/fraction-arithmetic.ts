@@ -98,6 +98,24 @@ function validateOperands(params: FractionBinaryOpParams): string[] {
   return issues;
 }
 
+// A physical "cut into N pieces" story (a chocolate bar, a cake) reads as
+// implausible for an arbitrary prime piece count — the plan's own Review
+// Focus names this directly ("not an arbitrary prime denominator").
+// Within buildAdditionSubtractionCandidate's 2-9 denominator range, 5 and
+// 7 are the awkward ones (2 and 3 are ordinary halves/thirds); 9 is a
+// clean 3x3 cut. A generation-time preference only (not added to
+// validateParams, which still accepts these denominators as
+// mathematically valid) — this filters the SHARED abstract generator's
+// output rather than narrowing the generator itself, so
+// fraction-arithmetic.addition.v1/subtraction.v1's own already-approved
+// distribution stays byte-for-byte unchanged (independent review,
+// 2026-12-16).
+const AWKWARD_PIECE_COUNTS = new Set([5, 7]);
+
+function hasNicePieceCounts(params: FractionBinaryOpParams): boolean {
+  return !AWKWARD_PIECE_COUNTS.has(params.aD) && !AWKWARD_PIECE_COUNTS.has(params.bD);
+}
+
 function operandText(n: number, d: number): string {
   return d === 1 ? `${n}` : `${n}/${d}`;
 }
@@ -210,6 +228,16 @@ export const fractionAdditionFamily: ExerciseFamilyDefinition<FractionBinaryOpPa
  * two bars each cut into their own number of pieces rather than assuming
  * they match.
  */
+function buildChocolateCandidate(rng: Rng): FractionBinaryOpParams {
+  for (let attempt = 0; attempt < MAX_GENERATION_ATTEMPTS; attempt++) {
+    const candidate = buildAdditionSubtractionCandidate(rng);
+    if (validateOperands(candidate).length === 0 && hasNicePieceCounts(candidate)) {
+      return candidate;
+    }
+  }
+  throw new Error("fraction-arithmetic.addition-chocolate.v1: exhausted generation attempts without a valid instance");
+}
+
 export const fractionAdditionChocolateFamily: ExerciseFamilyDefinition<FractionBinaryOpParams, ExactFractionAnswerKey> = {
   familyId: "fraction-arithmetic.addition-chocolate.v1",
   generatorVersion: "fraction-arithmetic-v1",
@@ -218,8 +246,7 @@ export const fractionAdditionChocolateFamily: ExerciseFamilyDefinition<FractionB
   initialStage: "answer",
   pedagogicalPurpose: ["guided_practice", "real_world_application"],
 
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  generateParams: (rng: Rng, context: ExerciseLessonContext) => generateWithRetry(rng, buildAdditionSubtractionCandidate),
+  generateParams: buildChocolateCandidate,
   validateParams: validateOperands,
   referenceCheck: fractionAdditionFamily.referenceCheck,
 
@@ -320,10 +347,36 @@ export const fractionSubtractionFamily: ExerciseFamilyDefinition<FractionBinaryO
  * still covers the negative-difference concept on its own curated-sequence
  * slots; this one only needs to stay plausible as a real-world story.
  */
+// Strictly greater than (not >=): a zero difference means "remove every
+// last piece," a trivial, pointless subtraction question that the
+// previous >= filter let through ~10% of the time (independent review,
+// 2026-12-16) — confirmed by direct sampling, e.g. {aN:6,aD:8,bN:3,bD:4}
+// (6/8 = 3/4, the exact same value).
+function validateCakeSubtractionParams(params: FractionBinaryOpParams): string[] {
+  const issues = validateOperands(params);
+  if (issues.length > 0) return issues;
+  if (params.aN * params.bD <= params.bN * params.aD) {
+    issues.push("difference must be strictly positive — a cake can't have all or more than it holds removed");
+  }
+  return issues;
+}
+
+// Two independent filters are stacked here (non-negative difference AND
+// nice piece count), each rejecting roughly half to two-thirds of draws,
+// so the combined per-draw success rate is only ~25-30% — MAX_GENERATION_
+// ATTEMPTS=20 (tuned for the OTHER families' single, looser filter) measured
+// a real ~0.2% exhaustion rate across 5000 seeds (independent review,
+// 2026-12-16: this family's own fix for the "remove everything" and
+// "awkward piece count" findings introduced this regression). A real
+// student hitting a 1-in-450 unhandled generation error is not acceptable;
+// a wider budget specific to this stacked-filter generator measured zero
+// failures across the same 5000 seeds.
+const MAX_CAKE_GENERATION_ATTEMPTS = 100;
+
 function buildCakeSubtractionCandidate(rng: Rng): FractionBinaryOpParams {
-  for (let attempt = 0; attempt < MAX_GENERATION_ATTEMPTS; attempt++) {
+  for (let attempt = 0; attempt < MAX_CAKE_GENERATION_ATTEMPTS; attempt++) {
     const candidate = buildAdditionSubtractionCandidate(rng);
-    if (validateOperands(candidate).length === 0 && candidate.aN * candidate.bD >= candidate.bN * candidate.aD) {
+    if (validateCakeSubtractionParams(candidate).length === 0 && hasNicePieceCounts(candidate)) {
       return candidate;
     }
   }
@@ -339,7 +392,7 @@ export const fractionSubtractionCakeFamily: ExerciseFamilyDefinition<FractionBin
   pedagogicalPurpose: ["guided_practice", "real_world_application"],
 
   generateParams: buildCakeSubtractionCandidate,
-  validateParams: validateOperands,
+  validateParams: validateCakeSubtractionParams,
   referenceCheck: fractionSubtractionFamily.referenceCheck,
 
   buildPromptDa(params) {

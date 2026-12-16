@@ -590,6 +590,25 @@ void test("fraction-simplify.extend.v1: validateParams rejects a target that is 
   assert.ok(fractionSimplifyExtendFamily.validateParams({ numerator: 1, denominator: 4, targetDenominator: 4 }).length > 0);
 });
 
+void test("fraction-simplify.extend.v1: referenceCheck rejects a claimed answer whose denominator is NOT the required target, even if its value happens to be correct", () => {
+  // Simulates a buildAnswerKey bug that forgot to extend (returned the
+  // unchanged original fraction) — 2/5 and 6/15 are the same VALUE, so a
+  // check that only compares value (not the exact required denominator)
+  // would wrongly approve this.
+  const outcome = fractionSimplifyExtendFamily.referenceCheck!(
+    { numerator: 2, denominator: 5, targetDenominator: 15 },
+    { kind: "exact-fraction", numerator: 2, denominator: 5 },
+  );
+  assert.equal(outcome.ok, false);
+});
+
+void test("fraction-simplify.extend.v1: misconception feedback names the target denominator when the student submits the unchanged, un-extended fraction", () => {
+  const params = { numerator: 2, denominator: 5, targetDenominator: 15 };
+  const feedback = fractionSimplifyExtendFamily.buildMisconceptionFeedbackDa?.(params, "2/5");
+  assert.ok(feedback !== undefined);
+  assert.ok(feedback!.includes("15"));
+});
+
 checkExactFractionFamily(fractionAdditionFamily as never, 10);
 checkExactFractionFamily(fractionSubtractionFamily as never, 10);
 checkExactFractionFamily(fractionMultiplicationFamily as never, 10);
@@ -667,6 +686,16 @@ void test("fraction-arithmetic.addition-chocolate.v1: same math as the abstract 
   assert.ok(fractionAdditionChocolateFamily.buildPromptDa(params).toLowerCase().includes("chokolade"));
 });
 
+void test("fraction-arithmetic.addition-chocolate.v1: never cuts a chocolate bar into an awkward prime piece-count (5 or 7), unlike its abstract sibling's own unrestricted 2-9 range", () => {
+  const context = getLessonContext("HF-MAT-C-02-03");
+  for (let i = 0; i < 200; i++) {
+    const rng = createRng(`chocolate-nice-pieces:${i}`);
+    const params = fractionAdditionChocolateFamily.generateParams(rng, context);
+    assert.ok(params.aD !== 5 && params.aD !== 7, `${JSON.stringify(params)} has an awkward piece count for a real chocolate bar`);
+    assert.ok(params.bD !== 5 && params.bD !== 7, `${JSON.stringify(params)} has an awkward piece count for a real chocolate bar`);
+  }
+});
+
 void test("fraction-arithmetic.subtraction-cake.v1: same math as the abstract subtraction family, different wording", () => {
   const context = getLessonContext("HF-MAT-C-02-04");
   const rng = createRng("cake:1");
@@ -683,12 +712,42 @@ void test("fraction-arithmetic.subtraction-cake.v1: uses singular 'stykke' when 
   assert.ok(!prompt.includes("1 stykker"), prompt);
 });
 
-void test("fraction-arithmetic.subtraction-cake.v1: never generates a negative difference (unlike its abstract sibling, a real cake can't lose more than it holds)", () => {
+void test("fraction-arithmetic.subtraction-cake.v1: never generates a negative OR zero difference (unlike its abstract sibling, a real cake can't lose more than it holds, and 'remove every last piece' is a trivial, pointless subtraction question)", () => {
   const context = getLessonContext("HF-MAT-C-02-04");
   for (let i = 0; i < 200; i++) {
     const rng = createRng(`cake-nonneg:${i}`);
     const params = fractionSubtractionCakeFamily.generateParams(rng, context);
-    assert.ok(params.aN * params.bD >= params.bN * params.aD, `${JSON.stringify(params)} would subtract more cake than exists`);
+    assert.ok(params.aN * params.bD > params.bN * params.aD, `${JSON.stringify(params)} would subtract all or more cake than exists`);
+  }
+});
+
+void test("fraction-arithmetic.subtraction-cake.v1: validateParams rejects a pair whose difference is zero or negative, matching the generator's own guarantee", () => {
+  assert.ok(fractionSubtractionCakeFamily.validateParams({ aN: 3, aD: 4, bN: 3, bD: 4 }).length > 0, "equal operands (zero difference) should be rejected");
+  assert.ok(fractionSubtractionCakeFamily.validateParams({ aN: 1, aD: 4, bN: 3, bD: 4 }).length > 0, "negative difference should be rejected");
+  assert.equal(fractionSubtractionCakeFamily.validateParams({ aN: 3, aD: 4, bN: 1, bD: 4 }).length, 0, "a genuine positive difference should be accepted");
+});
+
+void test("fraction-arithmetic.subtraction-cake.v1: never cuts a cake into an awkward prime piece-count (5 or 7)", () => {
+  const context = getLessonContext("HF-MAT-C-02-04");
+  for (let i = 0; i < 200; i++) {
+    const rng = createRng(`cake-nice-pieces:${i}`);
+    const params = fractionSubtractionCakeFamily.generateParams(rng, context);
+    assert.ok(params.aD !== 5 && params.aD !== 7, `${JSON.stringify(params)} has an awkward piece count for a real cake`);
+    assert.ok(params.bD !== 5 && params.bD !== 7, `${JSON.stringify(params)} has an awkward piece count for a real cake`);
+  }
+});
+
+void test("fraction-arithmetic.subtraction-cake.v1: generation never exhausts its retry budget, even with two independent rejection filters stacked (non-negative difference AND nice piece count)", () => {
+  // Measured regression (independent review's fix pass, 2026-12-16):
+  // stacking both filters on top of buildAdditionSubtractionCandidate drops
+  // the per-draw success rate low enough that the OTHER families' shared
+  // 20-attempt budget threw on ~0.2% of 5000 sampled seeds — a real
+  // 1-in-450 unhandled error for a real student. A wider, dedicated budget
+  // for this specific generator measured zero failures across 20,000 seeds.
+  const context = getLessonContext("HF-MAT-C-02-04");
+  for (let i = 0; i < 5000; i++) {
+    const rng = createRng(`cake-reliability:${i}`);
+    assert.doesNotThrow(() => fractionSubtractionCakeFamily.generateParams(rng, context));
   }
 });
 
@@ -776,4 +835,29 @@ void test("fraction-algebra.simplify-with-cancellation.v1: never repeats an alre
   // joined by "=" with itself.
   const explanation = fractionAlgebraCancellationFamily.buildExplanationDa({ coeffA: 3, coeffB: 2 });
   assert.ok(!explanation.includes("3/2 = 3/2"), explanation);
+});
+
+void test("fraction-algebra.simplify-with-cancellation.v1: prompt's own formatting example never happens to literally be the generated answer", () => {
+  // (8x)/(4x) reduces to 2/1 — the exact value the old prompt's own
+  // formatting example ('fx "2/1"') used, so this specific instance would
+  // have handed the student the answer outright (independent review,
+  // 2026-12-16).
+  const key = fractionAlgebraCancellationFamily.buildAnswerKey({ coeffA: 8, coeffB: 4 });
+  assert.deepEqual(key, { kind: "exact-fraction", numerator: 2, denominator: 1 });
+  const prompt = fractionAlgebraCancellationFamily.buildPromptDa({ coeffA: 8, coeffB: 4 });
+  assert.ok(!prompt.includes("2/1"), prompt);
+});
+
+void test("fraction-algebra.simplify-with-cancellation.v1: property — prompt text never contains the literal reduced answer as a formatting example, across many draws", () => {
+  const context = getLessonContext("HF-MAT-C-02-07");
+  for (let i = 0; i < 200; i++) {
+    const rng = createRng(`cancellation-prompt-leak:${i}`);
+    const params = fractionAlgebraCancellationFamily.generateParams(rng, context);
+    const key = fractionAlgebraCancellationFamily.buildAnswerKey(params);
+    const prompt = fractionAlgebraCancellationFamily.buildPromptDa(params);
+    assert.ok(
+      !prompt.includes(`${key.numerator}/${key.denominator}`),
+      `${JSON.stringify(params)} -> prompt leaked its own answer "${key.numerator}/${key.denominator}": ${prompt}`,
+    );
+  }
 });

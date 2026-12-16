@@ -1,6 +1,6 @@
 import { randInt, type Rng } from "../rng";
 import type { ExerciseFamilyDefinition, ExerciseLessonContext } from "../types";
-import { gcd, reduceFraction, type ExactFractionAnswerKey } from "@/lib/math/fraction";
+import { gcd, parseFractionInput, reduceFraction, type ExactFractionAnswerKey } from "@/lib/math/fraction";
 import { verifyExactFraction } from "../quality/reference-checks";
 
 /**
@@ -144,9 +144,19 @@ export const fractionSimplifyExtendFamily: ExerciseFamilyDefinition<FractionExte
   referenceCheck(params, answerKey) {
     // Unlike fraction-simplify.reduce.v1, the correct answer here is the
     // deliberately-unreduced extended fraction (e.g. 7/8 → 14/16), so
-    // lowest terms must NOT be required.
-    const factor = params.targetDenominator / params.denominator;
-    return verifyExactFraction(answerKey.numerator, answerKey.denominator, params.numerator * factor, params.targetDenominator, false);
+    // lowest terms must NOT be required — but the claimed denominator must
+    // be EXACTLY the given target, not merely any value-equivalent
+    // fraction. The value check below cross-multiplies against the
+    // ORIGINAL numerator/denominator (not a re-derived scaled numerator
+    // using the same factor formula buildAnswerKey already used) so a bug
+    // in that formula can't hide from this check (independent review,
+    // 2026-12-16: a buildAnswerKey that silently forgot to extend and
+    // returned the unchanged 2/5 would have passed the old version of
+    // this check, since 2/5 and 6/15 are the same value).
+    if (answerKey.denominator !== params.targetDenominator) {
+      return { ok: false, detail: `claimed denominator ${answerKey.denominator} is not the required target denominator ${params.targetDenominator}` };
+    }
+    return verifyExactFraction(answerKey.numerator, answerKey.denominator, params.numerator, params.denominator, false);
   },
 
   buildPromptDa(params) {
@@ -166,5 +176,22 @@ export const fractionSimplifyExtendFamily: ExerciseFamilyDefinition<FractionExte
 
   buildHintsDa() {
     return ["Find hvor mange gange større den nye nævner er end den gamle, og gang tælleren med det samme tal."];
+  },
+
+  // A numerically-correct-but-wrong-denominator submission (most often the
+  // unchanged original fraction) grades as incorrect via gradeExactFraction's
+  // own generic "ikke forkortet helt endnu" ("not fully reduced yet")
+  // message — exactly backwards for a task whose point is extending, not
+  // reducing (independent review, 2026-12-16). This fires only for that
+  // specific, real mistake, naming the actual target denominator instead.
+  buildMisconceptionFeedbackDa(params, studentValue) {
+    const parsed = parseFractionInput(String(studentValue));
+    if (!parsed) return undefined;
+    const [n, d] = parsed;
+    if (d === params.targetDenominator) return undefined;
+    if (n * params.denominator === params.numerator * d) {
+      return `Værdien er rigtig, men nævneren skal være ${params.targetDenominator}, ikke ${d}. Gang både tæller og nævner i ${params.numerator}/${params.denominator} med det samme tal, så nævneren bliver ${params.targetDenominator}.`;
+    }
+    return undefined;
   },
 };
