@@ -34,6 +34,7 @@ import {
   fractionAdditionChocolateFamily,
   fractionSubtractionCakeFamily,
   fractionMultiplicationGroupsFamily,
+  fractionDivisionMeasuringFamily,
 } from "../src/lib/exercise-generation/families/fraction-arithmetic";
 import { fractionAlgebraSimplifyFamily } from "../src/lib/exercise-generation/families/fraction-algebra";
 
@@ -593,6 +594,31 @@ checkExactFractionFamily(fractionAdditionFamily as never, 10);
 checkExactFractionFamily(fractionSubtractionFamily as never, 10);
 checkExactFractionFamily(fractionMultiplicationFamily as never, 10);
 checkExactFractionFamily(fractionDivisionFamily as never, 10);
+checkExactFractionFamily(fractionDivisionMeasuringFamily as never, 10);
+
+void test("fraction-arithmetic.division-measuring.v1: same math as the abstract division family, different wording", () => {
+  const context = getLessonContext("HF-MAT-C-02-06");
+  const rng = createRng("measuring:1");
+  const params = fractionDivisionMeasuringFamily.generateParams(rng, context);
+  assert.equal(fractionDivisionMeasuringFamily.validateParams(params).length, 0);
+  const key = fractionDivisionMeasuringFamily.buildAnswerKey(params);
+  assert.deepEqual(key, fractionDivisionFamily.buildAnswerKey(params));
+  const prompt = fractionDivisionMeasuringFamily.buildPromptDa(params).toLowerCase();
+  assert.ok(prompt.includes("liter"));
+  assert.ok(prompt.includes("glas"));
+});
+
+void test("fraction-arithmetic.division-measuring.v1: never promises a whole-number count of glasses (the quotient is usually not one)", () => {
+  // buildDivisionCandidate's quotient is the exact rational a/b, which is
+  // only a whole number sometimes — a "hvor mange kan du fylde HELT"
+  // framing would mismatch its own answer key most of the time.
+  for (let i = 0; i < 100; i++) {
+    const rng = createRng(`measuring-plausible:${i}`);
+    const params = fractionDivisionMeasuringFamily.generateParams(rng, getLessonContext("HF-MAT-C-02-06"));
+    const prompt = fractionDivisionMeasuringFamily.buildPromptDa(params).toLowerCase();
+    assert.ok(!prompt.includes("fylde helt"), prompt);
+  }
+});
 checkExactFractionFamily(fractionAdditionChocolateFamily as never, 10);
 checkExactFractionFamily(fractionSubtractionCakeFamily as never, 10);
 checkExactFractionFamily(fractionMultiplicationGroupsFamily as never, 10);

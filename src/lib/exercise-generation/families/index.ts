@@ -24,6 +24,7 @@ import {
   fractionAdditionChocolateFamily,
   fractionSubtractionCakeFamily,
   fractionMultiplicationGroupsFamily,
+  fractionDivisionMeasuringFamily,
 } from "./fraction-arithmetic";
 import { fractionAlgebraSimplifyFamily } from "./fraction-algebra";
 import { powerMeaningEvaluateFamily } from "./power-meaning";
@@ -228,6 +229,7 @@ const ALL_FAMILIES: ExerciseFamilyDefinition<any, any>[] = [
   fractionAdditionChocolateFamily,
   fractionSubtractionCakeFamily,
   fractionMultiplicationGroupsFamily,
+  fractionDivisionMeasuringFamily,
   fractionAlgebraSimplifyFamily,
   powerMeaningEvaluateFamily,
   powerRulesSimplifyFamily,

@@ -52,6 +52,7 @@ const context_hf_mat_c_02_06: ExerciseLessonContext = {
     ],
   compatibleFamilyIds: [
       "fraction-arithmetic.division.v1",
+      "fraction-arithmetic.division-measuring.v1",
     ],
 };
 

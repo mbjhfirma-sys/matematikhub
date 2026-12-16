@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "familyId": "fraction-arithmetic.division-measuring.v1",
+  "generatorVersion": "fraction-arithmetic-v1",
+  "contentHash": "d82e1a8b1bbebf7bd6985cac13c4300c4b399621e5ccfff6f4ae071b448c77e7",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": [
+    "HF-MAT-C-02-06"
+  ],
+  "reviewedDifficultyLevels": [
+    "foundational",
+    "standard",
+    "challenge"
+  ],
+  "reviewer": {
+    "kind": "claude_code_session",
+    "model": "claude-sonnet-5"
+  },
+  "findings": [
+    {
+      "criterion": "manuskript-sammenhæng",
+      "severity": "ok",
+      "note": "Manuskriptets egen 'måle-division'-ramme ('én liter vand... et lille glas, der rummer en fjerdedel liter. Hvor mange af de små glas kan vi fylde?') er netop denne families prompt. Manuskriptet har sin egen eksplicitte pointe om at resultatet kan blive større end udgangstallet, og at svaret ikke behøver være helt ('Læg mærke til, at resultatet er større end tre fjerdedele, selv om vi dividerer. Det er ikke en fejl') — bekræfter at denne families '(Det behøver ikke være et helt tal.)'-tilføjelse er tro mod lektionens egen pointe, ikke en unødvendig forsigtighed."
+    },
+    {
+      "criterion": "dansk sprogkvalitet",
+      "severity": "ok",
+      "note": "Undgik bevidst 'hvor mange glas kan du fylde HELT', som ville antyde heltalsdivision (floor), mens familien rent faktisk bruger den præcise rationale kvotient (genbrugt fra fractionDivisionFamily uændret) — havde den oprindelige formulering fra opgavebeskrivelsen været brugt ordret, ville spørgsmål og facit være i modstrid de fleste gange (fx 2÷3/5=10/3, ikke 3). Fanget og rettet før review, pinnet af en dedikeret test."
+    },
+    {
+      "criterion": "notation",
+      "severity": "ok",
+      "note": "operandText bruges konsekvent (intet '3/1'). Mindre, nedarvet kosmetisk gentagelse bemærket under knownLimitations: når det reducerede resultat er et helt tal > 1, gentager reducedSuffix og magnitudeNote sig ('15/3 = 5 (= 5) glas') — samme adfærd findes allerede uændret i fraction-arithmetic.division.v1 og de øvrige tre regnearter i filen, ikke noget denne opgave introducerer, og ikke vildledende, blot stilistisk overflødigt."
+    },
+    {
+      "criterion": "hint-kvalitet",
+      "severity": "ok",
+      "note": "Hintet (genbrugt fra fractionDivisionFamily) peger på metoden (vend divisor, gang) uden at afsløre tallet."
+    },
+    {
+      "criterion": "matematisk korrekthed",
+      "severity": "ok",
+      "note": "referenceCheck/buildAnswerKey/buildHintsDa/buildMisconceptionFeedbackDa er fractionDivisionFamily's egne, allerede uafhængigt verificerede funktioner, genbrugt uændret."
+    }
+  ],
+  "mathVerificationSnapshot": {
+    "passed": true,
+    "samplesChecked": 81,
+    "hasIndependentReferenceCheck": true,
+    "boundaryCasesChecked": 0,
+    "mathVerificationStatus": "verified"
+  },
+  "verdict": "approve",
+  "summary": "Ingen fejl fundet. passed:true, 0 issues, 81 samples. Samme matematik og graderingslogik som fraction-arithmetic.division.v1; ordlyden undgår bevidst at love et helt tal.",
+  "knownLimitations": [
+    "reducedSuffix+magnitudeNote's gentagelse ved et reduceret heltal > 1 er nedarvet fra de fire allerede-godkendte søskende-familier i samme fil, uden for denne opgaves scope."
+  ],
+  "reviewedAt": "2026-12-16T00:00:00.000Z"
+}

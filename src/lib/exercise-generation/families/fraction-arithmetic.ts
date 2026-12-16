@@ -528,3 +528,46 @@ export const fractionDivisionFamily: ExerciseFamilyDefinition<FractionBinaryOpPa
     return undefined;
   },
 };
+
+/**
+ * fraction-arithmetic.division-measuring.v1 — same lesson (HF-MAT-C-02-06),
+ * same mathematics as `fractionDivisionFamily`, a "measurement division"
+ * water-jug framing for round-to-round variety (manuscript: "Her har vi
+ * én liter vand... et lille glas, der rummer en fjerdedel liter. Hvor
+ * mange af de små glas kan vi fylde?" — i.e. how many times the divisor
+ * fits in the dividend). Deliberately does NOT ask "hvor mange glas kan
+ * du fylde HELT" (how many glasses can you fill COMPLETELY): that would
+ * ask for floor(a/b), a different operation than the exact rational
+ * quotient this family actually grades (reusing fractionDivisionFamily's
+ * own referenceCheck/buildAnswerKey unchanged) — and the manuscript's own
+ * clean whole-number example (1 ÷ 1/4 = 4) is the exception, not the rule,
+ * for buildDivisionCandidate's actual output (e.g. 2 ÷ 3/5 = 10/3). Asks
+ * for the exact count instead, explicitly allowing a non-whole answer.
+ */
+export const fractionDivisionMeasuringFamily: ExerciseFamilyDefinition<FractionBinaryOpParams, ExactFractionAnswerKey> = {
+  familyId: "fraction-arithmetic.division-measuring.v1",
+  generatorVersion: "fraction-arithmetic-v1",
+  supportedLessonCodes: ["HF-MAT-C-02-06"],
+  requiredConcepts: ["division-af-broeker", "omvendt-broek"],
+  initialStage: "answer",
+  pedagogicalPurpose: ["guided_practice", "real_world_application"],
+
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  generateParams: (rng: Rng, context: ExerciseLessonContext) => generateWithRetry(rng, buildDivisionCandidate),
+  validateParams: validateOperands,
+  referenceCheck: fractionDivisionFamily.referenceCheck,
+
+  buildPromptDa(params) {
+    return `Du har ${operandText(params.aN, params.aD)} liter saft. Et glas rummer ${operandText(params.bN, params.bD)} liter. Hvor mange glas svarer det til? (Det behøver ikke være et helt tal.)`;
+  },
+
+  buildAnswerKey: fractionDivisionFamily.buildAnswerKey,
+
+  buildExplanationDa(params) {
+    const quotient = divideFractions(toFraction(params.aN, params.aD), toFraction(params.bN, params.bD));
+    return `Du regner, hvor mange gange ${operandText(params.bN, params.bD)} liter går op i ${operandText(params.aN, params.aD)} liter — vend glassets brøk om og gang i stedet for at dividere: ${operandText(params.aN, params.aD)} ÷ ${operandText(params.bN, params.bD)} = ${operandText(params.aN, params.aD)} × ${params.bD}/${params.bN} = ${params.aN * params.bD}/${params.aD * params.bN}${reducedSuffix(params.aN * params.bD, params.aD * params.bN, quotient)}${magnitudeNote(quotient)} glas.`;
+  },
+
+  buildHintsDa: fractionDivisionFamily.buildHintsDa,
+  buildMisconceptionFeedbackDa: fractionDivisionFamily.buildMisconceptionFeedbackDa,
+};

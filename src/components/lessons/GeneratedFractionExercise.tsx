@@ -254,7 +254,8 @@ function FractionVisualAid({ familyId, params }: { familyId: string; params: unk
     familyId === "fraction-arithmetic.division.v1" ||
     familyId === "fraction-arithmetic.subtraction.v1" ||
     familyId === "fraction-arithmetic.addition-chocolate.v1" ||
-    familyId === "fraction-arithmetic.subtraction-cake.v1"
+    familyId === "fraction-arithmetic.subtraction-cake.v1" ||
+    familyId === "fraction-arithmetic.division-measuring.v1"
   ) {
     const p = params as FractionBinaryOpParams;
     return (
