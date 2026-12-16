@@ -17,7 +17,7 @@ import {
 import type { FractionMeaningParams } from "@/lib/exercise-generation/families/fraction-meaning";
 import type { FractionSimplifyParams } from "@/lib/exercise-generation/families/fraction-simplify";
 import type { FractionBinaryOpParams } from "@/lib/exercise-generation/families/fraction-arithmetic";
-import type { FractionAlgebraParams } from "@/lib/exercise-generation/families/fraction-algebra";
+import type { FractionAlgebraParams, FractionAlgebraCancellationParams } from "@/lib/exercise-generation/families/fraction-algebra";
 import type { ClientExerciseInstance } from "@/lib/exercise-generation/instance-store";
 
 /**
@@ -265,11 +265,20 @@ function FractionVisualAid({ familyId, params }: { familyId: string; params: unk
       </div>
     );
   }
-  if (familyId === "fraction-algebra.simplify.v1") {
-    const p = params as FractionAlgebraParams;
+  if (familyId === "fraction-algebra.simplify.v1" || familyId === "fraction-algebra.simplify-with-cancellation.v1") {
+    const text =
+      familyId === "fraction-algebra.simplify.v1"
+        ? (() => {
+            const p = params as FractionAlgebraParams;
+            return `(${p.coeffNumerator}x)/${p.coeffDenominator}`;
+          })()
+        : (() => {
+            const p = params as FractionAlgebraCancellationParams;
+            return `(${p.coeffA}x)/(${p.coeffB}x)`;
+          })();
     return (
       <p className="rounded-xl border border-neutral-200 p-4 text-center font-mono text-lg text-neutral-800 dark:border-neutral-800 dark:text-neutral-200">
-        ({p.coeffNumerator}x)/{p.coeffDenominator}
+        {text}
       </p>
     );
   }

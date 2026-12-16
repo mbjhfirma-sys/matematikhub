@@ -56,6 +56,7 @@ const context_hf_mat_c_02_07: ExerciseLessonContext = {
     ],
   compatibleFamilyIds: [
       "fraction-algebra.simplify.v1",
+      "fraction-algebra.simplify-with-cancellation.v1",
     ],
 };
 

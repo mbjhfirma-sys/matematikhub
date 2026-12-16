@@ -98,3 +98,85 @@ export const fractionAlgebraSimplifyFamily: ExerciseFamilyDefinition<FractionAlg
     return ["Find den største fælles faktor for koefficienten til x i tælleren og tallet i nævneren, og forkort begge dele med den."];
   },
 };
+
+/**
+ * fraction-algebra.simplify-with-cancellation.v1 — the harder case
+ * `fraction-algebra.simplify.v1`'s own doc comment names and deliberately
+ * excludes: x appears in BOTH numerator and denominator (manuscript:
+ * "seks x over tre x... her kan jeg forkorte med både tre og x, så
+ * resultatet bliver 2. Men der er en vigtig betingelse: x må ikke være
+ * nul."), so x cancels away entirely, leaving a plain reduced coefficient
+ * ratio. The x ≠ 0 condition is taught in buildExplanationDa/buildHintsDa
+ * (the lesson's own conceptsIntroduced names it surviving the
+ * cancellation), never folded into buildPromptDa's graded-answer
+ * instruction — parseFractionInput (src/lib/math/fraction.ts) only
+ * accepts a bare integer or "n/d", so asking the student to also write
+ * the condition into that same field would make a conceptually correct
+ * answer fail to parse and grade as wrong.
+ */
+export type FractionAlgebraCancellationParams = { coeffA: number; coeffB: number };
+
+function buildCancellationCandidate(rng: Rng): FractionAlgebraCancellationParams {
+  const coeffA = randInt(rng, 2, 12);
+  let coeffB = randInt(rng, 2, 12);
+  if (coeffB === coeffA) coeffB = coeffA === 12 ? coeffA - 1 : coeffA + 1;
+  return { coeffA, coeffB };
+}
+
+function validateCancellationParams(params: FractionAlgebraCancellationParams): string[] {
+  const issues: string[] = [];
+  if (params.coeffA <= 0 || params.coeffB <= 0) issues.push("coefficients must be positive");
+  else if (params.coeffA === params.coeffB) issues.push("equal coefficients degenerate to 1/1 — nothing to simplify");
+  return issues;
+}
+
+export const fractionAlgebraCancellationFamily: ExerciseFamilyDefinition<FractionAlgebraCancellationParams, ExactFractionAnswerKey> = {
+  familyId: "fraction-algebra.simplify-with-cancellation.v1",
+  generatorVersion: "fraction-algebra-cancellation-v1",
+  supportedLessonCodes: ["HF-MAT-C-02-07"],
+  requiredConcepts: ["forkorte-algebraisk-broek", "variabel-betingelse"],
+  initialStage: "answer",
+  pedagogicalPurpose: ["independent_practice"],
+
+  generateParams(rng: Rng): FractionAlgebraCancellationParams {
+    for (let attempt = 0; attempt < MAX_GENERATION_ATTEMPTS; attempt++) {
+      const candidate = buildCancellationCandidate(rng);
+      if (validateCancellationParams(candidate).length === 0) return candidate;
+    }
+    throw new Error("fraction-algebra.simplify-with-cancellation.v1: exhausted generation attempts without a valid instance");
+  },
+
+  validateParams: validateCancellationParams,
+
+  referenceCheck(params, answerKey) {
+    return verifyExactFraction(answerKey.numerator, answerKey.denominator, params.coeffA, params.coeffB, true);
+  },
+
+  buildPromptDa(params) {
+    return `Forkort brøken (${params.coeffA}x)/(${params.coeffB}x) mest muligt. Skriv svaret som en brøk, fx "2/1" hvis resultatet er et helt tal.`;
+  },
+
+  buildAnswerKey(params): ExactFractionAnswerKey {
+    const divisor = gcd(params.coeffA, params.coeffB);
+    return { kind: "exact-fraction", numerator: params.coeffA / divisor, denominator: params.coeffB / divisor };
+  },
+
+  buildExplanationDa(params) {
+    const divisor = gcd(params.coeffA, params.coeffB);
+    const reducedNumerator = params.coeffA / divisor;
+    const reducedDenominator = params.coeffB / divisor;
+    // buildCancellationCandidate doesn't require coeffA/coeffB to share a
+    // numeric factor (only that x cancels, which always happens) — when
+    // they're already coprime, divisor===1 and "reduced" equals the raw
+    // pair exactly. Appending "= N/M" a second time in that case would
+    // repeat the identical fraction with an "=" between two copies of
+    // itself, the same redundant-suffix bug fraction-arithmetic.ts's own
+    // reducedSuffix helper already exists to avoid.
+    const reducedSuffixText = divisor > 1 ? ` = ${reducedNumerator}/${reducedDenominator}` : "";
+    return `x er en fælles faktor i både tæller og nævner, så længe x ≠ 0, og kan forkortes væk ligesom et tal: (${params.coeffA}x)/(${params.coeffB}x) = ${params.coeffA}/${params.coeffB}${reducedSuffixText}. Betingelsen x ≠ 0 gælder stadig, selvom x nu er forkortet helt væk fra udtrykket — division med nul er aldrig tilladt. Tjek med x=1: (${params.coeffA}×1)/(${params.coeffB}×1) = ${params.coeffA}/${params.coeffB}${reducedSuffixText} — samme værdi, uanset hvilket x ≠ 0 vi vælger.`;
+  },
+
+  buildHintsDa() {
+    return ["x er en fælles faktor i både tæller og nævner (så længe x ikke er nul) — forkort ligesom med tal: find den største fælles faktor for koefficienterne, og forkort x væk helt."];
+  },
+};

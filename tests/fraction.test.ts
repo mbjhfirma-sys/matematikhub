@@ -36,7 +36,7 @@ import {
   fractionMultiplicationGroupsFamily,
   fractionDivisionMeasuringFamily,
 } from "../src/lib/exercise-generation/families/fraction-arithmetic";
-import { fractionAlgebraSimplifyFamily } from "../src/lib/exercise-generation/families/fraction-algebra";
+import { fractionAlgebraSimplifyFamily, fractionAlgebraCancellationFamily } from "../src/lib/exercise-generation/families/fraction-algebra";
 
 /**
  * Coverage for the exact-rational-arithmetic primitives (src/lib/math/
@@ -736,4 +736,44 @@ void test("fraction-algebra.simplify.v1: the generated coefficient fraction is g
     const params = fractionAlgebraSimplifyFamily.generateParams(rng, context);
     assert.ok(independentGcd(params.coeffNumerator, params.coeffDenominator) > 1);
   }
+});
+
+checkExactFractionFamily(fractionAlgebraCancellationFamily as never, 10);
+
+void test("fraction-algebra.simplify-with-cancellation.v1: the x factor cancels, leaving the reduced coefficient ratio", () => {
+  const key = fractionAlgebraCancellationFamily.buildAnswerKey({ coeffA: 6, coeffB: 3 });
+  assert.deepEqual(key, { kind: "exact-fraction", numerator: 2, denominator: 1 });
+});
+
+void test("fraction-algebra.simplify-with-cancellation.v1: validateParams rejects equal coefficients (degenerates to 1/1)", () => {
+  assert.ok(fractionAlgebraCancellationFamily.validateParams({ coeffA: 4, coeffB: 4 }).length > 0);
+});
+
+void test("fraction-algebra.simplify-with-cancellation.v1: real diversity across many draws, always properly reduced", () => {
+  const context = getLessonContext("HF-MAT-C-02-07");
+  for (let i = 0; i < 50; i++) {
+    const rng = createRng(`cancellation:${i}`);
+    const params = fractionAlgebraCancellationFamily.generateParams(rng, context);
+    assert.equal(fractionAlgebraCancellationFamily.validateParams(params).length, 0);
+    const key = fractionAlgebraCancellationFamily.buildAnswerKey(params);
+    assert.equal(gcd(key.numerator, key.denominator), 1);
+  }
+});
+
+void test("fraction-algebra.simplify-with-cancellation.v1: prompt never asks the student to write the x-condition into the graded answer field (parseFractionInput would reject it)", () => {
+  const prompt = fractionAlgebraCancellationFamily.buildPromptDa({ coeffA: 6, coeffB: 3 }).toLowerCase();
+  assert.ok(!prompt.includes("betingelse") && !prompt.includes("x ≠ 0") && !prompt.includes("x≠0"), prompt);
+});
+
+void test("fraction-algebra.simplify-with-cancellation.v1: explanation still teaches that x ≠ 0 remains valid even after x cancels away", () => {
+  const explanation = fractionAlgebraCancellationFamily.buildExplanationDa({ coeffA: 6, coeffB: 3 });
+  assert.ok(explanation.includes("x") && (explanation.includes("0") || explanation.toLowerCase().includes("nul")), explanation);
+});
+
+void test("fraction-algebra.simplify-with-cancellation.v1: never repeats an already-coprime pair as a redundant 'N/M = N/M'", () => {
+  // coeffA=3, coeffB=2 are already coprime (no numeric factor besides x
+  // cancels) — the explanation must state the fraction once, not twice
+  // joined by "=" with itself.
+  const explanation = fractionAlgebraCancellationFamily.buildExplanationDa({ coeffA: 3, coeffB: 2 });
+  assert.ok(!explanation.includes("3/2 = 3/2"), explanation);
 });

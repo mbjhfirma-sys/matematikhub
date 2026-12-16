@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "familyId": "fraction-algebra.simplify-with-cancellation.v1",
+  "generatorVersion": "fraction-algebra-cancellation-v1",
+  "contentHash": "389465ed67629adedb8e160d121fa7445ce4d3977bb0e1c12cd534691d90f11c",
+  "reviewPolicyVersion": "claude-code-review-v2",
+  "reviewedLessonCodes": [
+    "HF-MAT-C-02-07"
+  ],
+  "reviewedDifficultyLevels": [
+    "foundational",
+    "standard",
+    "challenge"
+  ],
+  "reviewer": {
+    "kind": "claude_code_session",
+    "model": "claude-sonnet-5"
+  },
+  "findings": [
+    {
+      "criterion": "manuskript-sammenhæng",
+      "severity": "ok",
+      "note": "Dette er netop manuskriptets egen 'seks x over tre x'-sag, som fraction-algebra.simplify.v1's dokumentationskommentar eksplicit navngiver og undlader at dække. Betingelsen x ≠ 0 og 'overlever forkortelsen'-pointen fra conceptsIntroduced er begge dækket i forklaringen, og 'tjek med en værdi for x' genbruger lektionens egen kontrolmetode."
+    },
+    {
+      "criterion": "dansk sprogkvalitet",
+      "severity": "ok",
+      "note": "Rettet under udvikling, før dette review: opgavebeskrivelsens foreslåede prompt-tekst ('husk at nævne betingelsen for x') blev udeladt, fordi parseFractionInput (src/lib/math/fraction.ts) kun accepterer et rent heltal eller 'n/d' — at bede eleven skrive betingelsen IND i selve svarfeltet ville få et matematisk korrekt svar til at fejle parsing. Betingelsen x ≠ 0 undervises i stedet fuldt ud i buildExplanationDa/buildHintsDa, som ikke er underlagt samme strenge parsing. Pinnet af en dedikeret test."
+    },
+    {
+      "criterion": "notation",
+      "severity": "ok",
+      "note": "Rettet under udvikling: da buildCancellationCandidate ikke kræver at coeffA/coeffB selv deler en tal-faktor (kun at x forkortes, hvilket altid sker), er de ofte allerede indbyrdes primiske (fx 3 og 2) — det første udkast gentog da brøken to gange adskilt af et lighedstegn ('3/2 = 3/2'), samme fejltype som reducedSuffix i fraction-arithmetic.ts allerede findes for at undgå. Rettet ved kun at vise det reducerede udtryk, når det reelt afviger. Pinnet af en dedikeret test."
+    },
+    {
+      "criterion": "hint-kvalitet",
+      "severity": "ok",
+      "note": "Hintet peger på metoden (find fælles faktor, forkort x helt væk) uden at afsløre tallet, og nævner x ≠ 0-betingelsen uden at bede om den i svaret (hints er ikke underlagt parseFractionInput)."
+    },
+    {
+      "criterion": "matematisk korrekthed",
+      "severity": "ok",
+      "note": "referenceCheck kræver korrekt lowest-terms (modsat Task 1's fraction-simplify.extend.v1-fejl: her ER den korrekte værdi bevidst fuldt forkortet, da x forsvinder helt). validateParams udelukker kun coeffA===coeffB (degenererer til 1/1), ikke 'allerede indbyrdes primisk' — bevidst bevaret, da 'kun x forkortes' er en lige så gyldig instans af selve færdigheden som 'både tal og x forkortes'."
+    }
+  ],
+  "mathVerificationSnapshot": {
+    "passed": true,
+    "samplesChecked": 81,
+    "hasIndependentReferenceCheck": true,
+    "boundaryCasesChecked": 0,
+    "mathVerificationStatus": "verified"
+  },
+  "verdict": "approve",
+  "summary": "Ingen fejl fundet efter rettelse af svarfelt-betingelse-fejlen og den gentagne forkortelses-tekst. passed:true, 0 issues, 81 samples. Lukker fraction-algebra.simplify.v1's egen dokumenterede scope-grænse.",
+  "knownLimitations": [],
+  "reviewedAt": "2026-12-16T00:00:00.000Z"
+}

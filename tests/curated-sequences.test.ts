@@ -61,6 +61,7 @@ void test("getCuratedSequence: each completed chapter-02 lesson has an 8-slot se
     "HF-MAT-C-02-04": ["fraction-arithmetic.subtraction.v1", "fraction-arithmetic.subtraction-cake.v1"],
     "HF-MAT-C-02-05": ["fraction-arithmetic.multiplication.v1", "fraction-arithmetic.multiplication-groups.v1"],
     "HF-MAT-C-02-06": ["fraction-arithmetic.division.v1", "fraction-arithmetic.division-measuring.v1"],
+    "HF-MAT-C-02-07": ["fraction-algebra.simplify.v1", "fraction-algebra.simplify-with-cancellation.v1"],
   };
   for (const [catalogueCode, [familyA, familyB]] of Object.entries(expected)) {
     const sequence = getCuratedSequence(catalogueCode);
