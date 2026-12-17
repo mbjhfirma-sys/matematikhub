@@ -8673,3 +8673,105 @@ phase 2 — automatic exercise variation, configuration-driven authoring, contex
 completing chapter 02, then chapter 07 — without pausing for a new go-ahead; this supersedes "chapter
 13 next" in `SESSION_HANDOVER.md`'s "Exact next tasks" only for as long as this phase is in
 progress, not as a reversal of that longer-term plan.
+
+## §14 — student-experience integration correction, isolated-DB autonomy pivot, and all six fraction-meaning sub-families approved (2026-12-17)
+
+Continuation of the "student-experience integration correction" plan
+(`docs/superpowers/plans/2026-12-16-student-experience-integration-correction.md`,
+`360deec`): `ChapterPlayer`'s `composeLessonSteps` now correctly suppresses a legacy
+`structured_task` block only when a real dynamic practice step exists, positioning it between
+the explain and check phases (`eca1b64`) — verified end-to-end via a real ordinary student
+account on the isolated database: HF-MAT-C-02-01 renders Video → Løst eksempel → Øv dig (ny
+opgave hver gang) → Forstå hvorfor, 4 steps, legacy "Udforsk"/"Guidet øvelse" blocks correctly
+gone. The three legacy per-lesson routes' redirect into the unified flow (already shipped in
+`a37f85c`) got its own missing e2e coverage (`36550e0`).
+
+**A production test account was created by accident, mid-session, before the DB target for a
+browser-based signup check had been confirmed:** `integration-check-ordinary-20261216@example.com`,
+a real row on the production database (`ep-wandering-cherry-aes8ah88-pooler...`), created via an
+ordinary signup on a dev server that turned out to still be pointed at `.env`'s production
+`DATABASE_URL` rather than the isolated branch. Flagged to the user immediately on discovery; their
+explicit instruction was to leave it — it is real but harmless placeholder data (no lesson
+progress, no exercise instances), left untouched, documented here per that instruction. No other
+production account, family approval, or write resulted from this incident.
+
+**Standing instruction from the user this pass, superseding this project's previous "ask before
+every production-adjacent step" default:** routine development, testing, mathematical validation,
+pedagogical review, and exercise-family approval in the isolated test environment are
+pre-authorized and autonomous (including spending real Anthropic API credits for the genuine AI
+educational-quality review there) — verify the DB target before any write, never ask per-item.
+Production changes (family approvals, migrations, anything touching the real `DATABASE_URL`) are
+instead to be prepared as one coordinated release requiring a single explicit authorization, not
+requested piecemeal. This ledger entry and its commits are entirely isolated-DB work under that
+authorization; nothing here touches production.
+
+**A second, previously-unknown toolchain-sensitive content-hash bug, found while using that
+autonomy to approve the isolated database's remaining 3 of 6 fraction-meaning sub-families
+(`build-model.v1`, `whole-from-part.v1`, `applied-problem.v1` — already approved earlier this
+session; `identify-part.v1`, `complement.v1`, `visualize.v1` newly approved this pass):**
+`computeFamilyContentHash` (`src/lib/exercise-generation/content-hash.ts`) hashes shared validator
+functions by their literal compiled source (`.toString()`), which differs between `tsx` (esbuild,
+used by standalone one-off scripts) and the real app's Turbopack — so a family approved via a
+script always reads back as falsely `stale` the moment the real running app checks it, even though
+nothing about its actual behavior changed. Not fixed (the hash mechanism itself is out of scope
+here); worked around by triggering approval/re-review from inside the real running Next.js process
+instead of a script, via a temporary, dev-only route hit through the browser while signed in as
+the reviewer account, deleted once no longer needed. A **related, distinct** caveat surfaced on top
+of this: even inside that same long-running process, the family **registry** itself does not pick
+up a source edit made after the family was first registered — `registerAllFamilies()`'s own
+dedup-on-register guard never replaces an already-registered family object, Turbopack's hot reload
+notwithstanding — so re-reviewing a family right after editing its file, against an already-warm
+dev server, silently re-reviews the *pre-edit* version. The only reliable fix found was a full dev
+server restart before each re-review that followed a source edit. Future sessions hitting a
+re-review result that doesn't seem to reflect a just-made edit should restart the server before
+suspecting anything else.
+
+**Three real pedagogical bugs fixed test-first, each found by that re-review pipeline's own real
+findings, not invented speculatively, landing in `7da0af2`:** `complement.v1`'s explanation had a
+Danish determiner/noun number mismatch ("De resterende 1 del") for any count, now invariant
+("Der er N dele tilbage..."); `identify-part.v1`'s hint was identical regardless of which number
+was asked for — fixed once, then the *fix itself* was caught by the same re-review pipeline saying
+"Tælleren er det andet tal" (the tæller is the second number), which is backwards since the tæller
+is written first in N/D notation, corrected to name each number by its position relative to the
+brøkstreg instead of an ordinal; `visualize.v1` had an ambiguous mixed-number example never
+introduced in this lesson, a singular/plural prompt that conflated whole-count with marked-part-
+count (fixed as two independent conditions), a hint that said "flere figurer" even for a
+single-figure instance, and an explanation ("5 af de 4 dele") that doesn't parse (can't have 5 of
+4) — replaced with each denominator's real Danish ordinal fraction word via a small fixed lookup
+(`halvdel`, `tredjedel`, ... `tiendedel`; this family's own denominator range is 2–10, not a
+general-purpose utility). All six sub-families are now `approved` on the isolated database,
+re-verified against a freshly-restarted process (not reused from before the registry-staleness
+discovery above) — confirmed this unlocks HF-MAT-C-02-01's full 8-slot curated sequence (previously
+falling back to the lesson's single approved family) via a real signup + live walkthrough as an
+ordinary student on the isolated DB.
+
+**A real presentation-layer bug of my own, caught before it shipped:** a `FractionBarDiagram`
+visual added for `identify-part.v1`/`complement.v1` was wired into `GeneratedFractionExercise`'s
+`FractionVisualAid` — but both families have a single-number answer (`buildAnswerKey` returns one
+decimal, not a fraction), so per `dynamic-widget-kinds.ts` they render through
+`GeneratedNumericExercise` (widget kind `"numeric"`), which never calls `FractionVisualAid` at all.
+The visual was dead code, confirmed unreachable live in the browser (no diagram shown) before being
+found. Moved to `generated-exercise-visual-aids.tsx`'s `getGeneratedExerciseVisualAid`, the
+dispatch `GeneratedNumericExercise` actually calls, with its own new test file
+(`tests/generated-exercise-visual-aids.test.ts`) since no test had ever covered that dispatch
+function before. Re-verified live afterward: the diagram renders correctly for both widget kinds,
+and grading works for both answer shapes (single number vs. tæller/nævner pair).
+
+**Verification:** `npx tsc --noEmit` clean; `npm run lint` showed no issue in any file this pass
+touched (865 pre-existing errors / 24351 warnings elsewhere, unrelated, out of scope, not
+attempted); `npm test` **1369/1369**; `npm run build` succeeded; the existing
+`e2e/chapter-02-completion-curated-sequence.spec.ts` (HF-MAT-C-02-03, HF-MAT-C-02-07) **2/2** via
+`npm run test:e2e:isolated` — the full isolated e2e suite was not re-run, per this repo's own
+risk-based policy (a targeted content/wiring fix, not core infrastructure), given this entry's own
+live manual verification already directly exercised HF-MAT-C-02-01's full 8-slot sequence in a real
+browser. Commits this pass: `360deec`, `eca1b64`, `36550e0`, `7da0af2`.
+
+**Outstanding, unchanged in kind from §12/§13 — still nothing newly live for real students:**
+production migrations 0031/0032 remain unapplied; all family approvals above are isolated-DB only,
+awaiting the single coordinated production release the user asked for rather than per-family asks;
+the stray production test account above stays undeleted per the user's own instruction. Within the
+governing plan: Task 2 (legacy redirects) and part of Task 1 (ChapterPlayer curated-sequence
+rendering, now verified) are done; still open are the "Vis hvad du kan" waypoint, the automatic-
+fresh-problem-on-wrong-answer behavior the plan's own Architecture section names as the one real
+content gap, the sequence-length guard test, the release manifest, and the real-student acceptance
+e2e spec with desktop+mobile screenshots for both HF-MAT-C-02-01 and HF-MAT-C-07-01.
