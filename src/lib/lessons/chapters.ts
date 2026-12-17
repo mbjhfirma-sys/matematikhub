@@ -5,6 +5,7 @@ import { toClientContent, getDynamicActivityStepBlocks, type ClientLessonContent
 import { findModuleForLessonCode } from "@/lib/lessons/learning-modules";
 import { getPracticeRoundSummary } from "@/lib/lessons/practice-round-service";
 import { isRequiredStep } from "@/lib/lessons/step-requirements";
+import { canCuratedSequenceReplaceLegacyContent } from "@/lib/exercise-generation/instance-store";
 
 export type ChapterListItem = { id: string; category: string; titleDa: string };
 
@@ -186,14 +187,28 @@ function isRedundantStructuredTaskStep(step: AfsnitStep): boolean {
  * unit-testable against fixtures, same as findResumePoint/isRequiredStep
  * above. `dynamicSteps` only ever suppresses `authoredSteps`'
  * `structured_task` blocks when it contains a genuinely live (non-preview)
- * `generated_practice` step — a lesson with no real dynamic family yet (the
- * common case for most of the curriculum today) keeps its authored blocks
- * exactly as before; an ordinary student (who never sees preview content at
- * all) can never lose their only real practice to a reviewer-only preview. */
-export function composeLessonSteps(authoredSteps: AfsnitStep[], dynamicSteps: AfsnitStep[]): AfsnitStep[] {
-  const hasRealPractice = dynamicSteps.some(
-    (s) => s.blockType === "generated_practice" && !(s.content as { preview?: unknown }).preview,
-  );
+ * `generated_practice` step AND `mayReplaceLegacyContent` is true — a
+ * lesson with no real dynamic family yet (the common case for most of the
+ * curriculum today) keeps its authored blocks exactly as before; an
+ * ordinary student (who never sees preview content at all) can never lose
+ * their only real practice to a reviewer-only preview.
+ *
+ * `mayReplaceLegacyContent` is computed by the async caller (combining
+ * curated-sequences.ts's own curatedSequenceReplacesLegacyContent with
+ * instance-store.ts's isCuratedSequenceFullyApproved — see
+ * canCuratedSequenceReplaceLegacyContent) and passed in as a plain
+ * boolean so this function itself stays pure/sync — independent code
+ * review finding: a single approved family alone is not sufficient
+ * grounds to replace a lesson's legacy content; even a fully-approved
+ * sequence must also be one of the explicitly migrated, pedagogically-
+ * complete lessons, not a technical-verification-only slice. When false,
+ * the dynamic step still renders (supplementing, never replacing) —
+ * exactly today's existing behavior for every other lesson with a single
+ * approved family and no curated sequence at all. */
+export function composeLessonSteps(authoredSteps: AfsnitStep[], dynamicSteps: AfsnitStep[], mayReplaceLegacyContent: boolean): AfsnitStep[] {
+  const hasRealPractice =
+    mayReplaceLegacyContent &&
+    dynamicSteps.some((s) => s.blockType === "generated_practice" && !(s.content as { preview?: unknown }).preview);
   const steps = hasRealPractice ? authoredSteps.filter((s) => !isRedundantStructuredTaskStep(s)) : authoredSteps;
   if (dynamicSteps.length === 0) return steps;
 
@@ -311,7 +326,10 @@ export async function getChapterWithAfsnit(chapterId: string, userId: string, is
       // block always has. "Unlimited practice generation" still can't
       // inflate anything: regenerating/practising further after the
       // round has already reached its target changes nothing here.
-      const dynamicStepBlocks = await getDynamicActivityStepBlocks(lesson.catalogueCode, isReviewerUser);
+      const [dynamicStepBlocks, mayReplaceLegacyContent] = await Promise.all([
+        getDynamicActivityStepBlocks(lesson.catalogueCode, isReviewerUser),
+        canCuratedSequenceReplaceLegacyContent(lesson.catalogueCode),
+      ]);
       const dynamicSteps: AfsnitStep[] = dynamicStepBlocks.map((dynamicBlock) => {
         // Release-safety preflight §2 — "practice evidence cannot mark
         // unrelated Udforsk or preview activities as completed." A lesson
@@ -346,7 +364,7 @@ export async function getChapterWithAfsnit(chapterId: string, userId: string, is
         videoCompleted: videoBlocks.filter((b) => completedIds.has(b.id)).length,
         quizTotal: quizBlocks.length,
         quizCompleted: quizBlocks.filter((b) => completedIds.has(b.id)).length,
-        steps: composeLessonSteps(steps, dynamicSteps),
+        steps: composeLessonSteps(steps, dynamicSteps, mayReplaceLegacyContent),
         isWrittenPractice: lesson.writtenPracticeConfig !== null,
       };
     }),

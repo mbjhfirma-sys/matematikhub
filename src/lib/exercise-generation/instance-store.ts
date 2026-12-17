@@ -11,7 +11,7 @@ import { getLessonContext, getLessonContextOrNull } from "./lesson-contexts";
 import { getFamilyApprovalStatus } from "./family-approval";
 import { isFamilyEligibleForLesson } from "./family-eligibility";
 import { deriveDifficultyLevel } from "@/lib/adaptive/difficulty";
-import { getCuratedSequence, curatedFamilyIdForIndex, curatedVariantForIndex } from "@/lib/lessons/curated-sequences";
+import { getCuratedSequence, curatedFamilyIdForIndex, curatedVariantForIndex, curatedSequenceReplacesLegacyContent } from "@/lib/lessons/curated-sequences";
 
 registerAllFamilies();
 
@@ -167,15 +167,52 @@ async function countCompletedInRound(practiceRoundId: string): Promise<number> {
  * usability verdict and the slot's own result — brought it back under
  * budget.
  */
-export async function resolveRoundFamilyId(catalogueCode: string, completedCount: number): Promise<string | null> {
+/** Shared by resolveRoundFamilyId and isCuratedSequenceFullyApproved so
+ * they never each run their own separate Promise.all for the same
+ * catalogueCode within one call — the exact per-slot DB-round-trip
+ * regression this file's own history already warns about (see
+ * resolveRoundFamilyId's doc comment below). Null whenever the lesson has
+ * no curated sequence, or any distinct family it names isn't approved. */
+async function resolveCuratedSequenceApprovals(catalogueCode: string) {
   const sequence = getCuratedSequence(catalogueCode);
   if (!sequence) return null;
   const distinctFamilyIds = [...new Set(sequence.map((slot) => slot.familyId))];
   const approvedFamilies = await Promise.all(distinctFamilyIds.map((familyId) => pickApprovedFamilyById(catalogueCode, familyId)));
   if (approvedFamilies.some((family) => family === null)) return null;
+  return { distinctFamilyIds, approvedFamilies };
+}
+
+export async function resolveRoundFamilyId(catalogueCode: string, completedCount: number): Promise<string | null> {
+  const resolved = await resolveCuratedSequenceApprovals(catalogueCode);
+  if (!resolved) return null;
+  const { distinctFamilyIds, approvedFamilies } = resolved;
   const slotFamilyId = curatedFamilyIdForIndex(catalogueCode, completedCount);
   const slotIndex = slotFamilyId ? distinctFamilyIds.indexOf(slotFamilyId) : -1;
   return slotIndex >= 0 ? (approvedFamilies[slotIndex]?.familyId ?? null) : null;
+}
+
+/** Whether EVERY distinct family a curated sequence names is
+ * independently approved — the async half of "may this lesson's curated
+ * engine replace its legacy content" (the other half, pure config, is
+ * curated-sequences.ts's own curatedSequenceReplacesLegacyContent). False
+ * whenever the lesson has no curated sequence at all. */
+export async function isCuratedSequenceFullyApproved(catalogueCode: string): Promise<boolean> {
+  return (await resolveCuratedSequenceApprovals(catalogueCode)) !== null;
+}
+
+/**
+ * Independent code review finding: a single approved family is not
+ * sufficient grounds to replace a lesson's legacy structured_task content
+ * — the lesson must be explicitly migrated to a pedagogically-complete
+ * curated sequence (curatedSequenceReplacesLegacyContent) AND every
+ * distinct family that sequence names must actually be approved
+ * (isCuratedSequenceFullyApproved). chapters.ts's composeLessonSteps
+ * takes the combined result as a plain boolean so it can stay pure/sync
+ * and directly unit-testable; this is the one place both halves combine.
+ */
+export async function canCuratedSequenceReplaceLegacyContent(catalogueCode: string): Promise<boolean> {
+  if (!curatedSequenceReplacesLegacyContent(catalogueCode)) return false;
+  return isCuratedSequenceFullyApproved(catalogueCode);
 }
 
 /**

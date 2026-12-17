@@ -159,6 +159,28 @@ export function getCuratedSequence(catalogueCode: string): CuratedSequence | nul
   return CURATED_SEQUENCES[catalogueCode] ?? null;
 }
 
+// Independent code review finding: these 4 lessons (§11's own "contrasting-
+// topic" entries above) repeat one already-approved family 3x purely to
+// verify the mechanism generalizes — that section's own comment already
+// says so explicitly ("these are verification slices, not claimed as
+// finished §10-style pilots"). A fully-approved curated sequence alone is
+// not sufficient grounds to replace a lesson's legacy content; it must
+// also be one of the explicitly migrated, pedagogically-complete lesson
+// sequences, not a technical-verification slice like these.
+const TECHNICAL_VERIFICATION_ONLY_SEQUENCES = new Set<string>(["HF-MAT-C-05-06", "HF-MAT-C-17-07", "HF-MAT-C-19-18", "HF-MAT-C-11-06"]);
+
+/** Whether this catalogueCode's curated sequence (if it has one) is a
+ * finished, pedagogically-complete lesson sequence allowed to replace this
+ * lesson's legacy content — as opposed to having no curated sequence at
+ * all, or being one of the technical-verification-only slices above. Pure
+ * config classification only; the OTHER half of the "may replace legacy
+ * content" bar — every distinct family the sequence names being actually
+ * approved — is checked separately and asynchronously, by
+ * instance-store.ts's isCuratedSequenceFullyApproved. */
+export function curatedSequenceReplacesLegacyContent(catalogueCode: string): boolean {
+  return !!CURATED_SEQUENCES[catalogueCode] && !TECHNICAL_VERIFICATION_ONLY_SEQUENCES.has(catalogueCode);
+}
+
 export function curatedTargetCount(catalogueCode: string): number | null {
   return CURATED_SEQUENCES[catalogueCode]?.length ?? null;
 }

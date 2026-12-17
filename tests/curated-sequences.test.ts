@@ -1,6 +1,12 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { getCuratedSequence, curatedTargetCount, curatedFamilyIdForIndex, curatedVariantForIndex } from "../src/lib/lessons/curated-sequences";
+import {
+  getCuratedSequence,
+  curatedTargetCount,
+  curatedFamilyIdForIndex,
+  curatedVariantForIndex,
+  curatedSequenceReplacesLegacyContent,
+} from "../src/lib/lessons/curated-sequences";
 
 void test("getCuratedSequence: returns null for a lesson with no curated sequence", () => {
   assert.equal(getCuratedSequence("HF-MAT-C-99-99"), null);
@@ -88,5 +94,30 @@ void test("getCuratedSequence: each §11 contrasting-topic lesson has a 3-4 slot
     assert.ok(sequence, `expected a curated sequence for ${catalogueCode}`);
     assert.equal(sequence!.length, length, `expected ${catalogueCode} to have ${length} slots`);
     assert.equal(curatedTargetCount(catalogueCode), length);
+  }
+});
+
+// Independent code review finding: a lesson's legacy structured_task
+// content must only ever be replaced by an explicitly migrated,
+// pedagogically-complete curated sequence — never by a §11-style
+// technical-verification slice (repeats one already-approved family 3x,
+// explicitly not claimed as a finished lesson per that section's own
+// comment above), and never by a lesson absent from CURATED_SEQUENCES at
+// all, regardless of approval state (checked separately, asynchronously,
+// by instance-store.ts's isCuratedSequenceFullyApproved).
+void test("curatedSequenceReplacesLegacyContent: false for a lesson with no curated sequence at all", () => {
+  assert.equal(curatedSequenceReplacesLegacyContent("HF-MAT-C-99-99"), false);
+});
+
+void test("curatedSequenceReplacesLegacyContent: true for each finished chapter-02 lesson", () => {
+  for (const catalogueCode of ["HF-MAT-C-02-01", "HF-MAT-C-02-02", "HF-MAT-C-02-03", "HF-MAT-C-02-04", "HF-MAT-C-02-05", "HF-MAT-C-02-06", "HF-MAT-C-02-07"]) {
+    assert.equal(curatedSequenceReplacesLegacyContent(catalogueCode), true, `expected ${catalogueCode} to be a legacy-replacing sequence`);
+  }
+});
+
+void test("curatedSequenceReplacesLegacyContent: false for each §11 technical-verification-only sequence, even though it has a curated sequence entry", () => {
+  for (const catalogueCode of ["HF-MAT-C-05-06", "HF-MAT-C-17-07", "HF-MAT-C-19-18", "HF-MAT-C-11-06"]) {
+    assert.ok(getCuratedSequence(catalogueCode), `expected ${catalogueCode} to still have a curated sequence entry`);
+    assert.equal(curatedSequenceReplacesLegacyContent(catalogueCode), false, `expected ${catalogueCode} to NOT be a legacy-replacing sequence`);
   }
 });

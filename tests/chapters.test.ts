@@ -235,7 +235,7 @@ void test("composeLessonSteps: a real (non-preview) dynamic practice step replac
   ];
   const dynamic = [generatedPracticeStep("curated-practice")];
 
-  const result = composeLessonSteps(authored, dynamic);
+  const result = composeLessonSteps(authored, dynamic, true);
 
   assert.deepEqual(
     result.map((s) => s.id),
@@ -251,15 +251,36 @@ void test("composeLessonSteps: a lesson with no real dynamic family keeps its st
     { ...step("forstaa-hvorfor", false), blockType: "knowledge_check" },
   ];
 
-  assert.deepEqual(composeLessonSteps(authored, []).map((s) => s.id), ["video", "worked-example", "udforsk-old", "forstaa-hvorfor"]);
+  assert.deepEqual(composeLessonSteps(authored, [], true).map((s) => s.id), ["video", "worked-example", "udforsk-old", "forstaa-hvorfor"]);
 });
 
 void test("composeLessonSteps: a reviewer-only PREVIEW dynamic step does not suppress the lesson's structured_task blocks (an ordinary student must keep its only real practice)", () => {
   const authored = [step("video", false), structuredTaskStep("udforsk-old", "Udforsk")];
   const dynamic = [generatedPracticeStep("preview-practice", { preview: true })];
 
-  const result = composeLessonSteps(authored, dynamic);
+  const result = composeLessonSteps(authored, dynamic, true);
 
   assert.ok(result.some((s) => s.id === "udforsk-old"), "structured_task block must survive when practice is preview-only");
   assert.deepEqual(result.map((s) => s.id), ["video", "preview-practice", "udforsk-old"]);
+});
+
+// Independent code review finding: a single approved family (or any
+// approval state short of an explicitly migrated, pedagogically-complete,
+// FULLY approved curated sequence) is not sufficient grounds to replace a
+// lesson's legacy content — e.g. a §11-style technical-verification slice,
+// or a chapter-02-style sequence with only some of its distinct families
+// approved so far. The caller signals this via mayReplaceLegacyContent;
+// composeLessonSteps itself stays pure/sync and just honors the flag.
+void test("composeLessonSteps: a real dynamic practice step does NOT suppress structured_task blocks when mayReplaceLegacyContent is false (supplements, never replaces)", () => {
+  const authored = [
+    step("video", false),
+    structuredTaskStep("udforsk-old", "Udforsk"),
+    { ...step("forstaa-hvorfor", false), blockType: "knowledge_check" },
+  ];
+  const dynamic = [generatedPracticeStep("curated-practice")];
+
+  const result = composeLessonSteps(authored, dynamic, false);
+
+  assert.ok(result.some((s) => s.id === "udforsk-old"), "structured_task block must survive when mayReplaceLegacyContent is false");
+  assert.deepEqual(result.map((s) => s.id), ["video", "curated-practice", "udforsk-old", "forstaa-hvorfor"]);
 });
