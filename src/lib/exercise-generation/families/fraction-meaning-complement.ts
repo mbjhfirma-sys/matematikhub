@@ -72,7 +72,7 @@ export const fractionMeaningComplementFamily: ExerciseFamilyDefinition<Complemen
   buildExplanationDa(params): string {
     const complement = params.denominator - params.numerator;
     const noun = complement === 1 ? "del" : "dele";
-    return `Der er ${params.denominator} dele i alt, og ${params.numerator} af dem er markeret. De resterende ${complement} ${noun} er IKKE markeret: ${params.denominator} − ${params.numerator} = ${complement}.`;
+    return `Der er ${params.denominator} dele i alt, og ${params.numerator} af dem er markeret. Der er ${complement} ${noun} tilbage, som IKKE er markeret: ${params.denominator} − ${params.numerator} = ${complement}.`;
   },
 
   buildHintsDa(): string[] {

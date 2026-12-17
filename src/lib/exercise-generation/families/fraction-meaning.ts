@@ -1,7 +1,6 @@
 import { randInt, type Rng } from "../rng";
 import type { ExerciseFamilyDefinition, ExerciseLessonContext } from "../types";
 import type { RationalField } from "@/lib/curriculum-pipeline/answer-kinds";
-import { formatMixedNumber } from "@/lib/math/fraction";
 
 /**
  * fraction-meaning.visualize.v1 — HF-MAT-C-02-01 ("Hvad er en brøk?"). A
@@ -20,6 +19,22 @@ import { formatMixedNumber } from "@/lib/math/fraction";
  */
 
 export type FractionMeaningParams = { denominator: number; shadedParts: number };
+
+// This family's own denominator range is 2–10 (buildCandidate below) — a
+// small fixed lookup, not a general-purpose utility, since Danish ordinal
+// fraction words are irregular ("fjerdedel", not "4.-del") and this is the
+// only call site that needs them.
+const DANISH_ORDINAL_FRACTION_WORD: Record<number, string> = {
+  2: "halvdel",
+  3: "tredjedel",
+  4: "fjerdedel",
+  5: "femtedel",
+  6: "sjettedel",
+  7: "syvendedel",
+  8: "ottendedel",
+  9: "niendedel",
+  10: "tiendedel",
+};
 
 function buildCandidate(rng: Rng): FractionMeaningParams {
   const denominator = randInt(rng, 2, 10);
@@ -58,8 +73,12 @@ export const fractionMeaningVisualizeFamily: ExerciseFamilyDefinition<FractionMe
 
   noIndependentCheckNeeded: "the answer key is a direct echo of shadedParts/denominator — the figure IS the generator's own params rendered visually, there is no derived value to independently re-check",
 
-  buildPromptDa() {
-    return "Figuren nedenfor er delt i lige store dele, og nogle af dem er markeret. Hvilken brøk svarer til den markerede del? Skriv brøken som tæller/nævner.";
+  buildPromptDa(params) {
+    const { denominator, shadedParts } = params;
+    const figureWord = shadedParts > denominator ? "Figurerne" : "Figuren";
+    const markedPhrase = shadedParts === 1 ? "én af dem er markeret" : "nogle af dem er markeret";
+    const partsPhrase = shadedParts === 1 ? "den markerede del" : "de markerede dele";
+    return `${figureWord} nedenfor er delt i lige store dele, og ${markedPhrase}. Hvilken brøk svarer til ${partsPhrase}? Skriv brøken som tæller/nævner.`;
   },
 
   buildAnswerKey(params): RationalField {
@@ -82,14 +101,21 @@ export const fractionMeaningVisualizeFamily: ExerciseFamilyDefinition<FractionMe
         : `Figuren er delt i ${denominator} lige store dele.`;
     const base = `${perWhole} I alt er ${shadedParts} dele markeret, så brøken er ${shadedParts}/${denominator}.`;
     if (shadedParts > denominator) {
-      return `${base} Det er mere end en hel figur — ${shadedParts}/${denominator} svarer til ${formatMixedNumber({ n: shadedParts, d: denominator })}.`;
+      const ordinalWord = DANISH_ORDINAL_FRACTION_WORD[denominator] ?? `${denominator}.-del`;
+      return `${base} Det er mere end én hel figur — der er markeret ${shadedParts} dele på størrelse med en ${ordinalWord}, og ${denominator} af dem udgør én hel.`;
+    }
+    if (shadedParts === denominator) {
+      return `${base} Det er hele figuren, altså ${denominator}/${denominator} = 1 hel.`;
     }
     return base;
   },
 
-  buildHintsDa() {
-    return [
-      "Tæl hvor mange lige store dele ÉN hel figur er delt i — det er nævneren, også selvom der er flere figurer. Tæl dernæst hvor mange markerede dele der er i alt, på tværs af alle figurerne — det er tælleren.",
-    ];
+  buildHintsDa(params) {
+    if (params.shadedParts > params.denominator) {
+      return [
+        "Tæl hvor mange lige store dele ÉN hel figur er delt i — det er nævneren, også selvom der er flere figurer. Tæl dernæst hvor mange markerede dele der er i alt, på tværs af alle figurerne — det er tælleren.",
+      ];
+    }
+    return ["Tæl hvor mange lige store dele figuren er delt i — det er nævneren. Tæl dernæst hvor mange af dem der er markeret — det er tælleren."];
   },
 };

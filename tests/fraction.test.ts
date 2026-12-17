@@ -263,6 +263,50 @@ void test("fraction-meaning.visualize.v1: real diversity includes a mixed-number
   assert.ok(foundMixed, "expected at least one mixed-number instance across 100 seeds");
 });
 
+void test("fraction-meaning.visualize.v1: a multi-whole explanation never uses ambiguous mixed-number notation (e.g. '1 1/4'), since mixed numbers aren't introduced in this lesson", () => {
+  const multiWholeParams: FractionMeaningParams = { denominator: 4, shadedParts: 5 };
+  const explanation = fractionMeaningVisualizeFamily.buildExplanationDa(multiWholeParams);
+  assert.ok(!/\d \d+\/\d+/.test(explanation), `expected no ambiguous "whole fraction" mixed-number notation in: ${explanation}`);
+});
+
+void test("fraction-meaning.visualize.v1: the prompt uses plural wording ('Figurerne'/'de markerede dele') for a multi-whole instance", () => {
+  const multiWholeParams: FractionMeaningParams = { denominator: 4, shadedParts: 5 };
+  const prompt = fractionMeaningVisualizeFamily.buildPromptDa(multiWholeParams);
+  assert.ok(prompt.includes("Figurerne"), `expected plural "Figurerne" in: ${prompt}`);
+});
+
+void test("fraction-meaning.visualize.v1: the prompt keeps singular wording ('Figuren'/'den markerede del') for a single-whole instance", () => {
+  const singleWholeParams: FractionMeaningParams = { denominator: 8, shadedParts: 3 };
+  const prompt = fractionMeaningVisualizeFamily.buildPromptDa(singleWholeParams);
+  assert.ok(prompt.includes("Figuren "), `expected singular "Figuren" in: ${prompt}`);
+});
+
+void test("fraction-meaning.visualize.v1: the prompt says 'de markerede dele' (plural) whenever more than one part is marked, even within a single whole figure", () => {
+  const singleWholeMultiPart: FractionMeaningParams = { denominator: 6, shadedParts: 3 };
+  const prompt = fractionMeaningVisualizeFamily.buildPromptDa(singleWholeMultiPart);
+  assert.ok(prompt.includes("de markerede dele"), `3 marked parts calls for plural "de markerede dele", got: ${prompt}`);
+  assert.ok(!prompt.includes("den markerede del"), `must not also say singular "den markerede del" when 3 parts are marked: ${prompt}`);
+});
+
+void test("fraction-meaning.visualize.v1: the prompt says 'den markerede del' (singular) only when exactly one part is marked", () => {
+  const singlePart: FractionMeaningParams = { denominator: 6, shadedParts: 1 };
+  const prompt = fractionMeaningVisualizeFamily.buildPromptDa(singlePart);
+  assert.ok(prompt.includes("den markerede del"), `exactly 1 marked part calls for singular "den markerede del", got: ${prompt}`);
+});
+
+void test("fraction-meaning.visualize.v1: the hint doesn't mention 'flere figurer'/'alle figurerne' for a single-whole instance, where that phrasing doesn't apply", () => {
+  const singleWholeParams: FractionMeaningParams = { denominator: 6, shadedParts: 3 };
+  const hints = fractionMeaningVisualizeFamily.buildHintsDa(singleWholeParams).join(" ");
+  assert.ok(!hints.includes("flere figurer"), `single-whole hint should not mention "flere figurer": ${hints}`);
+  assert.ok(!hints.includes("alle figurerne"), `single-whole hint should not mention "alle figurerne": ${hints}`);
+});
+
+void test("fraction-meaning.visualize.v1: when the whole figure is marked (shadedParts === denominator), the explanation says so explicitly as one whole", () => {
+  const wholeFigureParams: FractionMeaningParams = { denominator: 3, shadedParts: 3 };
+  const explanation = fractionMeaningVisualizeFamily.buildExplanationDa(wholeFigureParams);
+  assert.ok(explanation.includes("1 hel"), `expected an explicit "whole figure = 1 hel" note in: ${explanation}`);
+});
+
 // fraction-meaning.identify-part.v1 (UNIFIED LEARNING EXPERIENCE directive
 // §10, Stage 3 curated sequence) — answer key is a DecimalField (a plain
 // integer echo of whichever part was asked for).
@@ -317,6 +361,30 @@ void test("fraction-meaning.identify-part.v1: prompt names the actual fraction a
   assert.ok(prompt.includes("3") && prompt.includes("8"), `expected the fraction's own numbers in: ${prompt}`);
   const explanation = fractionMeaningIdentifyPartFamily.buildExplanationDa(params);
   assert.ok(explanation.includes("3"), `expected the numerator's value in: ${explanation}`);
+});
+
+void test("fraction-meaning.identify-part.v1: the hint varies with askFor for the same fraction, not an identical generic definition dump", () => {
+  const numeratorParams: IdentifyPartParams = { numerator: 3, denominator: 8, askFor: "numerator" };
+  const denominatorParams: IdentifyPartParams = { numerator: 3, denominator: 8, askFor: "denominator" };
+  const numeratorHints = fractionMeaningIdentifyPartFamily.buildHintsDa(numeratorParams);
+  const denominatorHints = fractionMeaningIdentifyPartFamily.buildHintsDa(denominatorParams);
+  assert.notDeepStrictEqual(numeratorHints, denominatorHints, "the two askFor variants must not share one identical hint");
+});
+
+void test("fraction-meaning.identify-part.v1: the hint points at the already-known number (not the one being asked for), scaffolding toward the answer without stating it", () => {
+  const numeratorParams: IdentifyPartParams = { numerator: 3, denominator: 8, askFor: "numerator" };
+  const numeratorHint = fractionMeaningIdentifyPartFamily.buildHintsDa(numeratorParams).join(" ");
+  assert.ok(numeratorHint.includes("8"), `expected the known denominator (8) in the hint: ${numeratorHint}`);
+
+  const denominatorParams: IdentifyPartParams = { numerator: 3, denominator: 8, askFor: "denominator" };
+  const denominatorHint = fractionMeaningIdentifyPartFamily.buildHintsDa(denominatorParams).join(" ");
+  assert.ok(denominatorHint.includes("3"), `expected the known numerator (3) in the hint: ${denominatorHint}`);
+});
+
+void test("fraction-meaning.identify-part.v1: the hint never calls the numerator 'det andet tal' (the second number) — it's written first, before the slash", () => {
+  const numeratorParams: IdentifyPartParams = { numerator: 3, denominator: 8, askFor: "numerator" };
+  const hint = fractionMeaningIdentifyPartFamily.buildHintsDa(numeratorParams).join(" ");
+  assert.ok(!hint.includes("Tælleren er det andet tal"), `tælleren is the FIRST number in a written fraction, not "det andet tal": ${hint}`);
 });
 
 // fraction-meaning.build-model.v1 (UNIFIED LEARNING EXPERIENCE directive
@@ -385,6 +453,12 @@ void test("fraction-meaning.complement.v1: explanation uses the Danish singular 
   const explanation = fractionMeaningComplementFamily.buildExplanationDa(params);
   assert.ok(explanation.includes("1 del "), `expected the singular "1 del " in: ${explanation}`);
   assert.ok(!explanation.includes("1 dele"), `did not expect the plural "1 dele" in: ${explanation}`);
+});
+
+void test("fraction-meaning.complement.v1: explanation's determiner stays grammatically correct when the complement is exactly 1 (not the plural 'De resterende' before a singular count)", () => {
+  const params: ComplementParams = { numerator: 7, denominator: 8 };
+  const explanation = fractionMeaningComplementFamily.buildExplanationDa(params);
+  assert.ok(!explanation.includes("De resterende 1 del"), `"De resterende" (plural determiner) does not agree with a singular count of 1 in: ${explanation}`);
 });
 
 void test("fraction-meaning.complement.v1: referenceCheck confirms the claimed complement plus the numerator reconstructs the denominator", () => {

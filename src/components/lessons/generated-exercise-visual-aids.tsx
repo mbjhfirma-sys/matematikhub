@@ -3,6 +3,7 @@ import { SingleFunctionGraphBoard } from "@/components/lessons/SingleFunctionGra
 import { NumberLineDiagram } from "@/components/lessons/NumberLineDiagram";
 import { UnitCircleDiagram } from "@/components/lessons/UnitCircleDiagram";
 import { StatisticalChartBoard } from "@/components/lessons/StatisticalChartBoard";
+import { FractionBarDiagram } from "@/components/lessons/FractionBarDiagram";
 import type { GraphicalSolveParams } from "@/lib/exercise-generation/families/linear-equation-graphical";
 import { formatExpandedForm, type PowerMeaningParams } from "@/lib/exercise-generation/families/power-meaning";
 import type { NumberLineParams } from "@/lib/exercise-generation/families/number-line-integer";
@@ -33,6 +34,15 @@ import type { StatisticalClaimParams } from "@/lib/exercise-generation/families/
  * every other branch ignores it.
  */
 export function getGeneratedExerciseVisualAid(familyId: string, params: unknown, revealMovement: boolean) {
+  if (familyId === "fraction-meaning.identify-part.v1" || familyId === "fraction-meaning.complement.v1") {
+    // Both families already state the fraction/marked-count numerically in
+    // the prompt text — this just reinforces it visually, never reveals
+    // anything beyond what the text already gives (complement.v1's answer
+    // is the denominator minus this shaded count, never shown as a number
+    // here).
+    const p = params as { numerator: number; denominator: number };
+    return <FractionBarDiagram denominator={p.denominator} shaded={p.numerator} />;
+  }
   if (familyId === "number-line.integer-arithmetic.v1") {
     return <NumberLineDiagram params={params as NumberLineParams} revealMovement={revealMovement} />;
   }

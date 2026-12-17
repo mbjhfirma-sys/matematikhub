@@ -14,9 +14,14 @@ import type { DecimalField } from "@/lib/curriculum-pipeline/answer-kinds";
  * Always a proper fraction (numerator < denominator) — the improper-
  * fraction/multiple-wholes territory already belongs to
  * fraction-meaning.visualize.v1, reused elsewhere in this same sequence;
- * this family's own job is purely the tæller/nævner vocabulary, with no
- * figure to interpret, as a deliberately different task modality (written
- * reasoning about a stated fraction) from the visual slots around it.
+ * this family's own job is purely the tæller/nævner vocabulary. Its
+ * answer is a single number, not a fraction, so it renders through
+ * GeneratedNumericExercise, not GeneratedFractionExercise — the same
+ * shaded-parts figure as visualize.v1 is wired in via that component's
+ * shared getGeneratedExerciseVisualAid dispatch instead. A pedagogical-
+ * review finding confirmed pure text recall of "tæller is on top" was too
+ * shallow on its own; the figure gives the two numbers a concrete referent
+ * without revealing which one is being asked for.
  */
 
 export type IdentifyPartParams = { numerator: number; denominator: number; askFor: "numerator" | "denominator" };
@@ -77,7 +82,14 @@ export const fractionMeaningIdentifyPartFamily: ExerciseFamilyDefinition<Identif
     return `Nævneren står under brøkstregen og angiver, hvor mange lige store dele helheden er delt i: ${params.denominator}.`;
   },
 
-  buildHintsDa(): string[] {
-    return ["Tælleren står over brøkstregen (antal valgte dele). Nævneren står under brøkstregen (antal lige store dele i helheden)."];
+  buildHintsDa(params): string[] {
+    if (params.askFor === "numerator") {
+      return [
+        `Nævneren er ${params.denominator} — det er tallet under brøkstregen, og det fortæller, hvor mange lige store dele helheden er delt i. Tælleren er tallet over brøkstregen: hvor mange af de ${params.denominator} dele er valgt?`,
+      ];
+    }
+    return [
+      `Tælleren er ${params.numerator} — det er tallet over brøkstregen, og det fortæller, hvor mange dele der er valgt. Nævneren er tallet under brøkstregen: hvor mange lige store dele er helheden delt i alt?`,
+    ];
   },
 };
