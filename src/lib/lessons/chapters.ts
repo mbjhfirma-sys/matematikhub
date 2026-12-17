@@ -169,6 +169,39 @@ async function fetchPractisedLessonIds(userId: string, lessonIds: string[]): Pro
   }
 }
 
+// Student-experience integration correction (2026-12-16): confirmed against
+// HF-MAT-C-02-01's real content blocks — a legacy, pre-dynamic-engine lesson
+// authored its guided practice as `interactive_exercise`/`kind:
+// "structured_task"` blocks (genuinely multi-field: StructuredTaskExercise.tsx
+// reads `content.fields`, an array). Once a real curated/dynamic family
+// exists for the same lesson, those blocks are redundant with it — the
+// curated sequence must REPLACE them, not merely sit appended after them.
+const EXPLAIN_PHASE_BLOCK_TYPES = new Set(["video", "text_explanation", "definition", "worked_example", "interactive_explore"]);
+
+function isRedundantStructuredTaskStep(step: AfsnitStep): boolean {
+  return step.content.type === "interactive_exercise" && step.content.kind === "structured_task";
+}
+
+/** Pure (no DB access) so the suppress/reposition rule is directly
+ * unit-testable against fixtures, same as findResumePoint/isRequiredStep
+ * above. `dynamicSteps` only ever suppresses `authoredSteps`'
+ * `structured_task` blocks when it contains a genuinely live (non-preview)
+ * `generated_practice` step — a lesson with no real dynamic family yet (the
+ * common case for most of the curriculum today) keeps its authored blocks
+ * exactly as before; an ordinary student (who never sees preview content at
+ * all) can never lose their only real practice to a reviewer-only preview. */
+export function composeLessonSteps(authoredSteps: AfsnitStep[], dynamicSteps: AfsnitStep[]): AfsnitStep[] {
+  const hasRealPractice = dynamicSteps.some(
+    (s) => s.blockType === "generated_practice" && !(s.content as { preview?: unknown }).preview,
+  );
+  const steps = hasRealPractice ? authoredSteps.filter((s) => !isRedundantStructuredTaskStep(s)) : authoredSteps;
+  if (dynamicSteps.length === 0) return steps;
+
+  let splitIndex = 0;
+  while (splitIndex < steps.length && EXPLAIN_PHASE_BLOCK_TYPES.has(steps[splitIndex].blockType)) splitIndex++;
+  return [...steps.slice(0, splitIndex), ...dynamicSteps, ...steps.slice(splitIndex)];
+}
+
 export async function getChapterWithAfsnit(chapterId: string, userId: string, isReviewerUser = false): Promise<ChapterDetail | null> {
   const [chapter] = await db.select().from(chapters).where(eq(chapters.id, chapterId)).limit(1);
   if (!chapter) return null;
@@ -278,8 +311,8 @@ export async function getChapterWithAfsnit(chapterId: string, userId: string, is
       // block always has. "Unlimited practice generation" still can't
       // inflate anything: regenerating/practising further after the
       // round has already reached its target changes nothing here.
-      const dynamicSteps = await getDynamicActivityStepBlocks(lesson.catalogueCode, isReviewerUser);
-      for (const dynamicBlock of dynamicSteps) {
+      const dynamicStepBlocks = await getDynamicActivityStepBlocks(lesson.catalogueCode, isReviewerUser);
+      const dynamicSteps: AfsnitStep[] = dynamicStepBlocks.map((dynamicBlock) => {
         // Release-safety preflight §2 — "practice evidence cannot mark
         // unrelated Udforsk or preview activities as completed." A lesson
         // can carry BOTH a teaching_explore ("Udforsk") step and a
@@ -290,7 +323,7 @@ export async function getChapterWithAfsnit(chapterId: string, userId: string, is
         const isRealPracticeStep =
           dynamicBlock.blockType === "generated_practice" &&
           !(dynamicBlock.content as { preview?: unknown }).preview;
-        steps.push({
+        return {
           id: dynamicBlock.id,
           blockType: dynamicBlock.blockType,
           titleDa: dynamicBlock.titleDa,
@@ -300,8 +333,8 @@ export async function getChapterWithAfsnit(chapterId: string, userId: string, is
           completed: isRealPracticeStep && practisedLessonIds.has(lesson.id),
           lessonId: lesson.id,
           content: dynamicBlock.content,
-        });
-      }
+        };
+      });
 
       return {
         id: lesson.id,
@@ -313,7 +346,7 @@ export async function getChapterWithAfsnit(chapterId: string, userId: string, is
         videoCompleted: videoBlocks.filter((b) => completedIds.has(b.id)).length,
         quizTotal: quizBlocks.length,
         quizCompleted: quizBlocks.filter((b) => completedIds.has(b.id)).length,
-        steps,
+        steps: composeLessonSteps(steps, dynamicSteps),
         isWrittenPractice: lesson.writtenPracticeConfig !== null,
       };
     }),

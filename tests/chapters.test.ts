@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { eq } from "drizzle-orm";
-import { findResumePoint, isUndefinedTableError, isRequiredStep, getChapterIdForLesson } from "../src/lib/lessons/chapters";
+import { findResumePoint, isUndefinedTableError, isRequiredStep, getChapterIdForLesson, composeLessonSteps } from "../src/lib/lessons/chapters";
 import type { ChapterDetail, AfsnitRow, AfsnitStep } from "../src/lib/lessons/chapters";
 import { db } from "../src/lib/db";
 import { lessons } from "../src/lib/db/schema";
@@ -188,4 +188,78 @@ void test("getChapterIdForLesson returns the lesson's own chapterId column", asy
 void test("getChapterIdForLesson returns null for an unknown lesson id", async () => {
   const result = await getChapterIdForLesson("00000000-0000-0000-0000-000000000000");
   assert.equal(result, null);
+});
+
+/**
+ * Student-experience integration correction, Task 2 — HF-MAT-C-02-01's
+ * real content blocks confirmed the actual defect: a legacy, pre-
+ * dynamic-engine lesson has its guided practice authored as
+ * `interactive_exercise`/`kind: "structured_task"` blocks (confirmed
+ * genuinely multi-field: StructuredTaskExercise.tsx reads
+ * `content.fields`, an array). Once a real curated/dynamic family exists
+ * for the same lesson, those blocks are redundant with it and must be
+ * replaced, not merely supplemented — and the dynamic step must land
+ * where "Udforsk og løs opgaver" belongs (after the explain phase,
+ * before Forstå hvorfor/summary), not appended after everything.
+ */
+function structuredTaskStep(id: string, titleDa: string): AfsnitStep {
+  return {
+    ...step(id, false),
+    blockType: "interactive_exercise",
+    titleDa,
+    content: { type: "interactive_exercise", kind: "structured_task", fields: [], promptDa: "", hintsDa: [] } as unknown as AfsnitStep["content"],
+  };
+}
+
+function generatedPracticeStep(id: string, opts: { preview?: boolean } = {}): AfsnitStep {
+  return {
+    ...step(id, false),
+    blockType: "generated_practice",
+    titleDa: opts.preview ? "Øv dig — forhåndsvisning" : "Øv dig — ny opgave hver gang",
+    content: {
+      type: "generated_practice",
+      catalogueCode: "HF-MAT-C-02-01",
+      familyId: "fraction-meaning.visualize.v1",
+      ...(opts.preview ? { preview: { seed: "x" } } : {}),
+    } as unknown as AfsnitStep["content"],
+  };
+}
+
+void test("composeLessonSteps: a real (non-preview) dynamic practice step replaces redundant structured_task blocks and lands before Forstå hvorfor", () => {
+  const authored = [
+    step("video", false),
+    { ...step("worked-example", false), blockType: "worked_example" },
+    structuredTaskStep("udforsk-old", "Udforsk"),
+    { ...step("forstaa-hvorfor", false), blockType: "knowledge_check" },
+    structuredTaskStep("guidet-ovelse-old", "Guidet øvelse"),
+  ];
+  const dynamic = [generatedPracticeStep("curated-practice")];
+
+  const result = composeLessonSteps(authored, dynamic);
+
+  assert.deepEqual(
+    result.map((s) => s.id),
+    ["video", "worked-example", "curated-practice", "forstaa-hvorfor"],
+  );
+});
+
+void test("composeLessonSteps: a lesson with no real dynamic family keeps its structured_task blocks exactly as authored", () => {
+  const authored = [
+    step("video", false),
+    { ...step("worked-example", false), blockType: "worked_example" },
+    structuredTaskStep("udforsk-old", "Udforsk"),
+    { ...step("forstaa-hvorfor", false), blockType: "knowledge_check" },
+  ];
+
+  assert.deepEqual(composeLessonSteps(authored, []).map((s) => s.id), ["video", "worked-example", "udforsk-old", "forstaa-hvorfor"]);
+});
+
+void test("composeLessonSteps: a reviewer-only PREVIEW dynamic step does not suppress the lesson's structured_task blocks (an ordinary student must keep its only real practice)", () => {
+  const authored = [step("video", false), structuredTaskStep("udforsk-old", "Udforsk")];
+  const dynamic = [generatedPracticeStep("preview-practice", { preview: true })];
+
+  const result = composeLessonSteps(authored, dynamic);
+
+  assert.ok(result.some((s) => s.id === "udforsk-old"), "structured_task block must survive when practice is preview-only");
+  assert.deepEqual(result.map((s) => s.id), ["video", "preview-practice", "udforsk-old"]);
 });
