@@ -8775,3 +8775,107 @@ rendering, now verified) are done; still open are the "Vis hvad du kan" waypoint
 fresh-problem-on-wrong-answer behavior the plan's own Architecture section names as the one real
 content gap, the sequence-length guard test, the release manifest, and the real-student acceptance
 e2e spec with desktop+mobile screenshots for both HF-MAT-C-02-01 and HF-MAT-C-07-01.
+
+## §15 — two independent-review corrections: stricter legacy-replacement gating, and automatic fresh-problem-on-wrong-answer (2026-12-17)
+
+An independent GitHub code review of §14's work raised two corrections. The user relayed both
+verbatim, endorsed them as the task, and added two explicit scope limits that shaped both designs:
+"keep the consolidated gold-standard directive active" and "no additional architecture or
+production changes are authorized." Both corrections are implemented, unit-tested, `tsc`-clean,
+and live-verified against the isolated DB in this pass; neither required a schema migration.
+
+**Correction 1 — one approved family was not sufficient grounds to replace legacy content.**
+`composeLessonSteps` (`chapters.ts`) previously suppressed a lesson's legacy `structured_task`
+block whenever *any* real dynamic practice step existed, with no check that the lesson had been
+explicitly migrated or that its *whole* curated sequence was pedagogically complete. That wrongly
+covered §11's four "technical-verification-only" sequences (`HF-MAT-C-05-06`, `-17-07`, `-19-18`,
+`-11-06`) — each repeats one already-approved family purely to prove the curated-sequence mechanism
+generalizes across topics, never claimed as a finished replacement for that lesson's real content.
+
+Fixed with two new, independently testable pieces: `curatedSequenceReplacesLegacyContent`
+(`curated-sequences.ts`) — pure config, false for the four §11 lessons even though they have a
+curated-sequence entry, true only for the seven finished chapter-02 lessons — and
+`isCuratedSequenceFullyApproved` / `canCuratedSequenceReplaceLegacyContent` (`instance-store.ts`),
+extracting the existing all-or-nothing approval check (previously inline in `resolveRoundFamilyId`,
+bug #6 from an earlier session) into a shared `resolveCuratedSequenceApprovals` helper so neither
+function re-runs its own `Promise.all` for the same lesson. `composeLessonSteps` now takes the
+combined boolean (`mayReplaceLegacyContent`) as a plain, synchronous parameter rather than reaching
+into the DB itself, keeping it directly unit-testable. 3 new tests in `curated-sequences.test.ts`
+(false for a lesson with no sequence; true for all 7 chapter-02 lessons; false for all 4 §11
+lessons despite having an entry) plus 1 new test in `chapters.test.ts` (a real dynamic step does
+NOT suppress `structured_task` blocks when `mayReplaceLegacyContent` is false) — 34/34 passing.
+
+**Correction 2 — a wrong answer let a student retry the same instance indefinitely.** The plan's own
+Architecture section had already named this as "the one real content gap":
+`getOrCreateActiveInstance` returns the existing unfinished instance even after an incorrect
+submission, so nothing forced a fresh, equivalent problem the way a genuine "demonstrate
+understanding, don't just retry until it sticks" design requires.
+
+Fixed with `replaceWithFreshInstance` (`instance-store.ts`), called from
+`submitGeneratedSingleAnswer`'s existing incorrect-answer branch. On a wrong answer it: (1) runs a
+guarded `UPDATE ... SET isComplete = true, practiceRoundId = null WHERE id = instanceId AND
+isComplete = false` — preserving the wrong attempt and its feedback by detaching rather than
+deleting it, and making a duplicate/racing replacement request a no-op (`abandoned.length === 0` →
+return `null`), the same idempotency shape `completeInstance` already uses for the opposite case;
+(2) generates the replacement through the *same* `getActiveExerciseInstance` resolution path every
+other caller uses, passing the old row's own `practiceRoundId` through (read before it was nulled)
+— this is what guarantees the replacement lands on the exact same family and curated-sequence slot,
+never the next one, since `countCompletedInRound` only ever counts rows still attached to the
+round; (3) carries the just-computed `wrongAttempts` count forward onto the replacement's starting
+`studentState`, so the misconception/remediation ladder — tracked per-instance-row, but now
+genuinely spanning more than one row per skill/slot — keeps escalating correctly across the swap
+instead of silently resetting.
+
+Reusing the existing `studentState` (jsonb), `isComplete`, and `practiceRoundId` columns outright
+avoided any schema migration, consistent with "no additional architecture... authorized."
+
+Threading this through required one real design decision beyond what the review asked verbatim:
+`submitGeneratedSingleAnswer` is shared by *thirteen* exercise widgets, not just the two the plan
+names. Making replacement unconditional there would have silently abandoned the other eleven
+widgets' instances server-side every time a student got one wrong, with no client code reading the
+replacement back — a regression invisible until a student reloaded mid-round and found their
+in-progress instance replaced by an orphaned one they'd never seen. Added an explicit
+`autoReplaceOnWrongAnswer` parameter (default `false`, preserving every other caller's exact
+existing behavior) and only `GeneratedNumericExercise`/`GeneratedFractionExercise` — the plan's own
+named gap — pass `true` and swap their local `instance` state (clearing the answer fields and
+`hintUsed`) when a `replacementInstance` comes back.
+
+**Live verification (isolated DB, fresh dev-server process — see §14's registry-staleness
+caveat):** walked HF-MAT-C-02-01's curated sequence at question 3 through two consecutive wrong
+answers on `fraction-meaning.visualize.v1` instances, confirming directly against the DB rows at
+each step: instance A (denominator 6, wrong) → detached (`isComplete: true, practiceRoundId:
+null`, `wrongAttempts: 1` preserved on A) and replaced by instance B (denominator 4, same
+`practiceRoundId`, `wrongAttempts: 1` carried in) → B answered wrong too → detached the same way
+(`wrongAttempts: 2` preserved on B) and replaced by instance C (denominator 8, same
+`practiceRoundId`, `wrongAttempts: 2` carried in, correctly triggering the remediation panel on
+this submission) → C answered correctly → round advanced to "Spørgsmål 4 af 8" (exactly once,
+despite three underlying instance rows for this one slot) with the correct Danish explanation.
+Separately confirmed the mechanism extends correctly to the independent-demonstration page
+(`/lessons/[id]/demonstrate`, same shared widgets, `mode: "demonstrate"`): a wrong answer there
+also auto-replaced the instance, with remediation correctly still withheld (`withholdRemediation =
+mode === "demonstrate" && !hintUsed`, unchanged, and independent of the replacement itself).
+
+Also live-confirmed, post-refactor, both halves of correction 1's gate: `HF-MAT-C-05-06` (a §11
+lesson) still shows its full, un-suppressed legacy step list including "Udforsk"; HF-MAT-C-02-01
+still correctly suppresses its legacy block. And re-confirmed, per the user's own verification ask,
+that the rendered practice-step title is literally **"Øv dig — ny opgave hver gang"** — "Udforsk og
+løs opgaver" never appears as UI text anywhere in the codebase; it names the curated-sequence
+mechanism itself in the governing directive's own prose, not a string to render (§14 had already
+reached this conclusion; this pass re-verified it live rather than re-deriving it).
+
+**Verification:** `npx tsc --noEmit` clean (checked both at the correction-1-only commit boundary,
+via `git stash push --keep-index`, and at the final tree, so each commit independently compiles);
+`npm run lint` showed no issue in any touched file (same pre-existing, unrelated 865-error backlog
+as §14, confirmed via `grep` against the lint output — none of it in any file this pass touched);
+`npm test` **1373/1373** (4 new tests over §14's 1369); `npm run build` succeeded. The isolated
+e2e suite was not re-run this pass — this change's correctness turns on DB state across a
+multi-step sequence that the live verification above exercised directly and more precisely than an
+existing spec would; a dedicated e2e spec for the wrong-answer-replacement flow remains a good
+candidate for a future pass but was not required to ship this correctly. Commits: `103f6cd`
+(correction 1), `3a27b5d` (correction 2).
+
+**Outstanding, unchanged:** same production-release and stray-account items as §14's own list,
+plus the governing plan's still-open items (the "Vis hvad du kan" waypoint's own remaining polish,
+the sequence-length guard test, the release manifest, and the real-student acceptance e2e spec with
+desktop+mobile screenshots for both HF-MAT-C-02-01 and HF-MAT-C-07-01) — none of this pass's work
+depended on or blocked any of those.
