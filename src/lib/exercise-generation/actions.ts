@@ -28,7 +28,9 @@ import {
   getInstanceMode,
   getInstanceLessonId,
   getInstanceStage,
+  replaceWithFreshInstance,
   type ActiveInstanceResult,
+  type ClientExerciseInstance,
 } from "./instance-store";
 
 /**
@@ -410,7 +412,35 @@ export async function submitGeneratedSingleAnswer(
   studentValue: SingleAnswerSubmission,
   hintUsed: boolean,
   priorWrongAttempts = 0,
-): Promise<{ correct: boolean; reason?: string; isComplete: boolean; explanationDa?: string; remediation?: RemediationPayload }> {
+  // Independent code review finding: only GeneratedNumericExercise and
+  // GeneratedFractionExercise (the plan's own named "one real content
+  // gap") actually swap their local instance state to a returned
+  // replacementInstance. Every other single-answer widget above still
+  // calls this same shared action but does not read that field — making
+  // replacement unconditional here would silently abandon their instance
+  // and generate an orphaned replacement no one would ever see or answer,
+  // a real regression for those widgets, not a fix. Defaults to false
+  // (today's exact existing behavior, for every caller that doesn't pass
+  // true) so this stays an explicit opt-in, not a platform-wide change.
+  autoReplaceOnWrongAnswer = false,
+): Promise<{
+  correct: boolean;
+  reason?: string;
+  isComplete: boolean;
+  explanationDa?: string;
+  remediation?: RemediationPayload;
+  // Independent code review finding: an incorrect answer now automatically
+  // replaces the instance with a fresh, equivalent problem targeting the
+  // same skill/sequence position (see instance-store.ts's own
+  // replaceWithFreshInstance) rather than letting the student retry the
+  // same instance indefinitely. Present only on an incorrect, non-preview
+  // submission; absent (not merely undefined-but-expected) for a preview
+  // instance, since those are stateless and never persist a replacement.
+  // The caller (the widget) swaps its local instance state to this one
+  // and clears the answer field — the "automatic" half of the behavior,
+  // since nothing else re-fetches the active instance on a wrong answer.
+  replacementInstance?: ClientExerciseInstance;
+}> {
   const previewSpec = decodePreviewInstanceId(instanceId);
   if (previewSpec) {
     await requireReviewer();
@@ -490,7 +520,9 @@ export async function submitGeneratedSingleAnswer(
       await recordInstanceEvidence(user.id, skillId, instanceId, mode, false, false);
     }
 
-    return { correct: false, reason: specific ?? outcome.reason, isComplete: false, remediation };
+    const replacementInstance = autoReplaceOnWrongAnswer ? ((await replaceWithFreshInstance(instanceId, user.id, wrongAttempts)) ?? undefined) : undefined;
+
+    return { correct: false, reason: specific ?? outcome.reason, isComplete: false, remediation, replacementInstance };
   }
 
   const priorState = await getInstanceStudentState(instanceId, user.id);

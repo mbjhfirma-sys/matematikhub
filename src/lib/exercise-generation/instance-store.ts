@@ -324,6 +324,15 @@ export async function getLessonIdByCatalogueCode(catalogueCode: string): Promise
   return lesson.id;
 }
 
+/** The reverse lookup — needed by replaceWithFreshInstance below, which
+ * only has an exercise_instances row's lessonId on hand and must re-derive
+ * the catalogueCode getActiveExerciseInstance itself takes. */
+async function getCatalogueCodeByLessonId(lessonId: string): Promise<string> {
+  const [lesson] = await db.select({ catalogueCode: lessons.catalogueCode }).from(lessons).where(eq(lessons.id, lessonId)).limit(1);
+  if (!lesson) throw new Error(`lesson ${lessonId} not found`);
+  return lesson.catalogueCode;
+}
+
 export async function getActiveExerciseInstance(
   userId: string,
   catalogueCode: string,
@@ -483,6 +492,71 @@ export async function getActiveExerciseInstance(
     throw new Error(`${catalogueCode}: a concurrent request created an instance for a different practice round — retry`);
   }
   return { status: "active", instance: toClient(wonByConcurrentRequest) };
+}
+
+/**
+ * Independent code review finding: getOrCreateActiveInstance used to
+ * return the SAME unfinished instance even after it had already been
+ * answered incorrectly, letting a student retry an endless number of
+ * times rather than demonstrating understanding on a fresh, equivalent
+ * problem. Called from submitGeneratedSingleAnswer's own incorrect-answer
+ * path, once per wrong submission.
+ *
+ * Preserves the incorrect attempt and its feedback by never deleting or
+ * overwriting the old row — only detaching it from its practice round
+ * (practiceRoundId: null) and marking it isComplete, the same "no longer
+ * active" overloading abandonStaleInstanceForNewRound already relies on
+ * elsewhere in this file (isComplete here means "no longer the active
+ * instance," not "answered correctly"). That combination is exactly what
+ * prevents progression credit: countCompletedInRound only ever counts
+ * isComplete rows that are STILL tied to the round in question, so a
+ * detached row can never inflate it, and — because resolveFamilyForActiveInstance
+ * re-derives the curated slot from completedCount — the fresh instance
+ * this function generates necessarily resolves to the exact same family
+ * and (for a curated sequence) the same slot the old one was serving,
+ * never the next one. It also means the detached row is never re-selected
+ * as "the active instance" again (that query always filters
+ * isComplete = false), so it can never be answered a second time.
+ *
+ * Guarded the same way completeInstance guards double-submission — the
+ * abandon-and-detach UPDATE only succeeds once (WHERE isComplete = false);
+ * a duplicate/racing wrong-answer submission against an instance this
+ * function (or a concurrent request) already replaced finds no row to
+ * update and returns null rather than generating a second, orphaned
+ * replacement no one would ever see.
+ *
+ * carryForwardWrongAttempts becomes the fresh instance's OWN starting
+ * studentState.wrongAttempts (never reset to 0) — the remediation ladder
+ * (submitGeneratedSingleAnswer's own "wrongAttempts >= 2" check) tracks
+ * consecutive wrong attempts on this skill/slot, which now spans more
+ * than one underlying instance row; resetting it on every swap would
+ * silently mean misconception/remediation support could never trigger.
+ *
+ * Returns null (instead of throwing) if the family backing this lesson
+ * lost its approval between the old instance's creation and now — an
+ * honest "not approved" edge case the caller can treat as "no replacement
+ * available," same as getOrCreateActiveInstance's own not_approved status.
+ */
+export async function replaceWithFreshInstance(
+  instanceId: string,
+  userId: string,
+  carryForwardWrongAttempts: number,
+): Promise<ClientExerciseInstance | null> {
+  const old = await getOwnInstanceRow(instanceId, userId);
+
+  const abandoned = await db
+    .update(exerciseInstances)
+    .set({ isComplete: true, practiceRoundId: null, updatedAt: new Date() })
+    .where(and(eq(exerciseInstances.id, instanceId), eq(exerciseInstances.isComplete, false)))
+    .returning({ id: exerciseInstances.id });
+  if (abandoned.length === 0) return null;
+
+  const catalogueCode = await getCatalogueCodeByLessonId(old.lessonId);
+  const result = await getActiveExerciseInstance(userId, catalogueCode, old.mode, old.practiceRoundId ?? undefined);
+  if (result.status !== "active") return null;
+
+  await updateInstanceState(result.instance.id, userId, { studentState: { wrongAttempts: carryForwardWrongAttempts } });
+  return { ...result.instance, studentState: { wrongAttempts: carryForwardWrongAttempts } };
 }
 
 async function getOwnInstanceRow(instanceId: string, userId: string) {

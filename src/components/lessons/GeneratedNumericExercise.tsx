@@ -161,7 +161,7 @@ export function GeneratedNumericExercise({
     if (!answerText.trim()) return;
     setIsChecking(true);
     try {
-      const res = await submitGeneratedSingleAnswer(instance!.id, answerText.trim(), hintUsed, previewWrongAttempts);
+      const res = await submitGeneratedSingleAnswer(instance!.id, answerText.trim(), hintUsed, previewWrongAttempts, true);
       setFeedback({ correct: res.correct, reason: res.reason });
       setRemediation(res.remediation ?? null);
       if (res.remediation) setRemediationOccurred(true);
@@ -169,6 +169,20 @@ export function GeneratedNumericExercise({
       if (res.isComplete) {
         setIsComplete(true);
         if (res.explanationDa) setExplanationDa(res.explanationDa);
+      }
+      // Independent code review finding: an incorrect answer must not let
+      // the student retry the same instance indefinitely. The server
+      // already replaced it with a fresh, equivalent problem targeting the
+      // same skill/sequence position (replaceWithFreshInstance) — swap to
+      // it here so that happens automatically, with no manual "try a new
+      // problem" step. The just-shown feedback/remediation above still
+      // explains the attempt that just happened; only the prompt, visual
+      // and answer field move on to the new instance.
+      if (res.replacementInstance) {
+        setInstance(res.replacementInstance);
+        setAnswerText("");
+        setHintUsed(res.replacementInstance.hintUsed);
+        setPreviewWrongAttempts(0);
       }
     } finally {
       setIsChecking(false);
