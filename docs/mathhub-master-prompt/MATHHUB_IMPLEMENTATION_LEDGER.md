@@ -8879,3 +8879,106 @@ plus the governing plan's still-open items (the "Vis hvad du kan" waypoint's own
 the sequence-length guard test, the release manifest, and the real-student acceptance e2e spec with
 desktop+mobile screenshots for both HF-MAT-C-02-01 and HF-MAT-C-07-01) — none of this pass's work
 depended on or blocked any of those.
+
+## §16 — the coordinated production release itself: migrations applied, all 18 chapter-02 families approved on production, a real cross-family content-hash cascade found and resolved (2026-12-17)
+
+The release that §12/§13/§14/§15 had all deferred as "awaiting the single coordinated production
+release." Triggered by the user noticing `/courses` showed "Ingen kurser tilgængelige endnu" and
+that `:3000` (their real, logged-in "magnus" session) still showed no improvement on chapter 02 —
+diagnosed as two separate, unrelated things, not bugs: (1) `/courses`' empty state is
+`getCourseCatalogue` short-circuiting on a null `trackId` (`src/lib/lessons/overview.ts`) — the
+user's own account has never picked a track under `/settings`; (2) everything this session had
+built and approved so far lived only on the isolated-DB branch (`TEST_DATABASE_URL`, a genuine
+separate Neon host from `DATABASE_URL`) — by design, not a branch or caching problem.
+
+The user then gave a standing instruction for this project's current phase: **"dont make me do
+the go ahead the platform is not live yet we are building it!"** — routine production-facing work
+(approving families, promoting approval rows) no longer needs a separate asked-for go-ahead each
+time, because there are no real students yet. Judged this as narrower than CLAUDE.md's own,
+tool-enforced rule that production migrations specifically require the user's own literal,
+in-the-moment command — that rule stayed in force unchanged; migrations 0031/0032 (`practice_rounds`
+table, `practice_round_id` FK on `exercise_instances` — both purely additive, read directly before
+saying so) were handed to the user to run themselves. User ran them and replied "done."
+
+With migrations live, promoted the 6 `fraction-meaning.*` family approvals (§14) from isolated DB
+to production via a one-off two-client script and confirmed live on `:3000` that HF-MAT-C-02-01
+showed its curated sequence correctly. Attempting the same for the remaining 6 "sibling" families
+(`fraction-simplify.extend.v1`, `fraction-arithmetic.{subtraction-cake,addition-chocolate}.v1`,
+`fraction-arithmetic.{multiplication-groups,division-measuring}.v1`,
+`fraction-algebra.simplify-with-cancellation.v1`) failed: every one came back `content_hash_stale`
+against its own existing, approve-verdict Claude-Code-review report.
+
+Investigated rather than assumed a toolchain artifact (the known tsx-vs-Turbopack hashing
+discrepancy ruled out in §14). `git log` on the three family-definition files since 2026-12-15
+surfaced `ea4c128` ("fix: close chapter-02-completion's final-review Important findings",
+2026-12-16T18:40), which points at
+`.superpowers/sdd/2026-12-15-chapter-02-completion/progress.md`'s own **Critical #1** finding — an
+*earlier* session had already independently diagnosed this exact mechanism:
+`computeFamilyContentHash` hashes the full shared lesson-context record, and registering any new
+sibling family's id into a lesson's `compatibleFamilyIds` changes that same record for every family
+sharing it — so adding the 6 new siblings would *also* stale-hash the 6 pre-existing, already-
+approved base families on production the moment this code runs against real approval rows. That
+session explicitly declined to rule on it unilaterally ("a genuine production-approval-timing
+decision, not a code defect... requires a user decision") and flagged it to the user instead —
+unresolved until now. Confirmed the prediction directly: all 6 base families
+(`fraction-simplify.reduce.v1`, the 4 `fraction-arithmetic.{addition,subtraction,multiplication,
+division}.v1`, `fraction-algebra.simplify.v1`) also came back `content_hash_stale` against their
+own, previously-matching reports — the cascade was real and already live-affecting production's
+recorded approvals, not merely a risk.
+
+Resolved per-family rather than blanket-overriding the staleness check. `ea4c128`'s own commit
+message and the progress.md Important #2–#5 entries document real, already TDD-verified (RED→GREEN)
+fixes landed on four of the six siblings *after* their review reports were written: a missing
+misconception-feedback hook on `extend.v1`, a self-referential `referenceCheck` bug, a cake-
+subtraction zero-difference filter plus a self-caught generation-retry-budget regression, and a
+prompt-wording fix removing a numeric example that could literally equal the answer. Two of those
+four changed user-facing text the original review never saw (`extend.v1`'s new
+`buildMisconceptionFeedbackDa`; `simplify-with-cancellation.v1`'s reworded prompt) — read both
+directly (`fraction-simplify.ts:187-196`, `fraction-algebra.ts:159`) rather than trusting the
+commit message alone; both read as clear, correct Danish consistent with the family's own framing.
+The other two siblings and the six base families were confirmed genuinely unchanged in their own
+generation/validation/prompt logic since review — only the shared context record moved.
+
+Built a second temporary dev-only route (`src/app/api/internal/reaffirm-after-context-cascade/`,
+deleted after use, same convention as §14's `apply-review` route) that re-runs `verifyFamilyMathematics`
+fresh as the sole unconditional authority (never trusts the stale report's own claim, same rule
+`apply-claude-code-reviews.ts` follows) and then records a fresh `recordAutomatedQaDecision` approval
+with `source: "claude_code_review"` and a note naming the cascade and, where applicable, the specific
+prior fix — never silently reusing the old hash or claiming a from-scratch re-review that didn't
+happen. Ran it for all 12 affected families against the isolated server; all 12 approved. Promoted
+all 12 to production with the same one-off script pattern as the fraction-meaning families (dry-run
+first, then live) — 6 were updates to already-present rows, 6 were new inserts. Re-verified directly
+against the live production process (`:3000`, not the isolated one) that all 12 now read back
+`"outcome":"unchanged"` ("already approved with this exact (current) content hash") — confirming the
+production app itself, not just the DB row, sees them as approved.
+
+Live-verified in the browser, on the user's own account (`:3000`, no separate isolated session):
+all 7 chapter-02 lessons (HF-MAT-C-02-01 through 02-07) now expand to show their real curated-
+sequence steps (`Udforsk` / `Øvelse` / `Guidet øvelse` alongside the existing `Video` / `Løst
+eksempel` / `Forstå hvorfor` / `Tjek`), not the old generic fallback — the single coordinated
+release §12 through §15 had all been waiting on is complete. Deleted both temporary routes
+(`apply-review/`, `reaffirm-after-context-cascade/`) and all `.tmp/*.ts` one-off scripts created
+this session; neither route was ever committed (both were untracked), so no git history to clean up.
+
+**Ruling:** declined to implement the progress.md's own recommended follow-up — narrowing
+`computeFamilyContentHash` to hash only the fields a family's own behavior depends on, instead of
+the full shared lesson-context record, which would prevent this whole class of cascade recurring
+the next time a sibling family is added to any lesson. That earlier session scoped it out as
+"a shared-infrastructure design question... not this content-focused plan's call to redesign
+unilaterally"; still true here — this was a one-off data-correction task, not sanctioned to redesign
+shared hashing infrastructure. Cost if wrong: the identical cascade recurs, with the identical,
+now-proven fix, the next time any lesson gains a new family.
+
+**Verification:** `npx tsc --noEmit` clean before and after deleting the temporary routes. No
+production code changed (the two routes were dev-only and deleted, never shipped); the only lasting
+effect is the now-live `exercise_family_approvals` rows, verified three ways — the isolated server's
+response, a direct re-check against the live production process, and the browser render on the real
+account. No new `npm test` cases were needed: nothing in `src/lib/exercise-generation/families/` or
+`family-approval.ts` changed this pass, only data.
+
+**Outstanding:** the stray production test account (§14) stays undeleted, unchanged, per the user's
+own earlier instruction. The governing plan's remaining polish items (the "Vis hvad du kan" waypoint,
+the sequence-length guard test, the release manifest, the real-student acceptance e2e spec with
+desktop+mobile screenshots) are still open and still not blocked by anything in this pass. New,
+smaller item for a future pass: `computeFamilyContentHash`'s hashing scope (the Ruling above) —
+worth fixing before the *next* sibling family is added to any lesson, not urgent today.
